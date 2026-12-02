@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+env:
+  PYTHONUNBUFFERED: "1"  # günlük satırları anında görünsün (takılırsa nerede olduğu belli olsun)
+  PYTHONUTF8: "1"
+
 jobs:
   derle:
     runs-on: windows-latest
