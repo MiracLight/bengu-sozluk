@@ -9,9 +9,10 @@ Rehber hiçbir zaman tanım ya da metin üretmez; döndürdüğü her şey sözl
 import logging
 import re
 import sqlite3
+import unicodedata
 
 from . import anlam, arama, ceviri, cozumleme, derlem
-from .normal import normal, arap_mi, tanim_parcalari
+from .normal import normal, kucuk, arap_mi, tanim_parcalari
 
 KOKEN_SOZ = [(r"\bfarsca\b|\bfarsi\b|\bacemce\b", "Fa"), (r"\barapca\b", "Ar"),
              (r"\boz turkce\b|\bturkce kokenli\b|\bturk kokenli\b", "T"),
@@ -25,7 +26,11 @@ DONEM_SOZ = [(r"islamiyet oncesi\w*|islam oncesi\w*|gokturk\w*|orhun( yazit\w*)?
              (r"\btekke\w*|\btasavvuf\w*|\bsufi\b|\balevi\w*|\bbektasi\w*", ("gelenek", "Tekke")),
              (r"\btanzimat\w*|servet.i funun\w*|\bfecr\w*|\bmilli edebiyat\w*|\bbati etkisi\w*|\bmesrutiyet\w*", ("donem", "bati")),
              (r"\bcumhuriyet\w*|\bgunumuz\w*", ("donem", "gunumuz"))]
-OSM_KARSILIK = r"osmanlica(si|sini|ca)?\b|osmanlica karsilig|eski (dilde|turkcede|soyleyis)|karsilig|yerine kullan"
+# "Eski / Osmanlıca bir kelime" isteğini anlatan sözler (kavramdan ayıklanır)
+OSM_IPUCU = (r"\beski (bi |bir )?(kelime|sozcuk|soz|ifade|tabir|karsilig)\w*|\beski (dil|turkce|soyleyis|edebiyat dil)\w*|"
+             r"\beskiden (ne|nasil) (den|soyl)\w*|\beskiden\b|\bdivan dilinde\w*|\bdivan sairleri\w*|\beskilerin\b|"
+             r"\bosmanlica\w*|\blugat\w*")
+OSM_KARSILIK = r"osmanlica(si|sini|ca)?\b|osmanlica karsilig|eski (dilde|turkcede|soyleyis)|karsilig|yerine kullan|" + OSM_IPUCU
 # Yeni niyetler
 COZUMLE_SOZ = (r"^(cozumle|coz|acikla|sadelestir|tahlil et)\b|\b(beyti|beytin|misrayi|misrain|dizeyi|ifadeyi|tamlamayi|siiri) "
                r"(cozumle|acikla|sadelestir|tahlil)|gunumuz turkcesine (cevir|aktar)|ne anlatiyor")
@@ -52,7 +57,8 @@ DOLGU = set("""bir bu su o ve ile icin gibi kadar en cok daha hangi ne neler ned
     farsca arapca fransizca ingilizce italyanca turk kokenli koken kokenden ozturkce oz atasozu atasozleri atasozunu deyim deyimler deyimleri tamlama tamlamalar
     anlami anlamina anlaminda anlamindaki gelen gelir demek ne nedir yazari sairi sairin yazarin divan halk tekke tanzimat
     donem doneminde donemi dair hakkinda ilgili konulu temali uzerine anlatan kelimesinin kelimesi sozcugunun sozcugu
-    siirlerinde siirlerindeki siirinde metinlerde metinlerinde eserlerinde eserinde manasi anlamini anlamlari""".split())
+    siirlerinde siirlerindeki siirinde metinlerde metinlerinde eserlerinde eserinde manasi anlamini anlamlari
+    denir denirdi denilir denilirdi derdi derlerdi soylenir soylenirdi dilinde dilde ariyorum aradigim""".split())
 
 
 _AD_EKI = r"(?:nin|nun|in|un|deki|daki|den|dan|de|da|ye|ya|yi|e|a|i)?"
@@ -136,6 +142,10 @@ def _sozluk_bicimi(db, k):
     en son bilinen ekleri atarak (sonuç sözlükte varsa) dener."""
     n = normal(k)
     if db.execute("SELECT 1 FROM kayit WHERE norm=? AND tur!='özel ad' LIMIT 1", (n,)).fetchone():
+        sapkali = kucuk(unicodedata.normalize("NFC", k)).strip()
+        if sapkali != n and re.fullmatch(r"[\wâîûê'-]+", sapkali) and db.execute(
+                "SELECT 1 FROM kayit WHERE norm=? AND lower(baslik)=? LIMIT 1", (n, sapkali)).fetchone():
+            return sapkali  # yâr ≠ yar: kullanıcının düzeltme işaretini koru
         return n
     r = db.execute("SELECT lemma FROM cekim WHERE norm=? LIMIT 1", (n,)).fetchone()
     if r:
@@ -182,7 +192,9 @@ def cozumle(db, soru):
             anlasilan.append({"tip": alan, "deger": deger, "etiket": ("Dönem: " if alan == "donem" else "Gelenek: ") + etk})
             sil.append(m.group(0))
             break
-    if re.search(r"\bosmanlica\b|\beski (kelime|sozcuk|turkce)", q) and "koken" not in suzgec:
+    m_osm = re.search(OSM_IPUCU, q)
+    if m_osm and "koken" not in suzgec:
+        sil.append(m_osm.group(0))
         suzgec["osm"] = True
         anlasilan.append({"tip": "osm", "deger": True, "etiket": "Dil: Osmanlıca (Arapça/Farsça kökenli dahil)"})
     y = _yazar_bul(db, q + " | " + _asc(normal(soru)))  # kesmeli ve kesmesiz biçim: Nef'î / Nefî
@@ -344,7 +356,7 @@ def _turkce_geri(ham, kavram):
     if not kavram:
         return kavram
     # ascii'leştirme harf harf yapıldığından uzunluk korunur: baş kısmı aynen alınabilir
-    asil = [(_asc(normal(k)), normal(k)) for k in re.findall(r"[\wâîûÂÎÛ]+", ham)]
+    asil = [(_asc(normal(k)), kucuk(unicodedata.normalize("NFC", k))) for k in re.findall(r"[\wâîûÂÎÛ]+", ham)]
     out = []
     for k in kavram.split():
         bas = next((v for a, v in asil if a == k), None) or next((v[:len(k)] for a, v in asil if a.startswith(k) and len(a) == len(v)), None)
@@ -591,7 +603,9 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
             if not yanit["bolumler"]:
                 _eski_niyetler(db, yanit)
         # Uzun, sohbet ya da tarif havasındaki sorular: birden çok yolu birlikte dene, güçlü sonuçları öne al
-        if len(soru.split()) >= 5 and c["niyet"] not in ("cozumle", "kafiye", "karsilastir", "koken", "ilgili", "yazar", "yazarlar", "beyit_tamamla"):
+        kip = _performans()
+        esik = {"hizli": 99, "tam": 3}.get(kip, 5)  # hızlı kipte birleşik çözücü çalışmaz
+        if len(soru.split()) >= esik and c["niyet"] not in ("cozumle", "kafiye", "karsilastir", "koken", "ilgili", "yazar", "yazarlar", "beyit_tamamla"):
             ek_b = birlesik(db, soru, c)
             if ek_b:
                 var_b = {b["baslik"] for b in yanit["bolumler"]}
@@ -599,14 +613,24 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
         yanit["bolumler"] = _tekillestir(yanit["bolumler"])
         if c["niyet"] not in ("cozumle", "kafiye", "yazar", "yazarlar", "karsilastir", "beyit_tamamla", "hatirla") and anahtar:
             var = {b["tip"] for b in yanit["bolumler"]}
-            for tur in ("kelime", "karsilik", "deyim", "sanat", "yazar", "beyit"):
+            turler = ("kelime", "karsilik", "deyim") if kip == "hizli" else ("kelime", "karsilik", "deyim", "sanat", "yazar", "beyit")
+            for tur in turler:
                 if tur == "karsilik" and var & {"karsilik", "anlam"} or tur == "beyit" and var & {"tanik", "tanik_tema"} \
                         or c["niyet"] == "soz_bul" and tur in ("deyim", "sanat") or c["niyet"] == "yazar_bul" and tur == "yazar":
                     continue
-                _kapsam_bolumu(db, yanit, tur, anahtar, 1, 6, ozet=True)
+                _kapsam_bolumu(db, yanit, tur, anahtar, 1, 10 if kip == "tam" else 6, ozet=True)
     yanit["ozet"] = _ozet(yanit)
     yanit["oneriler"] = _soru_onerileri(db, yanit)
     return yanit
+
+
+def _performans():
+    """Ayarlar'daki performans kipi: hizli | dengeli | tam."""
+    try:
+        from . import yapay
+        return yapay.oku().get("performans", "dengeli")
+    except Exception:  # noqa: BLE001
+        return "dengeli"
 
 
 def _tekillestir(bolumler):

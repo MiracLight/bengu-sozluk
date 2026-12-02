@@ -4,7 +4,7 @@ Sürüm 1.1.0
 Bengü; Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınızda, internet olmadan çalışan bir sözlük ve edebiyat aracıdır.
 
 İÇİNDEKİLER
- • 222.000'i aşkın madde başı, 6.000'i aşkın deyim ve atasözü
+ • 230.000'i aşkın madde başı, 6.000'i aşkın deyim ve atasözü
  • Arap harfli (Osmanlıca) yazılışlar ve Göktürk harfli Eski Türkçe kayıtlar
  • Osmanlıca ⇄ Türkçe karşılık bulucu
  • Orhun Yazıtları'ndan Tanzimat sonrasına 1.509 edebî metin, 64.000'i aşkın tanık satırı

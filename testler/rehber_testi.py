@@ -30,6 +30,10 @@ DURUMLAR = [
     ("Karacaoğlan'ın şiirlerinde dağ", "tanik", "dağ", {"yazar": "karacaoglan"}, set()),
     ("ölüm ile ilgili Divan beyitleri", "tanik", "ölüm", {"gelenek": "Divan"}, set()),
     ("حسرت", "anlam", "حسرت", {}, set()),
+    # Sohbet havasında "eski kelime" istekleri ve düzeltme işaretli kelimeler
+    ("sevgili için eski bir kelime", "karsilik", "sevgili", {"osm": True}, {"cânân", "dilber", "nigâr", "yâr"}),
+    ("eski dilde gözyaşı", "karsilik", "gözyaşı", {"osm": True}, {"eşk", "sirişk"}),
+    ("yâr ne demek", "anlam", "yâr", {}, set()),
     # Genişletilmiş niyetler
     ("çözümle: Aşk imiş her ne var âlemde", "cozumle", "Aşk imiş her ne var âlemde", {}, set()),
     ("Ezelden şâh-ı aşkın bende-i fermânıyuz cânâ", "cozumle", "Ezelden şâh-ı aşkın bende-i fermânıyuz cânâ", {}, set()),

@@ -17,7 +17,9 @@ from pathlib import Path
 
 AYAR_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "ayarlar.json"
 _kilit = threading.Lock()
-VARSAYILAN = {"saglayici": "", "anahtar": "", "adres": "", "model": "", "cevrimici": True}
+VARSAYILAN = {"saglayici": "", "anahtar": "", "adres": "", "model": "", "cevrimici": True,
+              "performans": "dengeli", "is_parcacigi": 0}
+PERFORMANS = ("hizli", "dengeli", "tam")
 CLAUDE_MODEL = "claude-opus-5-5"
 
 SISTEM = (
@@ -42,7 +44,8 @@ def ozet():
     """Arayüze gönderilen ayarlar: anahtarın kendisi ASLA gönderilmez."""
     a = oku()
     return {"saglayici": a["saglayici"], "anahtar_var": bool(a["anahtar"]), "adres": a["adres"], "model": a["model"],
-            "cevrimici": a["cevrimici"]}
+            "cevrimici": a["cevrimici"], "performans": a["performans"], "is_parcacigi": a["is_parcacigi"],
+            "cekirdek_sayisi": os.cpu_count() or 1}
 
 
 def yaz(degisiklik):
@@ -52,6 +55,13 @@ def yaz(degisiklik):
             v = degisiklik[k]
             if k == "cevrimici":
                 a[k] = bool(v)
+            elif k == "performans":
+                a[k] = v if v in PERFORMANS else "dengeli"
+            elif k == "is_parcacigi":
+                try:
+                    a[k] = max(0, min(int(v), os.cpu_count() or 1))
+                except (TypeError, ValueError):
+                    a[k] = 0
             elif k == "saglayici":
                 a[k] = v if v in ("", "anthropic", "openai") else ""
             elif isinstance(v, str):

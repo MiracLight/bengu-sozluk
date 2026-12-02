@@ -290,7 +290,15 @@ def aktar_trwikt(y: Yazici, db, osm_harita):
                     if not e.get("text"):
                         continue
                     yz, es = ref_ayir(e.get("ref"))
-                    ornekler.append((len(anlamlar) - 1, e["text"], e.get("translation"), e.get("ref"), yz, es, None, None))
+                    metin = e["text"]
+                    if "|" in metin:  # şablon kalıntısı: "dil=tr|Cümle.|Yazar|Kısa ad}}"
+                        parca = [x.strip(' }"') for x in metin.split("|") if x.strip() and not re.match(r"\w+=", x.strip())]
+                        if not parca:
+                            continue
+                        metin = parca[0]
+                        if not yz and len(parca) > 1:
+                            yz = parca[1].rstrip(".")
+                    ornekler.append((len(anlamlar) - 1, metin, e.get("translation"), e.get("ref"), yz, es, None, None))
             if not anlamlar:
                 continue
             koken, ayr = koken_bul(d.get("categories", []))
@@ -374,6 +382,9 @@ def aktar_enwikt_otk(y: Yazici):
                 if re.search(r"[\U00010C00-\U00010C4F]", yazi):
                     continue
                 latin, yazi = yazi, None
+            latin = re.sub(r"\s+/[^/]*/?\s*$", "", latin).strip()  # "a /a", "w /u/": okunuş başlığa sızmış
+            if not latin:
+                continue
             anlamlar = [("; ".join(s.get("glosses", [])), "İngilizce açıklama") for s in d.get("senses", [])
                         if s.get("glosses") and "form-of" not in s.get("tags", [])]
             if not anlamlar:
@@ -447,7 +458,7 @@ def aktar_enwikt_tr(y: Yazici, db, osm_harita, koken_harita):
     for satir in open(yol, encoding="utf-8"):
         d = json.loads(satir)
         k, pos = d.get("word", "").strip(), d.get("pos")
-        if not k or pos in ("character", "symbol", "suffix", "prefix", "name", "romanization", "abbrev") or ARAP.search(k):
+        if not k or pos in ("character", "symbol", "suffix", "prefix", "name", "romanization", "abbrev") or ARAP.search(k)                 or "/languages" in k:  # Vikisözlük'ün dizin sayfaları
             continue
         nk, ss = normal(k), d.get("senses", [])
         if ss and all(x.get("form_of") for x in ss):

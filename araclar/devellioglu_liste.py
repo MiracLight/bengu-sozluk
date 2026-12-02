@@ -6,6 +6,9 @@ Bengü bu kelimeleri "Devellioğlu'nun lügatinde geçer" notuyla, anlamı açı
 
 Kullanım:  python araclar/devellioglu_liste.py <ham_basliklar.json>
   ham_basliklar.json: {"kelime": {"koken": "Arapça"|..., "tur": "i"|"b. s"|"tamlama"|...}, ...}  (taramadaki sırayla)
+           python araclar/devellioglu_liste.py --lugat <liste.txt>
+  liste.txt: her satırı "madde başı --- açıklama" olan lügat listesi. Yalnız "---" öncesi (madde başı) okunur; açıklama
+  hiçbir yere yazılmaz. Yeni başlıklar var olan listeye eklenir.
 """
 import json
 import re
@@ -53,7 +56,40 @@ def sirada(anahtarlar, i, pencere=12):
     return True
 
 
+def lugat_ekle(yol):
+    hedef = KOK / "veri" / "derleme" / "devellioglu_basliklar.json"
+    mevcut = json.loads(hedef.read_text(encoding="utf-8"))
+    anahtar_f = lambda w: re.sub(r"[^a-z]", "", ascii_(w))
+    var = {anahtar_f(m["baslik"]) for m in mevcut}
+    kelimeler = []
+    for satir in Path(yol).read_text(encoding="utf-8").splitlines():
+        if " --- " in satir:
+            kelimeler.append(re.sub(r"\s+", " ", satir.split(" --- ", 1)[0].strip().replace("’", "'")))
+    sira = [anahtar_f(w)[:2] for w in kelimeler]
+    yeni, red = [], {"harf": 0, "sıra": 0, "var": 0}
+    for i, b in enumerate(kelimeler):
+        if not gecerli(b):
+            red["harf"] += 1
+            continue
+        if not sirada(sira, i):
+            red["sıra"] += 1
+            continue
+        k = anahtar_f(b)
+        if k in var:
+            red["var"] += 1
+            continue
+        var.add(k)
+        tamlama = " " in b or re.search(r"-[ıiuüy]{1,2}-|-[ıiuü] ", b)
+        yeni.append({"baslik": b, "tur": "tamlama" if tamlama else "kelime", "koken": None, "soz_turu": None})
+    hedef.write_text(json.dumps(mevcut + yeni, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(f"{len(kelimeler)} satır → {len(yeni)} yeni başlık eklendi "
+          f"({sum(o['tur'] == 'kelime' for o in yeni)} kelime, {sum(o['tur'] == 'tamlama' for o in yeni)} tamlama); "
+          f"elenen/var olan: {red}; toplam {len(mevcut) + len(yeni)}")
+
+
 def main():
+    if sys.argv[1] == "--lugat":
+        return lugat_ekle(sys.argv[2])
     ham = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     kelimeler = list(ham)
     anahtar = [re.sub(r"[^a-z]", "", ascii_(w))[:2] for w in kelimeler]

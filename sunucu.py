@@ -65,7 +65,7 @@ ROTALAR = {
     "/api/tanik": lambda p: arama.tanik(db(), p.get("b", ""), p.get("yazar", ""), p.get("donem", ""), _int(p.get("sayfa"))),
     "/api/metin": lambda p: arama.metin(db(), _int(p.get("id"), 0)),
     "/api/ceviri": lambda p: ceviri.cevir(db(), p.get("q", ""), "ota-tr" if p.get("yon") == "ota-tr" else "tr-ota"),
-    "/api/donem": lambda p: arama.donem_listesi(db(), p.get("d", ""), _int(p.get("sayfa")), tur=p.get("tur", "")),
+    "/api/donem": lambda p: arama.donem_listesi(db(), p.get("d", ""), _int(p.get("sayfa")), tur=p.get("tur", ""), q=p.get("q", "")),
 }
 
 
@@ -141,7 +141,11 @@ class Isleyici(BaseHTTPRequestHandler):
             if not isinstance(veri, dict):
                 raise ValueError
             if yol_ == "/api/ayarlar":
-                return self._gonder(200, json.dumps(yapay.yaz(veri), ensure_ascii=False).encode("utf-8"),
+                eski = yapay.oku().get("is_parcacigi")
+                yeni = yapay.yaz(veri)
+                if yeni["is_parcacigi"] != eski:
+                    anlam.model_sifirla()
+                return self._gonder(200, json.dumps(yeni, ensure_ascii=False).encode("utf-8"),
                                     "application/json; charset=utf-8")
             kullanici_yaz(veri)
             self._gonder(200, b'{"tamam":true}', "application/json")

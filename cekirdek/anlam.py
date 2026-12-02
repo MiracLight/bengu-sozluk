@@ -53,12 +53,29 @@ def _yukle_model():
         tok.enable_truncation(max_length=128)
         tok.enable_padding(pad_id=1, pad_token="<pad>")
         secenek = ort.SessionOptions()
-        secenek.intra_op_num_threads = 4
+        secenek.intra_op_num_threads = is_parcacigi()
         # Uzun Windows yollarında sorun çıkmasın diye model bayt olarak verilir
         oturum = ort.InferenceSession((MODEL_DIZINI / "model_quantized.onnx").read_bytes(), secenek,
                                       providers=["CPUExecutionProvider"])
         _model = (tok, oturum, {i.name for i in oturum.get_inputs()})
     return _model
+
+
+def is_parcacigi():
+    """Ayarlar'daki değer (0 = otomatik: çekirdek sayısına göre en çok 4)."""
+    try:
+        from . import yapay
+        n = int(yapay.oku().get("is_parcacigi") or 0)
+    except Exception:  # noqa: BLE001 - ayar okunamazsa varsayılan
+        n = 0
+    return n if n > 0 else max(1, min(4, os.cpu_count() or 1))
+
+
+def model_sifirla():
+    """İş parçacığı ayarı değişince model bir sonraki kullanımda yeni ayarla yüklenir."""
+    global _model
+    with _kilit:
+        _model = None
 
 
 def kodla(metinler, tur="passage", parti=64):

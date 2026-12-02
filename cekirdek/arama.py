@@ -10,6 +10,7 @@ Arama katmanları (puan sırasıyla):
 import datetime
 import re
 import sqlite3
+import unicodedata
 from pathlib import Path
 
 from .normal import normal, ascii_, arap_normal, arap_mi
@@ -51,6 +52,22 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         ekle(db.execute("SELECT id FROM kayit WHERE norm=?", (q,)), 100)
         ekle(db.execute("SELECT id FROM kayit WHERE ascii=? AND norm!=?", (qa, q)), 95)
 
+    # 1b. Düzeltme işaretli sorgu (yârim, kâtibi): işareti koruyan kök, işaretsiz eş yazılıştan önce gelir
+    sk = unicodedata.normalize("NFC", sorgu).strip().casefold()
+    sapkali = bool(re.search("[âîûê]", sk)) and " " not in sk
+    tam_var = any(unicodedata.normalize("NFC", r[0]).casefold() == sk
+                  for r in db.execute("SELECT baslik FROM kayit WHERE norm=?", (q,)))
+    if sapkali and not tam_var:
+        for n in range(len(sk) - 1, 1, -1):
+            if not re.search("[âîûê]", sk[:n]):
+                break
+            ids = db.execute("SELECT id FROM kayit WHERE norm=? AND tur!='özel ad'", (normal(sk[:n]),)).fetchall()
+            ids = [r for r in ids if unicodedata.normalize("NFC", db.execute("SELECT baslik FROM kayit WHERE id=?", (r[0],)).fetchone()[0]).casefold() == sk[:n]]
+            if ids:
+                ekle(ids, 97)
+                kok = kok or {"sorgu": sorgu, "madde": sk[:n], "yol": "kök"}
+                break
+
     # 2. Çekim sözlüğü
     lemmalar = [] if arap_mi(sorgu) else [r[0] for r in db.execute("SELECT DISTINCT lemma FROM cekim WHERE norm=?", (q,))]
     for lem in lemmalar:
@@ -79,6 +96,8 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         except sqlite3.OperationalError:
             pass
 
+    if tam_var:
+        kok = None  # kelime yazıldığı biçimiyle sözlükte var; "sözlük biçimi …" notu yanıltır
     if not puan:
         return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok}
 
@@ -110,12 +129,14 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
             p -= 5
         if r["kaynak_id"] == "bengu":
             p += 5
+        if sapkali and p >= 95 and not re.search("[âîûê]", r["baslik"].casefold()):
+            p -= 12  # "yârim" aranırken "yarım"
         g = gruplar.setdefault(r["norm"], {"baslik": r["baslik"], "puan": -999, "kayitlar": []})
         g["puan"] = max(g["puan"], p)
         g["kayitlar"].append(dict(r))
     sirali = sorted(gruplar.values(), key=lambda g: (-g["puan"], len(g["baslik"]), g["baslik"]))
     for g in sirali:
-        g["kayitlar"].sort(key=lambda k: (k["tur"] == "özel ad", KAYNAK_SIRA.get(k["kaynak_id"], 9)))
+        g["kayitlar"].sort(key=lambda k: (*_oncelik(k, sorgu, kok and kok["madde"]), KAYNAK_SIRA.get(k["kaynak_id"], 9)))
         g["baslik"] = g["kayitlar"][0]["baslik"]
     bas = (max(1, sayfa) - 1) * boyut
     return {"sorgu": sorgu, "toplam": len(sirali), "sonuclar": sirali[bas:bas + boyut], "kok": kok,
@@ -134,11 +155,20 @@ def _kayit_ayrinti(db, k):
     return d
 
 
+def _oncelik(k, *bicimler):
+    """Aynı yazılışa düşen kayıtlarda (yâr / yar / yar.) aranan biçimi öne, kısaltmayı ve özel adı sona alır."""
+    b = unicodedata.normalize("NFC", k["baslik"]).casefold()
+    tam = any(b == unicodedata.normalize("NFC", x or "").strip().casefold() for x in bicimler)
+    kisaltma = k["tur"] == "kısaltma" or k["baslik"].endswith(".")
+    return (k["tur"] == "özel ad", kisaltma, not tam)
+
+
 def madde(db, baslik):
     n = normal(baslik)
     kayitlar = db.execute("""SELECT k.*, s.ad AS kaynak_ad, s.kisa AS kaynak_kisa, s.lisans AS kaynak_lisans, s.url AS kaynak_url
                              FROM kayit k JOIN kaynak s ON s.id=k.kaynak_id WHERE k.norm=?
                              ORDER BY k.tur='özel ad', s.sira, k.id""", (n,)).fetchall()
+    kayitlar = sorted(kayitlar, key=lambda k: _oncelik(k, baslik))
     if not kayitlar:
         return None
     return {"baslik": kayitlar[0]["baslik"], "kayitlar": [_kayit_ayrinti(db, k) for k in kayitlar]}
@@ -368,18 +398,22 @@ def istatistik(db):
     }
 
 
-def donem_listesi(db, donem, sayfa=1, boyut=40, tur=""):
+def donem_listesi(db, donem, sayfa=1, boyut=40, tur="", q=""):
     kosul, arg = "d.donem=?", [donem]
     if tur:
         kosul += " AND k.tur=?"
         arg.append(tur)
+    qa = re.sub(r"[%_\\]", "", ascii_(q or "")).strip()
+    if qa:  # dönem içinde arama: başlıkta geçen ya da anlamında geçen
+        kosul += " AND (k.ascii LIKE ? OR k.id IN (SELECT rowid FROM kayit_fts WHERE kayit_fts MATCH ?))"
+        arg += [f"%{qa}%", '"' + qa.replace('"', "") + '"']
     # Önce derleme ve tanıklı kayıtlar
     rows = db.execute(f"""
         SELECT k.baslik, k.tur, k.koken, k.osmanli, k.eski_yazi, k.dil, k.kaynak_id,
                (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam
         FROM kayit_donem d JOIN kayit k ON k.id=d.kayit_id
         WHERE {kosul} AND k.tur!='özel ad'
-        ORDER BY k.kaynak_id!='bengu', k.eski_yazi IS NULL, NOT EXISTS(SELECT 1 FROM ornek WHERE kayit_id=k.id), k.norm
-        LIMIT ? OFFSET ?""", arg + [boyut, (max(1, sayfa) - 1) * boyut]).fetchall()
+        ORDER BY k.ascii!=?, k.ascii NOT LIKE ?, k.kaynak_id!='bengu', k.eski_yazi IS NULL, NOT EXISTS(SELECT 1 FROM ornek WHERE kayit_id=k.id), k.norm
+        LIMIT ? OFFSET ?""", arg + [qa, qa + "%", boyut, (max(1, sayfa) - 1) * boyut]).fetchall()
     toplam = db.execute(f"SELECT count(*) FROM kayit_donem d JOIN kayit k ON k.id=d.kayit_id WHERE {kosul} AND k.tur!='özel ad'", arg).fetchone()[0]
     return {"toplam": toplam, "sayfa": sayfa, "boyut": boyut, "kayitlar": [dict(r) for r in rows]}

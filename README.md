@@ -25,7 +25,7 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 
 ## Özellikler
 
-- **222.000'i aşkın madde başı** (Devellioğlu'nun lügatindeki 23.000'i aşkın Osmanlıca kelime ve tamlama başlığı dahil), 6.000'i aşkın deyim ve atasözü; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
+- **230.000'i aşkın madde başı** (Devellioğlu'nun lügatindeki 31.000'i aşkın Osmanlıca kelime ve tamlama başlığı dahil), 6.000'i aşkın deyim ve atasözü; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
 - **Her tanımın kaynağı ayrı gösterilir** — hangi bilginin hangi sözlükten geldiği, lisansıyla birlikte
 - **Osmanlıca ⇄ Türkçe karşılık bulucu** — "savaş" → harp حرب, cenk جنك, cidal جدال …; Latin ya da Arap harfiyle
 - **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 1.509 metin, 64.000'i aşkın satır; dönem ve yazara göre süzme

@@ -32,6 +32,19 @@
   };
   const defter = () => depo.al("bengu-defter2", []);
 
+  // Görünüm ayarları: yalnız bu bilgisayarda (tarayıcı deposu) tutulur
+  const GORUNUM_VARS = { yazi: "normal", arap: true, gokturk: true, ingilizce: true, yonlendir: true };
+  const gorunum = () => ({ ...GORUNUM_VARS, ...depo.al("bengu-gorunum", {}) });
+  function gorunumUygula() {
+    const g = gorunum(), kok = document.documentElement.classList;
+    kok.remove("yazi-buyuk", "yazi-cokbuyuk");
+    if (g.yazi !== "normal") kok.add("yazi-" + g.yazi);
+    kok.toggle("arap-gizli", !g.arap);
+    kok.toggle("gokturk-gizli", !g.gokturk);
+    kok.toggle("ing-gizli", !g.ingilizce);
+  }
+  gorunumUygula();
+
   const rozetKoken = k => k ? `<span class="rozet ${kacis(k)}">${kacis(KOKENLER[k] || k)}</span>` : "";
   const rozetTur = t => `<span class="rozet tur">${kacis(t)}</span>`;
   const rozetDil = d => d && d !== "tr" ? `<span class="rozet dil">${kacis(DILLER[d])}</span>` : "";
@@ -128,7 +141,8 @@
       const kaynakSay = new Set(g.kayitlar.map(x => x.kaynak_id)).size;
       const kn = g.kayitlar.map(x => x.kunye).find(Boolean);
       const [yz, es, yy] = (kn || "||").split("|");
-      return `<a class="sonuc kart" href="${bag(g.baslik)}">
+      const ingSonuc = g.kayitlar.every(x => x.aciklama_dili === "en");
+      return `<a class="sonuc kart${ingSonuc ? " ing-sonuc" : ""}" href="${bag(g.baslik)}">
         <h3>${kacis(g.baslik)} ${osm ? `<span class="arap">${kacis(osm)}</span>` : ""} ${eski ? `<span class="gokturk">${kacis(eski)}</span>` : ""}
           <span>${rozetTur(k.tur)}${rozetKoken(k.koken)}${rozetDil(k.dil)}</span></h3>
         <p>${kacis(k.anlam)}${k.aciklama_dili === "en" ? ` <span class="ing">(İng.)</span>` : ""}</p>
@@ -274,7 +288,7 @@
     if (anlamsizCizildi) return "";
     anlamsizCizildi = true;
     return `<div class="anlamsiz-kutu">
-      <p><b>Bu kelimenin anlamı henüz eklenmedi.</b> Anlamı açık kaynaklarda bulundukça eklenecek.</p>
+      <p><b>Bu kelimenin anlamı henüz eklenmedi.</b> </p>
       <div class="anlamsiz-tuslar">
         <button class="tus dolu" id="rehbereSorTus" type="button">✦ Rehber'e sor</button>
         <button class="tus" id="cevrimiciTus" type="button">Çevrimiçi ara ↗</button>
@@ -305,8 +319,7 @@
     return `<div class="cevrimici-sonuc"><h4>Çevrimiçi kaynaklar</h4>
       ${kaynak || rh ? kaynak + rh : `<p class="bos">Açık kaynaklarda bu kelime bulunamadı.</p>`}
       <p class="yontem-notu">Telifli sözlüklerde kendiniz bakabilirsiniz: ${r.baglantilar.map(b => `<a href="${kacis(b.url)}" target="_blank" rel="noopener">${kacis(b.ad)} ↗</a>`).join(" · ")}</p>
-      ${r.hatalar?.length ? `<p class="yontem-notu">Bazı kaynaklara ulaşılamadı (internet bağlantınızı denetleyin).</p>` : ""}
-      <p class="yontem-notu">Bu sonuçlar sözlüğe kaydedilmez; kaynağıyla birlikte gösterilir.</p></div>`;
+      ${r.hatalar?.length ? `<p class="yontem-notu">Bazı kaynaklara ulaşılamadı (internet bağlantınızı denetleyin).</p>` : ""}</div>`;
   };
 
   async function rehbereSor(baslik) {
@@ -340,15 +353,44 @@
   async function ayarlarSayfasi() {
     yukleniyor();
     const a = await api("ayarlar");
+    const g = gorunum();
+    const secim = (ad, deger, etiket, aciklama, secili) => `<label class="ayar-secim"><input type="radio" name="${ad}" value="${deger}" ${secili ? "checked" : ""}>
+        <span><b>${etiket}</b><small>${aciklama}</small></span></label>`;
     icerik.innerHTML = `
       <h2 class="bolum-baslik">Ayarlar</h2>
+      <section class="kart suslu ayar-kutu">
+        <h3>Performans</h3>
+        <div class="ayar-secimler" id="ayarPerformans">
+          ${secim("performans", "hizli", "Hızlı", "Eski ya da yavaş bilgisayarlar için. Rehber yalnız sorunun doğrudan yanıtını ve kelime, karşılık, deyim özetlerini arar; uzun sorularda birden çok yolu birlikte denemez.", a.performans === "hizli")}
+          ${secim("performans", "dengeli", "Dengeli (önerilen)", "Uzun ve sohbet havasındaki sorularda birden çok yolu birlikte dener; özetler 6 sonuçla gelir.", a.performans === "dengeli")}
+          ${secim("performans", "tam", "Tam", "Üç kelimelik sorularda bile bütün yolları dener, özetlerde 10 sonuç gösterir. Daha isabetli, biraz daha yavaş.", a.performans === "tam")}
+        </div>
+        <label class="ayar-satir">Anlam modelinin kullanacağı işlemci çekirdeği
+          <select id="ayarIs">
+            <option value="0" ${!a.is_parcacigi ? "selected" : ""}>Otomatik</option>
+            ${Array.from({ length: Math.min(a.cekirdek_sayisi || 4, 16) }, (_, i) => i + 1).map(n => `<option value="${n}" ${a.is_parcacigi === n ? "selected" : ""}>${n}</option>`).join("")}
+          </select></label>
+        <p class="yontem-notu">Bu bilgisayarda ${a.cekirdek_sayisi || "?"} çekirdek var.</p>
+      </section>
+      <section class="kart suslu ayar-kutu">
+        <h3>Görünüm ve arama</h3>
+        <label class="ayar-satir">Yazı boyutu
+          <select id="gorYazi">
+            <option value="normal" ${g.yazi === "normal" ? "selected" : ""}>Normal</option>
+            <option value="buyuk" ${g.yazi === "buyuk" ? "selected" : ""}>Büyük</option>
+            <option value="cokbuyuk" ${g.yazi === "cokbuyuk" ? "selected" : ""}>Çok büyük</option>
+          </select></label>
+        <label class="ayar-satir"><input type="checkbox" id="gorArap" ${g.arap ? "checked" : ""}> Arap harfli (Osmanlıca) yazılışı göster</label>
+        <label class="ayar-satir"><input type="checkbox" id="gorGokturk" ${g.gokturk ? "checked" : ""}> Göktürk harfli yazılışı göster</label>
+        <label class="ayar-satir"><input type="checkbox" id="gorIng" ${g.ingilizce ? "checked" : ""}> Arama sonuçlarında yalnız İngilizce açıklaması olan maddeleri de göster</label>
+        <label class="ayar-satir"><input type="checkbox" id="gorYon" ${g.yonlendir ? "checked" : ""}> Arama kutusuna soru gibi yazılınca (ör. “sevgili için eski bir kelime”) Rehber'e gönder</label>
+      </section>
       <section class="kart suslu ayar-kutu">
         <h3>Çevrimiçi arama</h3>
         <label class="ayar-satir"><input type="checkbox" id="ayarCevrimici" ${a.cevrimici ? "checked" : ""}>
           Rehber gerektiğinde internette arayabilir (anlamı olmayan maddede “Rehber'e sor” düğmesine bastığınızda; dışarıya yalnız aranan kelime gönderilir)</label>
         <h3>Yapay zekâ tahmini (isteğe bağlı)</h3>
-        <p class="yontem-notu">Bengü'yle hiçbir anahtar gelmez. Kendi API anahtarınızı girerseniz, anlamı sözlükte olmayan kelimelerde Rehber bir dil modeline sorar.
-          Yanıt “yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir” uyarısıyla gösterilir ve sözlüğe kaydedilmez. Anahtar yalnız bu bilgisayarda saklanır.</p>
+        <p class="yontem-notu">Anlamı olmayan kelimelerde Rehber, kendi API anahtarınızla bir dil modeline sorar. Anahtar yalnız bu bilgisayarda saklanır.</p>
         <label class="ayar-satir">Sağlayıcı
           <select id="ayarSaglayici">
             <option value="" ${!a.saglayici ? "selected" : ""}>Kullanma</option>
@@ -368,6 +410,7 @@
     $("#ayarSaglayici").onchange = adresGoster;
     const kaydet = async ek => {
       const govde = { cevrimici: $("#ayarCevrimici").checked, saglayici: $("#ayarSaglayici").value,
+        performans: document.querySelector('#ayarPerformans input:checked')?.value || "dengeli", is_parcacigi: +$("#ayarIs").value,
         adres: $("#ayarAdres").value, model: $("#ayarModel").value, ...ek };
       const anahtar = $("#ayarAnahtar").value.trim();
       if (anahtar) govde.anahtar = anahtar;
@@ -376,6 +419,20 @@
       ayarlarSayfasi().catch(hata);
     };
     $("#ayarKaydet").onclick = () => kaydet({});
+    // Performans seçimleri anında kaydedilir; görünüm ayarları tarayıcıda tutulur
+    const anlikKaydet = async () => {
+      const r = await fetch("/api/ayarlar", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ performans: document.querySelector('#ayarPerformans input:checked')?.value || "dengeli", is_parcacigi: +$("#ayarIs").value }) });
+      bildir(r.ok ? "Performans ayarı kaydedildi." : "Ayar kaydedilemedi.");
+    };
+    $("#ayarPerformans").addEventListener("change", () => anlikKaydet().catch(hata));
+    $("#ayarIs").addEventListener("change", () => anlikKaydet().catch(hata));
+    const gorKaydet = () => {
+      depo.koy("bengu-gorunum", { yazi: $("#gorYazi").value, arap: $("#gorArap").checked, gokturk: $("#gorGokturk").checked,
+        ingilizce: $("#gorIng").checked, yonlendir: $("#gorYon").checked });
+      gorunumUygula();
+    };
+    ["#gorYazi", "#gorArap", "#gorGokturk", "#gorIng", "#gorYon"].forEach(id => $(id).addEventListener("change", gorKaydet));
     $("#ayarSil")?.addEventListener("click", () => kaydet({ anahtar_sil: true }));
   }
 
@@ -460,17 +517,26 @@
       </article>`;
   }
 
+  // Süzmede büyük/küçük harf, şapka ve Türkçe harf farkı gözetilmez (Fuzûlî = fuzuli)
+  const normalAra = t => (t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/ı/g, "i").replace(/[’']/g, "");
+
   // ---------- Dönem / liste sayfaları ----------
-  async function donemSayfasi(donem, tur = "", sayfa = 1) {
+  async function donemSayfasi(donem, tur = "", sayfa = 1, q = "") {
     yukleniyor();
-    const r = await api("donem", { d: donem, tur, sayfa });
+    const r = await api("donem", { d: donem, tur, sayfa, q });
+    const donemBag = (t, aranan = q) => `#/donem/${donem}/${encodeURIComponent(t)}${aranan ? "/" + encodeURIComponent(aranan) : ""}`;
     const d = DONEMLER[donem];
     const toplamSayfa = Math.ceil(r.toplam / r.boyut);
     icerik.innerHTML = `
       <h2 class="bolum-baslik">${kacis(d.ad)}</h2>
-      <p style="text-align:center;color:var(--murekkep-soluk);font-style:italic">${kacis(d.aralik)} · ${sayi(r.toplam)} kayıt
-        <br><small>Dönem bilgisi kökene göre otomatik atanmıştır; uzman denetimiyle düzeltilecektir.</small></p>
-      <div class="tur-secici">${["", ...TURLER.filter(t => t !== "özel ad")].map(t => `<a class="${t === tur ? "aktif" : ""}" href="#/donem/${donem}/${encodeURIComponent(t)}">${t ? kacis(t) : "Tümü"}</a>`).join("")}</div>
+      <p style="text-align:center;color:var(--murekkep-soluk);font-style:italic">${kacis(d.aralik)} · ${sayi(r.toplam)} kayıt</p>
+      <form class="sayfa-ara" id="donemAra" role="search">
+        <input type="search" name="q" value="${kacis(q)}" placeholder="${kacis(d.ad)} döneminde ara: kelime ya da anlam…" aria-label="Bu dönemde ara">
+        <button class="tus" type="submit">Ara</button>${q ? ` <a class="sayfa-ara-temizle" href="${donemBag(tur, "")}">Temizle</a>` : ""}
+      </form>
+      <div class="tur-secici">${["", ...TURLER.filter(t => t !== "özel ad")].map(t => `<a class="${t === tur ? "aktif" : ""}" href="${donemBag(t)}">${t ? kacis(t) : "Tümü"}</a>`).join("")}</div>
+      ${q && !r.kayitlar.length ? `<p class="bos" style="text-align:center">Bu dönemde “${kacis(q)}” bulunamadı. <a href="#/ara/${encodeURIComponent(q)}">Bütün sözlükte arayın</a>.</p>` : ""}
       <div class="liste-izgara">${r.kayitlar.map(k => `
         <a class="sonuc kart" href="${bag(k.baslik)}">
           <h3>${kacis(k.baslik)} ${k.osmanli ? `<span class="arap">${kacis(k.osmanli)}</span>` : ""}${k.eski_yazi ? `<span class="gokturk">${kacis(k.eski_yazi)}</span>` : ""}
@@ -481,7 +547,8 @@
         <span>Sayfa ${sayfa} / ${sayi(toplamSayfa)}</span>
         ${sayfa < toplamSayfa ? `<button class="tus" data-git="${sayfa + 1}">Sonraki →</button>` : ""}
       </div>`;
-    icerik.querySelectorAll("[data-git]").forEach(b => b.onclick = () => donemSayfasi(donem, tur, +b.dataset.git).then(() => window.scrollTo(0, 0)).catch(hata));
+    icerik.querySelectorAll("[data-git]").forEach(b => b.onclick = () => donemSayfasi(donem, tur, +b.dataset.git, q).then(() => window.scrollTo(0, 0)).catch(hata));
+    $("#donemAra").addEventListener("submit", e => { e.preventDefault(); location.hash = donemBag(tur, e.target.q.value.trim()); });
   }
 
   function basitListe(baslik, aciklama, basliklar) {
@@ -507,24 +574,42 @@
     const r = await api("ara", { q: "sanat", tur: "sanat" });
     const r2 = await api("donem", { d: "islami", tur: "sanat" });
     const basliklar = [...new Set([...r.sonuclar.map(g => g.baslik), ...r2.kayitlar.map(k => k.baslik)])];
-    basitListe("Edebî Sanatlar", "Söz ve anlam sanatları — derleme sürüyor", basliklar);
+    basitListe("Edebî Sanatlar", "", basliklar);
   }
 
   async function kaynaklarSayfasi() {
     yukleniyor();
     const [ks, ys] = await Promise.all([api("kaynaklar"), api("yazarlar")]);
     icerik.innerHTML = `<h2 class="bolum-baslik">Sözlük Kaynakları</h2>
+      <form class="sayfa-ara" id="kaynakSuz" role="search" onsubmit="return false">
+        <input type="search" id="kaynakSuzKutu" placeholder="Kaynak, eser ya da yazar adı yazın…" aria-label="Kaynaklarda ve eserlerde süz">
+      </form>
       <div class="izgara">${ks.map(k => `
-        <div class="kart k-6"><div class="etiket">${kacis(k.lisans)}</div>
+        <div class="kart k-6 suzulur"><div class="etiket">${kacis(k.lisans)}</div>
           <h3>${kacis(k.ad)}</h3><p>${kacis(k.aciklama)}</p>
-          <p class="sonuc-alt">${k.eser_sayisi ? `${sayi(k.eser_sayisi)} eser, ${sayi(k.satir_sayisi)} satır` : `${sayi(k.kayit_sayisi)} kayıt`}${k.url ? ` · ${kacis(k.url)}` : ""}</p></div>`).join("")}</div>
-      <div class="kart" style="margin-top:20px"><div class="etiket">Henüz eklenmeyen kaynaklar</div>
-        <p style="font-size:16px">Kāmûs-ı Türkî (1901) ve Redhouse sözlükleri (1880, 1890) kamu malıdır ve taramaları Internet Archive'da bulunur; ancak mevcut makine okumaları akademik kullanıma yetecek doğrulukta değildir. Osmanlıca'ya özel bir okuma modeliyle yeniden işlenmeleri planlanmaktadır.</p></div>
+          <p class="sonuc-alt">${k.eser_sayisi ? `${sayi(k.eser_sayisi)} eser, ${sayi(k.satir_sayisi)} satır` : `${sayi(k.kayit_sayisi)} kayıt`}${k.url ? ` · ${kacis(k.url)}` : ""}</p>
+          ${k.kayit_sayisi ? `<form class="kaynakta-ara" data-kaynak="${kacis(k.id)}"><input type="search" name="q" placeholder="Bu kaynakta ara…" aria-label="${kacis(k.ad)} içinde ara"><button class="tus" type="submit">Ara</button></form>` : ""}</div>`).join("")}</div>
       <h2 class="bolum-baslik">Tanık Eserler</h2>
       <div class="izgara">${ys.flatMap(y => y.eserler.map(e => ({ y, e }))).map(({ y, e }) => `
-        <div class="kart k-6"><div class="etiket">${kacis(e.tur)} · ${kacis(e.tarih)}</div>
+        <div class="kart k-6 suzulur"><div class="etiket">${kacis(e.tur)} · ${kacis(e.tarih)}</div>
           <h3><i>${kacis(e.ad)}</i></h3><p style="margin:0"><a href="#/yazar/${y.id}">${kacis(y.gorunen || y.ad)}</a></p>
-          ${e.notu ? `<p style="font-size:16px">${kacis(e.notu)}</p>` : ""}</div>`).join("")}</div>`;
+          ${e.notu ? `<p style="font-size:16px">${kacis(e.notu)}</p>` : ""}</div>`).join("")}</div>
+      <p class="bos" id="kaynakYok" hidden style="text-align:center">Bu adla bir kaynak ya da eser yok. <a id="kaynakYokBag" href="#/">Sözlükte arayın</a>.</p>`;
+    const kartlar = [...icerik.querySelectorAll(".suzulur")];
+    const katla = t => normalAra(t);
+    kartlar.forEach(k => k.dataset.metin = katla(k.textContent));
+    $("#kaynakSuzKutu").addEventListener("input", e => {
+      const q = katla(e.target.value.trim());
+      let gorunen = 0;
+      kartlar.forEach(k => { const g = !q || k.dataset.metin.includes(q); k.hidden = !g; gorunen += g; });
+      $("#kaynakYok").hidden = gorunen > 0;
+      $("#kaynakYokBag").href = "#/ara/" + encodeURIComponent(e.target.value.trim());
+    });
+    icerik.querySelectorAll(".kaynakta-ara").forEach(f => f.addEventListener("submit", e => {
+      e.preventDefault();
+      const q = f.q.value.trim();
+      if (q) location.hash = `#/ara/${encodeURIComponent(q)}/kaynak=${encodeURIComponent(f.dataset.kaynak)}`;
+    }));
   }
 
   // ---------- Yazarlar ----------
@@ -659,7 +744,7 @@
           <button type="button" data-h=" " class="genis">boşluk</button><button type="button" data-sil="1" class="genis">⌫ sil</button>
         </div>
         <div class="ornek-kelimeler">Örnekler: ${ORNEKLER[yon].map(o => `<a href="#/ceviri/${yon}/${encodeURIComponent(o)}">${kacis(o)}</a>`).join("")}</div>
-        <p class="yontem-notu">Öneriler yapay zekâ ile üretilmez. Sözlük kayıtlarındaki belgelenmiş ilişkilerden çıkarılır:
+        <p class="yontem-notu">
           ${guvenRozet("tam karşılık")} kelime, Osmanlıca kaydın tanımında doğrudan geçiyor ·
           ${guvenRozet("eş anlamlı")} eş anlamlı bağlantısı var ·
           ${guvenRozet("yakın anlam")} İngilizce karşılıklar üzerinden bulundu, anlam farkı olabilir.</p>
@@ -808,8 +893,7 @@
     return `<div class="kafiye-liste">${v.map(k => `
       <a class="kafiye-cip" href="${bag(k.baslik)}" title="${kacis(k.anlam || "")}">
         ${k.osmanli ? `<span class="arap">${kacis(k.osmanli)}</span>` : ""}<b>${kacis(k.baslik)}</b>
-        ${k.siklik ? `<small>${sayi(k.siklik)}</small>` : ""}</a>`).join("")}</div>
-      <p class="yontem-notu">Sağdaki sayı, kelimenin tanık derlemindeki şiirlerde kaç satırda geçtiğidir; şiirde sık kullanılanlar önde.</p>`;
+        ${k.siklik ? `<small>${sayi(k.siklik)}</small>` : ""}</a>`).join("")}</div>`;
   }
 
   function kokenHTML(v) {
@@ -959,8 +1043,8 @@
         <a class="kart yazar-kart" href="#/yazar/${y.id}"><div class="yazar-harf">${kacis((y.gorunen || y.ad)[0])}</div>
           <div><h3>${kacis(y.gorunen || y.ad)}</h3><div class="yazar-yasam">${kacis(y.yasam)}</div>
           <p>${kacis(y.biyografi.split(". ")[0])}.</p></div></a>`).join("")}</div>`;
-      const not = b.tip === "tanik_anlam" ? `<p class="yontem-notu">Bu satırlar yapay zekâ modelinin anlam benzerliğine göre sıralandı; eski metinlerde isabet düşebilir.</p>`
-        : b.tip === "tanik_tema" ? `<p class="yontem-notu">Kavram ve sözlükteki Osmanlıca eş anlamlıları geçen satırlar.</p>` : "";
+      const not = b.tip === "tanik_anlam" ? ""
+        : b.tip === "tanik_tema" ? "" : "";
       return `<section class="rehber-bolum"><h3 class="alt-baslik">${kacis(b.baslik)}</h3>${not}${govde}</section>`;
     };
     hedef.innerHTML = anlayis + r.bolumler.map(bolumHTML).join("") + oneriHTML;
@@ -971,15 +1055,19 @@
   // ---------- Yönlendirme ----------
   function yonlendir() {
     const h = location.hash.slice(1) || "/";
-    const [, yol, a1, a2] = h.split("/").map(decodeURIComponent);
+    const [, yol, a1, a2, a3] = h.split("/").map(decodeURIComponent);
     $("#baglantiPanel").hidden = true;
     $("#ozelHarfler").hidden = true;
     document.querySelectorAll(".sekmeler a").forEach(a => a.classList.toggle("aktif",
       a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar" }[yol] ?? yol)));
     let is;
-    if (yol === "ara") { $("#aramaKutusu").value = a1 || ""; is = sonucSayfasi(a1 || ""); }
+    if (yol === "ara") {
+      $("#aramaKutusu").value = a1 || "";
+      const sec = a2?.startsWith("kaynak=") ? { kaynak: a2.slice(7).split(",") } : {};
+      is = sonucSayfasi(a1 || "", sec);
+    }
     else if (yol === "madde") is = maddeSayfasi(a1);
-    else if (yol === "donem" && DONEMLER[a1]) is = donemSayfasi(a1, a2 || "");
+    else if (yol === "donem" && DONEMLER[a1]) is = donemSayfasi(a1, a2 || "", 1, a3 || "");
     else if (yol === "ceviri") is = ceviriSayfasi(a1 || "tr-ota", a2 || "");
     else if (yol === "metin") is = metinSayfasi(a1);
     else if (yol === "rehber") is = rehberSayfasi(a1 || "", a2 || "hepsi");
@@ -1000,7 +1088,7 @@
     e.preventDefault();
     const q = $("#aramaKutusu").value.trim();
     // Soru cümlesi gibi görünüyorsa Rehber'e, tek kelime / kalıpsa doğrudan sözlüğe
-    if (q) location.hash = (SORU_GIBI.test(q) && q.split(/\s+/).length >= 2 ? "#/rehber/" : "#/ara/") + encodeURIComponent(q);
+    if (q) location.hash = (gorunum().yonlendir && SORU_GIBI.test(q) && q.split(/\s+/).length >= 2 ? "#/rehber/" : "#/ara/") + encodeURIComponent(q);
   });
 
   // Yazarken öneri (otomatik tamamlama)
