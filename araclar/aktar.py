@@ -21,7 +21,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
-from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari  # noqa: E402
+from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 HAM = KOK / "veri" / "ham"
@@ -182,6 +182,10 @@ class Yazici:
 
     def kayit(self, *, baslik, dil, tur, kaynak, soz_turu=None, koken=None, koken_ayrinti=None, osmanli=None,
               ceviri=None, eski_yazi=None, aciklama_dili="tr", anlamlar=(), ornekler=(), ilgililer=(), donem=()):
+        # Kaynak artıkları (HTML varlıkları, yumuşak tire, viki parantezleri …) her kaynak için burada giderilir
+        baslik = metin_onar(baslik) or baslik
+        anlamlar = [(m2, e) for m2, e in ((metin_onar(m), e) for m, e in anlamlar) if m2]
+        ornekler = [(o[0], metin_onar(o[1]), metin_onar(o[2]), *o[3:]) for o in ornekler if metin_onar(o[1])]
         c = self.db.execute(
             "INSERT INTO kayit (baslik,norm,ascii,dil,tur,soz_turu,koken,koken_ayrinti,osmanli,ceviri,eski_yazi,kaynak_id,aciklama_dili)"
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -623,7 +627,7 @@ def aktar_vikisoz(y: Yazici, db):
         for satir in re.findall(r"^\*\s*(.+)$", txt, flags=re.M):
             s = re.sub(r"\{\{[^}]*\}\}", "", satir)
             s = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", s)
-            s = re.sub(r"'{2,}|<[^>]+>", "", s).strip(" -–")
+            s = metin_onar(re.sub(r"'{2,}|<[^>]+>", "", s)).strip(" -–")
             if not (4 <= len(s) <= 160) or ":" in s or "http" in s or normal(s) in var:
                 continue
             var.add(normal(s))
@@ -654,7 +658,7 @@ def aktar_vikikaynak(db):
         sayfa += 1
         for i, s in enumerate(satirlar):
             kita, metin = s[0], s[1]
-            ceviri = s[2] if len(s) > 2 else None
+            ceviri = metin_onar(s[2]) if len(s) > 2 else None
             yazi = s[3] if len(s) > 3 else None
             if len(s) > 2:
                 metin = metin.lower().replace("i̇", "i")  # Orhun çeviri yazısı büyük harfli
