@@ -55,8 +55,8 @@ ROTALAR = {
     "/api/sanatlar": lambda p: arama.sanatlar(db()),
     # Yalnız kullanıcı "Çevrimiçi ara" düğmesine bastığında çağrılır; dışarıya yalnız aranan kelime gider
     "/api/cevrimici": lambda p: cevrimici.ara(p.get("q", "")),
-    # "Rehber'e sor" (anlamı olmayan madde): 1) kanıta dayalı çıkarım, 2) kullanıcının anahtarı varsa yapay zekâ tahmini,
-    # yoksa (ayarlarda izin verildiyse) çevrimiçi tarama. Yalnız düğmeye basıldığında çağrılır.
+    # "Rehber'e sor" (anlamı olmayan madde): 1) kanıta dayalı çıkarım, 2) (izin varsa) çevrimiçi tarama,
+    # 3) yapay zekâ tahmini. Yalnız düğmeye basıldığında çağrılır.
     "/api/rehbere_sor": lambda p: rehbere_sor(p.get("q", ""), p.get("asama", "hepsi")),
     "/api/ayarlar": lambda p: yapay.ozet(),
     "/api/kullanici": lambda p: kullanici_oku(),
@@ -83,20 +83,30 @@ def kullanici_oku():
 
 
 def rehbere_sor(kelime, asama="hepsi"):
+    """Anlamı olmayan madde için: 1) kanıta dayalı çıkarım (bugünkü yazılış, parçalar, ek, kök),
+    2) çevrimiçi açık kaynaklar (izin varsa), 3) yapay zekâ tahmini (anahtarsız ücretsiz servis ya da kullanıcının anahtarı).
+    Çevrimiçi kaynaklardan ve sözlükten bulunanlar yapay zekâya ipucu olarak verilir; biri başarısız olsa da diğerleri gösterilir."""
     kelime = (kelime or "").strip()[:80]
     sonuc = {"kelime": kelime, "cikarim": cikarim.cikar(db(), kelime), "yapay": None, "cevrimici": None}
     if asama == "cikarim" or not kelime:
         return sonuc
+    ayar = yapay.oku()
+    if ayar["cevrimici"]:
+        try:
+            sonuc["cevrimici"] = cevrimici.ara(kelime)
+        except Exception:  # ağ hatası: yapay zekâ adımı yine denensin
+            gunluk.exception("Çevrimiçi arama başarısız: %s", kelime)
     if yapay.hazir():
         ipuclari = []
         for a in sonuc["cikarim"]["aciklamalar"]:
+            ipuclari += [f"{x['baslik']} (bugünkü yazılışı): {'; '.join(x['anlamlar'][:2])}" for x in a.get("esler", [])]
             ipuclari += [f"{x['baslik']}: {x['anlam']}" for x in a.get("akraba", [])]
             if isinstance(a.get("kok"), dict):
                 ipuclari.append(f"{a['kok']['baslik']}: {a['kok']['anlam']}")
-            ipuclari += [f"{q['bicim']}: {q['anlam']}" for q in a.get("parcalar", []) if not q["ek"]]
-        sonuc["yapay"] = yapay.tahmin(kelime, "; ".join(ipuclari)[:600])
-    elif yapay.oku()["cevrimici"]:
-        sonuc["cevrimici"] = cevrimici.ara(kelime)
+            ipuclari += [f"{q['bicim']}: {q['anlam']}" for q in a.get("parcalar", []) if not q["ek"] and q.get("anlam")]
+        for k in (sonuc["cevrimici"] or {}).get("kaynaklar", []):
+            ipuclari += [f"{k['ad']}: {x['anlam']}" for x in k["anlamlar"][:3]]
+        sonuc["yapay"] = yapay.tahmin(kelime, "; ".join(ipuclari)[:900])
     return sonuc
 
 

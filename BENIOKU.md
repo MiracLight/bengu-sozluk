@@ -54,6 +54,17 @@ dosyaları dışarıda bırakır. Depoya kaynak kod ve derleme betikleri girer; 
   Göktürk harfli asıl ve Türkiye Türkçesi çevirisi ayrı ayrı çıkarılır. Yeni yazar eklemek için `YAZARLAR` sözlüğüne
   ekleyip biyografisini `veri/derleme/yazarlar_ek.json` dosyasına yazın.
 - **Türkçe Vikisöz** — "Türkçe atasözleri/A…Z" listelerinden, başka kaynakta olmayan atasözü ve deyimler (açıklamasız).
+- **Kanar ve Devellioğlu lügatleri** (telifli; proje sahibinin kararıyla) — `python araclar/lugat_derle.py --lugat <liste.txt>
+  --kanar <kanar.txt>` ham metinleri temizleyip `veri/derleme/kanar.json` ve `lugat_devellioglu.json` dosyalarına yazar;
+  `aktar.py` → `aktar_lugat` bunlardan yalnız Türkçe anlamı olmayan başlıkları ekler. Ayrıntı: `VERI_LISANSI.md`.
+
+### Harf ve kodlama onarımı
+
+Bütün kaynak metinleri içe aktarılırken `cekirdek/normal.py → metin_onar()` süzgecinden geçer: çözülmemiş HTML
+varlıkları (`sem&acirc;ya` → semâya, `&mdash;` → —, yazımı bozuk `tell&arirc;la` → tellâla), görünmez yumuşak tire ve
+sıfır genişlikli boşluk (`hik­met` aramada bulunamıyordu), Windows-1252 tırnak artıkları (`\x93…\x94` → “…”), kalmış viki
+bağlantı / şablon parantezleri, `<nowiki>`, `<ref>`, `<section>` etiketleri ve noktalamadan önceki boşluk.
+Testler: `python testler/onarim_testi.py`.
 
 ### Denenip şimdilik alınmayanlar
 
@@ -81,7 +92,17 @@ Birden çok kelime yazılırsa her kelime için ayrı öneri listesi döner.
 
 ## Rehber ve yapay zekâ (`cekirdek/rehber.py`, `cekirdek/anlam.py`)
 
-İlke: **yapay zekâ bulur, üretmez.** Rehber hiçbir zaman tanım ya da metin yazmaz; gösterdiği her şey kaynaklı kayıttır.
+İlke: **yapay zekâ bulur, üretmez.** Rehber'in soru yanıtları hiçbir zaman tanım ya da metin uydurmaz; gösterdiği her şey
+kaynaklı kayıttır. Tek istisna anlamı olmayan maddedeki isteğe bağlı “yapay zekâ tahmini”dir (`cekirdek/yapay.py`):
+uyarıyla gösterilir, sözlüğe yazılmaz.
+
+**Anlamı olmayan maddeler** (`cekirdek/yazilis.py`, `cekirdek/cikarim.py`, `sunucu.py → rehbere_sor`):
+1. Bugünkü yazılış köprüsü: lügatin aslına yakın yazdığı kelimenin (garb, kalb, ahd, hakk, sabr) bugünkü yazılışlı
+   maddesi (garp, kalp, ahit, hak, sabır) bulunur; Arap harfli yazılışlar karşılaştırılarak doğrulanır. Madde sayfasında
+   düğmeye basmadan gösterilir.
+2. Kanıta dayalı çıkarım: tamlama / bileşik kelimenin parçaları, ekler, Arapça kalıp ve kök.
+3. Çevrimiçi açık kaynaklar (Vikisözlük; bugünkü yazılış adaylarıyla da aranır) ve Redhouse 1890 sayfası.
+4. Yapay zekâ tahmini: anahtarsız ücretsiz servis ya da kullanıcının anahtarı; 1–3'te bulunanlar ipucu olarak verilir.
 
 1. **Kural tabanlı çözümleyici** (modelsiz, her bilgisayarda): sorudan niyet (karşılık / anlam / kavram / tanık),
    kavram ve süzgeçleri (köken, tür, yazar, dönem, gelenek) çıkarır; kelimeyi çekim sözlüğüyle sözlük biçimine indirir.

@@ -101,6 +101,13 @@ KAYNAKLAR = [
      "Bengü'de başka kaynakta bulunmayan kelime ve tamlamaların BAŞLIKLARI, köken ve sözcük türü etiketleriyle. "
      "Lûgat'ın tanımları telif hakkı nedeniyle alınmamıştır; anlam için esere başvurunuz. Başlıklar taranmış metinden "
      "otomatik çıkarıldığından yazım hataları olabilir (uzman denetimi bekliyor).", 8),
+    ("kanar", "Mehmet Kanar, Osmanlı Türkçesi Sözlüğü", "Kanar", "Telif hakkı eser sahibine aittir", "",
+     "Başka kaynakta Türkçe anlamı bulunmayan Osmanlıca kelime ve deyimlerin anlamları, Arap harfli yazılışları ve kökenleri. "
+     "PDF metninden otomatik aktarıldı (araclar/lugat_derle.py); satır kaymasından doğan hatalar olabilir.", 9),
+    ("devellioglu-tanim", "Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat — tanımlar", "Devellioğlu",
+     "Telif hakkı eser sahibine aittir", "",
+     "Başka kaynakta Türkçe anlamı bulunmayan Osmanlıca kelime ve tamlamaların anlamları. Taranmış metinden otomatik "
+     "aktarıldı (araclar/lugat_derle.py); tarama (OCR) hataları ayıklanmaya çalışıldı, yine de yazım hataları olabilir.", 10),
     ("redhouse1890", "Redhouse, A Turkish and English Lexicon (1890)", "Redhouse 1890", "Kamu malı",
      "https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890",
      "Diğer kaynaklarda bulunmayan, edebî metinlerde geçen Osmanlıca kelimeler. Taranmış sayfalardan iki bağımsız okumayla "
@@ -185,7 +192,9 @@ class Yazici:
         # Kaynak artıkları (HTML varlıkları, yumuşak tire, viki parantezleri …) her kaynak için burada giderilir
         baslik = metin_onar(baslik) or baslik
         anlamlar = [(m2, e) for m2, e in ((metin_onar(m), e) for m, e in anlamlar) if m2]
-        ornekler = [(o[0], metin_onar(o[1]), metin_onar(o[2]), *o[3:]) for o in ornekler if metin_onar(o[1])]
+        ornekler = [(o[0], metin_onar(o[1]), metin_onar(o[2]), o[3], metin_onar(o[4]), metin_onar(o[5]), *o[6:])
+                    for o in ornekler if metin_onar(o[1])]
+        koken_ayrinti, ceviri = metin_onar(koken_ayrinti), metin_onar(ceviri)
         c = self.db.execute(
             "INSERT INTO kayit (baslik,norm,ascii,dil,tur,soz_turu,koken,koken_ayrinti,osmanli,ceviri,eski_yazi,kaynak_id,aciklama_dili)"
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -416,6 +425,30 @@ def aktar_redhouse(y: Yazici, db):
                 aciklama_dili="en", anlamlar=[(a, None) for a in m["anlamlar"]], donem=["islami"])
         n += 1  # aynı yazılışlı farklı kökenli girdiler (eş sesliler) ayrı kayıt olur
     print(f"  Redhouse 1890: {n} madde")
+
+
+def aktar_lugat(y: Yazici, db):
+    """Kullanıcının sağladığı Osmanlıca lügatlerden (veri/derleme/kanar.json, lugat_devellioglu.json) YALNIZ sözlükte
+    Türkçe anlamı bulunmayan başlıklar. Önce Kanar (Arap harfli yazılış ve köken bilgisiyle), sonra Devellioğlu."""
+    anlamli = {r[0] for r in db.execute("""SELECT DISTINCT k.norm FROM kayit k WHERE k.aciklama_dili='tr'
+                                           AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)""")}
+    for dosya, kaynak in (("kanar.json", "kanar"), ("lugat_devellioglu.json", "devellioglu-tanim")):
+        yol = DERLEME / dosya
+        if not yol.exists():
+            continue
+        n = 0
+        eklenen = set()
+        for m in json.loads(yol.read_text(encoding="utf-8")):
+            nb = normal(m["baslik"])
+            if not nb or (nb in anlamli and nb not in eklenen):
+                continue  # Türkçe anlamı zaten var (eş sesli ikinci tanımlar aynı kaynaktan gelebilir)
+            eklenen.add(nb)
+            y.kayit(baslik=m["baslik"], dil="ota", tur=m.get("tur") or "kelime", kaynak=kaynak, koken=m.get("koken"),
+                    koken_ayrinti=m.get("koken_ayrinti"), osmanli=m.get("osmanli"), ceviri=m["baslik"],
+                    anlamlar=[(a, None) for a in m["anlamlar"]], donem=["islami"])
+            n += 1
+        anlamli |= eklenen
+        print(f"  {dosya}: {n} madde (yalnız Türkçe anlamı eksik olan başlıklar)")
 
 
 def aktar_devellioglu(y: Yazici, db):
@@ -652,6 +685,9 @@ def aktar_vikikaynak(db):
     sayfa = satir_say = 0
     dizin = []
     for ad, yid, donem, gelenek, eser, baslik, satirlar, tarih in vikikaynak.metinler():
+        eser = metin_onar(eser)
+        if not eser or "SAYFAADI" in eser.upper():  # {{SAYFAADI}} sihirli sözcüğü: eser adı sayfa başlığıdır
+            eser = baslik.split("/")[0]
         url = "https://tr.wikisource.org/wiki/" + urllib.parse.quote(baslik.replace(" ", "_"))
         mid = db.execute("INSERT INTO metin (yazar_id,eser,sayfa,donem,gelenek,kaynak_id,url,tarih) VALUES (?,?,?,?,?,?,?,?)",
                          (yid, eser, baslik, donem, gelenek, "vikikaynak", url, tarih)).lastrowid
@@ -699,6 +735,7 @@ def main():
     aktar_redhouse(y, db)
     aktar_karsilik_kayit(y, db)
     aktar_vikisoz(y, db)
+    aktar_lugat(y, db)
     aktar_devellioglu(y, db)
     kur_osmanli_dizin(db)
     aktar_vikikaynak(db)

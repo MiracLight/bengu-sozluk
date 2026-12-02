@@ -1,30 +1,43 @@
-"""Bengü — isteğe bağlı yapay zekâ tahmini (kullanıcının KENDİ API anahtarıyla).
+"""Bengü — isteğe bağlı yapay zekâ tahmini.
 
-Uygulamayla hiçbir anahtar gelmez. Kullanıcı Ayarlar'dan bir sağlayıcı seçip kendi anahtarını girerse, "Rehber'e sor"
-kanıta dayalı çıkarımın ardından modele kelimenin anlamını sorar. Sonuç her zaman
+Uygulamayla hiçbir anahtar gelmez. "Rehber'e sor" kanıta dayalı çıkarımın ardından bir dil modeline kelimenin anlamını sorar:
+  * varsayılan olarak anahtar gerektirmeyen ücretsiz, açık servislerden birine (yalnız çevrimiçi arama açıksa ve
+    yalnız düğmeye basıldığında; dışarıya yalnız kelime ve sözlükteki ipuçları gider),
+  * ya da kullanıcı Ayarlar'dan kendi anahtarını girdiyse onun seçtiği sağlayıcıya. Sonuç her zaman
 "Bu anlam yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir" uyarısıyla gösterilir ve veritabanına KAYDEDİLMEZ.
 
 Sağlayıcılar:
+  ucretsiz  : anahtarsız ücretsiz servisler (Kilo Code, LLM7.io, OVHcloud AI Endpoints), sırayla denenir
   anthropic : Claude (resmî Anthropic Python SDK'sı)
   openai    : OpenAI uyumlu herhangi bir servis (Google Gemini, Groq, OpenRouter, yerel FreeLLMAPI …) — adres + anahtar
 Ayarlar %LOCALAPPDATA%\\Bengu\\ayarlar.json dosyasında yalnız bu bilgisayarda tutulur; anahtar arayüze geri gönderilmez.
 """
 import json
 import os
+import re
 import threading
 import urllib.request
 from pathlib import Path
 
 AYAR_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "ayarlar.json"
 _kilit = threading.Lock()
-VARSAYILAN = {"saglayici": "", "anahtar": "", "adres": "", "model": "", "cevrimici": True,
-              "performans": "dengeli", "is_parcacigi": 0}
+VARSAYILAN = {"saglayici": "ucretsiz", "anahtar": "", "adres": "", "model": "", "cevrimici": True,
+              "performans": "dengeli", "is_parcacigi": 0, "ayar_surumu": 2}
+SAGLAYICILAR = ("", "ucretsiz", "anthropic", "openai")
+# Anahtar istemeyen, OpenAI uyumlu ücretsiz servisler (sırayla denenir; biri kapanırsa sonraki kullanılır).
+# (ad, adres, model, Authorization başlığı ya da None)
+UCRETSIZ = [
+    ("Kilo Code (ücretsiz)", "https://api.kilo.ai/api/gateway/chat/completions", "kilo-auto/free", "Bearer anonymous"),
+    ("LLM7.io (ücretsiz)", "https://api.llm7.io/v1/chat/completions", "default", None),
+    ("OVHcloud AI Endpoints (ücretsiz)", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", "gpt-oss-120b", None),
+]
 PERFORMANS = ("hizli", "dengeli", "tam")
 CLAUDE_MODEL = "claude-opus-5-5"
 
 SISTEM = (
     "Sen Osmanlı Türkçesi ve Türkçe sözlükbilimi konusunda uzman bir yardımcısın. Kullanıcı bir Türkçe sözlük uygulamasında "
     "anlamı kayıtlı olmayan bir Osmanlıca kelime ya da tamlama soruyor. Kelimenin bugünkü Türkçe ile kısa anlamını ver. "
+    "Sözlükteki ipuçları ve çevrimiçi sözlük kayıtları verilirse önce onlara dayan. "
     "Biçim: en çok 3 kısa anlam, her biri ayrı satırda ve '- ' ile başlasın; ardından istersen bir satır 'Köken: …' "
     "(Arapça/Farsça kök ya da yapı). Emin değilsen bunu açıkça 'Emin değilim' diye belirt; bilmiyorsan yalnızca "
     "'Bilmiyorum' yaz. Uydurma örnek, kaynak ya da şair adı verme. Toplam 80 kelimeyi geçme."
@@ -37,7 +50,11 @@ def oku():
             d = json.loads(AYAR_DOSYA.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             d = {}
-    return {**VARSAYILAN, **{k: v for k, v in d.items() if k in VARSAYILAN}}
+    a = {**VARSAYILAN, **{k: v for k, v in d.items() if k in VARSAYILAN}}
+    if d and d.get("ayar_surumu", 1) < 2 and not d.get("saglayici"):
+        a["saglayici"] = "ucretsiz"  # 1.1 öncesi "Kullanma" varsayılandı: anahtarsız servis yeni varsayılan
+    a["ayar_surumu"] = 2
+    return a
 
 
 def ozet():
@@ -63,7 +80,7 @@ def yaz(degisiklik):
                 except (TypeError, ValueError):
                     a[k] = 0
             elif k == "saglayici":
-                a[k] = v if v in ("", "anthropic", "openai") else ""
+                a[k] = v if v in SAGLAYICILAR else ""
             elif isinstance(v, str):
                 a[k] = v.strip()[:500]
     if degisiklik.get("anahtar_sil"):
@@ -76,6 +93,8 @@ def yaz(degisiklik):
 
 def hazir():
     a = oku()
+    if a["saglayici"] == "ucretsiz":
+        return bool(a["cevrimici"])  # anahtarsız servis yalnız çevrimiçi arama izni varken
     return bool(a["saglayici"] and a["anahtar"] and (a["saglayici"] != "openai" or a["adres"]))
 
 
@@ -104,17 +123,39 @@ def _claude(a, kelime, ipucu):
     return metin, None
 
 
+def _sohbet(adres, model, yetki, kelime, ipucu, zaman=60):
+    govde = {"model": model, "max_tokens": 600, "temperature": 0.2,
+             "messages": [{"role": "system", "content": SISTEM}, {"role": "user", "content": _istem(kelime, ipucu)}]}
+    basliklar = {"Content-Type": "application/json", "User-Agent": "Bengu-sozluk/1.1"}
+    if yetki:
+        basliklar["Authorization"] = yetki
+    req = urllib.request.Request(adres, data=json.dumps(govde).encode("utf-8"), method="POST", headers=basliklar)
+    with urllib.request.urlopen(req, timeout=zaman) as r:
+        d = json.loads(r.read().decode("utf-8"))
+    mesaj = (d.get("choices") or [{}])[0].get("message", {})
+    metin = (mesaj.get("content") or "").strip()
+    return re.sub(r"(?s)<think>.*?</think>", "", metin).strip(), None  # akıl yürütme bloğu yanıta sızmasın
+
+
 def _openai_uyumlu(a, kelime, ipucu):
     adres = a["adres"].rstrip("/")
     if not adres.endswith("/chat/completions"):
         adres += "/chat/completions"
-    govde = {"model": a["model"] or "default", "max_tokens": 400,
-             "messages": [{"role": "system", "content": SISTEM}, {"role": "user", "content": _istem(kelime, ipucu)}]}
-    req = urllib.request.Request(adres, data=json.dumps(govde).encode("utf-8"), method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {a['anahtar']}"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        d = json.loads(r.read().decode("utf-8"))
-    return (d.get("choices") or [{}])[0].get("message", {}).get("content", "").strip(), None
+    return _sohbet(adres, a["model"] or "default", f"Bearer {a['anahtar']}", kelime, ipucu)
+
+
+def _ucretsiz(kelime, ipucu):
+    """Anahtarsız servisleri sırayla dener: (metin, hata, servis adı, model)"""
+    son_hata = None
+    for ad, adres, model, yetki in UCRETSIZ:
+        try:
+            metin, _ = _sohbet(adres, model, yetki, kelime, ipucu, zaman=30)
+        except Exception as e:  # servis kapalı / kota doldu: sıradakini dene
+            son_hata = e
+            continue
+        if metin:
+            return metin, None, ad, model
+    raise son_hata or RuntimeError("Ücretsiz servisler yanıt vermedi.")
 
 
 def tahmin(kelime, ipucu=""):
@@ -122,8 +163,11 @@ def tahmin(kelime, ipucu=""):
     a = oku()
     if not hazir():
         return {"hata": "Yapay zekâ ayarlanmamış."}
+    servis, model = None, None
     try:
-        if a["saglayici"] == "anthropic":
+        if a["saglayici"] == "ucretsiz":
+            metin, hata, servis, model = _ucretsiz(kelime, ipucu)
+        elif a["saglayici"] == "anthropic":
             metin, hata = _claude(a, kelime, ipucu)
         else:
             metin, hata = _openai_uyumlu(a, kelime, ipucu)
@@ -131,10 +175,17 @@ def tahmin(kelime, ipucu=""):
         ad = type(e).__name__
         hata = {"AuthenticationError": "API anahtarı geçersiz.", "RateLimitError": "Sağlayıcının kullanım sınırı doldu.",
                 "APIConnectionError": "Sağlayıcıya bağlanılamadı.", "HTTPError": "Sağlayıcı isteği reddetti.",
-                "URLError": "Sağlayıcıya bağlanılamadı.", "TimeoutError": "Sağlayıcı zamanında yanıt vermedi."}.get(ad, "Yapay zekâya ulaşılamadı.")
+                "URLError": "Sağlayıcıya bağlanılamadı.", "TimeoutError": "Sağlayıcı zamanında yanıt vermedi.",
+                "ModuleNotFoundError": "Claude kitaplığı (anthropic) kurulu değil."}.get(ad, "Yapay zekâya ulaşılamadı.")
         return {"hata": hata}
     if hata or not metin:
         return {"hata": hata or "Boş yanıt geldi."}
+    if re.fullmatch(r"\W*bilmiyorum\W*", metin, re.I):
+        return {"hata": "Yapay zekâ bu kelimeyi bilmediğini söyledi."}
+    if servis:
+        return {"metin": metin, "saglayici": servis, "model": model,
+                "uyari": "Bu anlam anahtarsız ücretsiz bir yapay zekâ servisiyle oluşturuldu, gerçeği yansıtmayabilir. "
+                         "Sözlüğe kaydedilmez."}
     return {"metin": metin, "saglayici": "Claude (Anthropic)" if a["saglayici"] == "anthropic" else "OpenAI uyumlu servis",
             "model": a["model"] or (CLAUDE_MODEL if a["saglayici"] == "anthropic" else ""),
             "uyari": "Bu anlam yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir. Sözlüğe kaydedilmez."}

@@ -10,7 +10,7 @@ düzenli ses değişmelerini uygular:
 Bir aday ancak sözlükte Türkçe anlamı olan, Türkçe ya da yabancı kökenli olmadığı bilinen bir madde ise kabul edilir
 (bed "kötü" → bet "yüz" gibi rastlantıları önlemek için).
 """
-from .normal import normal
+from .normal import arap_normal, normal
 
 UNLU = set("aeıioöuü")
 YUMUSAMA = {"b": "p", "c": "ç", "d": "t", "g": "k"}
@@ -55,32 +55,58 @@ def adaylar(kelime):
         ekle(_yumusat(tek), "ikiz ünsüz")
         ekle(tek, "ikiz ünsüz")
     ekle(_yumusat(k), "yumuşama")
-    if len(k) >= 3 and not ikiz and all(c not in UNLU for c in son2) and son2 not in SON_OBEK:
-        araya = k[:-1] + _dar(k[:-1]) + k[-1]
-        ekle(_yumusat(araya), "ünlü türemesi")
-        ekle(araya, "ünlü türemesi")
+    if len(k) >= 3 and not ikiz and all(c not in UNLU for c in son2):
+        # Türkçede de bulunan son öbeklerde (vakt, kast) ünlü türemesi yalnız Arap harfli yazılışla ya da kökenle doğrulanırsa
+        yol_adi = "ünlü türemesi" if son2 not in SON_OBEK else "ünlü türemesi (doğrulanmalı)"
+        for unlu in dict.fromkeys([_dar(k[:-1]), "i"]):  # ahd → ahit, vakt → vakit: Arapça'dan gelenlerde uyum bozulur
+            araya = k[:-1] + unlu + k[-1]
+            ekle(_yumusat(araya), yol_adi)
+            ekle(araya, yol_adi)
     return out
+
+
+def _osmanlilar(db, norm):
+    return {arap_normal(r[0]) for r in db.execute("SELECT DISTINCT osmanli FROM kayit WHERE norm=? AND osmanli IS NOT NULL",
+                                                  (norm,)) if r[0]}
 
 
 def bul(db, kelime, koken=None, en_cok=2):
-    """Sözlükte Türkçe anlamı olan bugünkü yazılış(lar): [{baslik, koken, yol, anlamlar}] (en çok `en_cok` madde)."""
-    out = []
+    """Sözlükte Türkçe anlamı olan bugünkü yazılış(lar): [{baslik, koken, yol, anlamlar}] (en çok `en_cok` madde).
+
+    Kanıt sırası: 1) iki maddenin Arap harfli yazılışı aynıysa (kalb قلب = kalp قلب) kesin kabul, farklıysa (kalb قلب ≠
+    kalıp قالب) ret; 2) yazılış bilinmiyorsa kökene bakılır: Türkçe / Batı kökenli olarak işaretli madde yalnız Arapça'ya özgü
+    yollarla (ikiz ünsüz, ünlü türemesi) alınır; yumuşamayla alınmaz (bed "kötü" → bet "yüz" rastlantısı)."""
+    if kelime[:1].isupper():
+        return []  # özel ad (Yezd ≠ yezit)
+    kaynak_arap = _osmanlilar(db, normal(kelime))
+    kesin, olasi = [], []
     for aday, yol in adaylar(kelime):
         satirlar = db.execute(
-            """SELECT k.id, k.baslik, k.koken, k.dil FROM kayit k
+            """SELECT k.id, k.baslik, k.koken, k.dil, k.osmanli FROM kayit k
                WHERE k.norm=? AND k.aciklama_dili='tr' AND k.tur NOT IN ('özel ad','kısaltma')
-                 AND k.kaynak_id != 'devellioglu' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
+                 AND k.kaynak_id NOT IN ('devellioglu') AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
                ORDER BY (k.dil='tr') DESC, k.id LIMIT 4""", (aday,)).fetchall()
-        for kid, baslik, kk, dil in satirlar:
-            # Türkçe / Batı kökenli olduğu bilinen madde, ünlü türemesi gibi Arapça'ya özgü bir yol yoksa alınmaz
-            if kk in ("T", "Bt") and yol != "ünlü türemesi":
-                continue
-            if koken in ("Ar", "Fa") and kk in ("Ar", "Fa") and kk != koken:
-                continue
+        aday_arap = _osmanlilar(db, aday)
+        tam = [r for r in satirlar if r[1].casefold() == aday]
+        satirlar = tam or satirlar  # düzeltme işaretli başka kelime (hâk "toprak") yalnız düz yazılışlı yoksa
+        for kid, baslik, kk, dil, osm in satirlar:
+            if kaynak_arap and aday_arap:
+                if not (kaynak_arap & aday_arap):
+                    continue
+                hedef = kesin
+            else:
+                if yol.endswith("(doğrulanmalı)") and kk not in ("Ar", "Fa"):
+                    continue
+                if kk in ("T", "Bt") and yol == "yumuşama":  # ikiz ünsüz ve ünlü türemesi Türkçe kelimede olmaz
+                    continue
+                if koken in ("Ar", "Fa") and kk in ("Ar", "Fa") and kk != koken:
+                    continue
+                hedef = olasi
             anlamlar = [r[0] for r in db.execute("SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira LIMIT 3", (kid,))]
-            out.append({"baslik": baslik, "koken": kk, "yol": yol, "anlamlar": anlamlar})
-            if len(out) >= en_cok:
-                return out
-        if out:  # ilk tutan yazılışla yetin (garb → garp bulunduysa garıp'a bakma)
-            return out
-    return out
+            hedef.append({"baslik": baslik, "koken": kk, "yol": yol.replace(" (doğrulanmalı)", ""), "anlamlar": anlamlar})
+        if kesin:
+            break  # Arap harfli yazılışla doğrulanan ilk yazılış yeter
+    secilen = kesin or olasi
+    if secilen:  # ilk tutan yazılışla yetin (garb → garp bulunduysa garıp'a bakma)
+        secilen = [x for x in secilen if x["baslik"] == secilen[0]["baslik"]]
+    return secilen[:en_cok]
