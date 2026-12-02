@@ -430,8 +430,10 @@ def aktar_redhouse(y: Yazici, db):
 def aktar_lugat(y: Yazici, db):
     """Kullanıcının sağladığı Osmanlıca lügatlerden (veri/derleme/kanar.json, lugat_devellioglu.json) YALNIZ sözlükte
     Türkçe anlamı bulunmayan başlıklar. Önce Kanar (Arap harfli yazılış ve köken bilgisiyle), sonra Devellioğlu."""
-    anlamli = {r[0] for r in db.execute("""SELECT DISTINCT k.norm FROM kayit k WHERE k.aciklama_dili='tr'
-                                           AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)""")}
+    # Bu aşamada anlam(kayit_id) dizini henüz yok: ilişkili EXISTS alt sorgusu her kayıt için tabloyu tarar
+    # (Windows'taki SQLite'ta yarım saatte bitmedi). Anlamı olan kimlikler bir kez okunur.
+    anlam_var = {r[0] for r in db.execute("SELECT DISTINCT kayit_id FROM anlam")}
+    anlamli = {norm for kid, norm in db.execute("SELECT id, norm FROM kayit WHERE aciklama_dili='tr'") if kid in anlam_var}
     for dosya, kaynak in (("kanar.json", "kanar"), ("lugat_devellioglu.json", "devellioglu-tanim")):
         yol = DERLEME / dosya
         if not yol.exists():
