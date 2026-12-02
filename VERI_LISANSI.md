@@ -30,8 +30,17 @@ listesi Bengü katkıcılarınca hazırlanmıştır; uzman denetimi sürmektedir
 
 ## Anlam modeli — MIT
 
-[intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (Wang ve ark., Microsoft),
-int8 ONNX dönüşümü: [Xenova/multilingual-e5-small](https://huggingface.co/Xenova/multilingual-e5-small).
+[intfloat/multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base) (Wang ve ark., Microsoft),
+int8 ONNX dönüşümü: [Xenova/multilingual-e5-base](https://huggingface.co/Xenova/multilingual-e5-base).
+
+## Redhouse 1890 ve Devellioğlu kelime listesi
+
+- **Redhouse, A Turkish and English Lexicon (1890)** kamu malıdır. Seçilmiş maddeler taranmış sayfalardan iki bağımsız okumayla
+  aktarıldı; yalnız iki okumanın uyuştuğu maddeler alındı (`veri/derleme/redhouse1890.json`). Uygulama ayrıca sözlüğün
+  Internet Archive'daki tarama metninden sayfa dizinini (`veri/redhouse/`) içerir.
+- **Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat** telif koruması altındadır. Bengü bu eserden **yalnız madde
+  başlarını** ve köken / sözcük türü etiketlerini kullanır (`veri/derleme/devellioglu_basliklar.json`); **hiçbir tanım
+  alınmamıştır**. Bu maddeler uygulamada “anlamı henüz eklenmedi” notuyla ve esere yönlendirmeyle gösterilir.
 
 ## Yazı tipleri — SIL Open Font License 1.1
 

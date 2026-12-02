@@ -9,8 +9,8 @@ import re
 
 from .normal import normal, arap_normal, arap_mi
 
-GUVEN = [(2.6, "tam karşılık"), (2.0, "eş anlamlı"), (0, "yakın anlam")]
-YOL_ADI = {"tanım": "tanımdan", "eş anlamlı": "eş anlamlı bağlantısından", "İngilizce": "İngilizce köprüden"}
+GUVEN = [(2.5, "tam karşılık"), (2.0, "eş anlamlı"), (0, "yakın anlam")]
+YOL_ADI = {"derleme": "Bengü derlemesinden", "tanım": "tanımdan", "eş anlamlı": "eş anlamlı bağlantısından", "İngilizce": "İngilizce köprüden"}
 OSM_KOSUL = "(dil='ota' OR koken IN ('Ar','Fa') OR (koken IS NULL AND osmanli IS NOT NULL AND dil='tr'))"
 
 
@@ -43,21 +43,22 @@ def _lemma_adaylari(db, q):
                 break
 
 
-def turkceden_osmanlicaya(db, kelime, sinir=15):
+def turkceden_osmanlicaya(db, kelime, sinir=15, koken=None):
+    """koken: yalnız bu kökenden (Ar / Fa) karşılıklar; o kökenden güçlü karşılık yoksa zayıflar da gösterilir."""
     q = normal(kelime)
     if not q:
         return {"sorgu": kelime, "oneriler": []}
     satirlar, aranan, yol = [], q, None
     for aday, y in _lemma_adaylari(db, q):
-        satirlar = db.execute("SELECT kayit_id, puan, yol FROM karsilik WHERE tr_norm=?", (aday,)).fetchall()
+        satirlar = db.execute("SELECT kayit_id, puan, yol, bonus FROM karsilik WHERE tr_norm=?", (aday,)).fetchall()
         if satirlar:
             aranan, yol = aday, y
             break
 
     # Kayıt başına puan: en yüksek yol + birden fazla yoldan doğrulanma ödülü
     kayit_puan = {}
-    for kid, p, y in satirlar:
-        d = kayit_puan.setdefault(kid, {"puan": 0, "yollar": set()})
+    for kid, p, y, bonus in satirlar:
+        d = kayit_puan.setdefault(kid, {"puan": 0, "yollar": set(), "bonus": bonus or 0})
         d["puan"] = max(d["puan"], p)
         d["yollar"].add(y)
     gruplar = {}
@@ -65,19 +66,21 @@ def turkceden_osmanlicaya(db, kelime, sinir=15):
         k = db.execute("SELECT id, baslik, norm, osmanli, koken, dil, aciklama_dili, ceviri FROM kayit WHERE id=?", (kid,)).fetchone()
         if not k:
             continue
-        p = d["puan"] + 0.25 * (len(d["yollar"]) - 1)
+        p = d["puan"]
+        sira = p + d["bonus"] + 0.25 * (len(d["yollar"]) - 1)  # sıralama: şiirde kullanım + birden çok kanıt
         baslik = k["ceviri"] if arap_mi(k["baslik"]) and k["ceviri"] else k["baslik"]
         if arap_mi(baslik) or "gerekiyor" in baslik:
             continue  # okunuşu bilinmeyen kayıtlar ve şablon artıkları öneri olarak sunulmaz
         anahtar = arap_normal(k["osmanli"]) if k["osmanli"] else k["norm"]
         g = gruplar.setdefault(anahtar, {"basliklar": [], "osmanli": k["osmanli"], "koken": k["koken"], "dil": k["dil"],
-                                         "puan": 0, "yollar": set(), "anlam": None, "anlam_en": None, "madde": None})
+                                         "puan": 0, "sira": 0, "yollar": set(), "anlam": None, "anlam_en": None, "madde": None})
         if baslik not in g["basliklar"]:
             g["basliklar"].append(baslik)
         g["koken"] = g["koken"] or k["koken"]
         g["yollar"] |= d["yollar"]
-        if p > g["puan"]:
-            g["puan"], g["madde"] = p, baslik
+        g["puan"] = max(g["puan"], p)
+        if sira > g["sira"]:
+            g["sira"], g["madde"] = sira, baslik
         anlam = _ilk_anlam(db, k["id"])
         if k["aciklama_dili"] == "tr":
             g["anlam"] = g["anlam"] or anlam
@@ -97,13 +100,20 @@ def turkceden_osmanlicaya(db, kelime, sinir=15):
         h["yollar"] |= g["yollar"]
         h["anlam"] = h["anlam"] or g["anlam"]
         h["koken"] = h["koken"] or g["koken"]
-        if g["puan"] > h["puan"]:
-            h["puan"], h["madde"] = g["puan"], g["madde"]
+        h["puan"] = max(h["puan"], g["puan"])
+        if g["sira"] > h["sira"]:
+            h["sira"], h["madde"] = g["sira"], g["madde"]
     tekil = list({id(g): g for g in birlesik.values()}.values())
-    oneriler = sorted(tekil, key=lambda g: (-g["puan"], len(g["basliklar"][0])))[:sinir]
+    if koken:
+        tekil = [g for g in tekil if g["koken"] == koken]
+    oneriler = sorted(tekil, key=lambda g: (-g["sira"], len(g["basliklar"][0])))
+    guclu = [g for g in oneriler if g["puan"] >= 2.0]
+    if len(guclu) >= 3:  # yeterince belgelenmiş karşılık varsa zayıf (İngilizce köprü) öneriler gösterilmez
+        oneriler = guclu
+    oneriler = oneriler[:sinir]
     for g in oneriler:
         g["guven"] = _guven(g["puan"])
-        g["yollar"] = [YOL_ADI[y] for y in ("tanım", "eş anlamlı", "İngilizce") if y in g["yollar"]]
+        g["yollar"] = [YOL_ADI[y] for y in ("derleme", "tanım", "eş anlamlı", "İngilizce") if y in g["yollar"]]
         g["puan"] = round(g["puan"], 2)
 
     # Aranan kelimenin kendisi zaten Arapça/Farsça kökenliyse bunu da bildir

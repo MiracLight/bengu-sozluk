@@ -1,13 +1,14 @@
 ﻿BENGÜ — TÜRKÇENİN EBEDÎ SÖZLÜĞÜ
-Sürüm 1.0.0
+Sürüm 1.1.0
 
 Bengü; Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınızda, internet olmadan çalışan bir sözlük ve edebiyat aracıdır.
 
 İÇİNDEKİLER
- • 194.000'i aşkın madde başı, 3.000'i aşkın deyim ve atasözü
+ • 222.000'i aşkın madde başı, 6.000'i aşkın deyim ve atasözü
  • Arap harfli (Osmanlıca) yazılışlar ve Göktürk harfli Eski Türkçe kayıtlar
  • Osmanlıca ⇄ Türkçe karşılık bulucu
- • Orhun Yazıtları'ndan Tanzimat sonrasına 840 edebî metin, 38.000'i aşkın tanık satırı
+ • Orhun Yazıtları'ndan Tanzimat sonrasına 1.509 edebî metin, 64.000'i aşkın tanık satırı
+ • 213 yazar, 120 edebî sanat ve terim
  • Rehber: sorularınızı kendi cümlenizle sorabilirsiniz; beyit çözümleme, kafiye, köken, eş/zıt anlam
  • 42 yazarın kısa biyografisi ve önemli eserleri
 

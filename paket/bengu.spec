@@ -5,23 +5,26 @@ from pathlib import Path
 
 KOK = Path(SPECPATH).resolve().parent  # bengu/
 
+# Anlam modeli: e5-base (daha isabetli) varsa o, yoksa e5-small paketlenir; yalnız biri ve onun vektör dizini
+MODEL = "e5-base" if (KOK / "modeller" / "e5-base" / "model_quantized.onnx").exists() and     (KOK / "veri" / "vektor-e5-base.npz").exists() else "e5-small"
 veriler = [
     (str(KOK / "ui"), "ui"),
     (str(KOK / "veri" / "bengu.db"), "veri"),
-    (str(KOK / "modeller" / "e5-small" / "model_quantized.onnx"), "modeller/e5-small"),
-    (str(KOK / "modeller" / "e5-small" / "tokenizer.json"), "modeller/e5-small"),
-    (str(KOK / "modeller" / "e5-small" / "config.json"), "modeller/e5-small"),
-    (str(KOK / "modeller" / "e5-small" / "LISANS.md"), "modeller/e5-small"),
+    (str(KOK / "veri" / "redhouse"), "veri/redhouse"),
 ]
-if (KOK / "veri" / "vektor.npz").exists():
-    veriler.append((str(KOK / "veri" / "vektor.npz"), "veri"))
+for ad in ("model_quantized.onnx", "tokenizer.json", "config.json", "LISANS.md"):
+    if (KOK / "modeller" / MODEL / ad).exists():
+        veriler.append((str(KOK / "modeller" / MODEL / ad), f"modeller/{MODEL}"))
+vektor = KOK / "veri" / f"vektor-{MODEL}.npz"
+if vektor.exists():
+    veriler.append((str(vektor), "veri"))
 
 a = Analysis(
     [str(KOK / "bengu_baslat.py")],
     pathex=[str(KOK)],
     datas=veriler,
     hiddenimports=["sunucu", "surum", "cekirdek.arama", "cekirdek.ceviri", "cekirdek.rehber", "cekirdek.anlam",
-                   "cekirdek.cozumleme", "cekirdek.normal"],
+                   "cekirdek.cozumleme", "cekirdek.derlem", "cekirdek.normal", "cekirdek.cevrimici", "cekirdek.cikarim", "cekirdek.yapay", "anthropic"],
     excludes=["tkinter", "PIL", "PyInstaller", "pip", "setuptools", "unittest", "pydoc", "test"],
     noarchive=False,
 )

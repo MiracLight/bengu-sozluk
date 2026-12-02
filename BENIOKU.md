@@ -85,7 +85,8 @@ Birden çok kelime yazılırsa her kelime için ayrı öneri listesi döner.
 
 1. **Kural tabanlı çözümleyici** (modelsiz, her bilgisayarda): sorudan niyet (karşılık / anlam / kavram / tanık),
    kavram ve süzgeçleri (köken, tür, yazar, dönem, gelenek) çıkarır; kelimeyi çekim sözlüğüyle sözlük biçimine indirir.
-2. **Anlamsal arama** (isteğe bağlı): `multilingual-e5-small` (MIT, int8 ONNX, 118 MB, `modeller/e5-small/`).
+2. **Anlamsal arama** (isteğe bağlı): `multilingual-e5-base` (MIT, int8 ONNX, 280 MB, `modeller/e5-base/`); yoksa `e5-small`.
+   Vektör dizini: `python araclar/vektor.py e5-base` → `veri/vektor-e5-base.npz`.
    Kavram sözlükteki kendi tanımıyla genişletilir (küçük model tek kelimede zayıf), sonuç anlamsal puan +
    tanım örtüşmesiyle karma puanlanır ve eşik altı elenir.
 3. **Tema araması**: kavram + tanımının bir parçası tam olarak kavram olan kelimeler (ayrılık → hicrân, firâk, firkat),

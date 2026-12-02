@@ -5,6 +5,7 @@ Yalnızca Python standart kitaplığını kullanır.  Çalıştırma:  python su
 """
 import json
 import logging
+import os
 import mimetypes
 import sys
 import threading
@@ -13,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import anlam, arama, ceviri, rehber
+from cekirdek import anlam, arama, ceviri, cevrimici, cikarim, derlem, rehber, yapay
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -49,14 +50,64 @@ ROTALAR = {
     "/api/yazar": lambda p: arama.yazar(db(), p.get("id", "")),
     "/api/kaynaklar": lambda p: arama.kaynaklar(db()),
     "/api/istatistik": lambda p: arama.istatistik(db()),
-    "/api/rehber": lambda p: rehber.sor(db(), p.get("q", "")),
-    "/api/durum": lambda p: {"anlamsal": anlam.hazir(), "surum": surum.SURUM, "tarih": surum.SURUM_TARIHI, "uygulama": "bengu"},
+    "/api/rehber": lambda p: rehber.sor(db(), p.get("q", ""), p.get("kapsam", "hepsi"), p.get("yazar", ""), p.get("donem", ""),
+                                        p.get("gelenek", ""), _int(p.get("sayfa"))),
+    "/api/sanatlar": lambda p: arama.sanatlar(db()),
+    # Yalnız kullanıcı "Çevrimiçi ara" düğmesine bastığında çağrılır; dışarıya yalnız aranan kelime gider
+    "/api/cevrimici": lambda p: cevrimici.ara(p.get("q", "")),
+    # "Rehber'e sor" (anlamı olmayan madde): 1) kanıta dayalı çıkarım, 2) kullanıcının anahtarı varsa yapay zekâ tahmini,
+    # yoksa (ayarlarda izin verildiyse) çevrimiçi tarama. Yalnız düğmeye basıldığında çağrılır.
+    "/api/rehbere_sor": lambda p: rehbere_sor(p.get("q", ""), p.get("asama", "hepsi")),
+    "/api/ayarlar": lambda p: yapay.ozet(),
+    "/api/kullanici": lambda p: kullanici_oku(),
+    "/api/durum": lambda p: {"anlamsal": anlam.hazir(), "model": "multilingual-" + (anlam.MODEL_ADI or "e5"), "surum": surum.SURUM, "tarih": surum.SURUM_TARIHI, "uygulama": "bengu"},
     "/api/nabiz": lambda p: (_son_nabiz.__setitem__(0, time.time()), {"tamam": True})[1],
     "/api/tanik": lambda p: arama.tanik(db(), p.get("b", ""), p.get("yazar", ""), p.get("donem", ""), _int(p.get("sayfa"))),
     "/api/metin": lambda p: arama.metin(db(), _int(p.get("id"), 0)),
     "/api/ceviri": lambda p: ceviri.cevir(db(), p.get("q", ""), "ota-tr" if p.get("yon") == "ota-tr" else "tr-ota"),
     "/api/donem": lambda p: arama.donem_listesi(db(), p.get("d", ""), _int(p.get("sayfa")), tur=p.get("tur", "")),
 }
+
+
+KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
+_kullanici_kilit = threading.Lock()
+KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-rehber-gecmis", "bengu-gec-surum"}
+
+
+def kullanici_oku():
+    """Defterim ve Rehber geçmişi: bağlantı noktası değişse de kaybolmasın diye kullanıcı klasöründeki dosyada durur."""
+    try:
+        return json.loads(KULLANICI_DOSYA.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def rehbere_sor(kelime, asama="hepsi"):
+    kelime = (kelime or "").strip()[:80]
+    sonuc = {"kelime": kelime, "cikarim": cikarim.cikar(db(), kelime), "yapay": None, "cevrimici": None}
+    if asama == "cikarim" or not kelime:
+        return sonuc
+    if yapay.hazir():
+        ipuclari = []
+        for a in sonuc["cikarim"]["aciklamalar"]:
+            ipuclari += [f"{x['baslik']}: {x['anlam']}" for x in a.get("akraba", [])]
+            if isinstance(a.get("kok"), dict):
+                ipuclari.append(f"{a['kok']['baslik']}: {a['kok']['anlam']}")
+            ipuclari += [f"{q['bicim']}: {q['anlam']}" for q in a.get("parcalar", []) if not q["ek"]]
+        sonuc["yapay"] = yapay.tahmin(kelime, "; ".join(ipuclari)[:600])
+    elif yapay.oku()["cevrimici"]:
+        sonuc["cevrimici"] = cevrimici.ara(kelime)
+    return sonuc
+
+
+def kullanici_yaz(degisen):
+    with _kullanici_kilit:
+        veri = kullanici_oku()
+        veri.update({k: v for k, v in degisen.items() if k in KULLANICI_ANAHTAR})
+        KULLANICI_DOSYA.parent.mkdir(parents=True, exist_ok=True)
+        gecici = KULLANICI_DOSYA.with_suffix(".yeni")
+        gecici.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+        gecici.replace(KULLANICI_DOSYA)
 
 
 class Isleyici(BaseHTTPRequestHandler):
@@ -68,10 +119,39 @@ class Isleyici(BaseHTTPRequestHandler):
         self.send_header("Content-Type", tur)
         self.send_header("Content-Length", str(len(govde)))
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(govde)
 
+    def _host_uygun(self):
+        """Başka sitelerin yerel sunucuya erişmesini (DNS rebinding) engeller."""
+        port = self.server.server_address[1]
+        izin = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        kaynak = self.headers.get("Origin")
+        return self.headers.get("Host") in izin and (not kaynak or kaynak.removeprefix("http://") in izin)
+
+    def do_POST(self):
+        yol_ = urlparse(self.path).path
+        if not self._host_uygun() or yol_ not in ("/api/kullanici", "/api/ayarlar") or \
+                not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            return self._gonder(403, b"{}", "application/json")
+        try:
+            boy = int(self.headers.get("Content-Length") or 0)
+            veri = json.loads(self.rfile.read(boy)) if 0 < boy < 1_000_000 else None
+            if not isinstance(veri, dict):
+                raise ValueError
+            if yol_ == "/api/ayarlar":
+                return self._gonder(200, json.dumps(yapay.yaz(veri), ensure_ascii=False).encode("utf-8"),
+                                    "application/json; charset=utf-8")
+            kullanici_yaz(veri)
+            self._gonder(200, b'{"tamam":true}', "application/json")
+        except (ValueError, OSError):
+            gunluk.exception("Kullanıcı verisi yazılamadı")
+            self._gonder(400, b"{}", "application/json")
+
     def do_GET(self):
+        if not self._host_uygun():
+            return self._gonder(403, b"", "text/plain")
         u = urlparse(self.path)
         if u.path.startswith("/api/"):
             f = ROTALAR.get(u.path)
@@ -141,6 +221,7 @@ ROTALAR["/api/guncelleme"] = guncelleme_denetle
 def _isit():
     try:
         anlam.kodla(["ısınma"])
+        anlam._yukle_vektor()
         gunluk.info("Anlamsal model yüklendi")
     except Exception:
         gunluk.exception("Anlamsal model yüklenemedi; Rehber kural tabanlı çalışacak")

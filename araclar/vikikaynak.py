@@ -42,6 +42,21 @@ YAZARLAR = {
     "Ziya Gökalp": ("ziya-gokalp", "bati", "Yeni", 1924), "Ömer Seyfettin": ("omer-seyfettin", "bati", "Yeni", 1920),
     "Mehmet Emin Yurdakul": ("mehmet-emin", "bati", "Yeni", 1944), "Celâl Sahir Erozan": ("celal-sahir", "bati", "Yeni", 1935),
     "Neyzen Tevfik": ("neyzen-tevfik", "bati", "Yeni", 1953), "Orhan Veli Kanık": ("orhan-veli", "gunumuz", "Yeni", 1950),
+    "Cenab Şahabeddin": ("cenap", "bati", "Yeni", 1934), "Recaizade Mahmut Ekrem": ("recaizade", "bati", "Yeni", 1914),
+    "Nefi": ("nefi", "islami", "Divan", 1635), "Mihrî Hatun": ("mihri-hatun", "islami", "Divan", 1512),
+    "Kadı Burhaneddin": ("kadi-burhaneddin", "islami", "Divan", 1398), "Virani": ("virani", "islami", "Tekke", 1600),
+    "Süleyman Nazif": ("suleyman-nazif", "bati", "Yeni", 1927), "Muhyiddin Abdal": ("muhyiddin-abdal", "islami", "Tekke", 1529),
+    "Teslim Abdal": ("teslim-abdal", "islami", "Tekke", 1700), "Yemini": ("yemini", "islami", "Tekke", 1533),
+    "Kul Mustafa": ("kul-mustafa", "islami", "Halk", 1659), "Hayretî": ("hayreti", "islami", "Divan", 1535),
+    "Ali Ekrem Bolayır": ("ali-ekrem", "bati", "Yeni", 1937), "Ahmedî": ("ahmedi", "islami", "Divan", 1413),
+    "Şeyhî": ("seyhi", "islami", "Divan", 1431), "Ahmet Refik Altınay": ("ahmet-refik", "bati", "Yeni", 1937),
+    "Ruhsati": ("ruhsati", "islami", "Halk", 1911), "Bağdadlı Rûhî": ("ruhi", "islami", "Divan", 1605),
+    "Harabi": ("harabi", "islami", "Tekke", 1917), "Sabahattin Ali": ("sabahattin-ali", "gunumuz", "Cumhuriyet", 1948),
+    "Fıtnat Hanım": ("fitnat-hanim", "islami", "Divan", 1780), "Zekeriyazade Yahya": ("seyhulislam-yahya", "islami", "Divan", 1644),
+    "Hayalî": ("hayali", "islami", "Divan", 1557), "Şeref Hanım": ("seref-hanim", "islami", "Divan", 1861),
+    "Kâtip Çelebi": ("katib-celebi", "islami", "Nesir", 1657), "Kazak Abdal": ("kazak-abdal", "islami", "Tekke", 1650),
+    "Abdal Musa": ("abdal-musa", "islami", "Tekke", 1400), "Said Emre": ("said-emre", "islami", "Tekke", 1350),
+    "Balım Sultan": ("balim-sultan", "islami", "Tekke", 1519), "Rüştü Onur": ("rustu-onur", "gunumuz", "Cumhuriyet", 1942),
     "Halit Ziya Uşaklıgil": ("halit-ziya", "bati", "Yeni", 1945), "Ahmet Mithat Efendi": ("ahmet-mithat", "bati", "Yeni", 1912),
 }
 ANONIM = [  # (başlık deseni, eser adı, yazar kimliği, dönem, gelenek)
@@ -50,7 +65,7 @@ ANONIM = [  # (başlık deseni, eser adı, yazar kimliği, dönem, gelenek)
 ]
 ANTOLOJI = re.compile(r"^(Bektaşî Şairleri ve Nefesleri|Bektaşi Şairleri ve Nefesleri|Halk Edebiyatı Antolojisi)/(.+)$")
 PARANTEZ = re.compile(r"^(.*?)\s*\(([^()]+)\)\s*$")
-YAZAR_ALAN = re.compile(r"\|\s*yazar\s*=\s*([^\n|}]+)", re.I)
+YAZAR_ALAN = re.compile(r"\|\s*(?:yazar|eser sahibi|müellif)\s*=\s*([^\n|}]+)", re.I)
 BASLIK_ALAN = re.compile(r"\|\s*başlık\s*=\s*([^\n|}]+)", re.I)
 
 
@@ -128,6 +143,14 @@ def yazar_bul(baslik, txt):
     return None, None
 
 
+TARIH_ALAN = re.compile(r"\|\s*(?:yıl|tarih|yayın tarihi|yayım tarihi)\s*=\s*[^\n|]{0,20}?\b(1[0-9]{3})\b", re.I)
+
+
+def tarih_bul(txt):
+    m = TARIH_ALAN.search(txt)
+    return m.group(1) if m else None
+
+
 SAYFALAR = re.compile(r"<pages\s+index\s*=\s*\"?([^\"/>]+?)\"?\s+from\s*=\s*\"?(\d+)\"?\s+to\s*=\s*\"?(\d+)\"?[^>]*/>", re.I)
 
 
@@ -155,7 +178,7 @@ def _oku():
 
 
 def metinler():
-    """(yazar_adı, yazar_id, dönem, gelenek, eser, sayfa_başlığı, satırlar) üretir."""
+    """(yazar_adı, yazar_id, dönem, gelenek, eser, sayfa_başlığı, satırlar, tarih) üretir."""
     ana, tarama, yazar_sayfasi = _oku()
     # Yazar sayfalarındaki eser bağlantıları → sayfa başlığı: yazar adı
     yazar_eseri = {}
@@ -174,7 +197,7 @@ def metinler():
             s = orhun_satirlari(txt)
             if s:
                 eser = baslik[baslik.index("(") + 1:-1] + " Yazıtı"
-                yield None, "yollug-tigin" if "Tonyukuk" not in baslik else "tonyukuk", "islam-oncesi", "Yazıt", eser, baslik, s
+                yield None, "yollug-tigin" if "Tonyukuk" not in baslik else "tonyukuk", "islam-oncesi", "Yazıt", eser, baslik, s, "732" if "Kül" in eser else "735" if "Bilge" in eser else "720–725?"
             continue
         # Taranmış sayfalardan aktarılan metni ekle
         for dosya, bas, son in SAYFALAR.findall(txt):
@@ -195,4 +218,4 @@ def metinler():
             ad, eser, yid, donem, gelenek = None, an[1], an[2], an[3], an[4]
         s = satirlar(txt)
         if len(s) >= 2:
-            yield ad, yid, donem, gelenek, eser, baslik, s
+            yield ad, yid, donem, gelenek, eser, baslik, s, tarih_bul(txt)

@@ -42,6 +42,8 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
             puan[r[0]] = max(puan.get(r[0], 0), p)
 
     kok = None
+    if arap_mi(sorgu) and not arap_normal(sorgu):
+        return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": None}
     if arap_mi(sorgu):  # Arap harfiyle arama: yazılışı eşleşen bütün kayıtlar
         ekle(db.execute("SELECT kayit_id FROM osmanli_dizin WHERE ar_norm=?", (arap_normal(sorgu),)), 100)
         ekle(db.execute("SELECT kayit_id FROM osmanli_dizin WHERE ar_norm LIKE ? LIMIT 60", (arap_normal(sorgu) + "%",)), 70)
@@ -67,7 +69,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     # 4. Baş kısım
     if len(q) >= 2 and not arap_mi(sorgu):
         ekle(db.execute("SELECT id FROM kayit WHERE norm LIKE ? ESCAPE '\\' ORDER BY length(norm) LIMIT 80",
-                        (q.replace("%", "\\%").replace("_", "\\_") + "%",)), 70)
+                        (q.replace("\\", "").replace("%", "\\%").replace("_", "\\_") + "%",)), 70)
     # 5. Tam metin
     if len(qa) >= 3:
         ifade = '"' + qa.replace('"', "") + '"'
@@ -162,8 +164,8 @@ def gunun_seckisi(db):
                         AND k.osmanli IS NOT NULL AND length(k.norm) > 3
                         AND (k.koken IN ('Ar','Fa') OR EXISTS(SELECT 1 FROM kayit_donem WHERE kayit_id=k.id AND donem='islam-oncesi'))
                         AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=k.id) ORDER BY k.id""", 2)
-    deyim = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='deyim' AND dil='tr' ORDER BY id", 3)
-    atasozu = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='atasözü' ORDER BY id", 4)
+    deyim = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='deyim' AND dil='tr' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 3)
+    atasozu = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='atasözü' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 4)
     beyit = None
     if _gun() % 4 != 0:  # çoğu gün tanık derleminden (Divan / Tekke / Halk), arada Bengü derlemesinden
         s = _sec(db, """SELECT s.id, s.metin_id, s.sira, s.kita, s.metin FROM satir s JOIN metin m ON m.id=s.metin_id
@@ -192,20 +194,39 @@ def oneri(db, sorgu, n=8):
         return []
     return [r[0] for r in db.execute(
         "SELECT baslik FROM kayit WHERE norm LIKE ? AND tur!='özel ad' GROUP BY norm ORDER BY length(norm), norm LIMIT ?",
-        (q.replace("%", "") + "%", n))]
+        (q.replace("%", "").replace("_", "") + "%", n))]
 
 
 def yazarlar(db):
+    """Bütün yazarlar; sayımlar tek sorguda (yazar sayısı arttıkça yavaşlamasın)."""
+    eser, tanik_ = {}, dict(db.execute("SELECT yazar, count(*) FROM ornek WHERE yazar IS NOT NULL GROUP BY yazar"))
+    for e in db.execute("SELECT yazar_id, ad, tarih, tur, notu FROM eser ORDER BY yazar_id, sira"):
+        d = dict(e)
+        eser.setdefault(d.pop("yazar_id"), []).append(d)
+    metin_ = {r[0]: (r[1], r[2]) for r in db.execute("""SELECT m.yazar_id, count(DISTINCT m.id), count(s.id) FROM metin m
+                                                         JOIN satir s ON s.metin_id=m.id GROUP BY m.yazar_id""")}
     out = []
     for y in db.execute("SELECT * FROM yazar"):
         d = dict(y)
         d["tur"] = _liste(d["tur"])
-        d["eserler"] = [dict(e) for e in db.execute("SELECT ad, tarih, tur, notu FROM eser WHERE yazar_id=? ORDER BY sira", (y["id"],))]
-        d["tanik_sayisi"] = db.execute("SELECT count(*) FROM ornek WHERE yazar=?", (y["ad"],)).fetchone()[0]
-        d["metin_sayisi"] = db.execute("SELECT count(*) FROM metin WHERE yazar_id=?", (y["id"],)).fetchone()[0]
-        d["satir_sayisi"] = db.execute("SELECT count(*) FROM satir s JOIN metin m ON m.id=s.metin_id WHERE m.yazar_id=?", (y["id"],)).fetchone()[0]
+        d["eserler"] = eser.get(y["id"], [])
+        d["tanik_sayisi"] = tanik_.get(y["ad"], 0)
+        d["metin_sayisi"], d["satir_sayisi"] = metin_.get(y["id"], (0, 0))
+        yil = re.search(r"\d{3,4}", y["yasam"] or "")
+        yy = re.search(r"\b([XVI]+)\.? ?yy|\b([XVI]+)\b", y["yasam"] or "")
+        roma = {"VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15, "XVI": 16, "XVII": 17, "XVIII": 18, "XIX": 19, "XX": 20}
+        d["yil"] = int(yil.group(0)) if yil else (roma.get((yy.group(1) or yy.group(2)), 30) - 1) * 100 + 50 if yy else 3000
         out.append(d)
+    out.sort(key=lambda d: (DONEM_SIRA.get(d["donem"], 9), d["yil"], d["ad"]))
     return out
+
+
+def sanatlar(db):
+    return [dict(r) for r in db.execute("""SELECT k.id, k.baslik, k.tur, k.alt_tur, k.osmanli, k.koken,
+               (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam,
+               (SELECT group_concat(baslik, ', ') FROM ilgili WHERE kayit_id=k.id AND tip='diğer adı') AS diger,
+               (SELECT count(*) FROM ornek WHERE kayit_id=k.id) AS ornek
+           FROM kayit k WHERE k.alt_tur IS NOT NULL ORDER BY k.norm""")]
 
 
 def yazar(db, yid):
@@ -250,7 +271,7 @@ def _vurgular(db, metin, n, formlar):
     return out
 
 
-def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20):
+def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20, gelenek=""):
     """Edebî metinlerde (Vikikaynak derlemi) kelimenin geçtiği satırlar; beyit bağlamıyla."""
     n = normal(baslik)
     if not n:
@@ -271,7 +292,8 @@ def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20):
         return {"toplam": 0, "satirlar": [], "yazarlar": [], "donemler": {}}
     yer = ",".join("?" * len(ids))
     tum = db.execute(f"""SELECT s.id, s.metin_id, s.sira, s.kita, s.metin, s.ceviri, s.eski_yazi,
-                                m.yazar_id, m.eser, m.url, m.donem, m.gelenek, COALESCE(y.gorunen, y.ad, m.yazar_id) AS yazar
+                                m.yazar_id, m.eser, m.url, m.donem, m.gelenek, m.sayfa AS sayfa_adi, m.tarih, y.yasam,
+                                COALESCE(y.gorunen, y.ad, m.yazar_id) AS yazar
                          FROM satir s JOIN metin m ON m.id=s.metin_id LEFT JOIN yazar y ON y.id=m.yazar_id
                          WHERE s.id IN ({yer})""", ids).fetchall()
     # Aynı şiir birden çok sayfada olabilir: yazar + satır metni tekrarını at
@@ -286,11 +308,19 @@ def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20):
         d = yazar_say.setdefault(r["yazar_id"], {"id": r["yazar_id"], "ad": r["yazar"], "donem": r["donem"], "sayi": 0})
         d["sayi"] += 1
         donem_say[r["donem"]] = donem_say.get(r["donem"], 0) + 1
-    secili = [r for r in tekil if (not yazar or r["yazar_id"] in yazar.split(",")) and (not donem or r["donem"] in donem.split(","))]
+    secili = [r for r in tekil if (not yazar or r["yazar_id"] in yazar.split(",")) and (not donem or r["donem"] in donem.split(","))
+              and (not gelenek or r["gelenek"] in gelenek.split(","))]
     secili.sort(key=lambda r: (DONEM_SIRA.get(r["donem"], 9), r["yazar"] or "", r["metin_id"], r["sira"]))
-    # Kelime beytin iki satırında da geçiyorsa beyit bir kez gösterilsin: ikinci satırı ayıkla
-    konum = {(r["metin_id"], r["sira"]) for r in secili}
-    secili = [r for r in secili if not (r["sira"] % 2 == 1 and (r["metin_id"], r["sira"] - 1) in konum and r["ceviri"] is None)]
+    # Kelime beytin iki satırında da geçiyorsa beyit bir kez gösterilsin (parite kıtanın başından sayılır)
+    kita_basi = {}
+
+    def yer_(r):
+        a = (r["metin_id"], r["kita"])
+        if a not in kita_basi:
+            kita_basi[a] = db.execute("SELECT min(sira) FROM satir WHERE metin_id=? AND kita=?", a).fetchone()[0]
+        return r["sira"] - kita_basi[a]
+    konum = {(r["metin_id"], r["kita"], r["sira"]) for r in secili}
+    secili = [r for r in secili if not (yer_(r) % 2 == 1 and (r["metin_id"], r["kita"], r["sira"] - 1) in konum and r["ceviri"] is None)]
     bas = (max(1, sayfa) - 1) * boyut
     out = []
     for r in secili[bas:bas + boyut]:
@@ -299,10 +329,10 @@ def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20):
                            (r["metin_id"], r["kita"], r["sira"] - 1, r["sira"] + 1)).fetchall()
         sonraki = next((k for k in komsu if k["sira"] == r["sira"] + 1), None)
         onceki = next((k for k in komsu if k["sira"] == r["sira"] - 1), None)
-        d = {k: r[k] for k in ("metin", "ceviri", "eski_yazi", "yazar_id", "yazar", "eser", "url", "donem", "gelenek")}
+        d = {k: r[k] for k in ("metin", "ceviri", "eski_yazi", "yazar_id", "yazar", "eser", "url", "donem", "gelenek", "metin_id", "sira", "sayfa_adi", "tarih", "yasam")}
         d["vurgu"] = _vurgular(db, r["metin"], n, formlar) if " " not in n else []
         if r["ceviri"] is None:  # Orhun satırlarında bağlam yerine çeviri gösterilir
-            if sonraki and (r["sira"] % 2 == 0 or not onceki):
+            if sonraki and (yer_(r) % 2 == 0 or not onceki):
                 d["sonra"] = sonraki["metin"]
                 d["sonra_vurgu"] = _vurgular(db, sonraki["metin"], n, formlar) if " " not in n else []
             elif onceki:

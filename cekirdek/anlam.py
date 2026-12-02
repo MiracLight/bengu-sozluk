@@ -1,17 +1,42 @@
 """Bengü — anlamsal (vektör) arama.
 
-Model: intfloat/multilingual-e5-small (MIT lisansı), int8 ONNX sürümü (Xenova dönüşümü), ~118 MB.
+Model: intfloat/multilingual-e5-base (MIT lisansı), int8 ONNX sürümü (Xenova dönüşümü), ~280 MB.
+Yoksa daha küçük multilingual-e5-small (~118 MB) kullanılır. BENGU_MODEL ortam değişkeniyle seçilebilir.
 Model yalnızca metinleri anlamlarına göre vektöre çevirir; metin ÜRETMEZ. Sonuçlar daima sözlükteki
 kayıtlı tanımlar ve beyitlerdir.
 
 Kullanım isteğe bağlıdır: numpy / onnxruntime / tokenizers ya da model dosyası yoksa `hazir()` False döner
 ve uygulama anlamsal arama olmadan çalışmaya devam eder.
 """
+import os
+import threading
 from pathlib import Path
 
+_kilit = threading.RLock()
+
 KOK = Path(__file__).resolve().parent.parent
-MODEL_DIZINI = KOK / "modeller" / "e5-small"
-VEKTOR_DOSYASI = KOK / "veri" / "vektor.npz"
+MODELLER = ("e5-base", "e5-small")  # tercih sırası
+MODEL_ADI = MODEL_DIZINI = VEKTOR_DOSYASI = None
+
+
+def sec(ad=None):
+    """Kullanılacak modeli seçer: verilen ad, BENGU_MODEL ya da dosyası bulunan ilk model."""
+    global MODEL_ADI, MODEL_DIZINI, VEKTOR_DOSYASI, _model, _vektor
+    with _kilit:
+        if not ad:
+            ad = os.environ.get("BENGU_MODEL") or next(
+                (m for m in MODELLER if (KOK / "modeller" / m / "model_quantized.onnx").exists()
+                 and _vektor_yolu(m).exists()), MODELLER[-1])
+        MODEL_ADI, MODEL_DIZINI, VEKTOR_DOSYASI = ad, KOK / "modeller" / ad, _vektor_yolu(ad)
+        _model = _vektor = None
+    return ad
+
+
+def _vektor_yolu(ad):
+    yol = KOK / "veri" / f"vektor-{ad}.npz"
+    if ad == "e5-small" and not yol.exists():
+        return KOK / "veri" / "vektor.npz"  # 1.0 sürümünün dosya adı
+    return yol
 
 _model = None
 _vektor = None
@@ -19,7 +44,8 @@ _vektor = None
 
 def _yukle_model():
     global _model
-    if _model is None:
+    with _kilit:
+     if _model is None:
         import numpy as np  # noqa: F401
         import onnxruntime as ort
         from tokenizers import Tokenizer
@@ -47,12 +73,12 @@ def kodla(metinler, tur="passage", parti=64):
         besle = {"input_ids": ids, "attention_mask": maske}
         if "token_type_ids" in girdiler:
             besle["token_type_ids"] = np.zeros_like(ids)
-        gizli = oturum.run(None, besle)[0]  # (n, uzunluk, 384)
+        gizli = oturum.run(None, besle)[0]  # (n, uzunluk, boyut)
         m = maske[..., None].astype(np.float32)
         v = (gizli * m).sum(1) / np.clip(m.sum(1), 1e-9, None)  # ortalama havuzlama
         v /= np.linalg.norm(v, axis=1, keepdims=True)
         out.append(v.astype(np.float32))
-    return np.vstack(out) if out else np.zeros((0, 384), dtype=np.float32)
+    return np.vstack(out) if out else np.zeros((0, 768 if MODEL_ADI == "e5-base" else 384), dtype=np.float32)
 
 
 _kapali = [False]
@@ -77,7 +103,8 @@ def hazir():
 
 def _yukle_vektor():
     global _vektor
-    if _vektor is None:
+    with _kilit:
+     if _vektor is None:
         import numpy as np
         d = np.load(VEKTOR_DOSYASI)
         _vektor = {"kayit_id": d["kayit_id"], "kayit_v": d["kayit_v"].astype(np.float32),
@@ -102,3 +129,6 @@ def benzer(sorgu, hedef="kayit", n=40, aday=None):
     en = np.argpartition(-puan, k - 1)[:k]
     en = en[np.argsort(-puan[en])]
     return [(int(ids[i]), float(puan[i])) for i in en]
+
+
+sec()

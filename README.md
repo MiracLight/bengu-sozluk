@@ -25,23 +25,30 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 
 ## Özellikler
 
-- **194.000'i aşkın madde başı**, 3.000'i aşkın deyim ve atasözü; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
+- **222.000'i aşkın madde başı** (Devellioğlu'nun lügatindeki 23.000'i aşkın Osmanlıca kelime ve tamlama başlığı dahil), 6.000'i aşkın deyim ve atasözü; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
 - **Her tanımın kaynağı ayrı gösterilir** — hangi bilginin hangi sözlükten geldiği, lisansıyla birlikte
 - **Osmanlıca ⇄ Türkçe karşılık bulucu** — "savaş" → harp حرب, cenk جنك, cidal جدال …; Latin ya da Arap harfiyle
-- **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 840 metin, 38.000'i aşkın satır; dönem ve yazara göre süzme
+- **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 1.509 metin, 64.000'i aşkın satır; dönem ve yazara göre süzme
 - **Rehber** — sorunuzu kendi cümlenizle sorun:
   - *"kibir anlamına gelen kelimeler"*, *"sabırla ilgili atasözleri"*
   - *"Divan şiirinde ayrılık temalı beyitler"* → hicrân, firâk, firkat geçen beyitler
   - *"çözümle: Bir safâ bahşedelim gel şu dil-i nâşâde"* → kelime kelime çözümleme
   - *"gül ile kafiyeli kelimeler"*, *"kitabın kökeni nedir"*, *"aşk ile sevda arasındaki fark"*, *"Fuzûlî kimdir"*
-- **42 yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri
+  - Sohbet havasında ya da yarım hatırlanan sorular: *"damlaya damlaya bir şey oluyordu ya, neydi"*, *"Kürk Mantolu bir kitap vardı kimindi"*, *"aklımda bir beyit var ama eksik: …"*
+  - Kapsam seçimi: Hepsi · Kelime · Osmanlıca karşılık · Deyim / atasözü · Beyit veya cümle ara · Sanat / terim · Yazar / eser
+- **213 yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri; **120 edebî sanat, nazım biçimi ve terim**
+- **Anlamı henüz olmayan maddeler için** “Rehber'e sor”: kelimenin parçalarından ve sözlükteki akrabalarından kanıta dayalı çıkarım; isteğe bağlı çevrimiçi arama (Vikisözlük, Redhouse 1890 sayfası) ve kullanıcının kendi API anahtarıyla yapay zekâ tahmini
 - **Günün seçkileri**, İSNAD biçiminde atıf kopyalama, Defterim, Osmanlıca klavye
 
 ### Yapay zekâ hakkında
 
-Rehber'deki anlam modeli ([multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small)) tamamen
-bilgisayarınızda çalışır ve internete veri göndermez. **Model hiçbir zaman tanım ya da metin üretmez**: anlamca yakın
+Rehber'deki anlam modeli ([multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base)) tamamen
+bilgisayarınızda çalışır ve internete veri göndermez. **Bu model tanım ya da metin üretmez**: anlamca yakın
 kayıtları bulmaya yardım eder; gösterilen her bilgi kaynağı belli bir sözlük kaydı ya da beyittir.
+
+İsteğe bağlı **yapay zekâ tahmini** uygulamayla gelmez: kullanıcı Ayarlar'dan kendi API anahtarını (Claude ya da OpenAI uyumlu
+bir servis) girerse, anlamı sözlükte olmayan kelimelerde kullanılır; yanıt “yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir”
+uyarısıyla gösterilir ve sözlüğe kaydedilmez. Çevrimiçi arama yalnız düğmeye basıldığında yapılır ve dışarıya yalnız aranan kelime gider.
 
 ## Kaynaklar ve lisanslar
 
@@ -52,8 +59,10 @@ kayıtları bulmaya yardım eder; gösterilen her bilgi kaynağı belli bir söz
 | Osmanlıca yazılış, köken, Eski Türkçe | [İngilizce Vikisözlük](https://en.wiktionary.org) (kaikki.org çıkarımı) | CC BY-SA 4.0 |
 | Tanık metin derlemi | [Türkçe Vikikaynak](https://tr.wikisource.org) | Kamu malı / CC BY-SA 4.0 |
 | Ek atasözü ve deyimler | [Türkçe Vikisöz](https://tr.wikiquote.org) | CC BY-SA 4.0 |
-| Örnek maddeler, yazar biyografileri | Bengü derlemesi (`veri/derleme/`) | CC BY-SA 4.0 |
-| Anlam modeli | intfloat/multilingual-e5-small | MIT |
+| Örnek maddeler, yazar biyografileri, edebî sanatlar | Bengü derlemesi (`veri/derleme/`) | CC BY-SA 4.0 |
+| Osmanlıca kelimelerin İngilizce açıklamaları (seçme) | Redhouse, *A Turkish and English Lexicon* (1890), [Internet Archive](https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890) | Kamu malı |
+| Osmanlıca kelime listesi (yalnız madde başları, tanımlar alınmadı) | Ferit Devellioğlu, *Osmanlıca-Türkçe Ansiklopedik Lûgat* | Yalnız başlık |
+| Anlam modeli | intfloat/multilingual-e5-base | MIT |
 | Yazı tipleri | EB Garamond, Amiri, Cinzel Decorative, Noto Sans Old Turkic | SIL OFL 1.1 |
 
 Ayrıntılar: [VERI_LISANSI.md](VERI_LISANSI.md). Tanık derlemine yalnız ölümünün üzerinden 70 yıl geçmiş yazarların

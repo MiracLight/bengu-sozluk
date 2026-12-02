@@ -5,6 +5,7 @@ Aktarım (araclar/aktar.py) ve arama (cekirdek/arama.py) aynı kuralları kullan
   ascii_(): ayrıca ş ç ğ ö ü ı → s c g o u i (Türkçe klavyesi olmayan kullanıcı için).
 """
 import re
+import unicodedata
 
 _TABLO = str.maketrans({
     "â": "a", "ā": "a", "á": "a", "à": "a", "ă": "a",
@@ -27,7 +28,7 @@ def kucuk(s: str) -> str:
 
 
 def normal(s: str) -> str:
-    s = kucuk(s or "").translate(_TABLO)
+    s = kucuk(unicodedata.normalize("NFC", s or "")).translate(_TABLO)
     s = _NOKTA.sub(" ", s)
     return _BOSLUK.sub(" ", s).strip()
 

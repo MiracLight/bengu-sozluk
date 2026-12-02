@@ -4,3 +4,5 @@
 numpy>=2.0
 onnxruntime>=1.20
 tokenizers>=0.20
+# İsteğe bağlı yapay zekâ tahmini (kullanıcının kendi Claude API anahtarıyla; cekirdek/yapay.py):
+anthropic>=2.0

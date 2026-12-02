@@ -12,6 +12,7 @@ Kullanım:  python araclar/aktar.py
 """
 import gzip
 import json
+import math
 import re
 import sqlite3
 import sys
@@ -38,7 +39,8 @@ CREATE TABLE kayit (
   koken_ayrinti TEXT,
   osmanli TEXT, ceviri TEXT, eski_yazi TEXT,
   kaynak_id TEXT NOT NULL REFERENCES kaynak(id),
-  aciklama_dili TEXT DEFAULT 'tr'  -- tanımlar İngilizceyse 'en'
+  aciklama_dili TEXT DEFAULT 'tr',  -- tanımlar İngilizceyse 'en'
+  alt_tur TEXT                     -- sanat / terim alt başlığı
 );
 CREATE TABLE kayit_donem (kayit_id INTEGER, donem TEXT);
 CREATE TABLE anlam (kayit_id INTEGER, sira INTEGER, metin TEXT, etiket TEXT);
@@ -51,9 +53,9 @@ CREATE TABLE eser (yazar_id TEXT, sira INTEGER, ad TEXT, tarih TEXT, tur TEXT, n
 CREATE TABLE bilgi (anahtar TEXT PRIMARY KEY, deger TEXT);
 CREATE TABLE ingilizce (tr_norm TEXT, en TEXT);          -- Türkçe kelimenin İngilizce karşılıkları (köprü için)
 CREATE TABLE osmanli_dizin (ar_norm TEXT, kayit_id INTEGER); -- Arap harfiyle arama
-CREATE TABLE karsilik (tr_norm TEXT, kayit_id INTEGER, puan REAL, yol TEXT);  -- Günümüz Türkçesi → Osmanlıca
+CREATE TABLE karsilik (tr_norm TEXT, kayit_id INTEGER, puan REAL, yol TEXT, bonus REAL DEFAULT 0);  -- Günümüz Türkçesi → Osmanlıca
 -- Tanık metin derlemi (Vikikaynak): eser sayfaları ve satırları
-CREATE TABLE metin (id INTEGER PRIMARY KEY, yazar_id TEXT, eser TEXT, sayfa TEXT, donem TEXT, gelenek TEXT, kaynak_id TEXT, url TEXT);
+CREATE TABLE metin (id INTEGER PRIMARY KEY, yazar_id TEXT, eser TEXT, sayfa TEXT, donem TEXT, gelenek TEXT, kaynak_id TEXT, url TEXT, tarih TEXT);
 CREATE TABLE satir (id INTEGER PRIMARY KEY, metin_id INTEGER, sira INTEGER, kita INTEGER, metin TEXT, ceviri TEXT, eski_yazi TEXT);
 CREATE TABLE satir_dizin (norm TEXT, satir_id INTEGER);
 CREATE VIRTUAL TABLE satir_fts USING fts5(icerik, tokenize = 'unicode61 remove_diacritics 2');
@@ -87,11 +89,22 @@ KAYNAKLAR = [
      "Arap harfli yazılış, köken ve İngilizce açıklamalar; kaikki.org çıkarımı.", 2),
     ("enwikt-otk", "İngilizce Vikisözlük — Eski Türkçe", "Wiktionary (otk)", "CC BY-SA 4.0", "https://en.wiktionary.org",
      "Göktürk harfli maddeler ve İngilizce açıklamalar; kaikki.org çıkarımı.", 3),
+    ("enwikt-tr", "İngilizce Vikisözlük — Türkçe", "Wiktionary (tr)", "CC BY-SA 4.0", "https://en.wiktionary.org",
+     "Türkçe Vikisözlük'te bulunmayan kelimeler; köken ve Osmanlıca yazılış bilgisi; kaikki.org çıkarımı.", 6),
     ("vikikaynak", "Türkçe Vikikaynak", "Vikikaynak", "Kamu malı / CC BY-SA 4.0", "https://tr.wikisource.org",
      "Tanık metin derlemi: kamu malı edebî eserler (Orhun Yazıtları, Dede Korkut, Divan, Halk ve Tekke şiiri, Tanzimat sonrası). "
      "Yalnız ölümünün üzerinden 70 yıl geçmiş yazarlar alınmıştır.", 4),
     ("vikisoz", "Türkçe Vikisöz", "Vikisöz", "CC BY-SA 4.0", "https://tr.wikiquote.org",
      "“Türkçe atasözleri” listelerinden, başka kaynakta bulunmayan atasözü ve deyimler (açıklamaları henüz yok).", 5),
+    ("devellioglu", "Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat — kelime listesi", "Devellioğlu (liste)",
+     "Yalnız madde başı", "",
+     "Bengü'de başka kaynakta bulunmayan kelime ve tamlamaların BAŞLIKLARI, köken ve sözcük türü etiketleriyle. "
+     "Lûgat'ın tanımları telif hakkı nedeniyle alınmamıştır; anlam için esere başvurunuz. Başlıklar taranmış metinden "
+     "otomatik çıkarıldığından yazım hataları olabilir (uzman denetimi bekliyor).", 8),
+    ("redhouse1890", "Redhouse, A Turkish and English Lexicon (1890)", "Redhouse 1890", "Kamu malı",
+     "https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890",
+     "Diğer kaynaklarda bulunmayan, edebî metinlerde geçen Osmanlıca kelimeler. Taranmış sayfalardan iki bağımsız okumayla "
+     "aktarıldı; yalnız iki okumanın uyuştuğu maddeler alındı. İngilizce açıklamalar özgün hâliyle verilir (uzman denetimi bekliyor).", 7),
 ]
 
 TUR_ESLE = {"Deyim": "deyim", "Atasözü": "atasözü", "Özel ad": "özel ad", "Son ek": "ek", "Ön ek": "ek",
@@ -186,10 +199,31 @@ class Yazici:
         return kid
 
 
+def aktar_sanatlar(y: Yazici):
+    """Edebî sanatlar, nazım biçimleri ve terimler (veri/derleme/sanatlar.json)."""
+    liste = json.loads((DERLEME / "sanatlar.json").read_text(encoding="utf-8"))
+    ad = {x["id"]: x["madde"] for x in liste}
+    for x in liste:
+        orn = []
+        for o in x.get("ornekler", []):
+            k = o.get("kurgu")
+            orn.append((0, o["metin"], o.get("aciklama"), "Açıklayıcı örnek (Bengü; alıntı değildir)" if k else None,
+                        None if k else o.get("yazar"), None if k else o.get("eser"), None, None))
+        kid = y.kayit(baslik=x["madde"], dil="tr", tur=x["tur"], kaynak="bengu", koken=x.get("koken"), osmanli=x.get("osmanli"),
+                      ceviri=x.get("ceviri"), anlamlar=[(a, None) for a in x["anlamlar"]], ornekler=orn,
+                      ilgililer=[(a, "diğer adı") for a in x.get("diger_adlar") or []] +
+                                [(ad[i], "ilgili") for i in x.get("ilgili") or [] if i in ad],
+                      donem=x.get("donem") or ["islami"])
+        y.db.execute("UPDATE kayit SET alt_tur=? WHERE id=?", (x.get("alt_tur"), kid))
+    print(f"  Sanatlar ve terimler: {len(liste)} madde")
+
+
 def aktar_derleme(y: Yazici, db):
     maddeler = json.loads((DERLEME / "maddeler.json").read_text(encoding="utf-8"))
     idden = {m["id"]: m["madde"] for m in maddeler}
     for m in maddeler:
+        if m['tur'] == 'sanat':
+            continue  # sanatlar.json'daki geniş maddesi kullanılır
         dil = "otk" if m["donem"] == ["islam-oncesi"] else "tr"
         yz = m.get("yazilis", {})
         ornekler = [(0, o["metin"], o.get("aciklama"), None, o["kaynak"]["yazar"], o["kaynak"]["eser"],
@@ -199,8 +233,13 @@ def aktar_derleme(y: Yazici, db):
         y.kayit(baslik=m["madde"], dil=dil, tur=m["tur"], kaynak="bengu", koken=m["koken"],
                 osmanli=yz.get("osmanli"), ceviri=yz.get("ceviri") or yz.get("eski"),
                 anlamlar=[(a, None) for a in m["anlamlar"]], ornekler=ornekler, ilgililer=ilg, donem=m["donem"])
-    tum_yazarlar = json.loads((DERLEME / "yazarlar.json").read_text(encoding="utf-8")) + \
-        json.loads((DERLEME / "yazarlar_ek.json").read_text(encoding="utf-8"))
+    aktar_sanatlar(y)
+    tum_yazarlar, gorulen = [], set()
+    for dosya in ("yazarlar.json", "yazarlar_ek.json", "yazarlar_klasik.json", "yazarlar_modern.json"):
+        for yz in json.loads((DERLEME / dosya).read_text(encoding="utf-8")):
+            if yz["id"] not in gorulen:
+                gorulen.add(yz["id"])
+                tum_yazarlar.append(yz)
     for y_ in tum_yazarlar:
         db.execute("INSERT INTO yazar VALUES (?,?,?,?,?,?,?,?)",
                    (y_["id"], y_["ad"], y_.get("gorunen"), y_["yasam"], y_["donem"], y_["gelenek"],
@@ -345,14 +384,111 @@ def aktar_enwikt_otk(y: Yazici):
     print(f"  İngilizce Vikisözlük (Eski Türkçe): {n} kayıt")
 
 
+def aktar_redhouse(y: Yazici, db):
+    """Redhouse 1890'dan iki bağımsız okumayla doğrulanmış maddeler (veri/derleme/redhouse1890.json)."""
+    yol = KOK / "veri" / "derleme" / "redhouse1890.json"
+    if not yol.exists():
+        return
+    var = {r[0] for r in db.execute("SELECT ascii FROM kayit WHERE dil='ota' OR dil='tr'")}
+    n = 0
+    for m in json.loads(yol.read_text(encoding="utf-8")):
+        if not m.get("anlamlar") or ascii_(m["baslik"]) in var:
+            continue
+        sayfa = m.get("sayfa")
+        ayr = f"Redhouse 1890, s. {sayfa}" if sayfa else "Redhouse 1890"
+        y.kayit(baslik=m["baslik"], dil="ota", tur="kelime", kaynak="redhouse1890", soz_turu=m.get("tur"),
+                koken=m.get("koken"), koken_ayrinti=ayr, osmanli=m.get("osmanli"), ceviri=m["baslik"],
+                aciklama_dili="en", anlamlar=[(a, None) for a in m["anlamlar"]], donem=["islami"])
+        n += 1  # aynı yazılışlı farklı kökenli girdiler (eş sesliler) ayrı kayıt olur
+    print(f"  Redhouse 1890: {n} madde")
+
+
+def aktar_devellioglu(y: Yazici, db):
+    """Devellioğlu'nun lügatindeki, Bengü'de başka kaynakta bulunmayan kelime / tamlama başlıkları (anlamsız).
+    Kaynak: veri/derleme/devellioglu_basliklar.json (araclar/devellioglu_liste.py). Tanım alınmaz."""
+    yol = KOK / "veri" / "derleme" / "devellioglu_basliklar.json"
+    if not yol.exists():
+        return
+    var = {re.sub(r"[^a-z]", "", r[0]) for r in db.execute("SELECT ascii FROM kayit")}
+    n = 0
+    for m in json.loads(yol.read_text(encoding="utf-8")):
+        anahtar = re.sub(r"[^a-z]", "", ascii_(m["baslik"]))
+        if not anahtar or anahtar in var:
+            continue
+        var.add(anahtar)
+        y.kayit(baslik=m["baslik"], dil="ota", tur=m["tur"], kaynak="devellioglu", soz_turu=m.get("soz_turu"),
+                koken=m.get("koken"), koken_ayrinti="Ferit Devellioğlu'nun Osmanlıca-Türkçe Ansiklopedik Lûgat'ında geçer",
+                ceviri=m["baslik"], donem=["islami"])
+        n += 1
+    print(f"  Devellioğlu kelime listesi: {n} yeni başlık (anlamsız)")
+
+
+def aktar_karsilik_kayit(y: Yazici, db):
+    """karsiliklar.json'daki Osmanlıca kelimelerden sözlükte aynı okunuş + yazılışla bulunmayanları kayıt olarak ekler."""
+    var = {(n, arap_normal(o or "")) for n, o in db.execute("SELECT norm, osmanli FROM kayit WHERE COALESCE(koken,'')!='Bt' AND tur!='özel ad'")}
+    yeni = {}
+    for tr, liste in json.loads((DERLEME / "karsiliklar.json").read_text(encoding="utf-8"))["karsiliklar"].items():
+        for o in liste:
+            ad, yazi, koken = o.split("|")
+            if (normal(ad), arap_normal(yazi)) not in var:
+                yeni.setdefault((ad, yazi, koken), []).append(tr)
+    for (ad, yazi, koken), tr in yeni.items():
+        y.kayit(baslik=ad, dil="ota", tur="söz öbeği" if " " in ad else "kelime", kaynak="bengu", koken=koken, osmanli=yazi,
+                anlamlar=[(", ".join(tr), None)], donem=["islami"])
+    print(f"  Karşılık derlemesi: {len(yeni)} yeni Osmanlıca kayıt")
+
+
+def aktar_enwikt_tr(y: Yazici, db, osm_harita, koken_harita):
+    """İngilizce Vikisözlük'ün Türkçe maddeleri: köken, Osmanlıca yazılış, çekimler; Türkçe Vikisözlük'te olmayan kelimeler."""
+    yol = HAM / "kaikki-tr" / "tr.jsonl"
+    var = {r[0] for r in db.execute("SELECT DISTINCT norm FROM kayit")}
+    cek = {tuple(r) for r in db.execute("SELECT norm, lemma FROM cekim")}
+    yeni_cek, ing, n = set(), [], 0
+    for satir in open(yol, encoding="utf-8"):
+        d = json.loads(satir)
+        k, pos = d.get("word", "").strip(), d.get("pos")
+        if not k or pos in ("character", "symbol", "suffix", "prefix", "name", "romanization", "abbrev") or ARAP.search(k):
+            continue
+        nk, ss = normal(k), d.get("senses", [])
+        if ss and all(x.get("form_of") for x in ss):
+            if " " not in nk:
+                yeni_cek |= {(nk, f["word"]) for x in ss for f in x["form_of"] if f.get("word")} - cek
+            continue
+        ety = (d.get("etymology_text") or "").split("\n")[-1]
+        kk = koken_ing(re.sub(r"(Inherited |Borrowed |Learned borrowing )?[Ff]rom Ottoman Turkish [^,.]*,? ?", "", ety))
+        if kk:
+            koken_harita.setdefault(nk, kk)
+        m = re.search(r"Ottoman Turkish ([؀-ۿ][؀-ۿ ]*)", ety)
+        if m:
+            osm_harita.setdefault(nk, m.group(1).strip())
+        anl = [("; ".join(x["glosses"]), "İngilizce açıklama") for x in ss if x.get("glosses") and not x.get("form_of")]
+        if not anl:
+            continue
+        ilk = re.split(r"[;,]", re.sub(r"\([^)]*\)", "", anl[0][0]))[0].strip().lower()
+        if ilk and len(ilk.split()) <= 3:
+            ing.append((nk, ilk))
+        if nk not in var:
+            tur = {"phrase": "deyim", "proverb": "atasözü"}.get(pos) or ("söz öbeği" if " " in k else "kelime")
+            y.kayit(baslik=k, dil="tr", tur=tur, kaynak="enwikt-tr", soz_turu=pos, koken=kk, koken_ayrinti=ety[:300] or None,
+                    osmanli=m.group(1).strip() if m else None, aciklama_dili="en", anlamlar=anl[:6], donem=donemler("tr", kk, None))
+            n += 1
+    db.executemany("INSERT INTO cekim VALUES (?,?)", yeni_cek)
+    db.executemany("INSERT INTO ingilizce VALUES (?,?)", ing)
+    print(f"  İngilizce Vikisözlük (Türkçe): {n} yeni kayıt, {len(yeni_cek)} yeni çekim, {len(ing)} karşılık")
+
+
 def zenginlestir(db, osm_harita, koken_harita):
     """Arap harfli yazılışı ya da kökeni olmayan Türkçe kayıtları Osmanlıca kaynaklardan tamamlar."""
     s1 = s2 = 0
-    satirlar = db.execute("SELECT id, norm, koken FROM kayit WHERE dil='tr' AND kaynak_id='trwikt' AND tur!='özel ad' AND (osmanli IS NULL OR koken IS NULL)").fetchall()
-    for kid, norm, koken in satirlar:
+    satirlar = db.execute("SELECT id, norm, koken, koken_ayrinti FROM kayit WHERE dil='tr' AND kaynak_id='trwikt' AND tur!='özel ad' AND COALESCE(koken,'') NOT IN ('Bt','Diğer')").fetchall()
+    for kid, norm, koken, ayr in satirlar:
+        if koken is None and koken_harita.get(norm) == 'Bt':
+            continue
         if norm in osm_harita:
             s1 += db.execute("UPDATE kayit SET osmanli=? WHERE id=? AND osmanli IS NULL", (osm_harita[norm], kid)).rowcount
-        if koken is None and norm in koken_harita:
+        # Yalnız aracı dil yazılmışsa (hicrân: 'Osmanlı Türkçesi' → T) asıl köken etimolojiden alınır
+        araci = koken == 'T' and set((ayr or '').split(', ')) <= {'Osmanlı Türkçesi', 'Türkçe'}
+        if (koken is None or (araci and koken_harita.get(norm) in ('Ar', 'Fa'))) and norm in koken_harita:
             kk = koken_harita[norm]
             db.execute("UPDATE kayit SET koken=?, koken_ayrinti=COALESCE(koken_ayrinti,'Wiktionary etimolojisinden') WHERE id=?", (kk, kid))
             if kk in ("Ar", "Fa"):
@@ -378,48 +514,84 @@ def kur_karsilik(db):
     # Kökeni boş ama Osmanlıca yazılışı belgelenmiş kelimeler de Osmanlıca karşılık sayılır (firâk, firkat …)
     osm_kosul = ("(k.dil='ota' OR k.koken IN ('Ar','Fa') OR (k.koken IS NULL AND k.osmanli IS NOT NULL AND k.dil='tr'))"
                  " AND k.tur NOT IN ('özel ad','kısaltma','ek')")
-    satirlar = []
-    # 1) Tanımlar
-    for kid, sira, metin in db.execute(f"""SELECT k.id, a.sira, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id
-                                         WHERE {osm_kosul} AND k.aciklama_dili='tr'"""):
-        parcalar = tanim_parcalari(metin)
-        for j, p in enumerate(parcalar):
-            puan = 3.0 if len(parcalar) == 1 else 2.6 - 0.1 * min(j, 5)
-            if sira > 0:
-                puan -= 0.3
-            satirlar.append((p, kid, puan, "tanım"))
-    # 2) Eş anlamlılar (iki yönlü)
-    norm_id = {}
-    for kid, norm, osm in db.execute(f"SELECT k.id, k.norm, ({osm_kosul}) FROM kayit k WHERE k.tur!='özel ad'"):
+    POS = {"Ad": "ad", "Ön ad": "sifat", "Eylem": "fiil", "Belirteç": "zarf", "noun": "ad", "adj": "sifat", "verb": "fiil", "adv": "zarf"}
+    ARGO = re.compile(r"argo|halk ağzı|kaba|mecaz|köyler|soyad|kız ad|erkek ad", re.I)
+    tr_pos, bilgi, norm_id = {}, {}, {}
+    siklik = dict(db.execute("SELECT norm, count(*) FROM satir_dizin GROUP BY norm"))
+    for kid, norm, dil, pt, koken, osm in db.execute(
+            f"SELECT k.id,k.norm,k.dil,k.soz_turu,k.koken,({osm_kosul}) FROM kayit k WHERE k.tur!='özel ad'"):
+        p = POS.get(pt)
+        bilgi[kid] = (norm, p, koken)
         norm_id.setdefault(norm, []).append((kid, osm))
-    for kid, norm, osm, es in db.execute(f"""SELECT k.id, k.norm, ({osm_kosul}), i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id
-                                           WHERE i.tip='eş anlamlı'"""):
-        en = normal(es)
-        if osm:
-            satirlar.append((en, kid, 2.4, "eş anlamlı"))
-        for kid2, osm2 in norm_id.get(en, []):
-            if osm2:
-                satirlar.append((norm, kid2, 2.4, "eş anlamlı"))
-    # 3) İngilizce köprü: İngilizce açıklamalı Osmanlıca kayıtların açıklama parçaları
+        if dil == "tr" and p:
+            tr_pos.setdefault(norm, set()).add(p)
+
+    def uyar(tr, kid):
+        a, b = tr_pos.get(tr), bilgi[kid][1]
+        if not a or not b or b in a:
+            return True
+        return ({b} | a) <= {"ad", "sifat", "zarf"}  # ad / sıfat / zarf birbirine yakın; fiil ayrı
+
+    en_iyi = {}
+
+    def ekle(tr, kid, puan, yol):
+        norm, _, koken = bilgi.get(kid, (None, None, None))
+        if not tr or norm is None or norm == tr or koken in ("T", "Bt") or not uyar(tr, kid):
+            return
+        bonus = min(0.5, 0.08 * math.log2(1 + siklik.get(norm, 0)))
+        a = (tr, kid, yol)
+        if a not in en_iyi or en_iyi[a][0] < puan:
+            en_iyi[a] = (puan, bonus)
+
+    # 1) Tanımlar: ilk anlam ve tanımın ilk parçası en güçlü; argo / mecaz / yöresel anlamlar sayılmaz
+    for kid, sira, metin, etk in db.execute(f"""SELECT k.id, a.sira, a.metin, a.etiket FROM kayit k JOIN anlam a ON a.kayit_id=k.id
+                                         WHERE {osm_kosul} AND k.aciklama_dili='tr'""").fetchall():
+        if sira > 3 or (etk and ARGO.search(etk)) or re.search(r"\((argo|mecaz)", metin):
+            continue
+        parcalar = tanim_parcalari(metin)
+        # "pişmanlık, öfke, özlem, beğenme … anlatan söz" gibi uzun sayımlardaki tek tek kelimeler karşılık değildir
+        sayim = len(parcalar) >= 4 and len(metin) > 40
+        for j, p in enumerate(parcalar):
+            ekle(p, kid, (3.1 - 0.2 * min(j, 5) - 0.4 * sira) * (0.55 if sayim else 1), "tanım")
+    # 2) Eş anlamlılar: iki yönlü bağlantısı olan ya da şiirde geçen kelimeler
+    ciftler = {}
+    for norm, es in db.execute("SELECT k.norm, i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id WHERE i.tip='eş anlamlı' AND k.tur!='özel ad'"):
+        ciftler.setdefault(norm, set()).add(normal(es))
+    for a, hedefler in ciftler.items():
+        for b in hedefler:
+            karsilikli = a in ciftler.get(b, ())
+            for x, h in ((a, b), (b, a)):
+                for kid, osm in norm_id.get(h, []):
+                    if osm and (karsilikli or siklik.get(h, 0) >= 3):
+                        ekle(x, kid, 2.4 if karsilikli else 2.0, "eş anlamlı")
+    # 3) İngilizce köprü: yalnız iki tarafta da BİRİNCİL anlam aynıysa
     en_harita = {}
     for kid, metin in db.execute("""SELECT k.id, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id
-                                    WHERE k.kaynak_id='enwikt-ota' AND a.sira < 3"""):
-        for p in re.split(r"[;,]", re.sub(r"\([^)]*\)", "", metin)):
-            p = p.strip().lower().removeprefix("to ").removeprefix("a ").removeprefix("an ").removeprefix("the ")
-            if p and len(p.split()) <= 2:
-                en_harita.setdefault(p, set()).add(kid)
+                                    WHERE k.kaynak_id='enwikt-ota' AND a.sira=0""").fetchall():
+        p = re.sub(r"^(to|a|an|the) ", "", re.split(r"[;,]", re.sub(r"\([^)]*\)", "", metin))[0].strip().lower())
+        if p and len(p.split()) <= 2:
+            en_harita.setdefault(p, set()).add(kid)
+    tr_en = {}
+    for tr_norm, en in db.execute("SELECT tr_norm, en FROM ingilizce ORDER BY rowid"):
+        tr_en.setdefault(tr_norm, re.sub(r"^(to|a|an|the) ", "", en))
     kopru = 0
-    for tr_norm, en in db.execute("SELECT DISTINCT tr_norm, en FROM ingilizce"):
-        en = en.removeprefix("to ")
+    for tr_norm, en in tr_en.items():
         ids = en_harita.get(en, ())
-        if 0 < len(ids) <= 8:  # çok anlamlı İngilizce kelimeler gürültü üretir
+        if 0 < len(ids) <= 6:
             for kid in ids:
-                satirlar.append((tr_norm, kid, 1.2, "İngilizce"))
+                ekle(tr_norm, kid, 1.2, "İngilizce")
                 kopru += 1
-    # Aynı kelimenin kendisini karşılık sayma
-    kendi = {kid: norm for norm, l in norm_id.items() for kid, _ in l}
-    satirlar = [s for s in satirlar if kendi.get(s[1]) != s[0] and s[0]]
-    db.executemany("INSERT INTO karsilik VALUES (?,?,?,?)", satirlar)
+    # 4) Bengü derlemesi: elle seçilmiş yaygın karşılıklar
+    der = json.loads((DERLEME / "karsiliklar.json").read_text(encoding="utf-8"))["karsiliklar"]
+    for tr, liste in der.items():
+        for sira, o in enumerate(liste):
+            ad, yazi, _ = o.split("|")
+            ids = [k for k, _ in norm_id.get(normal(ad), []) if bilgi[k][2] != "Bt"]
+            yazili = [k for k in ids if db.execute("SELECT 1 FROM osmanli_dizin WHERE kayit_id=? AND ar_norm=?", (k, arap_normal(yazi))).fetchone()]
+            for kid in yazili:
+                en_iyi[(normal(tr), kid, "derleme")] = (4.0 - 0.05 * sira, 0)
+    satirlar = [(t, k, p, yol, b) for (t, k, yol), (p, b) in en_iyi.items()]
+    db.executemany("INSERT INTO karsilik (tr_norm,kayit_id,puan,yol,bonus) VALUES (?,?,?,?,?)", satirlar)
     print(f"  Karşılık tablosu: {len(satirlar)} eşleşme (İngilizce köprü: {kopru})")
 
 
@@ -464,10 +636,10 @@ def aktar_vikikaynak(db):
     gecerli = {r[0] for r in db.execute("SELECT DISTINCT norm FROM kayit WHERE norm NOT LIKE '% %'")}
     sayfa = satir_say = 0
     dizin = []
-    for ad, yid, donem, gelenek, eser, baslik, satirlar in vikikaynak.metinler():
+    for ad, yid, donem, gelenek, eser, baslik, satirlar, tarih in vikikaynak.metinler():
         url = "https://tr.wikisource.org/wiki/" + urllib.parse.quote(baslik.replace(" ", "_"))
-        mid = db.execute("INSERT INTO metin (yazar_id,eser,sayfa,donem,gelenek,kaynak_id,url) VALUES (?,?,?,?,?,?,?)",
-                         (yid, eser, baslik, donem, gelenek, "vikikaynak", url)).lastrowid
+        mid = db.execute("INSERT INTO metin (yazar_id,eser,sayfa,donem,gelenek,kaynak_id,url,tarih) VALUES (?,?,?,?,?,?,?,?)",
+                         (yid, eser, baslik, donem, gelenek, "vikikaynak", url, tarih)).lastrowid
         sayfa += 1
         for i, s in enumerate(satirlar):
             kita, metin = s[0], s[1]
@@ -507,13 +679,17 @@ def main():
     aktar_trwikt(y, db, osm_harita)
     aktar_enwikt_ota(y, osm_harita, koken_harita)
     aktar_enwikt_otk(y)
+    aktar_enwikt_tr(y, db, osm_harita, koken_harita)
     zenginlestir(db, osm_harita, koken_harita)
+    aktar_redhouse(y, db)
+    aktar_karsilik_kayit(y, db)
     aktar_vikisoz(y, db)
+    aktar_devellioglu(y, db)
     kur_osmanli_dizin(db)
-    kur_karsilik(db)
     aktar_vikikaynak(db)
-    print("  Dizinler oluşturuluyor…")
     db.executescript(DIZINLER)
+    kur_karsilik(db)
+    print("  Dizinler tamamlanıyor…")
     db.execute("INSERT INTO kayit_fts(kayit_fts) VALUES ('optimize')")
     db.execute("INSERT INTO bilgi VALUES ('olusturma', ?)", (time.strftime("%Y-%m-%d %H:%M"),))
     db.commit()

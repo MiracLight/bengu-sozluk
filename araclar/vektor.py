@@ -4,7 +4,7 @@ Dizine girenler:
   kayıtlar: Osmanlıca / Arapça / Farsça / Türkçe kökenli kelimeler, deyimler, atasözleri, tamlamalar
             (Türkçe açıklamalı olanlar; metin = "başlık: tanım1; tanım2")
   satırlar: Vikikaynak tanık derlemindeki şiir ve metin satırları (Orhun'da Türkiye Türkçesi çevirisiyle)
-Kullanım:  python araclar/vektor.py     (aktar.py'den sonra; ~3–5 dk)
+Kullanım:  python araclar/vektor.py [e5-base|e5-small]     (aktar.py'den sonra)
 """
 import sqlite3
 import sys
@@ -21,6 +21,9 @@ from cekirdek import anlam  # noqa: E402
 
 
 def main():
+    if len(sys.argv) > 1:
+        anlam.sec(sys.argv[1])
+    print("Model:", anlam.MODEL_ADI)
     db = sqlite3.connect(KOK / "veri" / "bengu.db")
     t0 = time.time()
     kayitlar = db.execute("""
@@ -42,7 +45,7 @@ def main():
     s_v = anlam.kodla(s_metin, "passage", parti=128)
     print(f"  bitti ({time.time() - t0:.0f} sn)")
 
-    hedef = KOK / "veri" / "vektor.npz"
+    hedef = anlam.VEKTOR_DOSYASI if anlam.MODEL_ADI != "e5-small" else KOK / "veri" / "vektor-e5-small.npz"
     np.savez(hedef, kayit_id=k_id, kayit_v=k_v.astype(np.float16), satir_id=s_id, satir_v=s_v.astype(np.float16))
     print(f"Kaydedildi: {hedef.stat().st_size / 1e6:.0f} MB, toplam {time.time() - t0:.0f} sn")
 

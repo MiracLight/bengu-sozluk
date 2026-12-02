@@ -40,7 +40,7 @@ jobs:
         run: python araclar/aktar.py
 
       - name: Anlam dizinini kur
-        run: python araclar/vektor.py
+        run: python araclar/vektor.py e5-base
 
       - name: Rehber doğruluk testi
         run: python testler/rehber_testi.py

@@ -1,0 +1,2204 @@
+[
+ {
+  "id": "mevlana",
+  "ad": "Mevlânâ Celâleddîn-i Rûmî",
+  "gorunen": "Mevlânâ",
+  "yasam": "1207 – 1273",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir",
+   "düşünür"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Belh'te doğdu, ailesiyle birlikte Anadolu'ya göç edip Konya'ya yerleşti. Şems-i Tebrîzî ile karşılaşması hayatını ve şiirini değiştirdi. Eserlerini ağırlıkla Farsça yazdı, Türkçe ve Arapça beyitler de bıraktı. Mevlevîliğin adını taşıdığı tarikatın manevi önderidir.",
+  "eserler": [
+   {
+    "ad": "Mesnevî",
+    "tarih": "1258-61? – 1268?",
+    "tur": "şiir",
+    "not": "Altı defterlik didaktik mesnevidir; hikâyeler üzerinden tasavvufi görüşleri anlatır."
+   },
+   {
+    "ad": "Dîvân-ı Kebîr",
+    "tarih": "XIII. yy",
+    "tur": "şiir",
+    "not": "Gazel ve rubâîlerden oluşur; birkaç Türkçe ve Rumca beyit de içerir."
+   },
+   {
+    "ad": "Fîhi Mâ Fîh",
+    "tarih": "XIII. yy",
+    "tur": "nesir",
+    "not": "Sohbetlerinin sonradan derlenmesiyle oluşan Farsça düzyazı eserdir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/mesnevi--mevlana"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "sultan-veled",
+  "ad": "Sultan Veled",
+  "yasam": "1226 – 1312",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Mevlânâ'nın oğludur ve onun ölümünden sonra Mevlevî tarikatını kurumlaştırmıştır. Eserlerini Farsça yazmakla birlikte içlerine Türkçe beyitler serpiştirmiştir. Anadolu'da Türkçe şiirin erken örneklerinden birini bırakmıştır.",
+  "eserler": [
+   {
+    "ad": "İbtidânâme (Velednâme)",
+    "tarih": "1291",
+    "tur": "şiir",
+    "not": "Mevlânâ'nın ve çevresinin hayatını anlatan mesnevidir; Türkçe beyitler içerir."
+   },
+   {
+    "ad": "Rebâbnâme",
+    "tarih": "1301",
+    "tur": "şiir",
+    "not": "Tasavvufi öğütler içeren mesnevidir; Türkçe bölümleri vardır."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XIII–XIV. yy",
+    "tur": "şiir",
+    "not": "Farsça ağırlıklı şiirleri arasında Türkçe gazeller bulunur."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "asik-pasa",
+  "ad": "Âşık Paşa",
+  "yasam": "1272 – 1332",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Kırşehir'de yetişmiş, Babâî çevresine yakın bir mutasavvıf şairdir. Halka seslenmek için Türkçeyi bilinçle seçmiştir. Garibnâme'si XIV. yüzyıl Anadolu Türkçesinin önemli kaynaklarındandır.",
+  "eserler": [
+   {
+    "ad": "Garibnâme",
+    "tarih": "1330",
+    "tur": "şiir",
+    "not": "On bölümlük, yaklaşık 12.000 beyitlik öğretici mesnevidir; tasavvuf ve ahlak konularını işler."
+   },
+   {
+    "ad": "Fakrnâme",
+    "tarih": "XIV. yy",
+    "tur": "şiir",
+    "not": "Yoksulluk ve gönül hâlleri üzerine yazılmış kısa mesnevidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/asik-pasa"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "gulsehri",
+  "ad": "Gülşehrî",
+  "yasam": "? – 1317'den sonra",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Kırşehir çevresinde yaşamış mutasavvıf şairdir. Attâr'ın eserini Türkçeye aktararak Anadolu Türkçesinde ilk büyük mesnevilerden birini yazmıştır. Kesin doğum ve ölüm tarihleri bilinmez.",
+  "eserler": [
+   {
+    "ad": "Mantıku't-tayr",
+    "tarih": "1317",
+    "tur": "şiir",
+    "not": "Attâr'ın aynı adlı Farsça eserinin serbest çevirisi; kuşların Simurg'u arayışını anlatır."
+   },
+   {
+    "ad": "Felekname",
+    "tarih": "1301",
+    "tur": "şiir",
+    "not": "Gökbilimi ve kozmoloji konulu eser olup ona atfedilir; yazarı konusunda tartışma vardır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/gulsehri"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "hoca-dehhani",
+  "ad": "Hoca Dehhânî",
+  "yasam": "XIII–XIV. yy (tartışmalı)",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Selçuklu çağı Anadolu'sunda kasideleriyle bilinen Türkçe şairlerden biridir. Hayatı hakkında bilgi çok azdır. Şiirleri Anadolu'da Türkçe divan şiirinin başlangıcını göstermesi bakımından önemlidir.",
+  "eserler": [
+   {
+    "ad": "Şiirleri",
+    "tarih": "XIII–XIV. yy",
+    "tur": "şiir",
+    "not": "Selçuklu hükümdarlarını öven bir kaside ve altı gazel olarak günümüze ulaşmıştır; bütün hâlinde bir divanı yoktur."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/hoca-dehhani"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "haci-bayram",
+  "ad": "Hacı Bayram-ı Velî",
+  "yasam": "1352? – 1430",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "düşünür"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Ankara yakınlarında doğdu, Bayramiyye tarikatının kurucusudur. Ankara'da medrese ve tekke çevresinde yetişen bir mürit topluluğu oluşturdu. Şiirlerinde sade bir dille tasavvufi duyguları dile getirmiştir.",
+  "eserler": [
+   {
+    "ad": "İlâhîleri",
+    "tarih": "XV. yy",
+    "tur": "şiir",
+    "not": "Sade Türkçeyle yazılmış, tekkelerde okunan ilahilerdir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "haci-bektas",
+  "ad": "Hacı Bektaş-ı Velî",
+  "yasam": "? – 1271?",
+  "donem": "islami",
+  "tur": [
+   "nesir",
+   "düşünür"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Horasan'dan Anadolu'ya gelen ve adıyla anılan Bektaşî yolunun öncüsü kabul edilen mutasavvıftır. Yaşamı çoğunlukla menkıbelerle bilinir. Ona atfedilen eserlerin gerçek yazarlığı tartışmalıdır.",
+  "eserler": [
+   {
+    "ad": "Makâlât",
+    "tarih": "XIII. yy?",
+    "tur": "nesir",
+    "not": "Ona atfedilen, şeriat, tarikat, marifet ve hakikat kapıları üzerine Arapça-Farsça öğütlerdir."
+   },
+   {
+    "ad": "Vilâyetnâme",
+    "tarih": "XV. yy sonu",
+    "tur": "nesir",
+    "not": "Menkıbelerini toplayan kitaptır; onun ölümünden çok sonra yazıya geçirilmiştir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/haci-bektas-i-veli",
+   "https://islamansiklopedisi.org.tr/haci-bektas-vilayetnamesi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "abdal-musa",
+  "ad": "Abdal Musa",
+  "yasam": "XIV. yy",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Teke bölgesinde Elmalı çevresinde yaşadığı anlatılan Alevî-Bektaşî ermişidir. Hakkında bilgiler büyük ölçüde menkıbelere dayanır. Adına nefesler atfedilir.",
+  "eserler": [
+   {
+    "ad": "Vilâyetnâme-i Abdal Musa",
+    "tarih": "XV–XVI. yy?",
+    "tur": "nesir",
+    "not": "Menkıbelerini anlatan eser olup sonradan derlenmiştir."
+   },
+   {
+    "ad": "Nefesleri",
+    "tarih": "XIV. yy?",
+    "tur": "şiir",
+    "not": "Ona atfedilen birkaç nefes bulunur; asıl yazarlığı kesin değildir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "niyazi-misri",
+  "ad": "Niyâzî-i Mısrî",
+  "yasam": "1618 – 1694",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir",
+   "düşünür"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Malatya'da doğdu, Mısır'da Halvetî yolunda yetişti, daha sonra Bursa'da ve İstanbul'da faaliyet gösterdi. Görüşleri yüzünden birkaç kez sürgüne gönderildi ve Limni'de öldü. Hem Türkçe hem Arapça yazdı.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Aşk, vahdet ve gönül konularını işleyen tasavvufi şiirlerdir."
+   },
+   {
+    "ad": "Mevâidü'l-İrfân",
+    "tarih": "XVII. yy",
+    "tur": "nesir",
+    "not": "Mısrî'nin sohbetlerini ve tasavvuf görüşlerini topladığı bilinen eseridir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "hudayi",
+  "ad": "Aziz Mahmud Hüdâyî",
+  "yasam": "1541 – 1628",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir",
+   "düşünür"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Şereflikoçhisar'da doğdu, Celvetiyye tarikatının kurucusu sayılır. III. Murad, I. Ahmed, II. Osman ve IV. Murad'a mektuplar yazdı; IV. Murad'a saltanat kılıcını kuşattı. İlahileri uzun süre tekkelerde okundu.",
+  "eserler": [
+   {
+    "ad": "Dîvân-ı İlâhiyyât",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Tasavvufi ilahilerinden oluşur."
+   },
+   {
+    "ad": "Vâkı'ât",
+    "tarih": "XVII. yy",
+    "tur": "nesir",
+    "not": "Gördüğü rüyaları ve manevi tecrübelerini anlatan eserdir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/aziz-mahmud-hudayi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ummi-sinan",
+  "ad": "Ümmî Sinan",
+  "yasam": "? – 1657",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Elmalı'da doğmuş, Halvetiyye'nin Ahmediyye koluna bağlı bir mutasavvıf şairdir. Divanındaki yaklaşık 200 şiirin çoğu aruzladır. Yunus Emre geleneğinin takipçilerinden sayılır.",
+  "eserler": [
+   {
+    "ad": "İlâhîleri",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Dîvân hâlinde derlenmiş tasavvufi ilahilerdir; Yunus Emre etkisi belirgindir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ummi-sinan"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "erzurumlu-ibrahim-hakki",
+  "ad": "Erzurumlu İbrahim Hakkı",
+  "yasam": "1703 – 1780",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir",
+   "düşünür"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Hasankale yöresinde doğdu, Siirt'te ve Tillo'da öğrenim gördü, Erzurum'da yaşadı. Tarikatı tartışmalı (Nakşî, Kādirî veya Üveysî) bir mutasavvıf ve çok yönlü bir âlimdir; Tillo'da öldü. Gökbilimi ve tıp gibi konularda da eser verdi.",
+  "eserler": [
+   {
+    "ad": "Mârifetnâme",
+    "tarih": "1757",
+    "tur": "nesir",
+    "not": "Tasavvuf, gökbilimi, tıp ve ahlak konularında yazılmış ansiklopedik bir eserdir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "1755",
+    "tur": "şiir",
+    "not": "Tasavvufi şiirlerini topladığı divanıdır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ibrahim-hakki-erzurumi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "seyh-bedreddin",
+  "ad": "Şeyh Bedreddin",
+  "yasam": "1359? – 1420",
+  "donem": "islami",
+  "tur": [
+   "düşünür",
+   "nesir",
+   "şair"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Simavne'de doğan bir fıkıh âlimi ve mutasavvıftır. Fetret Devri'nde çıkan isyanla anılır ve Serez'de idam edilmiştir. Fıkıh ve tasavvuf konularında Arapça eserler yazmış, Türkçe ve Farsça şiirleri de vardır.",
+  "eserler": [
+   {
+    "ad": "Vâridât",
+    "tarih": "XV. yy",
+    "tur": "nesir",
+    "not": "Tasavvufi görüşlerini içeren Arapça eserdir."
+   },
+   {
+    "ad": "Letâif-i İşârât",
+    "tarih": "XV. yy",
+    "tur": "nesir",
+    "not": "Tasavvuf üzerine yazdığı bilinen eserlerinden biridir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/bedreddin-simavi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "yazicioglu-mehmed",
+  "ad": "Yazıcıoğlu Mehmed",
+  "yasam": "? – 1451",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Gelibolu'da yaşamış, Hacı Bayram-ı Velî'ye intisap etmiş mutasavvıftır. Halkın anlayabileceği bir Türkçeyle dinî ve tasavvufi eser yazmıştır. Eseri yüzyıllar boyunca geniş bir okur kitlesi bulmuştur.",
+  "eserler": [
+   {
+    "ad": "Muhammediyye",
+    "tarih": "1449",
+    "tur": "şiir",
+    "not": "Hz. Muhammed'in yaratılışını ve peygamberliğini anlatan, on binden fazla beyitlik mesnevidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/yazicioglu-mehmed-efendi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ahmed-bican",
+  "ad": "Yazıcıoğlu Ahmed Bican",
+  "gorunen": "Ahmed Bican",
+  "yasam": "? – 1466'dan sonra",
+  "donem": "islami",
+  "tur": [
+   "nesir",
+   "şair"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Yazıcıoğlu Mehmed'in kardeşidir; Gelibolu'da yaşamış mutasavvıf yazardır. Kozmoloji ve tasavvuf konularında halkın anlayacağı Türkçeyle yazmıştır.",
+  "eserler": [
+   {
+    "ad": "Dürr-i Meknûn",
+    "tarih": "1453",
+    "tur": "nesir",
+    "not": "Evrenin yaratılışı ve fen bilgileri üzerine ansiklopedik eserdir."
+   },
+   {
+    "ad": "Envârü'l-Âşıkîn",
+    "tarih": "1451",
+    "tur": "nesir",
+    "not": "Ahlak, tasavvuf ve dinî konuları işleyen öğretici eserdir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ahmed-bican"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ahmedi",
+  "ad": "Ahmedî",
+  "yasam": "1334? – 1412",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Germiyan ilinde yetişti, Amasya'da ve sonra Osmanlı sarayında yaşadı. Anadolu Türkçesinin ilk dönem divan şairlerindendir. İskendernâme'siyle Osmanlı tarihini manzum olarak ilk kez ele alan şairlerden biri olmuştur.",
+  "eserler": [
+   {
+    "ad": "İskendernâme",
+    "tarih": "1390 (eklemeler 1410'a kadar)",
+    "tur": "şiir",
+    "not": "İskender hikâyesini anlatır; sonuna Osmanlı tarihini içeren Dâstân-ı Tevârîh-i Mülûk-i Âl-i Osmân bölümü eklenmiştir."
+   },
+   {
+    "ad": "Cemşîd ü Hurşîd",
+    "tarih": "1403",
+    "tur": "şiir",
+    "not": "Aşk mesnevisidir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XIV–XV. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ahmedi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "seyhi",
+  "ad": "Şeyhî",
+  "yasam": "? – 1431?",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Germiyan'da doğdu, hekimlikle uğraştı ve Osmanlı sarayında yaşadı. Hüsrev ü Şîrîn mesnevisi XV. yüzyıl Türkçesinin güçlü örneklerinden biridir. Hiciv ve mizaha yatkın bir şairdir.",
+  "eserler": [
+   {
+    "ad": "Hüsrev ü Şîrîn",
+    "tarih": "1403",
+    "tur": "şiir",
+    "not": "Nizâmî'nin eserinden uyarlanmış, Türkçedeki erken aşk mesnevilerindendir."
+   },
+   {
+    "ad": "Harnâme",
+    "tarih": "XV. yy",
+    "tur": "şiir",
+    "not": "Eşek ve insan üzerine alegorik, taşlamalı bir mesnevidir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "kadi-burhaneddin",
+  "ad": "Kadı Burhâneddin",
+  "yasam": "1345 – 1398",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir",
+   "düşünür"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Kayseri'de doğdu, Sivas'ta kadı, sonra hükümdar oldu; Eratna Devleti'nin başına geçti ve Akkoyunlu Karayülük Osman Bey'e esir düşüp Sivas önünde öldürüldü. Hem devlet adamı hem şairdir. Türkçe divanıyla Doğu Anadolu ve Azerbaycan sahasında şiir geleneğini besledi.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XIV. yy",
+    "tur": "şiir",
+    "not": "Türkçe, Farsça ve birkaç Arapça şiir içerir; rubailerinin Türkçe yazılması dikkat çeker."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/kadi-burhaneddin"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "sheyhoglu-mustafa",
+  "ad": "Şeyhoğlu Mustafa",
+  "gorunen": "Şeyhoğlu Mustafa",
+  "yasam": "1340? – 1414?",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Germiyan çevresinde yetişmiş, Yıldırım Bayezid devrinde yaşamış şairdir. Hem düzyazı hem manzum eser verdi. Hurşîdnâme'si Türkçedeki erken aşk mesnevilerindendir.",
+  "eserler": [
+   {
+    "ad": "Hurşîdnâme",
+    "tarih": "1387",
+    "tur": "şiir",
+    "not": "Aşk ve macera konulu mesnevidir; Mısır'da Memlük ülkesinde yazıldığı belirtilir."
+   },
+   {
+    "ad": "Kenzü'l-Küberâ",
+    "tarih": "1401",
+    "tur": "nesir",
+    "not": "Tasavvuf ve ahlak üzerine yazdığı düzyazı eseridir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/seyhoglu"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "mercimek-ahmed",
+  "ad": "Mercimek Ahmed",
+  "yasam": "XIV–XV. yy",
+  "donem": "islami",
+  "tur": [
+   "nesir"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Mısır'da ve Kıpçak sahasında yetişmiş, Osmanlı'ya ait ilk büyük Türkçe düzyazı çevirilerinden birini yapmış yazardır. Hayatı hakkında az bilgi vardır.",
+  "eserler": [
+   {
+    "ad": "Kâbûsnâme Tercümesi",
+    "tarih": "1432",
+    "tur": "nesir",
+    "not": "Keykâvus'un öğüt kitabının Türkçe çevirisidir; XV. yy Türkçesinin düzyazı örneklerindendir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "kutb",
+  "ad": "Kutb",
+  "yasam": "XIV. yy",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Altın Orda sahasında yaşamış Kıpçak Türkçesi şairidir. Nizâmî'nin eserini çevirerek bölgede Türkçe edebî mesnevinin gelişmesine katkıda bulunmuştur.",
+  "eserler": [
+   {
+    "ad": "Hüsrev ü Şîrîn",
+    "tarih": "1327 – 1340 arası",
+    "tur": "şiir",
+    "not": "Nizâmî'nin eserinin Kıpçak Türkçesine çevirisidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/husrev-u-sirin--kutb"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "seyyad-hamza",
+  "ad": "Şeyyad Hamza",
+  "yasam": "XIII. yy sonu – 1348'den sonra",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Anadolu'da yaşamış olduğu kabul edilen erken dönem mesnevi şairidir. Hayatı hakkında kesin bilgi yoktur. Yûsuf u Züleyhâ'sı Anadolu Türkçesinin ilk büyük kıssa mesnevilerindendir.",
+  "eserler": [
+   {
+    "ad": "Yûsuf u Züleyhâ",
+    "tarih": "XIV. yy",
+    "tur": "şiir",
+    "not": "Kur'an'daki Yusuf kıssasını işleyen mesnevidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/seyyad-hamza"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "hamdullah-hamdi",
+  "ad": "Hamdullah Hamdî",
+  "gorunen": "Hamdullah Hamdî",
+  "yasam": "1449 – 1503",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Akşemseddin'in en küçük oğlu olup II. Bayezid devri şairlerindendir. Yûsuf u Züleyhâ mesnevisiyle tanınır.",
+  "eserler": [
+   {
+    "ad": "Yûsuf u Züleyhâ",
+    "tarih": "1492",
+    "tur": "şiir",
+    "not": "Osmanlı Türkçesinde en çok okunan Yusuf mesnevilerinden biridir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/hamdullah-hamdi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "cem-sultan",
+  "ad": "Cem Sultan",
+  "yasam": "1459 – 1495",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Fatih Sultan Mehmed'in oğlu ve II. Bayezid'in kardeşidir. Taht mücadelesini kaybedip Avrupa'ya sığındı ve Napoli'de öldü. Şiirlerinde Türkçe ve Farsça kullanmış, sürgün acısını işlemiştir.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XV. yy",
+    "tur": "şiir",
+    "not": "Gazeller ve kasidelerden oluşur; sürgünlük döneminin duygularını yansıtır."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "mihri-hatun",
+  "ad": "Mihrî Hatun",
+  "yasam": "? – 1512'den sonra",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Amasya'da yetişmiş, Osmanlı'nın ilk kadın divan şairlerindendir. Amasya valisi Şehzade Ahmed ile çevresindeki şairlerle iletişim kurmuştur. Şiirlerinde hem duygusal hem de cesur bir ifade görülür.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XV–XVI. yy",
+    "tur": "şiir",
+    "not": "Kadın şair olarak yazdığı gazeller ve kasidelerden oluşan divanıdır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/mihri-hatun"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "zeynep-hatun",
+  "ad": "Zeynep Hatun",
+  "yasam": "? – 1474?",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Fatih devri çevresinde yaşamış kadın şairlerdendir. Hakkındaki bilgiler sınırlı ve kaynaklar arasında farklıdır. Fatih'e bir divan sunduğu söylenir, ancak nüshası bulunamamıştır; tezkirelerde geçen şiirleriyle tanınır.",
+  "eserler": [
+   {
+    "ad": "Şiirleri",
+    "tarih": "XV. yy",
+    "tur": "şiir",
+    "not": "Tezkirelerde geçen birkaç gazelden ibarettir; bağımsız bir divanı yoktur."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/zeyneb-hatun"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "mesihi",
+  "ad": "Mesîhî",
+  "yasam": "? – 1512'den sonra",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Priştineli olup İstanbul'da şiirle ün kazanmış, Fatih ve II. Bayezid devrinde yaşamıştır. Şiirlerindeki canlı anlatımla bilinir. Bahar ve bayram şiirleriyle de anılır.",
+  "eserler": [
+   {
+    "ad": "Şehrengîz-i Edirne",
+    "tarih": "1512?",
+    "tur": "şiir",
+    "not": "Edirne'nin güzellerini anlatan şehrengiz türünün seçkin örneğidir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XV–XVI. yy",
+    "tur": "şiir",
+    "not": "Gazel, kaside ve bayram şiirlerini içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/mesihi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "revani",
+  "ad": "Revânî",
+  "yasam": "? – 1524",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Yavuz Sultan Selim ve Kanunî devri şairlerindendir. Şiirlerinde İran etkisi gözlenir. Hayatı hakkında bilgiler sınırlıdır.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVI. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini içerir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "lami-celebi",
+  "ad": "Lâmiî Çelebi",
+  "gorunen": "Lâmiî",
+  "yasam": "1473 – 1532",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Bursa'da doğdu, Nakşibendî tarikatına bağlı bir şair ve çevirmendir. Farsça klasiklerin Türkçeye aktarılmasında önemli bir katkısı vardır. Birçok mesnevisiyle Kanunî devri edebiyatında yer alır.",
+  "eserler": [
+   {
+    "ad": "Vâmık u Azrâ",
+    "tarih": "XVI. yy",
+    "tur": "şiir",
+    "not": "Aşk hikâyesi olan mesnevisidir."
+   },
+   {
+    "ad": "Terceme-i Nefehâtü'l-Üns",
+    "tarih": "1521",
+    "tur": "nesir",
+    "not": "Câmî'nin evliya tezkiresinin Türkçe çevirisidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/lamii-celebi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "hayali",
+  "ad": "Hayâlî Bey",
+  "gorunen": "Hayâlî",
+  "yasam": "1497-1499? – 1557",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Rumeli kökenli olup İstanbul'da Kanunî'nin yakın çevresinde yer almış şairdir. Gazellerindeki akıcı ve sade dille tanınır. Divan şiirinde klasik üslubun kurucularındandır.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVI. yy",
+    "tur": "şiir",
+    "not": "Gazelleriyle ünlüdür; ölümünden sonra derlenmiştir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/hayali-bey"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "taslicali-yahya",
+  "ad": "Taşlıcalı Yahyâ",
+  "gorunen": "Taşlıcalı Yahyâ",
+  "yasam": "? – 1582",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Arnavutluk kökenli, devşirme yoluyla Osmanlı sarayına girmiş, Kanunî'nin yakınında yer almış bir şairdir. Mesnevileriyle tanınır. Dilinin sadeliği ile bilinir.",
+  "eserler": [
+   {
+    "ad": "Şâh u Gedâ",
+    "tarih": "1537?",
+    "tur": "şiir",
+    "not": "Alegorik aşk mesnevisidir; padişah ile dilenci hikâyesini işler."
+   },
+   {
+    "ad": "Yûsuf u Züleyhâ",
+    "tarih": "XVI. yy",
+    "tur": "şiir",
+    "not": "Kıssa mesnevisidir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XVI. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/taslicali-yahya"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ruhi-bagdadi",
+  "ad": "Rûhî-i Bağdâdî",
+  "gorunen": "Rûhî",
+  "yasam": "? – 1605",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Bağdat'ta doğmuş, gezgin bir hayat sürüp Şam'da ölmüş şairdir. Terkib-i bendiyle özellikle tanınır. Hayatı hakkında bilinenler azdır.",
+  "eserler": [
+   {
+    "ad": "Terkîb-i Bend",
+    "tarih": "XVI. yy sonu",
+    "tur": "şiir",
+    "not": "Toplumun çarpıklıklarını dile getiren ve hiciv yönü güçlü şiirdir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XVI. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ruhi-i-bagdadi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "seyhulislam-yahya",
+  "ad": "Şeyhülislam Yahyâ",
+  "gorunen": "Şeyhülislam Yahyâ",
+  "yasam": "1561? – 1644",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "İstanbul'da doğdu, uzun yıllar şeyhülislamlık yaptı ve çok sayıda padişah gördü. Hem ilmî hem şiirsel kişiliğiyle tanınır. Şiirlerinde sade ve akıcı bir dil kullandı.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Gazelleri ve kasideleri toplanmıştır."
+   },
+   {
+    "ad": "Fetâvâ-yı Yahyâ Efendi",
+    "tarih": "XVII. yy",
+    "tur": "nesir",
+    "not": "Verdiği fetvaların derlenmiş hâlidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/yahya-efendi-zekeriyyazade"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "nailii-kadim",
+  "ad": "Nâilî-i Kadîm",
+  "gorunen": "Nâilî",
+  "yasam": "? – 1666",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Divan şiirinde Sebk-i Hindî üslubunun önemli temsilcilerindendir. Hayatı hakkında bilinenler çok kısadır. Şiirlerinde ince hayal ve zor tamlamalar görülür.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasideleri toplanmıştır; Sebk-i Hindî tarzının yansımalarını içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/naili"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "nesati",
+  "ad": "Neşâtî",
+  "gorunen": "Neşâtî",
+  "yasam": "? – 1674",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Mevlevî çevresinde yetişmiş şairdir. Sebk-i Hindî üslubunun önemli temsilcisi olarak anılır. Doğum yılı bilinmez; Edirne Mevlevîhânesi şeyhiyken ölmüştür.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini içeren divanıdır."
+   },
+   {
+    "ad": "Tuhfetü'l-Uşşâk",
+    "tarih": "1662-63",
+    "tur": "şiir",
+    "not": "Neşâtî'ye atfedilen eser olup yazarlığı ayrıca doğrulanmalıdır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/nesati"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "sabit",
+  "ad": "Sâbit",
+  "gorunen": "Sâbit",
+  "yasam": "1650? – 1712",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Bosna'nın Uziçe kasabasında doğmuş; müderrislik, müftülük ve kadılık yapmıştır. Nâbî'nin çağdaşıdır ve onun çevresinde anılır. Şiirlerinde hikemî ve didaktik eğilimler görülür.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVII–XVIII. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini içeren divanıdır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/sabit--divan-sairi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "nev-izade-atayi",
+  "ad": "Nev'îzâde Atâyî",
+  "gorunen": "Atâyî",
+  "yasam": "1583 – 1635",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "tezkireci"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Bir ilmiye ailesine mensup, İstanbul'da doğmuş şair ve tezkirecidir. Taşköprizâde'nin Şakâik-ı Nu'mâniyye'sine zeyl yazması ona Osmanlı biyografi geleneğinde yer kazandırmıştır.",
+  "eserler": [
+   {
+    "ad": "Hadâ'iku'l-Hakâ'ik fî Tekmileti'ş-Şakâ'ik",
+    "tarih": "1634",
+    "tur": "nesir",
+    "not": "Âlim ve şeyhlerin biyografilerini içeren Şakâik zeylidir."
+   },
+   {
+    "ad": "Hamse",
+    "tarih": "1617 – 1627",
+    "tur": "şiir",
+    "not": "Beş mesnevisini içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/atai-nevizade"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "sunbulzade-vehbi",
+  "ad": "Sünbülzâde Vehbî",
+  "gorunen": "Vehbî",
+  "yasam": "1719'dan önce – 1809",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "sözlükçü"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Şeyhülislam çevresinde yetişmiş, devlet hizmetinde bulunmuş şairdir. Nâbî ve Nedîm'den sonraki dönemin önde gelen isimlerinden biridir. Manzum Farsça-Türkçe sözlüğüyle tanınır.",
+  "eserler": [
+   {
+    "ad": "Tuhfe-i Vehbî",
+    "tarih": "1783",
+    "tur": "şiir",
+    "not": "Farsça-Türkçe manzum sözlüktür; öğrenciler için hazırlanmıştır."
+   },
+   {
+    "ad": "Lutfiyye",
+    "tarih": "1791",
+    "tur": "şiir",
+    "not": "Padişahı öven, gazel ve kasidelerden oluşan eserdir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "1789 – 1791",
+    "tur": "şiir",
+    "not": "Şiirlerinin toplandığı divandır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/sunbulzade-vehbi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "koca-ragip-pasa",
+  "ad": "Koca Râgıp Paşa",
+  "gorunen": "Râgıp Paşa",
+  "yasam": "1694-1699? – 1763",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Sadrazamlık da yapmış devlet adamıdır. Şiir ve nesirde ince zevkiyle tanınır; kendi çevresinde bir şair ve edip meclisi toplamıştır. Kütüphane kurarak kültür hayatına katkı sağlamıştır.",
+  "eserler": [
+   {
+    "ad": "Sefîne-i Râgıb",
+    "tarih": "1756 öncesi – 1763",
+    "tur": "nesir",
+    "not": "Çeşitli konulardaki yazılarını içeren ansiklopedik mecmuadır."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XVIII. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini toplar."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ragib-pasa"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "fitnat-hanim",
+  "ad": "Fıtnat Hanım",
+  "gorunen": "Fıtnat Hanım",
+  "yasam": "? – 1780",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Şeyhülislam Mehmed Esad Efendi'nin kızı, anne tarafından Şeyhülislam Mirzazâde Şeyh Mehmed Efendi'nin torunudur, İstanbul'da yetişmiş bir kadın divan şairidir. Zamanındaki erkek şairlerle atışabilen güçlü ifadesiyle anılır. Birkaç divanda ismi bu özelliğiyle geçer.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVIII. yy",
+    "tur": "şiir",
+    "not": "Kadın şair olarak yazdığı gazel ve kasideler içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/fitnat-hanim"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "enderunlu-fazil",
+  "ad": "Enderunlu Fâzıl",
+  "gorunen": "Fâzıl",
+  "yasam": "1757? – 1810",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Enderun'da yetişmiş, mizah ve hicvi ağırlıkla işleyen şairdir. Eserlerinde sosyal hayatı ve kadın-erkek tiplerini gerçekçi biçimde anlatır. Şiirlerinin kimi bölümleri dönemin ahlak anlayışı açısından tartışılmıştır.",
+  "eserler": [
+   {
+    "ad": "Hubânnâme",
+    "tarih": "XVIII. yy sonu",
+    "tur": "şiir",
+    "not": "Güzelleri çeşitli yörelere göre anlatan mesnevidir."
+   },
+   {
+    "ad": "Zenânnâme",
+    "tarih": "XVIII. yy sonu",
+    "tur": "şiir",
+    "not": "Kadınları farklı toplumlara ve yörelere göre anlatan mesnevidir."
+   },
+   {
+    "ad": "Çenginâme",
+    "tarih": "XVIII. yy sonu",
+    "tur": "şiir",
+    "not": "Çenginin tiplerini anlatan mesnevidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/enderunlu-fazil"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "enderunlu-vasif",
+  "ad": "Enderunlu Vâsıf",
+  "gorunen": "Vâsıf",
+  "yasam": "1771? – 1824",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Enderun'da yetişmiş, şiirleriyle anılan şairdir. Hayatı konusunda kaynaklar birbirinden farklı bilgiler verir. Divanı ölümünden sonra derlenmiştir.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVIII–XIX. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini içeren divanıdır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/enderunlu-vasif"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "keceecizade-izzet-molla",
+  "ad": "Keçecizâde İzzet Molla",
+  "gorunen": "İzzet Molla",
+  "yasam": "1786 – 1829",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Ulema ailesinden gelen, Mevlevî çevresine yakın şairdir. Önce Keşan'a, sonra Sivas'a sürülmüş ve Sivas'ta ölmüştür. Mihnet-Keşân adlı mesnevisi sürgün acısını anlatır.",
+  "eserler": [
+   {
+    "ad": "Mihnet-Keşân",
+    "tarih": "1824-25",
+    "tur": "şiir",
+    "not": "Sürgün yıllarını anlatan, kendi hayatından izler taşıyan mesnevisidir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XIX. yy",
+    "tur": "şiir",
+    "not": "Gazel ve kasidelerini içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/izzet-molla-kececizade"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "leyla-hanim",
+  "ad": "Leylâ Hanım",
+  "gorunen": "Leylâ Hanım",
+  "yasam": "? – 1847",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Divan geleneğini XIX. yüzyılda sürdüren kadın şairlerdendir. İstanbul'da yetişip şiir meclislerine katılmıştır. Doğum yılı bilinmez; Galata Mevlevîhânesi'nin kabristanına gömülmüştür.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XIX. yy",
+    "tur": "şiir",
+    "not": "Gazelleri ve diğer manzumeleri içerir; geleneğin son örneklerindendir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/leyla-hanim--sair"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "edirneli-nazmi",
+  "ad": "Edirneli Nazmî",
+  "yasam": "? – 1559'dan sonra",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "tezkireci"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Edirne çevresinde yetişmiş şair ve mecmua derleyicisidir. Divan şiirinin XVI. yüzyıl örneklerini topladığı bilinir.",
+  "eserler": [
+   {
+    "ad": "Mecmûatü'n-Nezâ'ir",
+    "tarih": "XVI. yy ilk yarısı",
+    "tur": "şiir",
+    "not": "Dönemin şairlerinden seçilmiş şiirleri bir araya getirmiştir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/edirneli-nazmi",
+   "https://islamansiklopedisi.org.tr/mecmaun-nezair"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "kayikci-kul-mustafa",
+  "ad": "Kayıkçı Kul Mustafa",
+  "gorunen": "Kayıkçı Kul Mustafa",
+  "yasam": "XVII. yy (ö. 1658'den sonra?)",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Halk",
+  "biyografi": "Yeniçeri ocağından yetişmiş bir halk şairi olarak bilinir. Savaşları ve döneminin tarihî olaylarını konu alan şiirler yazmıştır; en tanınmış eseri Genç Osman Destanı'dır. Tam yaşam bilgileri belirsizdir.",
+  "eserler": [
+   {
+    "ad": "Koşmaları",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Aşk ve yiğitlik temalı, sade bir dille yazılmış şiirleridir."
+   },
+   {
+    "ad": "Destanları",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Anadolu ve Rumeli halk geleneğinde yaşayan uzun şiirlerdir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/kayikci-kul-mustafa"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "gevheri",
+  "ad": "Gevherî",
+  "yasam": "XVII. yy – XVIII. yy ilk yarısı",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Halk",
+  "biyografi": "Anadolu'da yaşamış, âşık edebiyatının klasikleşmiş şairlerindendir. Hakkındaki bilgiler sınırlıdır. Koşmalarında sevgi ve ayrılık temalarını işler.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVII–XVIII. yy",
+    "tur": "şiir",
+    "not": "Koşma, semai ve destanlarının sonradan toplanmasıyla oluşan derlemedir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/gevheri"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "dertli",
+  "ad": "Dertli",
+  "gorunen": "Âşık Dertli",
+  "yasam": "1772? – 1846?",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Halk",
+  "biyografi": "Bolu'nun Reşadiye (Çağa) yöresindeki Şahnalar köyünde doğmuş, Ankara'da ölmüş âşıktır. Şiirlerinde dünya, gönül ve sevgi konularını işlemiştir. Ölüm yılı kaynaklarda farklı verilir.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XIX. yy",
+    "tur": "şiir",
+    "not": "Koşma ve semailerinin toplandığı derleme olup ölümünden sonra yazıya geçirilmiştir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/dertli"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "seyrani",
+  "ad": "Seyrânî",
+  "gorunen": "Âşık Seyrânî",
+  "yasam": "1800? – 1866",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Halk",
+  "biyografi": "Kayseri'nin Develi (Everek) ilçesinde doğup orada ölmüş halk şairidir. Tasavvufi ve toplumsal temalı koşmalar yazmıştır. Doğum tarihi kaynaklarda farklı verilir.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XIX. yy",
+    "tur": "şiir",
+    "not": "Koşma, semai ve destanlarını içeren derlemedir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/seyrani"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "bayburtlu-zihni",
+  "ad": "Bayburtlu Zihnî",
+  "gorunen": "Zihnî",
+  "yasam": "1797 – 1859",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Halk",
+  "biyografi": "Bayburt'ta yaşamış, âşık geleneğinin XIX. yüzyıl temsilcilerindendir. Şiirlerinde hem aşk hem de toplumsal konular yer alır.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "1839 (gözden geçirme 1854)",
+    "tur": "şiir",
+    "not": "Koşma ve semailerinin derlendiği divanıdır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/bayburtlu-zihni"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ruhsati",
+  "ad": "Âşık Ruhsatî",
+  "gorunen": "Ruhsatî",
+  "yasam": "1835? – 1911?",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Halk",
+  "biyografi": "Âşık geleneğinin XIX. yüzyıl temsilcilerinden biridir. Şiirlerinde sade ve doğal bir anlatım vardır. Sivas'ın Kangal ilçesine bağlı Deliktaş köyünde doğmuştur; doğum ve ölüm yılları kesin değildir.",
+  "eserler": [
+   {
+    "ad": "Şiirleri",
+    "tarih": "XIX. yy",
+    "tur": "şiir",
+    "not": "Koşma ve semailerinden oluşan, halk arasında okunan şiirleridir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ruhsati"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "summani",
+  "ad": "Sümmânî",
+  "gorunen": "Sümmânî",
+  "yasam": "1860? – 1915?",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Halk",
+  "biyografi": "Tasavvufi eğilimli halk şairidir. Şiirlerinde Hakk aşkı, ayrılık ve dünya konularını işler. Doğum ve ölüm tarihleri kaynaklarda farklı verilir.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XIX–XX. yy",
+    "tur": "şiir",
+    "not": "Deyişlerini içeren derlemedir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/summani"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ercisli-emrah",
+  "ad": "Ercişli Emrah",
+  "gorunen": "Ercişli Emrah",
+  "yasam": "XVII. yy",
+  "donem": "islami",
+  "tur": [
+   "şair"
+  ],
+  "gelenek": "Halk",
+  "biyografi": "Erciş çevresinde yaşamış âşıktır. Adı çoğu zaman Erzurumlu Emrah'la karıştırılır. Şiirlerinde gönül ve doğa temaları belirgindir.",
+  "eserler": [
+   {
+    "ad": "Dîvân",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Koşma ve semailerinin toplandığı derlemedir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ercisli-emrah"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "sinan-pasa",
+  "ad": "Sinan Paşa",
+  "yasam": "1440? – 1486",
+  "donem": "islami",
+  "tur": [
+   "nesir",
+   "şair",
+   "düşünür"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Amasya'da yetişmiş, Fatih devri ricalindendir. Edebî nesrin güzel örneklerini bırakmıştır. Tazarrûnâme'siyle bilinir.",
+  "eserler": [
+   {
+    "ad": "Tazarrûnâme",
+    "tarih": "1481'den sonra",
+    "tur": "nesir",
+    "not": "Tanrı'ya yakarış ve öğütleri içeren, dil ve üslup bakımından değerli düzyazı eseridir."
+   },
+   {
+    "ad": "Maârifnâme",
+    "tarih": "1481'den sonra",
+    "tur": "nesir",
+    "not": "Ahlak ve bilgi konularına dair öğütleri içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/sinan-pasa"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "asikpasazade",
+  "ad": "Âşıkpaşazâde",
+  "yasam": "1400? – 1484'ten sonra",
+  "donem": "islami",
+  "tur": [
+   "tarihçi"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Âşık Paşa'nın torunlarındandır, Osmanlı'nın erken dönemlerine yakından tanık olmuş bir derviş ve tarihçidir. Eserini sade bir halk diliyle yazmıştır.",
+  "eserler": [
+   {
+    "ad": "Tevârîh-i Âl-i Osmân",
+    "tarih": "1484",
+    "tur": "nesir",
+    "not": "Osmanlı Devleti'nin kuruluşundan II. Bayezid dönemine kadar olayları anlatan Türkçe yıllıktır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/asikpasazade"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "nesri",
+  "ad": "Neşrî",
+  "yasam": "? – 1520?",
+  "donem": "islami",
+  "tur": [
+   "tarihçi"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Osmanlı'nın erken dönemine ait tarihleri birleştirerek eser veren tarihçidir. Hayatı hakkında bilgiler sınırlıdır.",
+  "eserler": [
+   {
+    "ad": "Cihânnümâ",
+    "tarih": "1485 – 1493?",
+    "tur": "nesir",
+    "not": "Osmanlı tarihini erken kaynaklardan derleyerek anlatır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/nesri"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "kemalpasazade",
+  "ad": "Kemalpaşazâde",
+  "yasam": "1469 – 1534",
+  "donem": "islami",
+  "tur": [
+   "tarihçi",
+   "şair",
+   "düşünür"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Kanunî devrinde şeyhülislamlık yapmış, çok yönlü bir ilim adamıdır. Türkçe, Arapça ve Farsça eserler yazmıştır.",
+  "eserler": [
+   {
+    "ad": "Tevârîh-i Âl-i Osmân",
+    "tarih": "XVI. yy",
+    "tur": "nesir",
+    "not": "Onlu defterler hâlinde yazılmış Osmanlı tarihidir."
+   },
+   {
+    "ad": "Nigâristân",
+    "tarih": "XVI. yy",
+    "tur": "nesir",
+    "not": "Gülistan örneğini izleyen edebi bir eserdir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/kemalpasazade"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "lutfi-pasa",
+  "ad": "Lütfi Paşa",
+  "yasam": "1488? – 1563",
+  "donem": "islami",
+  "tur": [
+   "tarihçi",
+   "nesir",
+   "düşünür"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Sadrazamlık yapmış devlet adamıdır ve devlet idaresi konusunda eserler yazmıştır.",
+  "eserler": [
+   {
+    "ad": "Âsafnâme",
+    "tarih": "XVI. yy",
+    "tur": "nesir",
+    "not": "Bir vezirin sahip olması gereken niteliklere dair öğütleri içerir."
+   },
+   {
+    "ad": "Tevârîh-i Âl-i Osmân",
+    "tarih": "XVI. yy",
+    "tur": "nesir",
+    "not": "Osmanlı tarihine ilişkin eseridir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/lutfi-pasa"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ebussuud",
+  "ad": "Ebüssuûd Efendi",
+  "yasam": "1490 – 1574",
+  "donem": "islami",
+  "tur": [
+   "düşünür",
+   "nesir",
+   "şair"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Kanunî devrinde uzun süre şeyhülislamlık yapmıştır. Fetvalarıyla Osmanlı hukukunda şeriat ile örfü uzlaştırmıştır. Türkçe şiirleri de vardır.",
+  "eserler": [
+   {
+    "ad": "İrşâdü'l-Akli's-Selîm",
+    "tarih": "1546? – 1566",
+    "tur": "nesir",
+    "not": "Kur'an tefsiri olup Arapça yazılmıştır."
+   },
+   {
+    "ad": "Fetâvâ",
+    "tarih": "XVI. yy",
+    "tur": "nesir",
+    "not": "Verdiği fetvaların derlenmiş hâlidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ebussuud-efendi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "sehi",
+  "ad": "Sehî Bey",
+  "yasam": "? – 1548",
+  "donem": "islami",
+  "tur": [
+   "tezkireci",
+   "şair"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Osmanlı'da ilk şair tezkiresini yazan kişidir. Hayatı hakkında az bilgi vardır.",
+  "eserler": [
+   {
+    "ad": "Heşt Behişt",
+    "tarih": "1538",
+    "tur": "nesir",
+    "not": "Osmanlı şairlerini sekiz bölümde anlatan ilk Türkçe tezkiredir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "latifi",
+  "ad": "Latîfî",
+  "yasam": "1490-1491? – 1582",
+  "donem": "islami",
+  "tur": [
+   "tezkireci",
+   "şair"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Kastamonulu olup İstanbul'da yaşamıştır. Tezkiresi şairlerin yanı sıra İstanbul'a dair bilgiler de verir.",
+  "eserler": [
+   {
+    "ad": "Tezkiretü'ş-Şuarâ ve Tabsıratü'n-Nuzamâ",
+    "tarih": "1546",
+    "tur": "nesir",
+    "not": "Şairlerin biyografilerini toplayan tezkiredir."
+   },
+   {
+    "ad": "Evsâf-ı İstanbul",
+    "tarih": "1524 (yeni mukaddimeyle 1574)",
+    "tur": "nesir",
+    "not": "İstanbul'u anlatan Türkçe eserdir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/latifi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "asik-celebi",
+  "ad": "Âşık Çelebi",
+  "yasam": "1520 – 1572",
+  "donem": "islami",
+  "tur": [
+   "tezkireci",
+   "şair"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Prizrenli olup kadılık yapmış şair ve tezkirecidir. Eserinde şairleri değerlendirirken eleştirel bir tutum benimsemiştir.",
+  "eserler": [
+   {
+    "ad": "Meşâirü'ş-Şuarâ",
+    "tarih": "1568",
+    "tur": "nesir",
+    "not": "Şairleri anlatan tezkiredir; çağdaşları hakkında ayrıntılı bilgi verir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XVI. yy",
+    "tur": "şiir",
+    "not": "Şiirlerinden oluşan derlemedir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "gelibolulu-ali",
+  "ad": "Gelibolulu Mustafa Âlî",
+  "gorunen": "Âlî",
+  "yasam": "1541 – 1600",
+  "donem": "islami",
+  "tur": [
+   "tarihçi",
+   "nesir",
+   "şair"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Gelibolu'da doğmuş, devlet kademelerinde görev almış yazar ve tarihçidir. Çeşitli türlerde eserler vermiştir.",
+  "eserler": [
+   {
+    "ad": "Künhü'l-Ahbâr",
+    "tarih": "1591 – 1599",
+    "tur": "nesir",
+    "not": "Dünya tarihi ve Osmanlı tarihini içeren geniş eseridir."
+   },
+   {
+    "ad": "Mevâidü'n-Nefâis fî Kavâidi'l-Mecâlis",
+    "tarih": "1600",
+    "tur": "nesir",
+    "not": "İstanbul toplumunun meclis adabını ve toplum hayatını eleştirir."
+   },
+   {
+    "ad": "Nasîhatü's-Selâtîn",
+    "tarih": "1581",
+    "tur": "nesir",
+    "not": "Padişahlara öğütler içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ali-mustafa-efendi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "kinalizade-ali",
+  "ad": "Kınalızâde Ali Çelebi",
+  "yasam": "1510 – 1572",
+  "donem": "islami",
+  "tur": [
+   "düşünür",
+   "nesir"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Müderris ve kadı olarak çalışmış âlimdir. Eseri Osmanlı ahlak geleneğinin temel metinlerindendir.",
+  "eserler": [
+   {
+    "ad": "Ahlâk-ı Alâî",
+    "tarih": "1564",
+    "tur": "nesir",
+    "not": "Nasîrüddîn-i Tûsî ve diğerlerinin ahlak anlayışını Türkçe olarak birleştiren eserdir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "veysi",
+  "ad": "Veysî",
+  "yasam": "1561? – 1628",
+  "donem": "islami",
+  "tur": [
+   "nesir",
+   "şair"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Alaşehirli olup kadılık yapmış, devrin güçlü nesir yazarlarındandır. Eserlerinde zamanın yönetim anlayışını ve toplum eleştirisini yansıtmıştır.",
+  "eserler": [
+   {
+    "ad": "Hâbnâme",
+    "tarih": "1608",
+    "tur": "nesir",
+    "not": "Rüya anlatısı biçimindeki eleştirel bir eserdir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XVII. yy",
+    "tur": "şiir",
+    "not": "Şiirlerini içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/veysi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "nergisi",
+  "ad": "Nergisî",
+  "yasam": "1580? – 1635",
+  "donem": "islami",
+  "tur": [
+   "nesir",
+   "şair"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Sanatlı nesrin ünlü ismidir. Kendisi de mektupları ve mensur yazılarıyla bilinir.",
+  "eserler": [
+   {
+    "ad": "Münşeât",
+    "tarih": "XVII. yy",
+    "tur": "nesir",
+    "not": "Süslü ve sanatlı düzyazıyla yazılmış mektup ve yazılardan oluşur."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/nergisi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "katib-celebi",
+  "ad": "Kâtib Çelebi",
+  "yasam": "1609 – 1657",
+  "donem": "islami",
+  "tur": [
+   "tarihçi",
+   "gezgin",
+   "düşünür",
+   "sözlükçü"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "İstanbul'da doğdu, divanda çalıştı ve ardından ilim hayatına yöneldi. Coğrafya, tarih ve bibliyografyaya dair önemli eserler yazmıştır.",
+  "eserler": [
+   {
+    "ad": "Keşfü'z-Zünûn",
+    "tarih": "1633'ten itibaren yaklaşık yirmi yılda",
+    "tur": "nesir",
+    "not": "Çeşitli eser ve ilim dallarını tanıtan Arapça bibliyografya sözlüğüdür."
+   },
+   {
+    "ad": "Cihannümâ",
+    "tarih": "1648?",
+    "tur": "nesir",
+    "not": "Dünya coğrafyasını anlatan eserdir."
+   },
+   {
+    "ad": "Mîzânü'l-Hak",
+    "tarih": "1656",
+    "tur": "nesir",
+    "not": "Dönemin toplumsal ve dinî tartışmalarını ele alan eseridir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/kesfuz-zunun",
+   "https://islamansiklopedisi.org.tr/mizanul-hak"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "evliya-celebi",
+  "ad": "Evliya Çelebi",
+  "yasam": "1611 – 1684?",
+  "donem": "islami",
+  "tur": [
+   "gezgin"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "İstanbul'da doğan, Osmanlı coğrafyasını ve komşu ülkeleri gezen seyyahtır. Gözlemlerini, halk dilinin zenginliğini yansıtan bir üslupla yazmıştır.",
+  "eserler": [
+   {
+    "ad": "Seyahatname",
+    "tarih": "1630'lar – 1680'ler",
+    "tur": "nesir",
+    "not": "On ciltlik gezi yazısıdır; kültür, dil ve toplum hakkında zengin bilgi verir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/evliya-celebi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "naima",
+  "ad": "Naîmâ Mustafa Efendi",
+  "gorunen": "Naîmâ",
+  "yasam": "1655? – 1716",
+  "donem": "islami",
+  "tur": [
+   "tarihçi"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Halep'te doğduğu söylenir, sarayda vakanüvislik yapmıştır. Tarihi hem aktarıcı hem de yorumcu bir yaklaşımla yazmıştır.",
+  "eserler": [
+   {
+    "ad": "Ravzatü'l-Hüseyn fî Hulâsati Ahbâri'l-Hâfikayn",
+    "tarih": "1702 (ilk düzenleme)",
+    "tur": "nesir",
+    "not": "1591-1659 yıllarını kapsayan Osmanlı tarihidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/naima"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "pecevi",
+  "ad": "Peçevî İbrahim Efendi",
+  "gorunen": "Peçevî",
+  "yasam": "1574 – 1645? (bazı araştırmacılara göre 1651)",
+  "donem": "islami",
+  "tur": [
+   "tarihçi"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Pécs asıllı olup devlet hizmetinde bulunmuş tarihçidir. Macaristan seferleri hakkında yakından gözlemler aktarır.",
+  "eserler": [
+   {
+    "ad": "Tarih-i Peçevî",
+    "tarih": "1640 – 1641 (ilk hâli)",
+    "tur": "nesir",
+    "not": "Kanunî dönemi sonrasından 1640'lara kadar olayları anlatan tarihidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/pecuylu-ibrahim"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "koci-bey",
+  "ad": "Koçi Bey",
+  "yasam": "? – 1650?",
+  "donem": "islami",
+  "tur": [
+   "nesir",
+   "düşünür"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Çoğu nüshaya göre Göriceli (bir nüshaya göre Gümülcineli) olup devşirme yoluyla saraya girmiş, Enderun'da yetişmiştir. IV. Murad'a sunduğu risaleyle bilinir.",
+  "eserler": [
+   {
+    "ad": "Koçi Bey Risâlesi",
+    "tarih": "1631-32",
+    "tur": "nesir",
+    "not": "Osmanlı Devleti'nin bozulma nedenlerini ve çaresini ele alan layihadır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/koci-bey"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "defterdar-sari-mehmed",
+  "ad": "Defterdar Sarı Mehmed Paşa",
+  "yasam": "? – 1717",
+  "donem": "islami",
+  "tur": [
+   "tarihçi",
+   "nesir"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Defterdarlık yapmış devlet adamıdır. Yönetim hakkında bilgi veren eserler yazmıştır.",
+  "eserler": [
+   {
+    "ad": "Zübde-i Vekayiât",
+    "tarih": "1714 – 1716",
+    "tur": "nesir",
+    "not": "1704-1710 olaylarını anlatan tarihidir."
+   },
+   {
+    "ad": "Nesâyihü'l-Vüzerâ",
+    "tarih": "XVIII. yy",
+    "tur": "nesir",
+    "not": "Vezirlere öğütler ve devlet adamlığına dair görüşler içerir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/defterdar-sari-mehmed-pasa"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "mutercim-asim",
+  "ad": "Mütercim Âsım",
+  "yasam": "1755 – 1819",
+  "donem": "islami",
+  "tur": [
+   "tarihçi",
+   "sözlükçü"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Antep'te doğmuş, İstanbul'da ölmüş, çevirileriyle tanınan bilgindir. Arapça ve Farsça sözlükleri Türkçeye aktarmasıyla dil tarihine katkı sağlamıştır.",
+  "eserler": [
+   {
+    "ad": "Kâmus Tercümesi (Okyanus)",
+    "tarih": "1814",
+    "tur": "sözlük",
+    "not": "Firûzâbâdî'nin Arapça sözlüğü el-Kâmûsü'l-Muhît'in Türkçe çevirisidir."
+   },
+   {
+    "ad": "Burhân-ı Kâtı Tercümesi",
+    "tarih": "1797",
+    "tur": "sözlük",
+    "not": "Farsça sözlük Burhân-ı Kâtı'nın Türkçe çevirisidir."
+   },
+   {
+    "ad": "Tarih-i Âsım",
+    "tarih": "XIX. yy",
+    "tur": "nesir",
+    "not": "Vakanüvis olarak yazdığı Osmanlı tarihidir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/mutercim-asim-efendi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ali-sir-nevai",
+  "ad": "Ali Şir Nevâî",
+  "gorunen": "Nevâî",
+  "yasam": "1441 – 1501",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir",
+   "tezkireci",
+   "düşünür"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Herat'ta doğan Timurlu devlet adamı ve Çağatay Türkçesinin en büyük şairidir. Türkçenin Farsçaya üstün olduğunu savunmuştur.",
+  "eserler": [
+   {
+    "ad": "Hamse",
+    "tarih": "1483 – 1485",
+    "tur": "şiir",
+    "not": "Beş mesnevisini içerir; Türk edebiyatında en güçlü Hamse'lerdendir."
+   },
+   {
+    "ad": "Muhâkemetü'l-Lugateyn",
+    "tarih": "1499",
+    "tur": "nesir",
+    "not": "Türkçe ve Farsçayı karşılaştırır."
+   },
+   {
+    "ad": "Mecâlisü'n-Nefâis",
+    "tarih": "1491 – 1492",
+    "tur": "nesir",
+    "not": "Dönemin şairlerini anlatan tezkiredir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "kinalizade-hasan",
+  "ad": "Kınalızâde Hasan Çelebi",
+  "yasam": "1546 – 1604",
+  "donem": "islami",
+  "tur": [
+   "tezkireci",
+   "şair"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Kınalızâde Ali Çelebi'nin oğludur, müderrislik ve kadılık yapmıştır. Kaleme aldığı tezkire XVI. yüzyıl şairlerini en geniş biçimde toplayan eserlerdendir.",
+  "eserler": [
+   {
+    "ad": "Tezkiretü'ş-Şuarâ",
+    "tarih": "1586",
+    "tur": "nesir",
+    "not": "Yüzlerce şairin biyografisini ve örnek şiirlerini içeren tezkiredir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ahmed-i-dai",
+  "ad": "Ahmed-i Dâî",
+  "gorunen": "Dâî",
+  "yasam": "? – 1421'den sonra",
+  "donem": "islami",
+  "tur": [
+   "şair",
+   "nesir"
+  ],
+  "gelenek": "Divan",
+  "biyografi": "Germiyan'da yetişmiş, Osmanlı sarayında bulunmuş şairdir. Çengnâme gibi eserleriyle erken Osmanlı edebiyatının önemli isimlerindendir.",
+  "eserler": [
+   {
+    "ad": "Çengnâme",
+    "tarih": "1406",
+    "tur": "şiir",
+    "not": "Çeng adlı çalgının diliyle yazılmış, tasavvufi öğütler içeren mesnevidir."
+   },
+   {
+    "ad": "Dîvân",
+    "tarih": "XV. yy",
+    "tur": "şiir",
+    "not": "Şiirlerinin derlendiği divanıdır."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ahmed-i-dai"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "bursali-ismail-hakki",
+  "ad": "Bursalı İsmail Hakkı",
+  "yasam": "1653 – 1725",
+  "donem": "islami",
+  "tur": [
+   "düşünür",
+   "şair",
+   "nesir"
+  ],
+  "gelenek": "Tekke",
+  "biyografi": "Aydos'ta doğan, Bursa'da yaşayan Celvetî şeyhidir. Tefsir ve tasavvuf alanındaki eserleriyle tanınır.",
+  "eserler": [
+   {
+    "ad": "Rûhu'l-Beyân",
+    "tarih": "1685 – 1705",
+    "tur": "nesir",
+    "not": "Tasavvufi bir Kur'an tefsiridir; Arapça yazılmıştır."
+   },
+   {
+    "ad": "Kitâbü'n-Netîce",
+    "tarih": "1723 – 1724",
+    "tur": "nesir",
+    "not": "Astronomi ve fen konularıyla ilgili eseridir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ismail-hakki-bursevi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "taskoprizade",
+  "ad": "Taşköprîzâde Ahmed",
+  "yasam": "1495 – 1561",
+  "donem": "islami",
+  "tur": [
+   "düşünür",
+   "tezkireci"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Müderris ve kadı olarak çalışmış, Osmanlı ilim hayatını biyografilerle kayda geçirmiştir.",
+  "eserler": [
+   {
+    "ad": "Şakâik-ı Nu'mâniyye",
+    "tarih": "1558",
+    "tur": "nesir",
+    "not": "Osmanlı âlimlerinin tabakat biçiminde biyografilerini içeren Arapça eserdir."
+   },
+   {
+    "ad": "Miftâhu's-Saâde",
+    "tarih": "XVI. yy",
+    "tur": "nesir",
+    "not": "İlim dallarını sınıflandıran Arapça ansiklopedik eserdir."
+   }
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "ahmed-resmi",
+  "ad": "Ahmed Resmî Efendi",
+  "yasam": "1700 – 1783",
+  "donem": "islami",
+  "tur": [
+   "gezgin",
+   "tarihçi",
+   "nesir"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Devlet hizmetinde görev almış, Viyana ve Berlin'de elçilik yapmış, tarih eserleri de yazmış devlet adamıdır. Sefaret raporlarıyla tanınır.",
+  "eserler": [
+   {
+    "ad": "Sefâretnâme-i Ahmed Resmî",
+    "tarih": "1763",
+    "tur": "nesir",
+    "not": "Prusya elçiliği gözlemlerini anlatır."
+   },
+   {
+    "ad": "Hamîletü'l-Küberâ",
+    "tarih": "XVIII. yy",
+    "tur": "nesir",
+    "not": "Devlet adamlarının tarihine dair eseridir."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/ahmed-resmi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ },
+ {
+  "id": "yirmisekiz-mehmed",
+  "ad": "Yirmisekiz Mehmed Çelebi",
+  "yasam": "1670? – 1731",
+  "donem": "islami",
+  "tur": [
+   "gezgin",
+   "nesir"
+  ],
+  "gelenek": "Nesir",
+  "biyografi": "Yeniçeri kökenli olup Paris'e elçi olarak gönderilmiş devlet adamıdır. Gördüklerini aktaran eseri Osmanlı'nın Batı'yı tanımasında etkili olmuştur.",
+  "eserler": [
+   {
+    "ad": "Paris Sefâretnâmesi",
+    "tarih": "1721",
+    "tur": "nesir",
+    "not": "Fransa gezisini ve gözlemlerini anlatan seyahat raporudur."
+   }
+  ],
+  "kaynaklar": [
+   "https://islamansiklopedisi.org.tr/yirmisekiz-celebi-mehmed-efendi"
+  ],
+  "denetim": "TDV İslâm Ansiklopedisi ile karşılaştırıldı (2026-11); uzman denetimi bekliyor"
+ }
+]

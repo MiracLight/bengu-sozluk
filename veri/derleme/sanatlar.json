@@ -1,0 +1,3784 @@
+[
+ {
+  "id": "tesbih",
+  "madde": "teşbih",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "benzetme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تشبيه",
+  "ceviri": "teşbīh",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir varlığı, bir özelliği bakımından daha güçlü ya da daha belirgin saydığımız başka bir varlığa benzetme sanatı.",
+   "Dört unsuru vardır: benzeyen (müşebbeh), kendisine benzetilen (müşebbehün bih), benzetme yönü (vech-i şebeh) ve benzetme edatı (gibi, tek, sanki, misali vb.).",
+   "İstiareden farkı, benzeyen ile benzetilenin ikisinin birden söylenebilmesi ve benzetmenin açıkça belli olmasıdır; istiarede biri düşer."
+  ],
+  "ornekler": [
+   {
+    "metin": "Yüzün ay gibi parlıyor.",
+    "aciklama": "Yüz (benzeyen) ay'a (kendisine benzetilen) parlaklık yönünden, 'gibi' edatıyla benzetilmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tesbih-i-belig",
+   "tesbih-i-temsil",
+   "tesbih-i-maklub",
+   "tesbih-i-zimni",
+   "istiare"
+  ]
+ },
+ {
+  "id": "tesbih-i-belig",
+  "madde": "teşbih-i beliğ",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "kuvvetli benzetme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تشبيه بليغ",
+  "ceviri": "teşbīh-i belîġ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Benzetme edatı ile benzetme yönünün atıldığı, yalnızca benzeyen ile kendisine benzetilenin kaldığı güçlü benzetme.",
+   "Genellikle 'A, B'dir' ya da tamlama kalıbıyla kurulur (ömür pınarı, dudak gonca).",
+   "Teşbih-i beliğde benzeyen de söylendiği için istiareden ayrılır; istiarede benzeyen ya da benzetilen düşer."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ömür bir su, zaman akıp giden nehirdir.",
+    "aciklama": "Ömür ile su, zaman ile nehir arasında edat ve yön söylenmeden doğrudan özdeşlik kurulmuş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tesbih",
+   "istiare-i-musarraha"
+  ]
+ },
+ {
+  "id": "tesbih-i-temsil",
+  "madde": "teşbih-i temsil",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "temsilî benzetme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تشبيه تمثيل",
+  "ceviri": "teşbīh-i temsîl",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Benzetme yönünün tek bir özellik değil, bir durum ya da olay bütünü olduğu benzetme; hem benzeyen hem kendisine benzetilen çok parçalı bir tablodur.",
+   "Çoğunlukla bir cümle ya da beytin tamamı bir başka durumla karşılaştırılır.",
+   "İki durum da söylenirse teşbih-i temsil, yalnızca kendisine benzetilen durum söylenirse istiare-i temsiliyye olur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bilgisini kendine saklayan kişi, ağzını sımsıkı tutan bir kuyu gibi, hem susar hem susatır.",
+    "aciklama": "Bir durum (bilgiyi saklamak) bir başka durumla (kapağı kapalı kuyu) bütün olarak karşılaştırılmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tesbih",
+   "istiare-i-temsiliyye"
+  ]
+ },
+ {
+  "id": "tesbih-i-maklub",
+  "madde": "teşbih-i maklûb",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "tersine benzetme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تشبيه مقلوب",
+  "ceviri": "teşbīh-i maḳlûb",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Benzetmenin yönünün ters çevrilmesi: normalde daha zayıf olan benzetilene, daha güçlü olan benzeyen yerine geçirilir; böylece benzeyen ondan üstün gösterilmiş olur.",
+   "Amaç, asıl benzeyeni olağanüstü derecede yüceltmektir.",
+   "Teşbihten farkı, her zamanki benzetme yönünün tersine işlemesidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ay, senin yüzün kadar aydınlık değil.",
+    "aciklama": "Yüz ay'a değil, ay yüze benzetilmiş; benzetme yönü tersine çevrilerek yüz ayın üstüne çıkarılmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tesbih",
+   "mubalaga"
+  ]
+ },
+ {
+  "id": "tesbih-i-zimni",
+  "madde": "teşbih-i zımnî",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "örtülü benzetme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تشبيه ضمني",
+  "ceviri": "teşbīh-i żımnî",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Benzetmenin doğrudan söylenmeyip, bir iddianın kanıtı olarak başka bir örneğin yanına konarak anlatıldığı kapalı benzetme.",
+   "Benzeyen ile benzetilen arasında edat yoktur; ilişki, söylenen iki yargının benzerliğinden anlaşılır.",
+   "Teşbih-i temsile yakındır; fakat burada benzetme açıkça kurulmaz, ima edilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Çok konuşan kişi, bilgisini göstermeye çalışır; boş kap en çok sesi çıkarır.",
+    "aciklama": "İkinci cümle, birincinin doğruluğunu kanıtlarken örtük bir benzetme kurmakta.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tesbih",
+   "tesbih-i-temsil"
+  ]
+ },
+ {
+  "id": "istiare",
+  "madde": "istiare",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "eğretileme"
+  ],
+  "koken": "Ar",
+  "osmanli": "استعاره",
+  "ceviri": "istiʿâre",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir sözcüğü gerçek anlamı dışında, benzetme ilgisiyle kullanma; benzetmenin iki unsurundan yalnızca birinin söylenmesi.",
+   "Açık (musarraha), kapalı (mekniyye) ve temsilî olmak üzere ana türlere ayrılır.",
+   "Teşbihin 'kısaltılmış' biçimi sayılabilir; ama istiarede benzeyen ya da benzetilen mutlaka düşer. Mecaz-ı mürselde ise ilgi benzetme değildir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bahçede bir gül gördüm, adı Ayşe.",
+    "aciklama": "Gül, güzel kız için benzetme ilgisiyle kullanılmış; kız söylenmemiştir.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "istiare-i-musarraha",
+   "istiare-i-mekniyye",
+   "istiare-i-temsiliyye",
+   "tesbih",
+   "mecaz-i-mursel"
+  ]
+ },
+ {
+  "id": "istiare-i-musarraha",
+  "madde": "istiare-i musarraha",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "açık istiare"
+  ],
+  "koken": "Ar",
+  "osmanli": "استعاره مصرحه",
+  "ceviri": "istiʿâre-i muṣarraḥa",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Açık istiare: benzetmede yalnızca kendisine benzetilen (müşebbehün bih) söylenir, benzeyen (müşebbeh) söylenmez.",
+   "Cümlede benzetilenin yerine geçen sözcük gerçek anlamında değil, benzeyen anlamında kullanılır; bunu anlamamızı sağlayan bir kanıt (karine) bulunur.",
+   "Kapalı istiareden farkı, benzetilenin açıkça söylenmesidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gül açıldı, bülbül ona gönül verdi; ama ben güllerin içinde seni aradım.",
+    "aciklama": "'Gül' sözcüğü, güzel sevgili anlamında kullanılmış; benzeyen (sevgili) açıkça söylenmemiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "istiare",
+   "istiare-i-mekniyye",
+   "tesbih-i-belig"
+  ]
+ },
+ {
+  "id": "istiare-i-mekniyye",
+  "madde": "istiare-i mekniyye",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "kapalı istiare"
+  ],
+  "koken": "Ar",
+  "osmanli": "استعاره مكنيه",
+  "ceviri": "istiʿâre-i mekniyye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Kapalı istiare: benzeyen söylenir, kendisine benzetilen söylenmez; yalnızca ona özgü bir özellik ya da kavram benzeyene bağlanarak sezdirilir.",
+   "Böylece benzeyen, bir canlıya ya da nesneye dönüşmüş gibi gösterilir. Teşhis ve intak çoğunlukla kapalı istiare yoluyla yapılır.",
+   "Açık istiareden farkı, benzetilenin düşmesi ve onun belirtisi (tahyil, yani benzetileni çağrıştıran öğe) bulunmasıdır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ölümün soğuk eli omzuma dokundu.",
+    "aciklama": "Ölüm insana benzetilmiş; insan söylenmemiş ama 'el' ona özgü bir öğe olarak ölüme bağlanmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "istiare",
+   "istiare-i-musarraha",
+   "teshis"
+  ]
+ },
+ {
+  "id": "istiare-i-temsiliyye",
+  "madde": "istiare-i temsiliyye",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "temsilî eğretileme"
+  ],
+  "koken": "Ar",
+  "osmanli": "استعاره تمثيليه",
+  "ceviri": "istiʿâre-i temsîliyye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir durumun başka bir durumla benzetildiği, ama yalnızca kendisine benzetilen durumun anlatıldığı istiare; benzetilen anlatım bütünü mecaz olarak kullanılır.",
+   "Atasözü ve deyimlerin çoğu temsilî istiare niteliği taşır; gerçek anlam da yanında akla gelebilir ama asıl anlam mecazdır.",
+   "Teşbih-i temsilde iki durum da söylenir; burada yalnızca biri söylenir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Taşıma su ile değirmen dönmez.",
+    "aciklama": "Anlatılan durum gerçekten değirmen değil; 'dışarıdan gelen geçici yardımla iş yürümez' anlamında temsilî mecaz.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "istiare",
+   "tesbih-i-temsil",
+   "irsal-i-mesel"
+  ]
+ },
+ {
+  "id": "mecaz-i-mursel",
+  "madde": "mecaz-ı mürsel",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "ad aktarması",
+   "mecaz-ı mursel"
+  ],
+  "koken": "Ar",
+  "osmanli": "مجاز مرسل",
+  "ceviri": "mecâz-ı mürsel",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir sözcüğü, gerçek anlamı dışında, benzetme dışında bir ilgiyle (parça-bütün, yer-ahali, sebep-sonuç, âlet-iş, zaman vb.) başka bir şeyin yerine kullanma.",
+   "Teşbihe dayanmaz; bu yönüyle istiareden ayrılır. Batı edebiyatında genellikle ad aktarması (metonimi) ve ilgili türlerle karşılanır.",
+   "Sık görülen ilgiler: cüz-küll (başı kesmek, elini vermek), mahal-hâl (şehri kaldırmak), sebep-müsebbep, âlet."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bütün köy ayağa kalktı.",
+    "aciklama": "Köy, orada yaşayan insanların yerine kullanılmış; ilgi yer-ahali, benzetme yok.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "istiare",
+   "kinaye"
+  ]
+ },
+ {
+  "id": "kinaye",
+  "madde": "kinaye",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "üstü kapalı söz"
+  ],
+  "koken": "Ar",
+  "osmanli": "كنايه",
+  "ceviri": "kinâye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir sözü hem gerçek hem mecaz anlamına gelebilecek biçimde söyleyip asıl niyeti mecaz yönünde bırakma; gerçek anlam da mümkündür.",
+   "Mecazda gerçek anlam kastedilemez; kinayede ise kastedilen anlamın yanında gerçek anlam da düşünülebilir.",
+   "Deyim ve ima yoluyla anlatım çoğu zaman kinayeye girer."
+  ],
+  "ornekler": [
+   {
+    "metin": "Eli açık biridir.",
+    "aciklama": "Gerçekten eli açık anlaşılabilir; ama kastedilen 'cömert' anlamıdır.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tariz",
+   "tevriye",
+   "mecaz-i-mursel"
+  ]
+ },
+ {
+  "id": "tariz",
+  "madde": "tariz",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "taşlama",
+   "dokundurma"
+  ],
+  "koken": "Ar",
+  "osmanli": "تعريض",
+  "ceviri": "taʿrîż",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir kişiyi, doğrudan adını anmadan, söz ya da davranışıyla dolaylı olarak eleştirme, taşlama sanatı.",
+   "Eleştiri bir başkasını muhatap alıp onun üzerinden yapılır; alay, ironi, kinaye sık kullanılır.",
+   "Hiciv ile ilgilidir ama tariz daha dolaylıdır; hicivde yergi açık da olabilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Biz kimseye bir şey demedik, ama bazıları cömertliği hep başkalarına yakıştırır.",
+    "aciklama": "Belirli bir kişi söylenmeden ona dolaylı bir eleştiri yöneltilmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kinaye",
+   "hicviye"
+  ]
+ },
+ {
+  "id": "teshis",
+  "madde": "teşhis",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "kişileştirme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تشخيص",
+  "ceviri": "teşḫîṣ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "İnsan dışındaki varlıklara (hayvan, bitki, cansız nesne, kavram) insana özgü özellikler yükleme, onları insan gibi konuşturma ve davrandırma; kişileştirme.",
+   "Kapalı istiare yoluyla kurulur. Konuşturma ayrıca intak adını alır.",
+   "Her teşhis aynı zamanda bir benzetmedir; ama benzetilen (insan) söylenmez."
+  ],
+  "ornekler": [
+   {
+    "metin": "Çatma, kurban olayım, çehreni ey nazlı hilâl!",
+    "aciklama": "Hilâl bir güzele benzetilmiş, çehresi var, çatılabilir, kendisine seslenilebilir; bu aynı zamanda nida.",
+    "yazar": "Mehmet Âkif Ersoy",
+    "eser": "İstiklâl Marşı",
+    "kurgu": false
+   },
+   {
+    "metin": "Rüzgâr kapıyı çaldı, içeri girmek istedi.",
+    "aciklama": "Rüzgâra insana özgü davranış verilmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "intak",
+   "istiare-i-mekniyye",
+   "nida"
+  ]
+ },
+ {
+  "id": "intak",
+  "madde": "intak",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "konuşturma"
+  ],
+  "koken": "Ar",
+  "osmanli": "انطاق",
+  "ceviri": "intâḳ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "İnsan dışındaki varlıkları konuşturma; teşhisin konuşma yoluyla yapılan özel biçimi.",
+   "Fabl, masal ve mesnevilerde sık kullanılır; her intak bir teşhistir, her teşhis intak değildir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ağaç dedi ki: 'Beni kesme, ben sana gölge verdim.'",
+    "aciklama": "Ağaç konuşturulmuş; hem teşhis hem intak.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "teshis"
+  ]
+ },
+ {
+  "id": "tevriye",
+  "madde": "tevriye",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "توريه",
+  "ceviri": "tevriye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Birden fazla anlamı olan bir sözcüğü, hem yakın hem uzak anlamıyla düşündürecek biçimde kullanıp uzak anlamı kastetme; sözcüğün akla ilk gelen anlamı kastedilmez.",
+   "İhamdan farkı: tevriyede kastedilen anlam uzak olandır, ihamda ise iki anlam da kastedilmiş olabilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sevgili bana bir taş attı; taş yürekli olduğu belliydi.",
+    "aciklama": "'Taş' sözcüğü yakın anlamıyla atılan nesneyi, uzak anlamıyla acımasızlığı çağrıştırır; kastedilen uzak anlamdır.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "iham",
+   "kinaye",
+   "cinas"
+  ]
+ },
+ {
+  "id": "iham",
+  "madde": "iham",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "ايهام",
+  "ceviri": "îhâm",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Çok anlamlı bir sözcükle okuru iki anlam arasında bırakma; sözcüğün her iki anlamı da geçerlidir ve hangisinin kastedildiği belirsizdir.",
+   "Tevriyede kastedilen uzak anlamken ihamda her iki anlamın birden düşünülmesi esastır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gönlümü çaldı güzelin sesi.",
+    "aciklama": "'Çalmak' hem 'çalgı çalmak' hem 'hırsızlık yapmak' anlamlarıyla düşünülebilir; iki anlam da geçerlidir.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tevriye",
+   "cinas"
+  ]
+ },
+ {
+  "id": "tenasub",
+  "madde": "tenasüp",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "uygunluk",
+   "mura'at-ı nazir"
+  ],
+  "koken": "Ar",
+  "osmanli": "تناسب",
+  "ceviri": "tenâsüb",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Aralarında anlam bakımından yakınlık ya da birliktelik ilişkisi bulunan, ama zıtlık ilişkisi bulunmayan sözcükleri bir arada kullanma sanatı.",
+   "Bir dizeye ya da beyte aynı alandan (güzellik, bahçe, savaş, çalgı) birçok sözcük toplayarak tutarlı bir imge ağı örer.",
+   "Tezattan farkı: tenasüpte sözcükler birbirine yakın, tezatta karşıttır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gülistan, bülbül, dal, goncalar; hepsi sabah vaktini bekler.",
+    "aciklama": "Gül bahçesiyle ilgili sözcükler (gül, bülbül, dal, gonca) bir arada.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tezat",
+   "mukabele"
+  ]
+ },
+ {
+  "id": "tezat",
+  "madde": "tezat",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "karşıtlık",
+   "antitez"
+  ],
+  "koken": "Ar",
+  "osmanli": "تضاد",
+  "ceviri": "tezâd",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Birbirinin karşıtı olan kavramları aynı bağlamda bir arada kullanma; zıt anlamlı sözcükler dizeye gerilim ve vurgu katar.",
+   "Batı edebiyatında antitez karşılığıdır. Tenasüp yakınlık ilişkisini, tezat karşıtlık ilişkisini kurar."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gündüzleri güler, geceleri ağlarım.",
+    "aciklama": "Gündüz-gece, gülmek-ağlamak karşıtlıkları bir arada.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tenasub",
+   "mukabele",
+   "oksimoron"
+  ]
+ },
+ {
+  "id": "mukabele",
+  "madde": "mukabele",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "karşılama"
+  ],
+  "koken": "Ar",
+  "osmanli": "مقابله",
+  "ceviri": "muḳābele",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Karşılıklı olarak sıralanan ve genellikle birbirinin karşıtı olan sözcük ya da kavramların, iki (ya da daha çok) kümesini çapraz karşılaştırma.",
+   "Tezatın genişletilmiş biçimi sayılır: birkaç karşıt çift sıralı biçimde karşı karşıya getirilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sen güldükçe ben ağlarım, sen yürüdükçe ben dururum.",
+    "aciklama": "Sen/ben ile güler/ağlar, yürür/durur karşılıklı iki dizi halinde kurulmuş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tezat",
+   "tenasub",
+   "taksim"
+  ]
+ },
+ {
+  "id": "mubalaga",
+  "madde": "mübalağa",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "abartma",
+   "hiperbol"
+  ],
+  "koken": "Ar",
+  "osmanli": "مبالغه",
+  "ceviri": "mübâlaġa",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir durumu ya da özelliği gerçekte olduğundan çok daha büyük ya da çok küçük göstererek abartma; Batı edebiyatında hiperbol.",
+   "Geleneksel olarak üç derece sayılır: tebliğ (akla yatkın), iğrak (akla zor gelen), gulüv (imkânsız).",
+   "Hüsn-i talilden farkı: mübalağa yalnızca abartır, hüsn-i talil ise güzel bir neden uydurur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bu şehr-i Stanbul ki bî-misl ü behâdır / Bir sengine yekpâre Acem mülkü fedâdır",
+    "aciklama": "İstanbul'un bir taşı için bütün İran ülkesinin feda edilebileceği söylenerek abartılmıştır.",
+    "yazar": "Nedim",
+    "eser": null,
+    "kurgu": false
+   },
+   {
+    "metin": "Yedi kat yerin altına girsem, bu utancı yine de duyardım.",
+    "aciklama": "Utanç, imkânsız bir mesafeyle abartılmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "husn-i-talil",
+   "tesbih-i-maklub"
+  ]
+ },
+ {
+  "id": "husn-i-talil",
+  "madde": "hüsn-i talil",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "güzel nedene bağlama"
+  ],
+  "koken": "Ar",
+  "osmanli": "حسن تعليل",
+  "ceviri": "ḥüsn-i ta'lîl",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Gerçek nedeni bırakıp bir olayı, şiirsel ve hoş bir nedene bağlama; güzel bir gerekçe uydurma.",
+   "Amaç inandırmak değil, bir güzellik ya da şaşırtıcı bir yorum ortaya koymaktır.",
+   "Mübalağa abartırken, hüsn-i talil olayın nedenini şiirsel bir biçimde değiştirir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Yağmur yağdı, çünkü gökyüzü senin ayrılığına ağladı.",
+    "aciklama": "Yağmurun doğal nedeni yerine şiirsel bir neden (gökyüzünün ağlaması) gösterilmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "mubalaga",
+   "tecahul-i-arif"
+  ]
+ },
+ {
+  "id": "tecahul-i-arif",
+  "madde": "tecahül-i arif",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "bilmezden gelme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تجاهل عارف",
+  "ceviri": "tecâhül-i ʿârif",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir şeyi bilerek bilmezden gelme; bilinen bir şeyi bilmiyormuş gibi sorma ya da konuşma.",
+   "Çoğunlukla bir şeyi vurgulamak, şaşkınlık ya da hayranlık göstermek amacıyla yapılır.",
+   "İstifhamla birlikte görülebilir; ama istifhamın soru biçimi gerekli değildir, tecahül-i arifte sorunun cevabı bellidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bu gözler mi, yoksa iki yıldız mı parlıyor yüzünde?",
+    "aciklama": "Söyleyen gözleri bildiği halde bilmezden gelip yıldıza benzetmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "istifham",
+   "husn-i-talil"
+  ]
+ },
+ {
+  "id": "istifham",
+  "madde": "istifham",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "soru sorma",
+   "retorik soru"
+  ],
+  "koken": "Ar",
+  "osmanli": "استفهام",
+  "ceviri": "istifhâm",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Cevap beklemeden, anlatıma güç katmak için soru sorma; Batı edebiyatında retorik soru.",
+   "Soru, çoğu zaman olumsuz ya da olumlu bir yargıyı vurgulamak için kurulur.",
+   "Tecahül-i arifte soru bilmezlikten gelişle sorulur; istifhamda ise amaç vurgudur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Beni candan usandırdı cefâdan yâr usanmaz mı / Felek bunca sitem kıldı ana bir kez usanmaz mı",
+    "aciklama": "Sorular cevap beklemeden 'yâr da usanmalı, felek de usanmalı' anlamını vurgular.",
+    "yazar": "Fuzûlî",
+    "eser": "Beni Candan Usandırdı",
+    "kurgu": false
+   },
+   {
+    "metin": "Bu yurdu kimden, neden esirgemeli?",
+    "aciklama": "Soru cevap beklemez; vurgu amacıyla sorulmuş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tecahul-i-arif",
+   "nida",
+   "terdit"
+  ]
+ },
+ {
+  "id": "telmih",
+  "madde": "telmih",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "gönderme",
+   "ima"
+  ],
+  "koken": "Ar",
+  "osmanli": "تلميح",
+  "ceviri": "telmîḥ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bilinen bir olaya, kişiye, hikâyeye ya da söze, adını anmadan kısaca gönderme yapma.",
+   "Anlam, okurun o bilgiyi biliyor olmasına dayanır. İktibas ayrıdır: iktibasta ayet ya da hadisten alıntı vardır, telmihte yalnızca ima.",
+   "Divan şiirinde Mecnun, Ferhat, Yusuf, Süleyman, Hızır gibi kıssalara sık gönderme yapılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ben Ferhat değilim ki dağları delip sana geleyim.",
+    "aciklama": "Ferhat ile Şirin hikâyesine gönderme yapılmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "iktibas",
+   "tezmin"
+  ]
+ },
+ {
+  "id": "leff-u-nesr",
+  "madde": "leff ü neşr",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "dürme açma"
+  ],
+  "koken": "Ar",
+  "osmanli": "لف و نشر",
+  "ceviri": "leff ü neşr",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Önce birkaç şeyi topluca anıp (leff), sonra bunlarla ilgili açıklama ya da nitelemeleri aynı sırada ya da ters sırada ayrı ayrı sıralama (neşr).",
+   "Sıra aynıysa leff ü neşr-i müretteb, ters ise leff ü neşr-i müşevveş denir.",
+   "Cem, tefrik ve taksimle birlikte düşünülür: bunlar da bir araya getirme ve ayırma işlemleridir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gül ile bülbülü bu bahçede gördüm; biri güzelliğiyle, biri sesiyle büyüledi.",
+    "aciklama": "Gül ile bülbül önce anılmış; sonra aynı sırayla 'güzelliğiyle', 'sesiyle' ayrı ayrı bağlanmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "cem",
+   "tefrik",
+   "taksim"
+  ]
+ },
+ {
+  "id": "irsal-i-mesel",
+  "madde": "irsal-i mesel",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "atasözü kullanma"
+  ],
+  "koken": "Ar",
+  "osmanli": "ارسال مثل",
+  "ceviri": "irsâl-i mesel",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Şiirde bir yargının, atasözü ya da vecize gibi genel geçer bir söze dönüşmesi; ya da şiirin içinde atasözü kullanılması.",
+   "Anlam bakımından tek başına ayakta durabilir, bağlamından koparılsa da anlaşılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Âyinesi iştir kişinin lâfa bakılmaz / Şahsın görünür rütbe-i aklı eserinde",
+    "aciklama": "Kişinin değeri sözle değil işle anlaşılır; yargı atasözü gibi tek başına bir hüküm.",
+    "yazar": "Ziya Paşa",
+    "eser": null,
+    "kurgu": false
+   },
+   {
+    "metin": "Sakla samanı gelir zamanı.",
+    "aciklama": "Atasözü biçimli genel bir hüküm; bir şiir ya da konuşmaya aktarıldığında irsal-i mesel olur.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "istiare-i-temsiliyye",
+   "iktibas"
+  ]
+ },
+ {
+  "id": "iktibas",
+  "madde": "iktibas",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "alıntı"
+  ],
+  "koken": "Ar",
+  "osmanli": "اقتباس",
+  "ceviri": "iḳtibâs",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Kur'an ayetinden ya da hadisten, sözün ayet ya da hadis olduğu belli edilmeden ya da belli edilerek şiire ya da düzyazıya bir parça alma.",
+   "Tezminden farkı, alınan parçanın ayet-hadis olmasıdır; tezminde başka şairin dizesi alınır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Âkıbet 'kullu nefsin zâikatü'l-mevt' demiş, bir gün hepimiz gideriz.",
+    "aciklama": "Kur'an'daki 'her nefis ölümü tadacaktır' ayetinden parça alınmıştır.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tezmin",
+   "telmih"
+  ]
+ },
+ {
+  "id": "tezmin",
+  "madde": "tezmin",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "dize alma"
+  ],
+  "koken": "Ar",
+  "osmanli": "تضمين",
+  "ceviri": "taḍmîn",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Başka bir şairin ünlü bir dizesini ya da beytini, aynen ya da küçük değişikliklerle, kendi şiirinin içine alma.",
+   "Aynı sanat, bir şairin bir başka şaire saygısını gösterir. Çok ayrıntılı biçimi, bir gazele nazire ya da tahmis yazmaktır.",
+   "İktibastan farkı: tezminde başka şairden alınır, iktibasta ayet ya da hadisten."
+  ],
+  "ornekler": [
+   {
+    "metin": "Kimi nâmerde çattı hayat 'bu dünya kimseye kalmaz' dedi.",
+    "aciklama": "Başka bir ozanın sözü kendi cümlesine katılmış",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "iktibas",
+   "telmih"
+  ]
+ },
+ {
+  "id": "rucu",
+  "madde": "rücu",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "geri dönme"
+  ],
+  "koken": "Ar",
+  "osmanli": "رجوع",
+  "ceviri": "rücû",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Söylenen bir sözden vazgeçip onu daha uygun bir biçimde düzeltme; bilerek kendini yalanlayıp sözü pekiştirme.",
+   "Genellikle önce söylenen söz geri alınıp daha güçlü bir ifade getirilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Güzel dedim ona, hayır, güzel az kalır; dünyada eşsiz.",
+    "aciklama": "'Güzel' söylenmiş, sonra geri alınıp daha güçlü bir nitelik getirilmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tedric",
+   "mubalaga"
+  ]
+ },
+ {
+  "id": "tedric",
+  "madde": "tedric",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "derecelendirme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تدريج",
+  "ceviri": "tedrîc",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Anlamı derece derece yükseltme ya da alçaltma; bir şeyi sıralarken küçükten büyüğe ya da büyükten küçüğe doğru basamaklandırma.",
+   "Yükselen tedricde etki giderek artar."
+  ],
+  "ornekler": [
+   {
+    "metin": "Önce bir fısıltı, sonra bir söylenti, sonunda kocaman bir ses oldu.",
+    "aciklama": "Anlam fısıltıdan söylentiye, sesten haykırışa derece derece büyütülmüş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "rucu",
+   "mubalaga"
+  ]
+ },
+ {
+  "id": "tefrik",
+  "madde": "tefrik",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "ayırma"
+  ],
+  "koken": "Ar",
+  "osmanli": "تفريق",
+  "ceviri": "tefrîḳ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Aynı cinsten ya da aynı kökten olduğu sanılan iki şeyden birini diğerine üstün tutarak ayırma.",
+   "Cemin karşıtıdır: cem birleştirirken, tefrik ayırır."
+  ],
+  "ornekler": [
+   {
+    "metin": "İkisi de yüzdür ama ayın yüzü soluk, senin yüzün canlı.",
+    "aciklama": "Birbirine benzetilen iki şey arasında üstünlük farkı konarak ayrılmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "cem",
+   "taksim",
+   "leff-u-nesr"
+  ]
+ },
+ {
+  "id": "cem",
+  "madde": "cem",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "toplama"
+  ],
+  "koken": "Ar",
+  "osmanli": "جمع",
+  "ceviri": "ceʿm",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Birbirinden farklı şeyleri aynı hüküm altında toplama; özellikleri ayrı olan unsurları tek bir yargıya bağlama.",
+   "Taksim ve tefrikle ilişkilidir: cem birleştirir, tefrik ayırır, taksim bölüştürür."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gül de bülbül de hep bu bahçede yanıyor.",
+    "aciklama": "İki farklı unsur (gül, bülbül) aynı hükümde (yanmak) toplanmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tefrik",
+   "taksim",
+   "leff-u-nesr"
+  ]
+ },
+ {
+  "id": "taksim",
+  "madde": "taksim",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "bölme",
+   "bölüştürme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تقسيم",
+  "ceviri": "taḳsîm",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir bütünü parçalara ayırıp her parçaya ayrı bir hüküm ya da özellik yükleme; sonra bunların her birine uygun yargıyı sıralama.",
+   "Leff ü neşrle benzer ama taksimde önce bir bütün söylenir, sonra parçalanır."
+  ],
+  "ornekler": [
+   {
+    "metin": "İnsanlar üç kısımdır: biri sevgiye kandı, biri paraya, biri hiçbirine.",
+    "aciklama": "Bütün (insanlar) üç kısma bölünüp her birine ayrı bir hüküm verilmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "cem",
+   "tefrik",
+   "leff-u-nesr"
+  ]
+ },
+ {
+  "id": "tecrit",
+  "madde": "tecrit",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "ayrıştırma"
+  ],
+  "koken": "Ar",
+  "osmanli": "تجريد",
+  "ceviri": "tecrîd",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Şairin ya da konuşanın kendini kendisinden ayrı bir kişi gibi gösterip kendisine seslenmesi.",
+   "Bir bakıma kendini bir başkasına benzetip ondan üstün saymak ya da öğüt vermek amacı taşır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ey gönül, bu kadar yanma; sen de bilirsin ki bu yol uzun.",
+    "aciklama": "Şair kendi gönlünü ayrı bir varlık gibi görüp ona seslenmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "nida",
+   "teshis"
+  ]
+ },
+ {
+  "id": "nida",
+  "madde": "nida",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "seslenme"
+  ],
+  "koken": "Ar",
+  "osmanli": "نداء",
+  "ceviri": "nidâ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir kişiye ya da nesneye seslenme; 'ey, hey, ah, yâ' gibi seslenme sözleriyle yapılan çağrı.",
+   "Seslenilen şey insan dışındaysa aynı zamanda teşhis ve intak söz konusu olabilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Çatma, kurban olayım, çehreni ey nazlı hilâl!",
+    "aciklama": "Hilâle 'ey' ile seslenilmiştir.",
+    "yazar": "Mehmet Âkif Ersoy",
+    "eser": "İstiklâl Marşı",
+    "kurgu": false
+   }
+  ],
+  "ilgili": [
+   "teshis",
+   "tecrit",
+   "istifham"
+  ]
+ },
+ {
+  "id": "terdit",
+  "madde": "terdit",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "ardışık yineleme"
+  ],
+  "koken": "Ar",
+  "osmanli": "ترديد",
+  "ceviri": "terdîd",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir sözcüğü ya da sözcük öbeğini, anlam her seferinde biraz değişerek, aynı cümle ya da beyit içinde yineleme.",
+   "Tekrirden farkı: terditte tekrarlanan sözün anlamı ya da işlevi değişebilir; tekrirde yalnızca vurgu için yinelenir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gönül gönüle bağlıdır, gönül gönlüne gönül verdi.",
+    "aciklama": "'Gönül' hem varlık hem eylem sözcüğünün parçası olarak yinelenmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tekrir",
+   "cinas"
+  ]
+ },
+ {
+  "id": "kat",
+  "madde": "kat'",
+  "tur": "sanat",
+  "alt_tur": "Anlam sanatları",
+  "diger_adlar": [
+   "sözü kesme"
+  ],
+  "koken": "Ar",
+  "osmanli": "قطع",
+  "ceviri": "ḳatʿ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Söze başlayan kişinin, konuşmanın ortasında söylediği şeyden vazgeçip konuyu başka bir yöne çevirmesi; sözün bilerek kesilmesi.",
+   "Çoğunlukla şiirde, anlatımı yeni bir temaya yöneltmek için kullanılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bu derdi anlatmaya başlasam yıllar yetmez; neyse, bırakın, şimdi bahar var.",
+    "aciklama": "Konuşan bir konuyu yarıda kesip başka konuya geçmiştir.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "rucu"
+  ]
+ },
+ {
+  "id": "cinas",
+  "madde": "cinas",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "sözcük oyunu"
+  ],
+  "koken": "Ar",
+  "osmanli": "جناس",
+  "ceviri": "cinâs",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Yazılışı ve okunuşu aynı ya da birbirine çok yakın olan, anlamları ayrı sözcüklerin bir arada kullanılması.",
+   "Tam cinas (yazılış ve okunuş tümüyle aynı) ve eksik (naksıs) cinas gibi türleri vardır.",
+   "Tevriyeden farkı: cinasta iki ayrı sözcük, tevriyede tek sözcüğün iki anlamı bulunur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Yüz yüze gelince yüzünü gösterdi.",
+    "aciklama": "İlk 'yüz' sayı ya da insan yüzü, ikinci 'yüz' insan yüzüdür; aynı sesler farklı anlamlarda.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "istikak",
+   "tevriye",
+   "iham"
+  ]
+ },
+ {
+  "id": "istikak",
+  "madde": "iştikak",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "türeme"
+  ],
+  "koken": "Ar",
+  "osmanli": "اشتقاق",
+  "ceviri": "iştiḳāḳ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Aynı kökten türemiş, ama farklı anlamlar taşıyan sözcükleri bir arada kullanma.",
+   "Cinasa benzer ama sözcükler aynı kökten gelir; cinasta kök ortaklığı aranmaz."
+  ],
+  "ornekler": [
+   {
+    "metin": "Yazan yazar, yazdığı yazıdır asıl yazgısı.",
+    "aciklama": "Yaz- kökünden türeyen sözcükler art arda kullanılmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "cinas",
+   "terdit"
+  ]
+ },
+ {
+  "id": "akis",
+  "madde": "akis",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "ters çevirme"
+  ],
+  "koken": "Ar",
+  "osmanli": "عكس",
+  "ceviri": "ʿaks",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir cümlenin ya da dizenin sözcüklerinin yerini değiştirip, ters sırada tekrar ederek yeni bir anlam elde etme.",
+   "İlk bölüm ile ikinci bölüm birbirinin tersidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Kitap okuyan insan olur, insan olan kitap okur.",
+    "aciklama": "Cümlenin öğeleri ters sırada yinelenerek karşılıklı bir anlam kurulmuş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kalb",
+   "terdit"
+  ]
+ },
+ {
+  "id": "reddul-acuz",
+  "madde": "reddül-acüz",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "başa dönüş"
+  ],
+  "koken": "Ar",
+  "osmanli": "رد العجز",
+  "ceviri": "reddü'l-ʿacüz",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Beytin ikinci mısraının sonundaki sözcüğün, ilk mısranın başında da geçmesi; dönüşlü bir yapı kurar.",
+   "Sözcük her seferinde aynı ya da farklı anlamda kullanılabilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sev beni, sevgi senden yana değil / Sevgisiz geçen ömür boşa gider, sev",
+    "aciklama": "İlk mısranın başındaki 'sev', ikinci mısranın sonunda yinelenmiştir.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "terdit",
+   "tekrir"
+  ]
+ },
+ {
+  "id": "seci",
+  "madde": "seci",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "düzyazıda uyak"
+  ],
+  "koken": "Ar",
+  "osmanli": "سجع",
+  "ceviri": "seci'",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Düzyazıda, cümle ya da öbek sonlarının birbirine uyumlu (kafiyeli) bitmesi; düzyazıda uyak.",
+   "Eski Türk nesrinde (mensur eserlerde) sıkça kullanılmıştır; şiire özgü ölçü yoktur.",
+   "Şiirdeki uyaktan farkı: seci düzyazıdadır, ölçü gerektirmez."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gözüm ağlar, gönlüm dağlar.",
+    "aciklama": "Öbek sonları 'ağlar - dağlar' uyumuyla düzyazıda uyak kurmuş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kafiye",
+   "kalb"
+  ]
+ },
+ {
+  "id": "aliterasyon",
+  "madde": "aliterasyon",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "ünsüz yinelemesi"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "aliterasyon",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Aynı ünsüz ya da ünsüzlerin, dize içinde yoğun biçimde yinelenmesiyle ahenk ve anlam etkisi yaratma; ünsüz yinelemesi.",
+   "Ses taklidi etkisi, ritmik güç ve duygusal vurgu için kullanılır.",
+   "Asonanstan farkı: aliterasyonda ünsüzler, asonansta ünlüler tekrarlanır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sessiz sedasız süzülür sisler.",
+    "aciklama": "S ünsüzünün sık yinelenmesiyle hışırtı etkisi yaratılmış",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "asonans",
+   "tekrir"
+  ]
+ },
+ {
+  "id": "asonans",
+  "madde": "asonans",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "ünlü yinelemesi"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "asonans",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Dize ya da cümle içinde aynı ünlü seslerin yinelenmesi ile oluşturulan ses uyumu; ünlü yinelemesi.",
+   "Aliterasyonla birlikte şiirin müzikalitesini artırır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bana dağlar anlatır ağlayan ağaçların akşamını.",
+    "aciklama": "A ünlüsünün tekrarlanmasıyla ahenk sağlanmış",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "aliterasyon"
+  ]
+ },
+ {
+  "id": "kalb",
+  "madde": "kalb",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "tersinden okuma"
+  ],
+  "koken": "Ar",
+  "osmanli": "قلب",
+  "ceviri": "ḳalb",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir söz ya da cümlenin baştan ve sondan okunduğunda aynı çıkması; ters okunuşunun da aynı olması (palindrom).",
+   "Akisten farkı: akis cümle öğelerini ters sırayla yineler, kalb harfleri ters okur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ey edip Adana'da pide ye.",
+    "aciklama": "Cümle baştan da sondan da aynı okunur.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "akis"
+  ]
+ },
+ {
+  "id": "tarsi",
+  "madde": "tarsi",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "kafiye eşleşmesi"
+  ],
+  "koken": "Ar",
+  "osmanli": "ترصيع",
+  "ceviri": "tarṣî'",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Beytin iki mısrasındaki sözcüklerin sırayla birbirine uyaklı olması; her sözcüğün karşısındakiyle ses uyumu kurması.",
+   "Böylece beyit baştan sona bir uyum ağıyla örülür."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gözüm yaş, sözüm taş / özüm baş, çözüm kaş",
+    "aciklama": "Her sözcük karşısındakiyle uyaklıdır (gözüm-özüm, yaş-baş, sözüm-çözüm, taş-kaş); anlamdan çok biçimi göstermek için yazılmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "seci",
+   "kafiye"
+  ]
+ },
+ {
+  "id": "lebdegmez",
+  "madde": "lebdeğmez",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "dudak değmez"
+  ],
+  "koken": "Fa",
+  "osmanli": null,
+  "ceviri": "lebdeğmez",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Dudak ünsüzü (b, p, m, v, f) bulunmayan, yani okunurken dudakların birbirine değmediği sözcüklerden oluşan şiir.",
+   "Aynı zamanda söz oyunu olarak Divan şiirinde ustalık gösterisidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gel gönül, sen sensin ya da yok.",
+    "aciklama": "Dudak ünsüzü (b, p, m, v, f) içermeyen cümle örneği; yalnızca dilsel oyun gösterisi amacı taşır",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tarsi",
+   "mulemma"
+  ]
+ },
+ {
+  "id": "akrostis",
+  "madde": "akrostiş",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "dize baş harfleri"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "akrostiş",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Dizelerin ya da kıtaların ilk harflerinin art arda okunduğunda bir sözcük, ad ya da cümle oluşturması.",
+   "Sevgili ya da şairin adını gizlemek, bir adı kutlamak ya da oyun için kullanılabilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ayrılık / Yalnızlık / Şiir / Elem",
+    "aciklama": "Dizelerin ilk harfleri 'AYŞE' adını verir",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "lebdegmez",
+   "tarsi"
+  ]
+ },
+ {
+  "id": "mulemma",
+  "madde": "mülemma",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "çok dilli şiir"
+  ],
+  "koken": "Ar",
+  "osmanli": "ملمع",
+  "ceviri": "mülemmaʿ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir şiirin, birden çok dilde yazılmış bölümlerle (Arapça-Farsça-Türkçe gibi) kurulması; dizeler ya da yarım dizeler farklı dillerdedir.",
+   "Divan şiirinde dilde ustalık göstermek amacıyla yazılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Hubb-ı vatan, ey gönül, yurdum bana cennet",
+    "aciklama": "Arapça (hubb) ve Farsça-Türkçe öğeler bir dizede karışık kullanılır; çok dilli şiirin hafif bir örneği.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "lebdegmez"
+  ]
+ },
+ {
+  "id": "tekrir",
+  "madde": "tekrir",
+  "tur": "sanat",
+  "alt_tur": "Söz sanatları",
+  "diger_adlar": [
+   "yineleme"
+  ],
+  "koken": "Ar",
+  "osmanli": "تكرير",
+  "ceviri": "tekrîr",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir sözcük ya da öbeğin, anlamı vurgulamak için aynı yapıda yinelenmesi.",
+   "Terdit ve reddül-acüzle karşılaştırıldığında, tekrir en yalın yineleme biçimidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gel gel gel, bir daha gel; sensiz dünya dar.",
+    "aciklama": "'Gel' sözcüğünün yinelenmesiyle özlem vurgulanmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "terdit",
+   "reddul-acuz"
+  ]
+ },
+ {
+  "id": "ironi",
+  "madde": "ironi",
+  "tur": "sanat",
+  "alt_tur": "Modern kavramlar",
+  "diger_adlar": [
+   "alay"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "ironi",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Söylenenin tam tersini kastederek, çoğunlukla alaycı, eleştirel bir anlatım biçimi.",
+   "Sözel, durum ve dramatik ironi olarak ayrılır.",
+   "Kinayeden farkı: ironi, söylenenin tam tersini ima eder."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ne kadar akıllıca davranmışsın, çantayı kapıda unutmuşsun.",
+    "aciklama": "Söz övgü gibi görünür; asıl anlam eleştiridir.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kinaye",
+   "paradoks",
+   "oksimoron"
+  ]
+ },
+ {
+  "id": "paradoks",
+  "madde": "paradoks",
+  "tur": "sanat",
+  "alt_tur": "Modern kavramlar",
+  "diger_adlar": [
+   "çelişkili söz"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "paradoks",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "İlk bakışta çelişkili ya da saçma görünen, ama derinlemesine incelendiğinde bir doğruyu içeren söz ya da düşünce.",
+   "Oksimorondan farkı: oksimoron iki sözcükte, paradoks bütün bir yargıda kurulur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ne kadar çok bilirsem, o kadar az bildiğimi anlıyorum.",
+    "aciklama": "Çelişkili görünür ama bilginin sınırını gösterdiği için doğru bir anlam taşır.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "oksimoron",
+   "ironi"
+  ]
+ },
+ {
+  "id": "oksimoron",
+  "madde": "oksimoron",
+  "tur": "sanat",
+  "alt_tur": "Modern kavramlar",
+  "diger_adlar": [
+   "çelişkili tamlama"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "oksimoron",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Birbirine zıt iki kavramı tek bir söz öbeği içinde birleştirme; karşıtların yan yana getirilmesiyle yeni bir anlam üretme.",
+   "Tezattan farkı: tezat karşıtları yan yana, oksimoron ise tek bir bileşik içinde kullanır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sessiz çığlık",
+    "aciklama": "Sessiz ile çığlık aynı öbek içinde birleşmiş.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "paradoks",
+   "tezat"
+  ]
+ },
+ {
+  "id": "alegori",
+  "madde": "alegori",
+  "tur": "sanat",
+  "alt_tur": "Modern kavramlar",
+  "diger_adlar": [],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "alegori",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Soyut bir düşünceyi ya da ahlaki bir öğretiyi, kişileştirilmiş figürler ve olaylarla anlatma; bütün bir eserin kapsamlı bir benzetme olması.",
+   "Fabl ve mesnevilerde sık görülür; her figür, bir kavramı ya da insan tipini temsil eder.",
+   "Sembolden farkı: sembol tek bir göstergeyse, alegori sürekli ve sistemli bir göstergeler dizisidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Kurnaz tilki, saf horozu kandırdı ama sonunda kendi hilesine yakalandı.",
+    "aciklama": "Hayvanlar insan davranışlarını temsil eder; ahlaki bir ders verilir.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "sembol",
+   "teshis",
+   "istiare-i-temsiliyye"
+  ]
+ },
+ {
+  "id": "sembol",
+  "madde": "sembol",
+  "tur": "sanat",
+  "alt_tur": "Modern kavramlar",
+  "diger_adlar": [
+   "simge"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "sembol",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Somut bir şeyin, soyut bir kavramı ya da duyguyu çağrıştıracak biçimde kullanılması; bir nesnenin, kendisinin ötesinde bir anlamı temsil etmesi.",
+   "Alegoriden farkı: sembol tek, yoğun bir göstergedir; alegori ise bütünsel bir anlatıdır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Beyaz güvercin barışın simgesidir.",
+    "aciklama": "Güvercin somut bir varlık olarak barış kavramını temsil eder.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "alegori",
+   "imge"
+  ]
+ },
+ {
+  "id": "sinestezi",
+  "madde": "sinestezi",
+  "tur": "sanat",
+  "alt_tur": "Modern kavramlar",
+  "diger_adlar": [
+   "duyu karışması"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "sinestezi",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Bir duyuya ait algının, başka bir duyuya ait sözcüklerle anlatılması; duyuların karışması.",
+   "Şiirde etkileyici, çok katmanlı bir imge sağlar; özellikle Sembolizmde yaygındır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sıcak bir ses, tatlı bir renk.",
+    "aciklama": "Ses sıcaklıkla, renk tatla nitelenmiş; duyular karıştırılmış.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "imge",
+   "sembolizm"
+  ]
+ },
+ {
+  "id": "imge",
+  "madde": "imge",
+  "tur": "sanat",
+  "alt_tur": "Modern kavramlar",
+  "diger_adlar": [
+   "hayal",
+   "tasarım"
+  ],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": "imge",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Duyularla algılanan bir nesnenin, zihinde canlandırılan görüntüsü; şiirde duyguyu ve düşünceyi somutlaştıran söz görüntüsü.",
+   "Benzetme, istiare, sembol ve diğer anlam sanatlarıyla kurulabilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gecenin kara perdesi çekilirken yıldızlar tek tek söndü.",
+    "aciklama": "Gece perdeye, yıldızların sönmesi bir sahne kapanışına benzetilmiş; görsel imge.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "sembol",
+   "sinestezi",
+   "istiare"
+  ]
+ },
+ {
+  "id": "gazel",
+  "madde": "gazel",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "gazel"
+  ],
+  "koken": "Ar",
+  "osmanli": "غزل",
+  "ceviri": "ġazel",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Divan edebiyatının en yaygın nazım biçimi; genellikle 5 ile 15 beyit arasında, aşk, sevgili, şarap ve tasavvuf konularını işler.",
+   "Kafiye düzeni aa ba ca da...; ilk beyit (matla) kendi içinde uyaklıdır, sonraki beyitlerin ikinci mısraları aynı uyakla biter.",
+   "Son beyitte (makta) şair mahlasını anar. En güzel beyte 'beyt-ül gazel' veya 'şah beyit' denir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sensiz bana bahar gelmez / Gönlüme sensiz karar gelmez",
+    "aciklama": "Matlada iki mısra da aynı uyak (bahar/karar) ve redifle ('gelmez') biter.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "matla",
+   "makta",
+   "mahlas",
+   "redif",
+   "kafiye",
+   "aruz",
+   "kaside"
+  ]
+ },
+ {
+  "id": "kaside",
+  "madde": "kaside",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "kaside"
+  ],
+  "koken": "Ar",
+  "osmanli": "قصيده",
+  "ceviri": "ḳaṣîde",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Divan edebiyatında genellikle bir hükümdarı ya da büyük bir kişiyi övmek için yazılan, en az 15, çoğu zaman 30-100 beyit uzunluğunda nazım biçimi.",
+   "Gazel gibi uyaklıdır (aa ba ca...), ama konusu övgü, din ve doğa betimlemesidir. Nesib, girizgâh, medhiye, fahriye ve dua bölümleri bulunur.",
+   "Gazelden farkı: uzunluğu, konusunun övgü olması ve bölümlerinin belirli olmasıdır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ey şehinşâh-ı cihan, devletin ebedî kalsın.",
+    "aciklama": "Kasidenin methiye bölümüne özgü bir hitap cümlesi",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "nesib",
+   "girizgah",
+   "medhiye",
+   "gazel",
+   "fahriye",
+   "aruz"
+  ]
+ },
+ {
+  "id": "mesnevi",
+  "madde": "mesnevi",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "mesnevî"
+  ],
+  "koken": "Ar",
+  "osmanli": "مثنوي",
+  "ceviri": "mesnevî",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Her beyti kendi içinde uyaklı (aa bb cc...) olan, uzun anlatıları dile getirmeye elverişli nazım biçimi.",
+   "Aşk hikâyeleri, dinî-tasavvufi öyküler, ahlaki öğütler ve epik anlatılar için kullanılır.",
+   "Gazel ve kasideden ayrılır; her beyit kendi uyağıyla bittiğinden uzun konulara uygundur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Hikâyet eyledi bir pir-i dânâ / Ki varmış bir zaman bir şâh-ı dünyâ",
+    "aciklama": "Her beyit kendi içinde uyaklı (dânâ-dünyâ) bir mesnevi başlangıcı",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kaside",
+   "gazel",
+   "kafiye",
+   "sehrengiz"
+  ]
+ },
+ {
+  "id": "rubai",
+  "madde": "rubai",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "dörtlük"
+  ],
+  "koken": "Ar",
+  "osmanli": "رباعي",
+  "ceviri": "rubâʿî",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Dört mısralık, genellikle aaba ya da aaaa uyaklı, belirli bir aruz kalıbı (hezec bahri) ile yazılan ve genellikle felsefi, ahlaki, kısa düşünceleri dile getiren nazım biçimi.",
+   "Üçüncü mısra uyak dışında kalabilir; dördüncü mısra genellikle düşüncenin özünü verir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Dünya bir handır, gelen gider / Ömür bir sudur, akıp gider / Ne varsa gönülde söz olup kalır / Gerisi bir hayal, o da gider",
+    "aciklama": "aaba uyak düzeninde (gider, gider, kalır, gider) rubai.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tuyug",
+   "murabba"
+  ]
+ },
+ {
+  "id": "tuyug",
+  "madde": "tuyuğ",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": "طويوغ",
+  "ceviri": "tuyuġ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Divan şiirinde, rubai gibi dört mısradan oluşan, ama aaaa şeklinde cinaslı uyakla biten, genellikle ilk mısrası ya da tümü cinaslı sözcüklerle kurulan Türk nazım biçimi.",
+   "Rubaiden farkı: tuyuğ cinaslı uyakla kurulur ve Türkçe sözcüklerle yazılır; Azeri edebiyatında yaygındır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Yüz yüze gelince yüz çevirdi yüz / Yüz bulunca bende yüz çöz yüz",
+    "aciklama": "Cinaslı uyak düzenini göstermek için yazılmış sadece biçim örneği.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "rubai",
+   "cinas"
+  ]
+ },
+ {
+  "id": "murabba",
+  "madde": "murabba",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "dörtlü bent"
+  ],
+  "koken": "Ar",
+  "osmanli": "مربع",
+  "ceviri": "murabbaʿ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Dörder mısralık bentlerden oluşan Divan nazım biçimi; bent sayısı değişebilir.",
+   "Uyak düzeni genellikle aaaa bbba ccca ... biçimindedir; ilk bentten sonra her bendin son mısrası ilk bendin uyağına döner."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bahar gelir, gül açar, bülbül öter / Gönlüm hep sevgiliyle gülümser",
+    "aciklama": "Bend yapılı murabba örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "gazel",
+   "terkib-i-bent",
+   "sarki"
+  ]
+ },
+ {
+  "id": "sarki",
+  "madde": "şarkı",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "şarkı"
+  ],
+  "koken": "T",
+  "osmanli": "شرقي",
+  "ceviri": "şarkı",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Divan edebiyatında genellikle dörder mısralık bentlerle yazılan, aşk ve eğlence konulu, hafif ve ezgili nazım biçimi.",
+   "Her bendin sonunda nakarat bulunur; bent yapısı ve uyak düzeni değişebilir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gel güzelim, gül yüzünle ışıt geceyi, / Sen gelince bahar olur her mevsim",
+    "aciklama": "Bendi ve nakaratıyla şarkı örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "turku",
+   "murabba"
+  ]
+ },
+ {
+  "id": "terkib-i-bent",
+  "madde": "terkib-i bent",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [],
+  "koken": "Fa",
+  "osmanli": "ترکیب بند",
+  "ceviri": "terkîb-i bend",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Her biri 5-10 beyitten oluşan bentlerden kurulan, bentlerin sonunda farklı bir uyakla biten bir beyit (vasıta beyti) bulunan, felsefi ve ahlaki konuları işleyen nazım biçimi.",
+   "Terci-i bentten farkı: terkib-i bentte vasıta beyti her bentte farklı, terci-i bentte ise aynıdır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Dünya bir düştür, ey gönül uyan, / Hayat bir sudur, akıp geçen",
+    "aciklama": "Bent yapısı ve felsefi içerik gösterilen kurgu terkib-i bent bölümü",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "murabba",
+   "gazel"
+  ]
+ },
+ {
+  "id": "mustezat",
+  "madde": "müstezat",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "ziyadeli gazel"
+  ],
+  "koken": "Ar",
+  "osmanli": "مستزاد",
+  "ceviri": "müstezâd",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Gazel biçimindeki beyitlerin sonuna kısa mısralar (ziyade) eklenmesiyle oluşan nazım biçimi.",
+   "Bu kısa mısralar, uzun mısranın sonuna uyumlu olarak bağlanır ve anlamı tamamlar."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gönlüme ateş saldı yâr, / Yandım ben",
+    "aciklama": "Uzun mısra ve kısa ziyade mısra ile müstezat örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "gazel"
+  ]
+ },
+ {
+  "id": "kosma",
+  "madde": "koşma",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "koşma"
+  ],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Halk edebiyatında hece ölçüsünün genellikle 11'li kalıbıyla yazılan, dörtlüklerden oluşan, genellikle aşk, doğa, güzellik ve yiğitlik konularını işleyen nazım biçimi.",
+   "Uyak düzeni abab / cccb / dddb ... biçimindedir; son dörtlükte aşığın mahlası geçer.",
+   "Semai ve varsağıdan farkı: koşma 11'li, semai 8'li, varsağı genellikle 8'li ölçüyle yazılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ferman padişahın dağlar bizimdir",
+    "aciklama": "Koşma biçiminde, 11'li hece ölçüsüyle yazılmış dize.",
+    "yazar": "Dadaloğlu",
+    "eser": null,
+    "kurgu": false
+   }
+  ],
+  "ilgili": [
+   "semai",
+   "varsagi",
+   "hece-olcusu",
+   "mahlas"
+  ]
+ },
+ {
+  "id": "semai",
+  "madde": "semai",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Halk edebiyatında 8'li hece ölçüsüyle yazılan, genellikle dörtlüklerden oluşan nazım biçimi.",
+   "Aruzdaki 'semai' vezninden adını alır; genellikle 8'li ölçüyle yazılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Yar yolunu gözlerim, / Gelmez oldu ne sebep, / Dilim söyler sözlerim, / Aşkın beni etti dert",
+    "aciklama": "8'li hece ölçüsüyle semai örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kosma",
+   "varsagi",
+   "hece-olcusu"
+  ]
+ },
+ {
+  "id": "varsagi",
+  "madde": "varsağı",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Halk edebiyatında genellikle 8'li hece ölçüsüyle yazılan, yiğitlik, doğa ve aşk konulu nazım biçimi; Yörük ve Türkmen ozanlarıyla özdeşleşmiştir.",
+   "Uyak düzeni koşmaya benzer; koşmadan farkı ölçüsü ve işlediği konulardır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Dağlar, taşlar bizimdir / Yaylalar, ovalar bizim",
+    "aciklama": "Yörük yaşamına özgü içerikle varsağı örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kosma",
+   "semai"
+  ]
+ },
+ {
+  "id": "mani",
+  "madde": "mani",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "mâni"
+  ],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Halk edebiyatında 7'li hece ölçüsüyle yazılan, dört dizelik, uyak düzeni aaxa ya da abcb olan, anonim halk nazım biçimi.",
+   "Genellikle ilk iki dize uyak hazırlığı yapar, son iki dize asıl anlamı verir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bahçede gül açıyor / Sevdiğim yol seçiyor / Gönlümü verdim ona / Başka yöne kaçıyor",
+    "aciklama": "Yedi heceli, aaxa uyaklı mani.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "turku",
+   "hece-olcusu"
+  ]
+ },
+ {
+  "id": "turku",
+  "madde": "türkü",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Halk edebiyatında, genellikle anonim, bestelenerek söylenen, yöreye özgü ezgilerle bağlı halk şiiri biçimi.",
+   "Ölçü genellikle hecedir; konular aşk, ölüm, gurbet, doğa, olaylardır. Uyak düzeni ve bent sayısı değişkendir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Uzun ince bir yoldayım, gidiyorum gündüz gece",
+    "aciklama": "Türkü sözlerinin tipik içerik ve ritmini gösteren kurgu dize.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "mani",
+   "sarki"
+  ]
+ },
+ {
+  "id": "sone",
+  "madde": "sone",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "on dörtlük"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "sone",
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "Dörtlük ve üçlüklerden oluşan, toplam 14 dizelik Batı nazım biçimi. Genellikle iki dörtlük ve iki üçlük şeklindedir.",
+   "İtalyan (Petrarkacı) ve İngiliz (Shakespeare) sone türleri vardır; ölçü ve uyak düzeni türlere göre değişir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Dörtlük, dörtlük, üçlük, üçlük",
+    "aciklama": "14 dizelik sone yapısını gösteren şema",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "terza-rima"
+  ]
+ },
+ {
+  "id": "terza-rima",
+  "madde": "terza rima",
+  "tur": "terim",
+  "alt_tur": "Nazım biçimleri",
+  "diger_adlar": [
+   "üçlük"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "terza rima",
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "Üçer dizelik bentlerden oluşan, uyak düzeni aba bcb cdc ... biçiminde olan, bir bendin ortadaki dizesinin bir sonraki bendin uyağına geçtiği nazım biçimi.",
+   "İtalyan şair Dante'nin İlahi Komedya'sıyla anılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Aba / bcb / cdc",
+    "aciklama": "Terza rimanın uyak düzenini gösteren şema",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "sone"
+  ]
+ },
+ {
+  "id": "ilahi",
+  "madde": "ilahi",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "الهي",
+  "ceviri": "ilâhî",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Tasavvuf edebiyatında Tanrı sevgisini, dinî ve tasavvufî duyguları işleyen, genellikle hece ölçüsüyle yazılan, ezgiyle söylenen şiir türü.",
+   "Tekke ve tarikat ortamında okunur; Yunus Emre ilahilerin en tanınmış ustasıdır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gelin tanış olalım / İşi kolay kılalım / Sevelim sevilelim / Dünya kimseye kalmaz",
+    "aciklama": "Yunus Emre'nin ilahi örneği; hece ölçüsüyle ve sade bir dille yazılmıştır.",
+    "yazar": "Yunus Emre",
+    "eser": "Sevelim sevilelim",
+    "kurgu": false
+   }
+  ],
+  "ilgili": [
+   "nefes",
+   "munacat",
+   "naat"
+  ]
+ },
+ {
+  "id": "nefes",
+  "madde": "nefes",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "نفس",
+  "ceviri": "nefes",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bektaşi edebiyatında, Bektaşi inancıyla ilgili dinî, tasavvufî ve felsefi konuları işleyen, genellikle hece ölçüsüyle yazılan şiir türü.",
+   "Aşk, insan sevgisi, birlik ve hoşgörü konuları sık işlenir; tekkelerde ezgiyle okunur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bu dünyada insan olmak, / Her insana gerek olan; / Sevgi ile can bulmak",
+    "aciklama": "Nefesin tipik içeriğini gösteren kurgu dörtlük.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "ilahi"
+  ]
+ },
+ {
+  "id": "kosuk",
+  "madde": "koşuk",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islam-oncesi",
+   "gecis"
+  ],
+  "anlamlar": [
+   "İslam öncesi Türk edebiyatında, genellikle dörtlükler halinde, ölçülü ve uyaklı yazılan, doğa, aşk, savaş ve ölüm gibi konuları işleyen şiirlerin genel adı.",
+   "Sagu, sav ve destanla birlikte sözlü edebiyat geleneğinin başlıca türlerindendir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Yaz geldi, ova yeşerdi, kuşlar öttü",
+    "aciklama": "Doğa konulu koşuk üslubunu gösteren sade bir kurgu dize.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "sagu",
+   "sav",
+   "destan"
+  ]
+ },
+ {
+  "id": "sagu",
+  "madde": "sagu",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islam-oncesi",
+   "gecis"
+  ],
+  "anlamlar": [
+   "İslam öncesi Türk edebiyatında ölen bir kişinin ardından söylenen, yas ve acı temalı şiir türü; ağıtın eski adıdır.",
+   "Bir kahramanın ya da önemli bir kişinin ölümü üzerine söylenir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Kara yerlere girdi bilge kağan, yurdu yas sardı",
+    "aciklama": "Sagu türünün yas temalı içeriğini gösteren kurgu dize.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "agit",
+   "kosuk",
+   "destan"
+  ]
+ },
+ {
+  "id": "sav",
+  "madde": "sav",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [
+   "atasözü"
+  ],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islam-oncesi",
+   "gecis"
+  ],
+  "anlamlar": [
+   "İslam öncesi Türk edebiyatında, atasözü ve özdeyişin eski adı; kısa, öğüt veren, genel geçer söz.",
+   "Halk bilgeliğini yansıtan, genellikle ölçülü ve kafiyeli kısa sözlerdir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bilgi bilmekle, bilgelik yaşamakla olur",
+    "aciklama": "Sav türünde öğüt niteliğindeki kısa söz örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kosuk",
+   "irsal-i-mesel"
+  ]
+ },
+ {
+  "id": "destan",
+  "madde": "destan",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [
+   "epope"
+  ],
+  "koken": "Fa",
+  "osmanli": "داستان",
+  "ceviri": "destân",
+  "donem": [
+   "islam-oncesi",
+   "gecis",
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir milletin ortak belleğinde yer alan, kahramanlıkları, savaşları, göçleri ve doğaüstü olayları anlatan, uzun, genellikle manzum anlatı türü.",
+   "Doğal (halk) ve yapma (sanat) destan olarak ikiye ayrılır; Türk destanları arasında Oğuz Kağan, Şu, Alp Er Tunga ve Manas sayılır.",
+   "Efsane ve masaldan farkı: destan bir milletin geçmişini ve kahramanlarını yüceltir, daha uzundur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Kağan atına bindi, yeri göğü titreten ordusuyla yürüdü",
+    "aciklama": "Destan anlatımının kahramanlık tonunu gösteren kurgu cümle.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kosuk",
+   "agit"
+  ]
+ },
+ {
+  "id": "agit",
+  "madde": "ağıt",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Halk edebiyatında, bir yakının ölümü, doğal bir afet, savaş ya da büyük bir kayıp üzerine yazılan, anonim ya da bilinen ozanlara ait, yas ve acıyı anlatan manzum anlatı türü.",
+   "Eski Türk edebiyatında sagu adıyla anılan türün devamıdır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Dağlar yasa büründü, ahıma el uzanmaz",
+    "aciklama": "Yas temalı ağıt örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "sagu",
+   "mersiye"
+  ]
+ },
+ {
+  "id": "munacat",
+  "madde": "münacat",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "مناجات",
+  "ceviri": "münâcât",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Tanrı'ya yakarış, yalvarış ve af dileme amacıyla yazılan manzum şiir türü.",
+   "Divan edebiyatında mesnevilerin başında, tevhid ve naatla birlikte yer alır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ya Rab, günahlarım çok, rahmetin ondan çok",
+    "aciklama": "Tanrı'ya yakarış içeren kurgu dize.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "naat",
+   "ilahi",
+   "mesnevi"
+  ]
+ },
+ {
+  "id": "naat",
+  "madde": "naat",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "نعت",
+  "ceviri": "naʿt",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Hz. Muhammed'i öven, yücelten manzum şiir türü.",
+   "Divan edebiyatında mesnevilerin başında, münacattan sonra gelir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ey nur-i âlem, ey cihanın rahmeti",
+    "aciklama": "Hz. Muhammed'e yönelik bir övgü dizesi",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "munacat",
+   "ilahi"
+  ]
+ },
+ {
+  "id": "mersiye",
+  "madde": "mersiye",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "مرثيه",
+  "ceviri": "mersiye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Ölen bir kişinin ardından, onun erdemlerini sayarak yazılan, yas, hüzün ve acıyı anlatan manzum ya da mensur ölüm şiiri.",
+   "Divan edebiyatında ölen padişah, devlet adamı ya da yakın biri için yazılır; halk edebiyatında ağıtla benzerlik gösterir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gitti cihandan ol şeh-i âlem, kaldı gönüllerde yası",
+    "aciklama": "Ölen bir hükümdar için yazılmış yas içeren kurgu dize.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "agit"
+  ]
+ },
+ {
+  "id": "hicviye",
+  "madde": "hicviye",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [
+   "hiciv",
+   "yergi"
+  ],
+  "koken": "Ar",
+  "osmanli": "هجويه",
+  "ceviri": "hicviye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir kişiyi, toplumsal bir olayı ya da ahlaksızlığı alaycı ve yergi dolu bir dille eleştiren manzum edebi tür; hiciv.",
+   "Nef'î'nin Sihâm-ı Kazâ'sı Divan edebiyatındaki ünlü hiciv örneklerindendir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Beyhude övünen cahiller, kendi gölgesinden korkar",
+    "aciklama": "Eleştirel ve alaycı tonu gösteren kurgu dize.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "tariz",
+   "fahriye"
+  ]
+ },
+ {
+  "id": "fahriye",
+  "madde": "fahriye",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [
+   "kendini övme"
+  ],
+  "koken": "Ar",
+  "osmanli": "فخريه",
+  "ceviri": "faḫriyye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Şairin kendini, sanatını ve şiirini öven manzum edebi tür; kasidenin bölümlerinden biri olabileceği gibi bağımsız da yazılır.",
+   "Nef'î'nin kasidelerindeki fahriye bölümleri ünlüdür."
+  ],
+  "ornekler": [
+   {
+    "metin": "Benim gibi bir şair gelmedi, gelmez dünyaya",
+    "aciklama": "Şairin kendini övdüğü bir fahriye dizesi",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "hicviye",
+   "kaside"
+  ]
+ },
+ {
+  "id": "sehrengiz",
+  "madde": "şehrengiz",
+  "tur": "terim",
+  "alt_tur": "Nazım türleri",
+  "diger_adlar": [],
+  "koken": "Fa",
+  "osmanli": "شهرانگیز",
+  "ceviri": "şehr-engîz",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Bir şehrin güzellerini, esnafını ya da güzelliklerini öven, genellikle mesnevi biçiminde yazılan Divan edebiyatı türü.",
+   "Genellikle önce şehir övülür, sonra o şehrin güzel erkek ya da kadınları, ünlü kişileri tek tek anlatılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bu şehrin güzelleri bahar gibi, her biri bir ayrı gül",
+    "aciklama": "Şehir ve güzellerini öven şehrengiz içeriğini gösteren kurgu dize.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "mesnevi"
+  ]
+ },
+ {
+  "id": "tezkire",
+  "madde": "tezkire",
+  "tur": "terim",
+  "alt_tur": "Nesir ve anlatı türleri",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "تذكره",
+  "ceviri": "tezkire",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Divan edebiyatında şairlerin hayatlarını ve eserlerinden örnekleri toplu olarak veren, biyografik bilgi ve edebi değerlendirme içeren eser türü.",
+   "Edebiyat tarihi için önemli kaynaktır. Çağatayca yazılmış Ali Şir Nevâî'nin Mecâlisü'n-Nefâis'i bu türün önemli örneklerindendir."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "siyasetname"
+  ]
+ },
+ {
+  "id": "siyasetname",
+  "madde": "siyasetname",
+  "tur": "terim",
+  "alt_tur": "Nesir ve anlatı türleri",
+  "diger_adlar": [],
+  "koken": "Fa",
+  "osmanli": "سياستنامه",
+  "ceviri": "siyâsetnâme",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Hükümdarlara devlet yönetimi, adalet, ordu ve diplomasi konularında öğütler veren, genellikle düzyazı biçimindeki eser türü.",
+   "En ünlüsü Nizamülmülk'ün 'Siyasetname'sidir."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "tezkire"
+  ]
+ },
+ {
+  "id": "surname",
+  "madde": "surname",
+  "tur": "terim",
+  "alt_tur": "Nesir ve anlatı türleri",
+  "diger_adlar": [
+   "şenlikname"
+  ],
+  "koken": "Fa",
+  "osmanli": "سورنامه",
+  "ceviri": "sûrnâme",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Osmanlı sarayındaki şehzade sünnet düğünleri, evlilik törenleri ve kutlamaları anlatan manzum ya da mensur eser; şenlik kitabı.",
+   "Törenlerin görkemi, eğlence ve geçit resimleri ayrıntılı biçimde betimlenir."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "gazavatname"
+  ]
+ },
+ {
+  "id": "gazavatname",
+  "madde": "gazavatname",
+  "tur": "terim",
+  "alt_tur": "Nesir ve anlatı türleri",
+  "diger_adlar": [
+   "gazaname"
+  ],
+  "koken": "Ar",
+  "osmanli": "غزوات‌نامه",
+  "ceviri": "ġazavât-nâme",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Padişahların ya da komutanların savaşlarını, seferlerini ve zaferlerini anlatan manzum ya da mensur eser.",
+   "Tarih ile edebiyatın kesiştiği bir türdür; abartı ve yüceltme öğeleri içerebilir."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "surname"
+  ]
+ },
+ {
+  "id": "beyit",
+  "madde": "beyit",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "beyt"
+  ],
+  "koken": "Ar",
+  "osmanli": "بيت",
+  "ceviri": "beyt",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Divan şiirinin temel ölçüsü olan, iki mısradan oluşan şiir birimi.",
+   "Beyitler gazel ve kasidenin temel yapı taşıdır; mesnevide her beyit kendi uyağını taşır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gönül ver, güzel ol, / Sen ol aşkı bul",
+    "aciklama": "İki mısralık beyit örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "misra",
+   "matla",
+   "makta"
+  ]
+ },
+ {
+  "id": "misra",
+  "madde": "mısra",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "dize"
+  ],
+  "koken": "Ar",
+  "osmanli": "مصراع",
+  "ceviri": "mısrâʿ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Şiirin her bir satırı; Divan şiirinde beytin yarısı.",
+   "Halk şiirinde dize adı da kullanılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Gönül ver, güzel ol",
+    "aciklama": "Tek bir mısra örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "beyit"
+  ]
+ },
+ {
+  "id": "matla",
+  "madde": "matla",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "ilk beyit"
+  ],
+  "koken": "Ar",
+  "osmanli": "مطلع",
+  "ceviri": "maṭla'",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Gazel ya da kasidenin ilk beyti; iki mısraının da aynı uyakla bittiği başlangıç beyti.",
+   "Gazel ve kasidede ilk beyitte mısralar uyaklıdır (aa)."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sensiz bana bahar gelmez / Gönlüme sensiz karar gelmez",
+    "aciklama": "İlk beyitte iki mısra da uyaklıdır (matla).",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "makta",
+   "gazel",
+   "kaside",
+   "beyit"
+  ]
+ },
+ {
+  "id": "makta",
+  "madde": "makta",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "son beyit"
+  ],
+  "koken": "Ar",
+  "osmanli": "مقطع",
+  "ceviri": "maḳṭaʿ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Gazelin son beyti; şairin mahlasının anıldığı beyit.",
+   "Şair burada kendi adını anarak şiire imza atar."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bu söz gönlümde kaldı, söylemem kimseye / Aşkî ağlar derdinden, bilmez kimse hâlini",
+    "aciklama": "Son beyitte şairin takma adı (mahlas) anılır; mahlas kurgudur.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "matla",
+   "mahlas",
+   "gazel"
+  ]
+ },
+ {
+  "id": "mahlas",
+  "madde": "mahlas",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "takma ad"
+  ],
+  "koken": "Ar",
+  "osmanli": "تخلص",
+  "ceviri": "taḫalluṣ",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Divan şairlerinin, halk ozanlarının şiirlerinde kullandıkları takma ad.",
+   "Gazelin son beytinde (makta) ya da koşmanın son dörtlüğünde mahlas geçer."
+  ],
+  "ornekler": [
+   {
+    "metin": "Fuzûlî",
+    "aciklama": "Divan şairi Fuzûlî'nin mahlası; gerçek adı Mehmed bin Süleyman'dır.",
+    "yazar": "Fuzûlî",
+    "eser": null,
+    "kurgu": false
+   }
+  ],
+  "ilgili": [
+   "makta",
+   "gazel"
+  ]
+ },
+ {
+  "id": "redif",
+  "madde": "redif",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "ek"
+  ],
+  "koken": "Ar",
+  "osmanli": "رديف",
+  "ceviri": "redîf",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Uyaktan sonra gelen, aynı yazılış ve anlamı koruyan sözcük ya da sözcük öbeği.",
+   "Gazelde her beytin sonunda yinelenir; uyağı güçlendirir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Sensiz bana bahar gelmez / Gönlüme sensiz karar gelmez",
+    "aciklama": "'Gelmez' redif, 'bahar - karar' kafiyedir.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kafiye",
+   "gazel",
+   "zengin-kafiye"
+  ]
+ },
+ {
+  "id": "kafiye",
+  "madde": "kafiye",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "uyak"
+  ],
+  "koken": "Ar",
+  "osmanli": "قافيه",
+  "ceviri": "ḳāfiye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Dize sonlarında benzer sesleri yineleme; uyak. Divan edebiyatında kafiye harfler üzerinden, halk edebiyatında hece ve ses yinelemesi üzerinden kurulur.",
+   "Türleri: yarım, tam, zengin, cinaslı uyak gibi.",
+   "Redifle birlikte kullanıldığında redif aynı kalır, kafiye ondan önceki ses yinelemesidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "yürek - gerek",
+    "aciklama": "Son iki ses (-ek) ortaktır: tam kafiye.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "redif",
+   "zengin-kafiye"
+  ]
+ },
+ {
+  "id": "zengin-kafiye",
+  "madde": "zengin kafiye",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "zengin uyak"
+  ],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Kafiye sesinden önce bir ses daha ortak olan uyak; en az üç sesin ortak olduğu kafiye türü.",
+   "Tam kafiyenin bir derece güçlüsüdür."
+  ],
+  "ornekler": [
+   {
+    "metin": "dilek - bilek",
+    "aciklama": "Üç ses (-ilek) ortaktır: zengin kafiye.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kafiye",
+   "redif"
+  ]
+ },
+ {
+  "id": "aruz",
+  "madde": "aruz",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "aruz vezni"
+  ],
+  "koken": "Ar",
+  "osmanli": "عروض",
+  "ceviri": "ʿarûż",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Hecelerin uzun ve kısa oluşuna göre ayarlanan, Arap-Fars edebiyatından Türk şiirine geçen ölçü sistemi.",
+   "Heceler açık-kapalı yapılarına göre uzun (–) ve kısa (U) sayılır; belli kalıplar (bahirler) birbirini izler.",
+   "Hece ölçüsünden farkı: aruzda hece sayısı değil, hecelerin uzunluk-kısalık düzeni önemlidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "gönül",
+    "aciklama": "'Gö' açık hece (kısa), 'nül' kapalı hece (uzun): aruzda U – olarak ölçülür.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "imale",
+   "zihaf",
+   "vasl",
+   "hece-olcusu"
+  ]
+ },
+ {
+  "id": "imale",
+  "madde": "imale",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "اماله",
+  "ceviri": "imâle",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Aruzda, kısa okunması gereken bir ünlünün, vezin gereği uzun okunması.",
+   "Türkçe sözcüklerin uzun okunması için gerekli bir uyumdur."
+  ],
+  "ornekler": [
+   {
+    "metin": "kadar",
+    "aciklama": "'Ka' hecesi normalde kısadır, aruzda uzun okunursa imale olur.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "aruz",
+   "zihaf"
+  ]
+ },
+ {
+  "id": "zihaf",
+  "madde": "zihaf",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [],
+  "koken": "Ar",
+  "osmanli": "زحاف",
+  "ceviri": "zihâf",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Aruzda, uzun bir hecenin vezin gereği kısa okunması.",
+   "İmalenin tersidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "bir",
+    "aciklama": "Uzun olan 'bir' hecesinin kısa okunması zihaf örneğidir.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "aruz",
+   "imale"
+  ]
+ },
+ {
+  "id": "vasl",
+  "madde": "vasl",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "bağlama"
+  ],
+  "koken": "Ar",
+  "osmanli": "وصل",
+  "ceviri": "vasl",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Aruzda, ünsüzle biten bir sözcüğün sonundaki ünsüzün, ardından gelen ünlüyle başlayan sözcüğe bağlanarak okunması.",
+   "Böylece iki sözcük birbirine bağlanır."
+  ],
+  "ornekler": [
+   {
+    "metin": "göz üstüne",
+    "aciklama": "'Göz' sonundaki z ünsüzü 'üstüne' ünlüsüyle birleşerek 'gö-züs-tü-ne' okunur.",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "aruz"
+  ]
+ },
+ {
+  "id": "hece-olcusu",
+  "madde": "hece ölçüsü",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": "hece ölçüsü",
+  "donem": [
+   "islami",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Dizelerdeki hece sayısının eşit olmasına dayanan ölçü sistemi; halk şiirinin temel ölçüsüdür.",
+   "En yaygın kalıpları 7'li, 8'li, 11'li ve 14'lüdür; duraklara bölünebilir.",
+   "Aruzdan farkı: hece ölçüsünde hecelerin uzunluk-kısalığı değil, sayısı önemlidir."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ben bir Türküm; dinim, cinsim uludur",
+    "aciklama": "11 heceli (4+4+3 duraklı) dize.",
+    "yazar": "Mehmet Emin Yurdakul",
+    "eser": "Cenge Giderken",
+    "kurgu": false
+   }
+  ],
+  "ilgili": [
+   "aruz",
+   "kosma",
+   "semai",
+   "mani"
+  ]
+ },
+ {
+  "id": "serbest-nazim",
+  "madde": "serbest nazım",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "serbest şiir"
+  ],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": "serbest nazım",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Ölçü ve uyak kaygısı gütmeyen, dize uzunlukları serbest olan şiir biçimi.",
+   "Garip akımı ile Türk şiirinde yaygınlaşmıştır."
+  ],
+  "ornekler": [
+   {
+    "metin": "İstanbul'u dinliyorum, gözlerim kapalı",
+    "aciklama": "Ölçü ve uyaktan bağımsız serbest nazım dizesi.",
+    "yazar": "Orhan Veli Kanık",
+    "eser": "İstanbul'u Dinliyorum",
+    "kurgu": false
+   }
+  ],
+  "ilgili": [
+   "garip-akimi"
+  ]
+ },
+ {
+  "id": "nesib",
+  "madde": "nesib",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "teşbib"
+  ],
+  "koken": "Ar",
+  "osmanli": "نسيب",
+  "ceviri": "nesîb",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Kasidenin giriş bölümü; genellikle aşk, bahar, doğa ve güzel betimlemelerle başlar.",
+   "Genellikle sevgili ya da bahar betimlemesi ile başlayıp methiyeye hazırlık yapar."
+  ],
+  "ornekler": [
+   {
+    "metin": "Bahar geldi, bülbül öttü, gül açtı, can bulundu",
+    "aciklama": "Bahar betimlemesiyle başlayan nesib örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kaside",
+   "girizgah",
+   "medhiye"
+  ]
+ },
+ {
+  "id": "girizgah",
+  "madde": "girizgâh",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "geçiş"
+  ],
+  "koken": "Fa",
+  "osmanli": "گریزگاه",
+  "ceviri": "girizgâh",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Kasidede nesibden methiyeye geçiş bölümü; şair bu bölümde asıl konu olan övgüye geçer.",
+   "Genellikle bir ya da iki beyitten oluşur."
+  ],
+  "ornekler": [
+   {
+    "metin": "Şimdi gel bu baharı bırak, bir şâha dönelim",
+    "aciklama": "Konuyu methiyeye çeviren girizgâh örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kaside",
+   "nesib",
+   "medhiye"
+  ]
+ },
+ {
+  "id": "medhiye",
+  "madde": "medhiye",
+  "tur": "terim",
+  "alt_tur": "Şiir bilgisi",
+  "diger_adlar": [
+   "övgü bölümü"
+  ],
+  "koken": "Ar",
+  "osmanli": "مدحيه",
+  "ceviri": "medhiye",
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Kasidenin asıl bölümü; övülen kişinin erdem ve başarılarının sayıldığı bölüm.",
+   "Kaside çoğunlukla bu bölüm için yazılır."
+  ],
+  "ornekler": [
+   {
+    "metin": "Ey şâh-ı cihan, adaletin âlemi doldurdu",
+    "aciklama": "Övülen kişinin erdemlerini sayan methiye örneği",
+    "yazar": null,
+    "eser": null,
+    "kurgu": true
+   }
+  ],
+  "ilgili": [
+   "kaside",
+   "nesib",
+   "girizgah"
+  ]
+ },
+ {
+  "id": "divan-edebiyati",
+  "madde": "Divan edebiyatı",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [
+   "klasik edebiyat"
+  ],
+  "koken": "Ar",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Osmanlı sarayı ve çevresinde gelişen, İran ve Arap edebiyatından etkilenmiş, aruz ölçüsü ve belli nazım biçimleriyle yazılan yazılı edebiyat.",
+   "Gazel, kaside, mesnevi gibi biçimler kullanılır; dil Arapça ve Farsça sözcüklerle zengindir.",
+   "Halk edebiyatından farkı: saray ve aydın çevresine seslenir, aruz kullanır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "halk-edebiyati",
+   "gazel",
+   "kaside",
+   "aruz"
+  ]
+ },
+ {
+  "id": "halk-edebiyati",
+  "madde": "Halk edebiyatı",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "islami"
+  ],
+  "anlamlar": [
+   "Halk arasında doğup gelişen, sade Türkçe ile, genellikle hece ölçüsüyle yazılan sözlü ve yazılı edebiyat; anonim, âşık ve tekke kolları vardır.",
+   "Koşma, semai, varsağı, mani, türkü gibi biçimler kullanılır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "divan-edebiyati",
+   "kosma",
+   "hece-olcusu"
+  ]
+ },
+ {
+  "id": "tanzimat-edebiyati",
+  "madde": "Tanzimat edebiyatı",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "1860'lardan 1890'lara kadar Batı edebiyatının etkisiyle gelişen, toplumsal konuları işleyen, yeni türleri (roman, tiyatro, makale) getiren dönem.",
+   "Şinasi, Namık Kemal, Ziya Paşa, Ahmet Mithat gibi isimleri vardır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "servet-i-funun"
+  ]
+ },
+ {
+  "id": "servet-i-funun",
+  "madde": "Servet-i Fünun",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "1896-1901 yıllarında Servet-i Fünun dergisi çevresinde toplanan, sanat için sanat anlayışını benimseyen topluluk.",
+   "Tevfik Fikret, Cenap Şahabettin, Halit Ziya gibi isimleri vardır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "fecr-i-ati",
+   "tanzimat-edebiyati"
+  ]
+ },
+ {
+  "id": "fecr-i-ati",
+  "madde": "Fecr-i Âtî",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "1909'da kurulan, sanat için sanat anlayışını benimseyen ve Servet-i Fünun'un devamı sayılan edebî topluluk.",
+   "Ahmet Haşim, Yakup Kadri gibi isimleri vardır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "servet-i-funun"
+  ]
+ },
+ {
+  "id": "milli-edebiyat",
+  "madde": "Millî Edebiyat",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "1911'de Genç Kalemler dergisi çevresinde başlayan, sade Türkçe ve millî konuları öne çıkaran edebî akım.",
+   "Ömer Seyfettin, Ziya Gökalp, Ali Canip gibi isimleri vardır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "bes-hececiler"
+  ]
+ },
+ {
+  "id": "bes-hececiler",
+  "madde": "Beş Hececiler",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "Hece ölçüsünü benimseyen, halk şiirinin biçim ve ritimlerini kullanan beş şairden oluşan topluluk: Faruk Nafiz Çamlıbel, Halit Fahri Ozansoy, Orhan Seyfi Orhon, Yusuf Ziya Ortaç ve Enis Behiç Koryürek.",
+   "Millî Edebiyat akımıyla ilişkilidir."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "milli-edebiyat",
+   "hece-olcusu"
+  ]
+ },
+ {
+  "id": "garip-akimi",
+  "madde": "Garip akımı",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [
+   "Birinci Yeni"
+  ],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "1941'de Orhan Veli Kanık, Oktay Rıfat ve Melih Cevdet Anday'ın çıkardığı 'Garip' kitabıyla başlayan, ölçü ve uyağı reddeden, günlük konuşma diline yönelen akım; Birinci Yeni.",
+   "Sıradan insan, basit nesneler ve gündelik yaşam şiirin konusu olur."
+  ],
+  "ornekler": [
+   {
+    "metin": "İstanbul'u dinliyorum, gözlerim kapalı",
+    "aciklama": "Garip akımının sade, serbest ve gündelik dizesi.",
+    "yazar": "Orhan Veli Kanık",
+    "eser": "İstanbul'u Dinliyorum",
+    "kurgu": false
+   }
+  ],
+  "ilgili": [
+   "serbest-nazim",
+   "ikinci-yeni"
+  ]
+ },
+ {
+  "id": "ikinci-yeni",
+  "madde": "İkinci Yeni",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [],
+  "koken": "T",
+  "osmanli": null,
+  "ceviri": null,
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "1950'li yıllarda Garip akımına tepki olarak ortaya çıkan, imgeye, soyutluğa ve kapalı anlama önem veren şiir akımı.",
+   "Edip Cansever, Cemal Süreya, İlhan Berk, Turgut Uyar gibi şairler bu akımla anılır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "garip-akimi",
+   "imge"
+  ]
+ },
+ {
+  "id": "romantizm",
+  "madde": "romantizm",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "romantizm",
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "18. yüzyıl sonu - 19. yüzyıl başında Avrupa'da doğan, duyguya, bireye, doğaya ve hayale ağırlık veren edebî akım.",
+   "Klasisizmin akıl ve kurallar anlayışına tepki olarak ortaya çıkmıştır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "realizm",
+   "sembolizm"
+  ]
+ },
+ {
+  "id": "realizm",
+  "madde": "realizm",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [
+   "gerçekçilik"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "realizm",
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "19. yüzyılda romantizme tepki olarak gelişen, gerçekliği olduğu gibi yansıtmayı amaçlayan edebî akım.",
+   "Gözlem, ayrıntı ve nesnellik esastır."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "romantizm"
+  ]
+ },
+ {
+  "id": "sembolizm",
+  "madde": "sembolizm",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [
+   "simgecilik"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "sembolizm",
+  "donem": [
+   "bati"
+  ],
+  "anlamlar": [
+   "19. yüzyıl sonunda Fransa'da doğan, duyguyu ve düşünceyi doğrudan anlatmak yerine simgelerle, imgelerle sezdirmeyi amaçlayan akım.",
+   "Şiirde müzikalite, sinestezi ve kapalı anlam önemlidir."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "sinestezi",
+   "sembol",
+   "romantizm"
+  ]
+ },
+ {
+  "id": "surrealizm",
+  "madde": "sürrealizm",
+  "tur": "terim",
+  "alt_tur": "Edebî akımlar ve topluluklar",
+  "diger_adlar": [
+   "gerçeküstücülük"
+  ],
+  "koken": "Bt",
+  "osmanli": null,
+  "ceviri": "sürrealizm",
+  "donem": [
+   "bati",
+   "gunumuz"
+  ],
+  "anlamlar": [
+   "Bilinçaltına, rüyalara ve mantık dışı çağrışımlara dayanan, 1920'lerde André Breton öncülüğünde ortaya çıkan sanat ve edebiyat akımı.",
+   "Otomatik yazı ve beklenmedik imge birleşimleri başlıca yöntemleridir."
+  ],
+  "ornekler": [],
+  "ilgili": [
+   "imge",
+   "sembolizm"
+  ]
+ }
+]

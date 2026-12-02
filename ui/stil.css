@@ -355,3 +355,24 @@ mark { background: linear-gradient(transparent 55%, rgba(217,185,106,.6) 55%); c
   .madde-ust h1 { font-size: 40px; }
   .baglanti-yazi { display: none; }
 }
+
+/* ---- 1.1: anlamı olmayan maddeler, Rehber'e sor, çevrimiçi arama, ayarlar, kapsam seçici ---- */
+.anlamsiz-kutu { border: 1px dashed var(--cizgi); border-radius: 8px; padding: 14px 16px; margin: 10px 0; background: rgba(176, 138, 62, .06); }
+.anlamsiz-kutu p { margin: 0 0 10px; }
+.anlamsiz-tuslar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cikarim, .yapay-tahmin, .cevrimici-sonuc { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--cizgi); }
+.cikarim h4, .yapay-tahmin h4, .cevrimici-sonuc h4 { margin: 0 0 6px; font-size: 17px; }
+.cevrimici-kaynak h5 { margin: 10px 0 4px; font-size: 15px; }
+.parca-liste { margin: 4px 0 8px 18px; padding: 0; }
+.parca-liste li { margin: 2px 0; }
+.uyari-notu { font-size: 14px; font-style: italic; color: #7a2e2a; margin: 8px 0 0; }
+.yapay-metin { background: rgba(122, 46, 42, .05); border-left: 3px solid #7a2e2a; padding: 8px 12px; border-radius: 4px; }
+.ocr-alinti { font-family: monospace; font-size: 13px; opacity: .8; overflow-wrap: anywhere; }
+.ayar-kutu h3 { margin: 18px 0 6px; }
+.ayar-satir { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.ayar-satir:has(input[type=checkbox]) { flex-direction: row; align-items: flex-start; gap: 8px; }
+.ayar-satir input:not([type=checkbox]), .ayar-satir select { max-width: 100%; padding: 6px 8px; font: inherit; border: 1px solid var(--cizgi); border-radius: 6px; background: transparent; color: inherit; }
+.kapsam-secici { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.kapsam-cip { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--cizgi); background: transparent; color: inherit; cursor: pointer; }
+.kapsam-cip.secili { background: #7a2e2a; color: #fff; border-color: #7a2e2a; }
+.kapsam-cip:focus-visible, .tus:focus-visible, a:focus-visible { outline: 2px solid #b08a3e; outline-offset: 2px; }

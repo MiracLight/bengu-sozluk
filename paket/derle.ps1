@@ -15,17 +15,16 @@ $Venv = Join-Path $Gecici "venv"
 $Surum = (Select-String -Path "$Kok\surum.py" -Pattern 'SURUM = "(.+)"').Matches[0].Groups[1].Value
 Write-Host "Bengü $Surum derleniyor…" -ForegroundColor Yellow
 
-if (-not (Test-Path "$Venv\Scripts\python.exe")) {
-    & $Python -m venv $Venv
-    & "$Venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r "$Kok\gereksinimler.txt" pyinstaller
-}
+if (-not (Test-Path "$Venv\Scripts\python.exe")) { & $Python -m venv $Venv }
+# Her derlemede gereksinimler denetlenir (yeni eklenen paketler eski sanal ortama da kurulsun)
+& "$Venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r "$Kok\gereksinimler.txt" pyinstaller
 $Py = "$Venv\Scripts\python.exe"
 
 Push-Location $Kok
 try {
     if (-not $VeriAtla) {
         & $Py araclar\aktar.py;  if ($LASTEXITCODE) { throw "Veri aktarımı başarısız" }
-        & $Py araclar\vektor.py; if ($LASTEXITCODE) { throw "Vektör dizini başarısız" }
+        & $Py araclar\vektor.py e5-base; if ($LASTEXITCODE) { throw "Vektör dizini başarısız" }
     }
     & $Py testler\rehber_testi.py; if ($LASTEXITCODE) { throw "Rehber testi başarısız: paket üretilmedi" }
 

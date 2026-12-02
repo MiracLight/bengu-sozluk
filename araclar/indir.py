@@ -10,6 +10,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parent.parent
 UA = {"User-Agent": "BenguSozluk/1.0 (offline Turkish dictionary builder; +https://github.com/MiracLight/bengu-sozluk)"}
 HF = "https://huggingface.co/Xenova/multilingual-e5-small/resolve/main"
+HF_BASE = "https://huggingface.co/Xenova/multilingual-e5-base/resolve/main"
 
 DOSYALAR = [
     # (hedef, adres, açıklama)
@@ -19,12 +20,16 @@ DOSYALAR = [
      "İngilizce Vikisözlük — Osmanlı Türkçesi (CC BY-SA)"),
     ("veri/ham/kaikki-otk/otk.jsonl", "https://kaikki.org/dictionary/Old%20Turkic/kaikki.org-dictionary-OldTurkic.jsonl",
      "İngilizce Vikisözlük — Eski Türkçe (CC BY-SA)"),
+    ("veri/ham/kaikki-tr/tr.jsonl", "https://kaikki.org/dictionary/Turkish/kaikki.org-dictionary-Turkish.jsonl",
+     "İngilizce Vikisözlük — Türkçe, 463 MB (CC BY-SA)"),
     ("veri/ham/vikikaynak/trwikisource.xml.bz2", "https://dumps.wikimedia.org/trwikisource/latest/trwikisource-latest-pages-articles.xml.bz2",
      "Türkçe Vikikaynak dökümü (kamu malı / CC BY-SA)"),
     ("veri/ham/vikisoz/trwikiquote.xml.bz2", "https://dumps.wikimedia.org/trwikiquote/latest/trwikiquote-latest-pages-articles.xml.bz2",
      "Türkçe Vikisöz dökümü (CC BY-SA)"),
     ("modeller/e5-small/model_quantized.onnx", f"{HF}/onnx/model_quantized.onnx", "Anlam modeli multilingual-e5-small int8 (MIT)"),
     ("modeller/e5-small/tokenizer.json", f"{HF}/tokenizer.json", "Model metin bölücüsü"),
+    ("modeller/e5-base/model_quantized.onnx", f"{HF_BASE}/onnx/model_quantized.onnx", "Anlam modeli multilingual-e5-base int8, 280 MB (MIT)"),
+    ("modeller/e5-base/tokenizer.json", f"{HF_BASE}/tokenizer.json", "Model metin bölücüsü (e5-base)"),
 ]
 
 

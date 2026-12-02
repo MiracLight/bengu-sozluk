@@ -1,0 +1,553 @@
+[
+ {
+  "soru": "adamın biri hep başkasının emeğinin üstüne konuyo kendisi parmağını bile oynatmıyo buna ne denir ya",
+  "alan": "soz",
+  "dogru": [
+   "hazıra konmak",
+   "hazır mezarın ölüsü",
+   "zurnayı biz çaldık parsayı o topladı",
+   "av köpeği avdan kalmaz"
+  ],
+  "zorluk": "anahtar kelime yok, dolaylı anlatım (hazıra konma)"
+ },
+ {
+  "soru": "hocam bi işi hızlıca bitireyim derken herşeyi berbat ettim, annem bi laf etti acele ile ilgili ama tam hatırlamıyorum",
+  "alan": "soz",
+  "dogru": [
+   "acele işe şeytan karışır",
+   "acele giden ecele gider",
+   "aceleci sinek süte düşer",
+   "acele işin sonu pişmanlık",
+   "acele yürüyen yolda kalır",
+   "acele ile menzil alınmaz"
+  ],
+  "zorluk": "sohbet havası, çok sayıda eş anlamlı atasözü"
+ },
+ {
+  "soru": "yıllarca baktın büyüttün sonra dönüp sana kazık atıyo, iyiliğe kötülükle karşılık verene söylenen söz",
+  "alan": "soz",
+  "dogru": [
+   "besle kargayı, oysun gözünü",
+   "ağaca balta vurmuşlar \"sapı bedenimden\" demiş",
+   "ekmeği dizinde"
+  ],
+  "zorluk": "nankörlük kelimesi geçmeden, dolaylı"
+ },
+ {
+  "soru": "sırrını en yakın arkadaşına bile söyleme o da kendi arkadaşına söyler diye bişey vardı",
+  "alan": "soz",
+  "dogru": [
+   "açma sırrını dostuna, o da söyler dostuna",
+   "ser verip sır vermemek"
+  ],
+  "zorluk": "yarım hatırlanan atasözü, anlam üzerinden"
+ },
+ {
+  "soru": "sabırla bişey helva olur dut yaprağı da bişey oluyodu, neydi o",
+  "alan": "soz",
+  "dogru": [
+   "sabırla koruk helva olur, dut yaprağı atlas",
+   "sabreden derviş muradına ermiş"
+  ],
+  "zorluk": "ortası eksik atasözü + sabır temalı eş"
+ },
+ {
+  "soru": "yalan söyleyenle ilgili atasözleri lazım, hani yalan çabuk ortaya çıkar ya da yalancıya sonunda kimse inanmaz gibisinden",
+  "alan": "soz",
+  "dogru": [
+   "yalancının mumu yatsıya kadar yanar",
+   "yalancının evi yanmış, kimse inanmamış",
+   "ardıcın közü olmaz, yalancının sözü olmaz"
+  ],
+  "zorluk": "iki alt anlamı birden isteyen tema sorusu"
+ },
+ {
+  "soru": "iyi gününde herkes etrafında ama başın sıkışınca kimse kalmıyo, gercek arkadas zor zamanda belli olur diyen soz",
+  "alan": "soz",
+  "dogru": [
+   "dost kara günde belli olur",
+   "kara gün dostu",
+   "vardı bağım malım, gelirdi kardeşlerim; tükendi yağım balım, gelmiyor kardeşlerim"
+  ],
+  "zorluk": "Türkçe karakter eksik, uzun dolaylı anlatım"
+ },
+ {
+  "soru": "sinirli insan en çok kendine zarar verir derler ya onun atasözü hali",
+  "alan": "soz",
+  "dogru": [
+   "keskin sirke kabına zarar",
+   "öfkeyle kalkan zararla oturur",
+   "öfkede akıl olmaz"
+  ],
+  "zorluk": "'öfke' kelimesi yerine 'sinirli'"
+ },
+ {
+  "soru": "surekli beraber takilanlar birbirine benzer huyu bulasir anlaminda bisey",
+  "alan": "soz",
+  "dogru": [
+   "üzüm üzüme baka baka kararır",
+   "isin yanına varan is, misin yanına varan mis kokar",
+   "kişi refikinden azar",
+   "arkadaşını söyle, kim olduğunu söyleyeyim"
+  ],
+  "zorluk": "Türkçe karaktersiz, noktalamasız"
+ },
+ {
+  "soru": "bi kere kazık yiyen artık her şeye şüpheyle bakıyo, yoğurt mu ayran mı üflüyodu neydi",
+  "alan": "soz",
+  "dogru": [
+   "sütten ağzı yanan yoğurdu üfleyerek yer",
+   "sütten ağzı yanan ayranı üfleyerek içer",
+   "sütten ağzı yanan, ayranı üfleyerek içer",
+   "sütten ağzı yanmak"
+  ],
+  "zorluk": "karışık hatırlanan, yazım varyantları"
+ },
+ {
+  "soru": "anlamayan adama ne kadar güzel şey götürsen boşuna, kıymet bilmez hani hayvanla ilgili bi söz vardı",
+  "alan": "soz",
+  "dogru": [
+   "eşek hoşaftan ne anlar",
+   "eşek hoşaftan ne anlar?",
+   "körler mahallesinde ayna satmak"
+  ],
+  "zorluk": "hayvan ipucu, eşek kelimesi verilmeden"
+ },
+ {
+  "soru": "daha ortada hicbisey yokken hazirlik yapmaya baslayan icin deyim",
+  "alan": "soz",
+  "dogru": [
+   "dereyi görmeden paçaları sıvamak",
+   "dereyi görmeden paçayı sıvamak"
+  ],
+  "zorluk": "Türkçe karaktersiz, deyim istenmiş"
+ },
+ {
+  "soru": "az az biriktire biriktire sonunda büyük para oluyo, küçük şeyleri küçümseme anlamında",
+  "alan": "soz",
+  "dogru": [
+   "damlaya damlaya göl olur",
+   "Damlaya damlaya göl olur.",
+   "her çok, azdan olur",
+   "aza kanaat etmeyen çoğu hiç bulamaz"
+  ],
+  "zorluk": "dolaylı anlatım, birden fazla atasözü"
+ },
+ {
+  "soru": "tembel adama bi iş söylesen yapmaz üstüne bi de sana akıl vermeye kalkar, bunun atasözü",
+  "alan": "soz",
+  "dogru": [
+   "tembele iş buyur, sana akıl öğretsin",
+   "tembele iş buyur sana akıl öğretsin",
+   "nasihat isteyen tembele iş bulursun"
+  ],
+  "zorluk": "virgüllü/virgülsüz varyantlar"
+ },
+ {
+  "soru": "atasozu degil deyim olsun, iki kotu secenek arasinda sikisip kalmak, ne yapsan zarar",
+  "alan": "soz",
+  "dogru": [
+   "iki arada bir derede",
+   "aşağı tükürsen sakal yukarı tükürsen bıyık"
+  ],
+  "zorluk": "tür koşulu (deyim) + Türkçe karaktersiz"
+ },
+ {
+  "soru": "sevdiğinden ayrı kalınca çekilen acıya osmanlıca ne deniyo, divan şiirinde çok geçer",
+  "alan": "kelime",
+  "dogru": [
+   "hicran",
+   "firkat"
+  ],
+  "zorluk": "Osmanlıca karşılık, tanım üzerinden"
+ },
+ {
+  "soru": "ayriligin tersi, sevgiliye kavusmak icin eski bi kelime vardi",
+  "alan": "kelime",
+  "dogru": [
+   "vuslat",
+   "visal"
+  ],
+  "zorluk": "zıt anlam ipucu, Türkçe karaktersiz"
+ },
+ {
+  "soru": "divan şiirinde gözyaşına ne derler eşk mi neydi bi de başka biri vardı",
+  "alan": "kelime",
+  "dogru": [
+   "eşk",
+   "sirişk",
+   "abre"
+  ],
+  "zorluk": "eş anlamlıların hepsi"
+ },
+ {
+  "soru": "farsca kokenli kisa bi kelime, sarap icip kendinden gecmis anlaminda",
+  "alan": "kelime",
+  "dogru": [
+   "mest",
+   "sermest"
+  ],
+  "zorluk": "köken + uzunluk + anlam koşulu"
+ },
+ {
+  "soru": "umursamaz kayıtsız yabancı gibi duran kişi için bigane miydi neydi",
+  "alan": "kelime",
+  "dogru": [
+   "bîgâne"
+  ],
+  "zorluk": "şapkasız yazım"
+ },
+ {
+  "soru": "kibirlenmek burnu havada olmak anlamına gelen arapca kokenli kelime tekebür gibi bişey",
+  "alan": "kelime",
+  "dogru": [
+   "tekebbür",
+   "tecebbür"
+  ],
+  "zorluk": "harf eksik yazım + köken"
+ },
+ {
+  "soru": "insanlardan kacip bi kenara cekilip tek basina yasamak, tasavvufta da geciyo",
+  "alan": "kelime",
+  "dogru": [
+   "uzlet",
+   "inziva"
+  ],
+  "zorluk": "tanım + alan ipucu"
+ },
+ {
+  "soru": "hem sevgili hem de tasavvufta Allah anlamına gelen farsça kelime",
+  "alan": "kelime",
+  "dogru": [
+   "canan",
+   "cânân"
+  ],
+  "zorluk": "çok koşullu (iki anlam + köken)"
+ },
+ {
+  "soru": "şiirde bi şeyi soruyormuş gibi yapıp aslında cevabını bilen, bilmezden gelme sanatı neydi",
+  "alan": "sanat",
+  "dogru": [
+   "tecahül-i arif",
+   "istifham"
+  ],
+  "zorluk": "tanım sorusu, yakın sanat da kabul"
+ },
+ {
+  "soru": "dizelerin ilk harflerini yukardan aşağı okuyunca bi isim çıkıyo ya ona ne deniyo",
+  "alan": "sanat",
+  "dogru": [
+   "akrostiş"
+  ],
+  "zorluk": "dolaylı tanım"
+ },
+ {
+  "soru": "ya baştan da sondan da okununca aynı olan söz palindrom gibi, eski edebiyatta adı neydi",
+  "alan": "sanat",
+  "dogru": [
+   "kalb"
+  ],
+  "zorluk": "Batı terimi üzerinden Osmanlıca karşılık"
+ },
+ {
+  "soru": "okurken dudaklar birbirine hiç değmeyen şiir, b p m falan yok içinde",
+  "alan": "sanat",
+  "dogru": [
+   "lebdeğmez"
+  ],
+  "zorluk": "dolaylı tanım"
+ },
+ {
+  "soru": "bir olayın gercek sebebini degil de guzel uydurma bi sebep gosterme sanati",
+  "alan": "sanat",
+  "dogru": [
+   "hüsn-i talil"
+  ],
+  "zorluk": "Türkçe karaktersiz tanım"
+ },
+ {
+  "soru": "başka bir şairin meşhur dizesini kendi şiirinin içine alma, ayet hadis değil ama",
+  "alan": "sanat",
+  "dogru": [
+   "tezmin"
+  ],
+  "zorluk": "dışlama koşulu (iktibas değil)"
+ },
+ {
+  "soru": "birini adini anmadan igneleme taslama sanati",
+  "alan": "sanat",
+  "dogru": [
+   "tariz"
+  ],
+  "zorluk": "Türkçe karaktersiz, kısa"
+ },
+ {
+  "soru": "gazelin en son beytine ne deniyo şairin mahlasının geçtiği",
+  "alan": "sanat",
+  "dogru": [
+   "makta"
+  ],
+  "zorluk": "terim, mahlasla karışabilir"
+ },
+ {
+  "soru": "köyde öğretmenlik yapmış köy romanları yazmış adam, yılanlarla ilgili bi kitabı vardı",
+  "alan": "yazar",
+  "dogru": [
+   "fakir-baykurt"
+  ],
+  "zorluk": "meslek + konu + yarım eser adı"
+ },
+ {
+  "soru": "Feride diye bi genç kızın Anadoluda öğretmenlik yaptığı roman vardı kimin",
+  "alan": "yazar",
+  "dogru": [
+   "resat-nuri"
+  ],
+  "zorluk": "eser adı verilmeden karakter/konu"
+ },
+ {
+  "soru": "kurtuluş savaşına bizzat katılmış kadın yazar, ateşten bişey diye romanı var",
+  "alan": "yazar",
+  "dogru": [
+   "halide-edib"
+  ],
+  "zorluk": "yarım eser adı + biyografi"
+ },
+ {
+  "soru": "lale devri şairi, istanbulu eğlenceyi sadabadı anlatan",
+  "alan": "yazar",
+  "dogru": [
+   "nedim"
+  ],
+  "zorluk": "dönem ipucu"
+ },
+ {
+  "soru": "Leyla ile Mecnunu türkçe yazan, ırakta yaşamış büyük şair",
+  "alan": "yazar",
+  "dogru": [
+   "fuzuli"
+  ],
+  "zorluk": "eser + yer ipucu"
+ },
+ {
+  "soru": "mevlevihanede şeyhlik yapmış, güzellik ve aşk diye alegorik mesnevi yazmış son büyük divan şairi",
+  "alan": "yazar",
+  "dogru": [
+   "seyh-galib"
+  ],
+  "zorluk": "eser adı Türkçeleştirilmiş (Hüsn ü Aşk)"
+ },
+ {
+  "soru": "saatleri ayarlıyan enstitü romanı kimin, huzur da onundu galiba",
+  "alan": "yazar",
+  "dogru": [
+   "tanpinar"
+  ],
+  "zorluk": "bozuk eser adı"
+ },
+ {
+  "soru": "hicivleri yüzünden öldürülmüş kaside ustası, kaza okları gibi bi eseri vardı",
+  "alan": "yazar",
+  "dogru": [
+   "nefi"
+  ],
+  "zorluk": "eser adının Türkçe çevirisi (Sihâm-ı Kazâ)"
+ },
+ {
+  "soru": "divan edebiyatında şiir yazmış kadın şairler kimlerdi",
+  "alan": "yazar",
+  "dogru": [
+   "mihri-hatun",
+   "zeynep-hatun",
+   "fitnat-hanim",
+   "leyla-hanim"
+  ],
+  "zorluk": "çok cevaplı, cinsiyet + gelenek koşulu"
+ },
+ {
+  "soru": "ilk kadın romancılardan, babası meşhur tarihçi paşaymış",
+  "alan": "yazar",
+  "dogru": [
+   "fatma-aliye"
+  ],
+  "zorluk": "yalnız biyografik ipucu"
+ },
+ {
+  "soru": "Selim Işık diye karakteri olan kalın roman, tutunamıyanlar mıydı neydi yazarı",
+  "alan": "yazar",
+  "dogru": [
+   "oguz-atay"
+  ],
+  "zorluk": "yanlış yazılmış eser adı"
+ },
+ {
+  "soru": "sevdiğinden ayrı düşmüş birinin derdini anlatan bi dize arıyorum eski şiirden",
+  "alan": "beyit",
+  "dogru": [
+   "hicran",
+   "firkat",
+   "hecr",
+   "ayrılık",
+   "cüdâ",
+   "hasret",
+   "ayrı"
+  ],
+  "zorluk": "dolaylı tema: ayrılık"
+ },
+ {
+  "soru": "divan şiirinden ölümü anlatan ama karamsar olmayan, ölümden korkmayan bi beyit",
+  "alan": "beyit",
+  "dogru": [
+   "ölüm",
+   "ecel",
+   "mezar",
+   "fena",
+   "fânî",
+   "ölmek"
+  ],
+  "zorluk": "çok koşullu tema: ölüm"
+ },
+ {
+  "soru": "içki meclisini kadehi sakiyi anlatan nedim tarzı bi beyit lazım",
+  "alan": "beyit",
+  "dogru": [
+   "bâde",
+   "mey",
+   "câm",
+   "sâkî",
+   "şarab",
+   "peymâne",
+   "kadeh"
+  ],
+  "zorluk": "Osmanlıca eş anlamlılar"
+ },
+ {
+  "soru": "memleketinden uzakta kalmis sılayı ozleyen birinin agzindan dize",
+  "alan": "beyit",
+  "dogru": [
+   "gurbet",
+   "garip",
+   "sıla",
+   "vatan",
+   "yaban",
+   "hasret"
+  ],
+  "zorluk": "tema: gurbet, karaktersiz yazım"
+ },
+ {
+  "soru": "durmadan ağlayan aşığın gözyaşları sel olmuş, böyle bi beyit",
+  "alan": "beyit",
+  "dogru": [
+   "eşk",
+   "sirişk",
+   "gözyaşı",
+   "ağla",
+   "girye",
+   "sel"
+  ],
+  "zorluk": "tema: gözyaşı, Osmanlıca karşılıklar"
+ },
+ {
+  "soru": "gençliği geçip gitmiş yaşlanmış birinin hayıflandığı dize",
+  "alan": "beyit",
+  "dogru": [
+   "pîr",
+   "ihtiyar",
+   "şebâb",
+   "ömr",
+   "yaşlı",
+   "kocal"
+  ],
+  "zorluk": "tema: yaşlılık, dolaylı"
+ },
+ {
+  "soru": "beni candan usandırdı bişey bişey yar usanmaz mı, felekler yandı ahımdan ... devamı neydi",
+  "alan": "tamamla",
+  "dogru": [
+   "Beni candan usandırdı,cefâdan yâr usanmaz mı?",
+   "Felekler yandı âhimden,murâdım şem'i yanmaz mı?"
+  ],
+  "zorluk": "Divan (Fuzûlî), şapkasız, eksik kelime"
+ },
+ {
+  "soru": "bir sefa bahşedelim gel şu gönlü ... sadabada gidelim diye bi nedim beyti",
+  "alan": "tamamla",
+  "dogru": [
+   "Bir safâ bahşedelim gel şu dil-i nâ-şâda",
+   "Gidelim serv-i revânım yürü Sa‘dâbâd’a"
+  ],
+  "zorluk": "Divan (Nedîm), yanlış kelime (gönül/dil), şapkasız"
+ },
+ {
+  "soru": "sadece sonunu hatırlıyorum: ben kimim saki olan kim mey ü bişey nedir",
+  "alan": "tamamla",
+  "dogru": [
+   "Öyle ser-mestem ki idrâk etmezem dünyâ nedir",
+   "Ben kimem sâki olan kimdir mey ü sahbâ nedir"
+  ],
+  "zorluk": "Divan (Fuzûlî), yalnız ikinci dize"
+ },
+ {
+  "soru": "ah bu gönül bu gönül kendine dert arıyo diye biten bi beyit, ilk dizesi neydi",
+  "alan": "tamamla",
+  "dogru": [
+   "Gönül ne gök ne elâ ne lâciverd arıyor",
+   "Ah bu gönül bu gönül kendine derd arıyor"
+  ],
+  "zorluk": "Divan (Nef'î), yalnız ikinci dize, dert/derd"
+ },
+ {
+  "soru": "eger beni oldurseler kulum goge savursalar ... bana seni gerek seni",
+  "alan": "tamamla",
+  "dogru": [
+   "Eğer beni öldüreler külüm göğe savuralar",
+   "Toprağım anda çağıra bana seni gerek seni"
+  ],
+  "zorluk": "Tekke (Yunus), karaktersiz, eski çekim modernleştirilmiş"
+ },
+ {
+  "soru": "ben yürürüm yane yane aşk bişey beni kana",
+  "alan": "tamamla",
+  "dogru": [
+   "Ben yürürem yana yana",
+   "Aşk boyadı beni kana"
+  ],
+  "zorluk": "Tekke (Yunus), yanlış hatırlanan çekim ve kelime"
+ },
+ {
+  "soru": "cihanı hiçe saymaktır adı aşk diye başlayan şiir, varlığı döküp ... adı aşk",
+  "alan": "tamamla",
+  "dogru": [
+   "Cihanı hiçe satmaktır, adı aşk",
+   "Döküp varlığı gitmektir, adı aşk"
+  ],
+  "zorluk": "Tekke (Eşrefoğlu), satmak/saymak karışıklığı"
+ },
+ {
+  "soru": "ölüm peşime düşüp yorulma, git bi zaman sonra yine gel diyen karacaoğlan dizesi",
+  "alan": "tamamla",
+  "dogru": [
+   "Ölüm ardıma da düşüp yorulma",
+   "Var git ölüm bir zamanda gene gel"
+  ],
+  "zorluk": "Halk (Karacaoğlan), parafraz"
+ },
+ {
+  "soru": "gonul gurbete cikma ya gelinir ya bisey",
+  "alan": "tamamla",
+  "dogru": [
+   "Gönül gurbet ele çıkma",
+   "Ya gelinir ya gelinmez"
+  ],
+  "zorluk": "Halk (Emrah), karaktersiz, kısa yarım dize"
+ },
+ {
+  "soru": "eller dosta doğru göçünü çeker diye biten pir sultan dizesi, aşılmaz dağlar ...",
+  "alan": "tamamla",
+  "dogru": [
+   "Aşılmaz dağların dost ardında kaldım",
+   "Eller dosta doğru çeker göçünü"
+  ],
+  "zorluk": "Halk (Pir Sultan), ikinci dize öne alınmış, söz dizimi değişik"
+ }
+]

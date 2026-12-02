@@ -5,6 +5,9 @@ veri/ham/
 veri/bengu.db
 veri/bengu.db.yeni
 veri/vektor.npz
+veri/vektor-*.npz
+modeller/e5-base/model_quantized.onnx
+modeller/e5-base/tokenizer.json
 modeller/e5-small/model_quantized.onnx
 modeller/e5-small/tokenizer.json
 dagitim/

@@ -9,7 +9,7 @@ Metin üretmez: her satırdaki anlam, sözlükteki bir kaydın ilk tanımıdır.
 """
 import re
 
-from .normal import normal
+from .normal import kucuk, normal
 
 KELIME = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûÊêĀāĪīŪūḤḥḲḳṬṭṢṣẒẓʿʾ’'‘ñŋ]+(?:-[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûĀāĪīŪūʿʾ’'‘]+)*")
 IZAFET = {"i", "ı", "u", "ü", "yi", "yı", "yu", "yü"}
@@ -32,7 +32,7 @@ KISA_EKLER = ["ye", "ya", "e", "a", "yi", "yı", "i", "ı", "de", "da", "den", "
 # Eski Anadolu / Azerbaycan sahası Türkçesinde sık geçen biçimler (Bengü derlemesi; yaygın bilinen karşılıklar)
 ESKI_BICIM = {
     "men": ("ben", "birinci tekil şahıs zamiri"), "menüm": ("benim", "ben zamirinin ilgi hâli"),
-    "menim": ("benim", "ben zamirinin ilgi hâli"), "mana": ("bana", "ben zamirinin yönelme hâli"),
+    "menim": ("benim", "ben zamirinin ilgi hâli"), "maña": ("bana", "ben zamirinin yönelme hâli"),
     "meni": ("beni", "ben zamirinin belirtme hâli"), "senüñ": ("senin", "sen zamirinin ilgi hâli"),
     "ol": ("o", "üçüncü tekil şahıs zamiri / işaret sıfatı"), "anı": ("onu", "o zamirinin belirtme hâli"),
     "aña": ("ona", "o zamirinin yönelme hâli"), "anuñ": ("onun", "o zamirinin ilgi hâli"), "anlar": ("onlar", "çokluk üçüncü şahıs"),
@@ -178,7 +178,7 @@ def cozumle(db, metin, sinir=60):
             out.append({"yazilan": j, "bicim": "ü / u", "anlam": "Farsça bağlaç: ve (kîl ü kāl: dedikodu ve söz)", "bulundu": True, "ek": True})
             i += 1
             continue
-        eski = ESKI_BICIM.get(normal(govde).replace("ı", "ı"))
+        eski = ESKI_BICIM.get(kucuk(govde))
         if eski:
             out.append({"yazilan": govde, "bicim": eski[0], "anlam": f"Eski Anadolu Türkçesi biçimi: {eski[0]} ({eski[1]})",
                         "bulundu": True, "yol": "eski biçim", "koken": "T"})

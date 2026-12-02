@@ -21,7 +21,7 @@ from pathlib import Path
 
 KULLANICI = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu"
 KILIT = KULLANICI / "calisiyor.json"
-NABIZ_ZAMAN_ASIMI = 25          # sn: arayüzden sinyal gelmezse pencere kapanmış sayılır
+NABIZ_ZAMAN_ASIMI = 150         # sn: arayüzden sinyal gelmezse pencere kapanmış sayılır
 ILK_NABIZ_BEKLEME = 120          # sn: tarayıcı kipinde sayfanın açılması için tanınan süre
 
 
@@ -119,10 +119,19 @@ def oztest(g):
     dene("Çözümleme: dil-i nâşâde", lambda: any(k["bicim"] == "dil-i nâşâd" for k in cozumleme.cozumle(db, "şu dil-i nâşâde")["kelimeler"]))
     dene("Rehber: savaşın Osmanlıcası", lambda: rehber.sor(db, "savaşın Osmanlıcası")["niyet"] == "karsilik")
     dene("Rehber: Divan şiirinde ayrılık temalı beyitler", lambda: rehber.sor(db, "Divan şiirinde ayrılık temalı beyitler")["bolumler"])
+    dene("Rehber: eksik beyit (Ezelden şâh-ı aşkın)", lambda: any(
+        "Muhabbet" in " ".join(d["metin"] for d in x["dizeler"]) for b in rehber.sor(db, "aklımda bir beyit var ama eksik: ezelden şah aşkın ... muhabbet mülkünün")["bolumler"]
+        if b["tip"] == "beyitler" for x in b["veri"]["satirlar"][:3]))
+    dene("Rehber: yarım hatırlanan atasözü", lambda: any(
+        "göl olur" in x["baslik"] for b in rehber.sor(db, "damlaya damlaya bir şey oluyordu ya neydi")["bolumler"]
+        if b["tip"] == "kelimeler" for x in b["veri"][:3]))
+    from cekirdek import cikarim
+    dene("Kanıta dayalı çıkarım: kavâfil → kafile", lambda: any(
+        x["baslik"] == "kafile" for a in cikarim.cikar(db, "kavâfil")["aciklamalar"] for x in a.get("akraba", [])))
     model = anlam.hazir()
     sonuclar.append(f"• Anlamsal model dosyaları: {'var' if model else 'yok (Rehber kural tabanlı çalışır)'}")
     if model:
-        dene("Anlamsal model çalışıyor", lambda: anlam.kodla(["deneme"]).shape == (1, 384))
+        dene(f"Anlamsal model çalışıyor ({anlam.MODEL_ADI})", lambda: anlam.kodla(["deneme"]).shape[0] == 1)
         dene("Anlamsal arama: kibir → gurur", lambda: any(k["baslik"] == "gurur" for k in rehber.sor(db, "kibir anlamına gelen kelimeler")["bolumler"][0]["veri"]))
     sonuclar.append("SONUÇ: " + ("BAŞARILI" if basarili else "SORUN VAR — ayrıntılar yukarıda"))
     rapor = "\n".join(sonuclar)
@@ -155,7 +164,10 @@ def main():
 
     try:
         import sunucu
-        srv = sunucu.olustur(0)
+        try:
+            srv = sunucu.olustur(47821)  # sabit bağlantı noktası: pencere tercihleri korunur
+        except OSError:
+            srv = sunucu.olustur(0)
     except Exception as e:
         g.exception("Sunucu başlatılamadı")
         uyari("Bengü başlatılamadı", f"Uygulama başlatılırken bir sorun oluştu:\n\n{e}\n\nAyrıntılar: {KULLANICI / 'gunluk.txt'}")
@@ -174,7 +186,7 @@ def main():
             simdi = time.time()
             edge_acik = surec is not None and surec.poll() is None
             son = sunucu.son_nabiz()
-            nabiz_taze = (simdi - son) < NABIZ_ZAMAN_ASIMI and son > baslangic
+            nabiz_taze = (simdi - son) < (25 if surec is not None else NABIZ_ZAMAN_ASIMI) and son > baslangic
             ilk_bekleme = (simdi - baslangic) < (15 if surec is not None else ILK_NABIZ_BEKLEME)
             if not (edge_acik or nabiz_taze or ilk_bekleme):
                 break
