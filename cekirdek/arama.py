@@ -171,7 +171,12 @@ def madde(db, baslik):
     kayitlar = sorted(kayitlar, key=lambda k: _oncelik(k, baslik))
     if not kayitlar:
         return None
-    return {"baslik": kayitlar[0]["baslik"], "kayitlar": [_kayit_ayrinti(db, k) for k in kayitlar]}
+    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": [_kayit_ayrinti(db, k) for k in kayitlar]}
+    if not any(k["anlamlar"] and k["aciklama_dili"] == "tr" for k in sonuc["kayitlar"]):
+        # Türkçe anlamı olmayan madde (garb): bugünkü yazılışlı maddenin anlamı varsa doğrudan göster (garp: batı)
+        from . import yazilis
+        sonuc["yazilis"] = yazilis.bul(db, sonuc["baslik"])
+    return sonuc
 
 
 def _gun():

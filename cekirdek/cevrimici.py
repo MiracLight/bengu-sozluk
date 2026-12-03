@@ -43,7 +43,9 @@ def _trwikt(kelime):
     out = []
     parcalar = re.split(r"(?m)^==([^=][^\n]*?)==\s*$", metin)
     for i in range(1, len(parcalar) - 1, 2):
-        dil = parcalar[i].strip()
+        # başlık "Türkçe", "{{Dil|Türkçe}}" ya da "{{dil|tr}}" biçiminde olabilir
+        dil = re.sub(r"\{\{\s*(?:[^|{}]*\|)?\s*([^|{}]*?)\s*\}\}", r"\1", parcalar[i]).strip()
+        dil = {"tr": "Türkçe", "ota": "Osmanlı Türkçesi"}.get(dil, dil)
         if dil not in ("Türkçe", "Osmanlı Türkçesi", "Osmanlıca"):
             continue
         for satir in re.findall(r"(?m)^#\s*([^:*#].*)$", parcalar[i + 1]):
@@ -148,7 +150,9 @@ def ara(kelime):
     sonuc = {"kelime": kelime, "kaynaklar": [], "redhouse": [], "baglantilar": baglantilar(kelime), "hatalar": []}
     if not kelime:
         return sonuc
-    adaylar = list(dict.fromkeys([kelime, _katla(kelime).replace("'", "")]))
+    from .yazilis import adaylar as yazilis_adaylari
+    # garb → garp, kalb → kalp: Vikisözlük kelimeyi bugünkü yazılışıyla tutar
+    adaylar = list(dict.fromkeys([kelime, _katla(kelime).replace("'", "")] + [a for a, _ in yazilis_adaylari(kelime)]))
     for ad, islev, url in (("Türkçe Vikisözlük", _trwikt, "https://tr.wiktionary.org/wiki/"),
                            ("İngilizce Vikisözlük", _enwikt, "https://en.wiktionary.org/wiki/")):
         for a in adaylar:
@@ -159,7 +163,8 @@ def ara(kelime):
                 break
             if anlamlar:
                 sonuc["kaynaklar"].append({"ad": ad, "lisans": "CC BY-SA 4.0", "url": url + urllib.parse.quote(a),
-                                           "aciklama_dili": "en" if ad.startswith("İngilizce") else "tr", "anlamlar": anlamlar[:8]})
+                                           "aciklama_dili": "en" if ad.startswith("İngilizce") else "tr", "anlamlar": anlamlar[:8],
+                                           "bicim": a if a != kelime else None})
                 break
     sonuc["redhouse"] = redhouse_sayfa(kelime)
     return sonuc

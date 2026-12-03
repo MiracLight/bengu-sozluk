@@ -3,13 +3,14 @@
 Hiçbir anlam uydurulmaz: yalnız sözlükteki kayıtlı anlamlar bir araya getirilir.
   * Tamlama / bileşik kelime: parçalarının sözlükteki anlamları (şems-i cemâl → şems: güneş + cemâl: güzellik).
   * Ekli kelime: tanınan Arapça / Farsça ek ve kalıplar (‑ât çoğulu, ‑iyye, ‑âne, ‑î …) atılınca kalan kelimenin anlamı.
+  * Bugünkü yazılış: lügatlerin aslına yakın yazdığı kelimenin bugünkü yazılışlı maddesi (garb → garp, kalb → kalp).
   * Arapça kalıp ve kök: kelimenin kalıbı (tefe‘‘ül, istif‘âl, fevâ‘il …) tanınır, aynı kökten sözlükte bulunan
     kelimeler anlamlarıyla gösterilir (kavâfil → kâfile: kervan).
 Sonuç her zaman "kesin anlam değildir" notuyla gösterilir.
 """
 import re
 
-from . import cozumleme
+from . import cozumleme, yazilis
 from .normal import ascii_, normal
 
 C = "[bcçdfgğhjklmnprsştvyzq']"
@@ -147,18 +148,26 @@ def _kalip(db, kelime):
     return None
 
 
+def _yazilis(db, kelime):
+    """garb → garp: aynı kelimenin bugünkü yazılışlı maddesindeki anlam (Vikisözlük vb.)."""
+    bulunan = yazilis.bul(db, kelime)
+    if not bulunan:
+        return None
+    return {"tip": "yazilis", "baslik": "Bugünkü yazılışı", "esler": bulunan}
+
+
 def cikar(db, kelime):
     """Kanıta dayalı açıklama adayları; hiçbiri yoksa boş liste."""
     kelime = (kelime or "").strip()
     out = []
-    for islev in (_bilesik, _parca_aciklamasi, _ekli, _kalip):
+    for islev in (_yazilis, _bilesik, _parca_aciklamasi, _ekli, _kalip):
         try:
             r = islev(db, kelime)
         except Exception:  # bir yöntemin hatası diğerlerini durdurmasın
             r = None
         if r:
             out.append(r)
-        if out and islev in (_bilesik, _parca_aciklamasi):
+        if out and islev in (_yazilis, _bilesik, _parca_aciklamasi):
             break  # bileşik / tamlama açıklandıysa ek ve kalıp tahminine gerek yok
     return {"kelime": kelime, "aciklamalar": out,
             "not": "Bu açıklama kelimenin parçalarından ve sözlükteki akrabalarından çıkarılmıştır; kesin anlam değildir."}

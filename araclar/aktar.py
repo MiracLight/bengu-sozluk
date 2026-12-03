@@ -21,7 +21,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
-from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari  # noqa: E402
+from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 HAM = KOK / "veri" / "ham"
@@ -101,6 +101,13 @@ KAYNAKLAR = [
      "Bengü'de başka kaynakta bulunmayan kelime ve tamlamaların BAŞLIKLARI, köken ve sözcük türü etiketleriyle. "
      "Lûgat'ın tanımları telif hakkı nedeniyle alınmamıştır; anlam için esere başvurunuz. Başlıklar taranmış metinden "
      "otomatik çıkarıldığından yazım hataları olabilir (uzman denetimi bekliyor).", 8),
+    ("kanar", "Mehmet Kanar, Osmanlı Türkçesi Sözlüğü", "Kanar", "Telif hakkı eser sahibine aittir", "",
+     "Başka kaynakta Türkçe anlamı bulunmayan Osmanlıca kelime ve deyimlerin anlamları, Arap harfli yazılışları ve kökenleri. "
+     "PDF metninden otomatik aktarıldı (araclar/lugat_derle.py); satır kaymasından doğan hatalar olabilir.", 9),
+    ("devellioglu-tanim", "Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat — tanımlar", "Devellioğlu",
+     "Telif hakkı eser sahibine aittir", "",
+     "Başka kaynakta Türkçe anlamı bulunmayan Osmanlıca kelime ve tamlamaların anlamları. Taranmış metinden otomatik "
+     "aktarıldı (araclar/lugat_derle.py); tarama (OCR) hataları ayıklanmaya çalışıldı, yine de yazım hataları olabilir.", 10),
     ("redhouse1890", "Redhouse, A Turkish and English Lexicon (1890)", "Redhouse 1890", "Kamu malı",
      "https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890",
      "Diğer kaynaklarda bulunmayan, edebî metinlerde geçen Osmanlıca kelimeler. Taranmış sayfalardan iki bağımsız okumayla "
@@ -182,6 +189,12 @@ class Yazici:
 
     def kayit(self, *, baslik, dil, tur, kaynak, soz_turu=None, koken=None, koken_ayrinti=None, osmanli=None,
               ceviri=None, eski_yazi=None, aciklama_dili="tr", anlamlar=(), ornekler=(), ilgililer=(), donem=()):
+        # Kaynak artıkları (HTML varlıkları, yumuşak tire, viki parantezleri …) her kaynak için burada giderilir
+        baslik = metin_onar(baslik) or baslik
+        anlamlar = [(m2, e) for m2, e in ((metin_onar(m), e) for m, e in anlamlar) if m2]
+        ornekler = [(o[0], metin_onar(o[1]), metin_onar(o[2]), o[3], metin_onar(o[4]), metin_onar(o[5]), *o[6:])
+                    for o in ornekler if metin_onar(o[1])]
+        koken_ayrinti, ceviri = metin_onar(koken_ayrinti), metin_onar(ceviri)
         c = self.db.execute(
             "INSERT INTO kayit (baslik,norm,ascii,dil,tur,soz_turu,koken,koken_ayrinti,osmanli,ceviri,eski_yazi,kaynak_id,aciklama_dili)"
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -414,6 +427,32 @@ def aktar_redhouse(y: Yazici, db):
     print(f"  Redhouse 1890: {n} madde")
 
 
+def aktar_lugat(y: Yazici, db):
+    """Kullanıcının sağladığı Osmanlıca lügatlerden (veri/derleme/kanar.json, lugat_devellioglu.json) YALNIZ sözlükte
+    Türkçe anlamı bulunmayan başlıklar. Önce Kanar (Arap harfli yazılış ve köken bilgisiyle), sonra Devellioğlu."""
+    # Bu aşamada anlam(kayit_id) dizini henüz yok: ilişkili EXISTS alt sorgusu her kayıt için tabloyu tarar
+    # (Windows'taki SQLite'ta yarım saatte bitmedi). Anlamı olan kimlikler bir kez okunur.
+    anlam_var = {r[0] for r in db.execute("SELECT DISTINCT kayit_id FROM anlam")}
+    anlamli = {norm for kid, norm in db.execute("SELECT id, norm FROM kayit WHERE aciklama_dili='tr'") if kid in anlam_var}
+    for dosya, kaynak in (("kanar.json", "kanar"), ("lugat_devellioglu.json", "devellioglu-tanim")):
+        yol = DERLEME / dosya
+        if not yol.exists():
+            continue
+        n = 0
+        eklenen = set()
+        for m in json.loads(yol.read_text(encoding="utf-8")):
+            nb = normal(m["baslik"])
+            if not nb or (nb in anlamli and nb not in eklenen):
+                continue  # Türkçe anlamı zaten var (eş sesli ikinci tanımlar aynı kaynaktan gelebilir)
+            eklenen.add(nb)
+            y.kayit(baslik=m["baslik"], dil="ota", tur=m.get("tur") or "kelime", kaynak=kaynak, koken=m.get("koken"),
+                    koken_ayrinti=m.get("koken_ayrinti"), osmanli=m.get("osmanli"), ceviri=m["baslik"],
+                    anlamlar=[(a, None) for a in m["anlamlar"]], donem=["islami"])
+            n += 1
+        anlamli |= eklenen
+        print(f"  {dosya}: {n} madde (yalnız Türkçe anlamı eksik olan başlıklar)")
+
+
 def aktar_devellioglu(y: Yazici, db):
     """Devellioğlu'nun lügatindeki, Bengü'de başka kaynakta bulunmayan kelime / tamlama başlıkları (anlamsız).
     Kaynak: veri/derleme/devellioglu_basliklar.json (araclar/devellioglu_liste.py). Tanım alınmaz."""
@@ -623,7 +662,7 @@ def aktar_vikisoz(y: Yazici, db):
         for satir in re.findall(r"^\*\s*(.+)$", txt, flags=re.M):
             s = re.sub(r"\{\{[^}]*\}\}", "", satir)
             s = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", s)
-            s = re.sub(r"'{2,}|<[^>]+>", "", s).strip(" -–")
+            s = metin_onar(re.sub(r"'{2,}|<[^>]+>", "", s)).strip(" -–")
             if not (4 <= len(s) <= 160) or ":" in s or "http" in s or normal(s) in var:
                 continue
             var.add(normal(s))
@@ -648,13 +687,16 @@ def aktar_vikikaynak(db):
     sayfa = satir_say = 0
     dizin = []
     for ad, yid, donem, gelenek, eser, baslik, satirlar, tarih in vikikaynak.metinler():
+        eser = metin_onar(eser)
+        if not eser or "SAYFAADI" in eser.upper():  # {{SAYFAADI}} sihirli sözcüğü: eser adı sayfa başlığıdır
+            eser = baslik.split("/")[0]
         url = "https://tr.wikisource.org/wiki/" + urllib.parse.quote(baslik.replace(" ", "_"))
         mid = db.execute("INSERT INTO metin (yazar_id,eser,sayfa,donem,gelenek,kaynak_id,url,tarih) VALUES (?,?,?,?,?,?,?,?)",
                          (yid, eser, baslik, donem, gelenek, "vikikaynak", url, tarih)).lastrowid
         sayfa += 1
         for i, s in enumerate(satirlar):
             kita, metin = s[0], s[1]
-            ceviri = s[2] if len(s) > 2 else None
+            ceviri = metin_onar(s[2]) if len(s) > 2 else None
             yazi = s[3] if len(s) > 3 else None
             if len(s) > 2:
                 metin = metin.lower().replace("i̇", "i")  # Orhun çeviri yazısı büyük harfli
@@ -685,21 +727,29 @@ def main():
     db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", KAYNAKLAR)
     y = Yazici(db)
     osm_harita, koken_harita = {}, {}
-    print("Aktarım başladı…")
-    aktar_derleme(y, db)
-    aktar_trwikt(y, db, osm_harita)
-    aktar_enwikt_ota(y, osm_harita, koken_harita)
-    aktar_enwikt_otk(y)
-    aktar_enwikt_tr(y, db, osm_harita, koken_harita)
-    zenginlestir(db, osm_harita, koken_harita)
-    aktar_redhouse(y, db)
-    aktar_karsilik_kayit(y, db)
-    aktar_vikisoz(y, db)
-    aktar_devellioglu(y, db)
-    kur_osmanli_dizin(db)
-    aktar_vikikaynak(db)
-    db.executescript(DIZINLER)
-    kur_karsilik(db)
+    print("Aktarım başladı…", flush=True)
+
+    def adim(ad, islev, *args):  # CI günlüğünde hangi adımın ne kadar sürdüğü görünsün
+        t = time.time()
+        print(f"→ {ad}", flush=True)
+        islev(*args)
+        print(f"  ({time.time() - t:.0f} sn)", flush=True)
+
+    adim("derleme", aktar_derleme, y, db)
+    adim("trwikt", aktar_trwikt, y, db, osm_harita)
+    adim("enwikt-ota", aktar_enwikt_ota, y, osm_harita, koken_harita)
+    adim("enwikt-otk", aktar_enwikt_otk, y)
+    adim("enwikt-tr", aktar_enwikt_tr, y, db, osm_harita, koken_harita)
+    adim("zenginleştirme", zenginlestir, db, osm_harita, koken_harita)
+    adim("redhouse", aktar_redhouse, y, db)
+    adim("karşılık kayıtları", aktar_karsilik_kayit, y, db)
+    adim("vikisöz", aktar_vikisoz, y, db)
+    adim("lügatler", aktar_lugat, y, db)
+    adim("devellioğlu başlıkları", aktar_devellioglu, y, db)
+    adim("osmanlı dizini", kur_osmanli_dizin, db)
+    adim("vikikaynak", aktar_vikikaynak, db)
+    adim("dizinler", db.executescript, DIZINLER)
+    adim("karşılık tablosu", kur_karsilik, db)
     print("  Dizinler tamamlanıyor…")
     db.execute("INSERT INTO kayit_fts(kayit_fts) VALUES ('optimize')")
     db.execute("INSERT INTO bilgi VALUES ('olusturma', ?)", (time.strftime("%Y-%m-%d %H:%M"),))

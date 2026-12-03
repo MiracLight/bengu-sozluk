@@ -1,7 +1,8 @@
 # Veri, model ve yazı tipi lisansları
 
 Uygulamanın kaynak kodu MIT lisanslıdır ([LICENSE](LICENSE)). Kurulum paketinde ve `veri/` klasöründe bulunan
-içerik ise aşağıdaki kaynaklardan derlenmiştir ve **kendi lisanslarıyla** dağıtılır.
+içerik ise aşağıdaki kaynaklardan derlenmiştir ve **kendi lisanslarıyla** dağıtılır. Kanar ve Devellioğlu tanımları
+için aşağıdaki ilgili bölüme bakınız.
 
 ## Sözlük ve metin verisi — CC BY-SA 4.0
 
@@ -33,14 +34,22 @@ listesi Bengü katkıcılarınca hazırlanmıştır; uzman denetimi sürmektedir
 [intfloat/multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base) (Wang ve ark., Microsoft),
 int8 ONNX dönüşümü: [Xenova/multilingual-e5-base](https://huggingface.co/Xenova/multilingual-e5-base).
 
-## Redhouse 1890 ve Devellioğlu kelime listesi
+## Redhouse 1890, Devellioğlu ve Kanar lügatleri
 
 - **Redhouse, A Turkish and English Lexicon (1890)** kamu malıdır. Seçilmiş maddeler taranmış sayfalardan iki bağımsız okumayla
   aktarıldı; yalnız iki okumanın uyuştuğu maddeler alındı (`veri/derleme/redhouse1890.json`). Uygulama ayrıca sözlüğün
   Internet Archive'daki tarama metninden sayfa dizinini (`veri/redhouse/`) içerir.
-- **Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat** telif koruması altındadır. Bengü bu eserden **yalnız madde
-  başlarını** ve köken / sözcük türü etiketlerini kullanır (`veri/derleme/devellioglu_basliklar.json`); **hiçbir tanım
-  alınmamıştır**. Bu maddeler uygulamada “anlamı henüz eklenmedi” notuyla ve esere yönlendirmeyle gösterilir.
+- **Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat** ve **Mehmet Kanar, Osmanlı Türkçesi Sözlüğü** telif koruması
+  altındadır; telif hakları eser sahiplerine aittir.
+  - Madde başı listesi (`veri/derleme/devellioglu_basliklar.json`): Devellioğlu'ndan yalnız başlık ve köken / sözcük türü etiketi.
+  - **Tanımlar (sürüm 1.1.0'dan itibaren):** proje sahibinin kararıyla, Bengü'de **başka hiçbir kaynakta Türkçe anlamı
+    bulunmayan** başlıklar için bu iki eserin metninden aktarılan tanımlar da eklenmiştir (`veri/derleme/kanar.json`,
+    `veri/derleme/lugat_devellioglu.json`; ayrıştırıcı: `araclar/lugat_derle.py`). Bu tanımlar CC BY-SA lisansı kapsamında
+    **değildir**; uygulamada her madde eserin adıyla ve “Telif hakkı eser sahibine aittir” notuyla gösterilir.
+    Veritabanını yeniden dağıtacak kişi bu iki kaynağı (`aktar_lugat`) çıkararak tamamen açık lisanslı bir sürüm üretebilir:
+    iki JSON dosyası silinirse aktarım onları atlar.
+  - Tanımlar taranmış ya da PDF'ten çıkarılmış metinden otomatik ayrıştırıldı; tarama (OCR) hataları ayıklanmaya çalışıldı,
+    yine de yazım hataları kalmış olabilir.
 
 ## Yazı tipleri — SIL Open Font License 1.1
 

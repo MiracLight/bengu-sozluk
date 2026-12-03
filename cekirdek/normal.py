@@ -4,6 +4,7 @@ Aktarım (araclar/aktar.py) ve arama (cekirdek/arama.py) aynı kuralları kullan
   normal(): Türkçe harfleri korur; â/î/û ve çeviri yazı işaretlerini (ā ḥ ḳ ṭ ʿ ŋ …) sadeleştirir.
   ascii_(): ayrıca ş ç ğ ö ü ı → s c g o u i (Türkçe klavyesi olmayan kullanıcı için).
 """
+import html
 import re
 import unicodedata
 
@@ -66,3 +67,73 @@ def tanim_parcalari(metin: str):
         if p and len(p.split()) <= 3 and len(p) <= 40:
             out.append(p)
     return out
+
+
+# ---------- Kaynak metinlerdeki yazım / kodlama artıkları ----------
+_DUZELTME = {"a": "â", "i": "î", "u": "û", "e": "ê", "o": "ô", "A": "Â", "I": "Î", "U": "Û", "E": "Ê", "O": "Ô"}
+_BOZUK_CIRC = re.compile(r"&([aeiouAEIOU])[a-z]{0,3}?(?:circ|irc|rc);")  # tell&arirc;la → tellâla (yazım hatalı varlık adı)
+# yumuşak tire, sıfır genişlikli boşluk, yön işaretleri (LRM, RLM, PDF …), BOM, bozuk karakter. Farsça yazılışlarda gerekli
+# olan sıfır genişlikli birleştirmeme işareti (U+200C, قره‌غول) korunur.
+_GORUNMEZ = re.compile("[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff\ufffd]")
+# Windows-1252 tırnakları yanlış çözülüp C1 denetim karakteri olarak kalmış (\x93Gözümüz\x94 → “Gözümüz”)
+_CP1252 = str.maketrans({"\x82": "‚", "\x84": "„", "\x85": "…", "\x8b": "‹", "\x91": "‘", "\x92": "’", "\x93": "“",
+                         "\x94": "”", "\x96": "–", "\x97": "—", "\x9b": "›"})
+_DENETIM = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+_NOWIKI = re.compile(r"<nowiki\s*>(.*?)</nowiki\s*>|<nowiki\s*/>", re.I | re.S)
+_DIPNOT = re.compile(r"<ref\b[^>]*/>|<ref\b[^>]*>.*?(?:</ref\s*>|$)", re.I | re.S)  # dipnot metni satıra karışmasın
+_BOS_ETIKET = re.compile(r"</?(?:section|noinclude|onlyinclude|includeonly|pages|references|nowiki)\b[^>]*>", re.I)
+_VIKI_BAG = re.compile(r"\[\[(?:[^\[\]|{}]*\|)?([^\[\]|{}]*)\]\]")
+_VIKI_BOZUK = re.compile(r"\[\[?([^\[\]|{}]*)(?:\||\]|\}\})([^\[\]{}]*?)(?:\]\]|\}\})")
+_SABLON = re.compile(r"\{\{([^{}|]*)((?:\|[^{}]*)?)\}\}")
+# Yalnız biçim veren şablonlar: içindeki metin korunur ({{büyük|Gazel}} → Gazel); diğer şablonlar bütünüyle atılır
+_BICIM_SABLON = re.compile(r"(?i)^\s*(?:x*-?(?:larger|smaller|large|small)|büyük|küçük|sc|smallcaps|nowrap|center|ortala|"
+                           r"span|font|color|renk|lang|dil|sup|sub|kalın|italik|bold|italic|uc|lc|em|ç|r)\s*$")
+_ETIKET = re.compile(r"</?[a-zA-Z][a-zA-Z0-9]*(?:\s[^<>]*)?/?>")
+_NOKTALAMA_ONCE = re.compile(r"(?<=[^\s.…])[ \t\u00a0]+([,;:!?])(?=\s|$|[\"'”»)])")
+_NOKTA_ONCE = re.compile(r"(?<=[^\s.…])[ \t\u00a0]+\.(?=\s*$|\s+[^.\s])")
+
+
+def metin_onar(s, tek_satir=True):
+    """Kaynaklardan gelen metindeki kodlama ve işaretleme artıklarını giderir (anlamı değiştirmeden):
+    çözülmemiş HTML varlıkları (sem&acirc;ya → semâya, &mdash; → —), görünmez yumuşak tire ve sıfır genişlikli boşluk
+    (hik­met → hikmet), Windows-1252 tırnak artıkları (\x93 → “), kalmış viki bağlantıları / şablon parantezleri ve etiketler, noktalamadan önceki boşluk."""
+    if not s:
+        return s
+    for _ in range(3):  # çift kodlanmış varlıklar (&amp;acirc;)
+        if "&" not in s:
+            break
+        s = _BOZUK_CIRC.sub(lambda m: _DUZELTME[m.group(1)], s)
+        y = html.unescape(s)
+        if y == s:
+            break
+        s = y
+    s = _DENETIM.sub(" ", _GORUNMEZ.sub("", s.translate(_CP1252)))
+    s = unicodedata.normalize("NFC", s)
+    if "<" in s:
+        s = _NOWIKI.sub(lambda m: m.group(1) or "", s)  # Pir Sultan<nowiki>'</nowiki>ım → Pir Sultan'ım
+        s = _DIPNOT.sub("", s)
+        s = _BOS_ETIKET.sub("", s)
+    if any(c in s for c in "[]{}<"):
+        s = _VIKI_BAG.sub(r"\1", s)
+        for _ in range(3):  # iç içe şablonlar içten dışa
+            y = _SABLON.sub(lambda m: m.group(2).rsplit("|", 1)[-1].strip() if _BICIM_SABLON.match(m.group(1)) else "", s)
+            if y == s:
+                break
+            s = y
+        s = re.sub(r"^\s*\{\{[^{}]*\}(?!\})\s*", "", s)  # tek kapanışlı bozuk şablon: "{{t|dil=tr|din} Bir inanışa"
+        s = _VIKI_BOZUK.sub(lambda m: m.group(2).strip() or m.group(1), s)
+        if "{{" in s and "}}" not in s and not s.lstrip().startswith("{{"):
+            s = s[:s.index("{{")]  # kapanmamış şablon: "…çeker.{{VS|…" → "…çeker."
+        s = re.sub(r"\[\[|\]\]|\{\{|\}\}", "", s)
+        s = _ETIKET.sub(" ", s)
+    if "''" in s:  # viki italik / kalın işaretleri; kelime içinde kalmışsa kesme işaretidir (Hatâyî''yem → Hatâyî'yem)
+        s = re.sub(r"'{3,}", "", s)
+        s = re.sub(r"(?<=\w)''(?=\w)", "'", s)
+        s = s.replace("''", "")
+    if tek_satir:
+        s = re.sub(r"\s+", " ", s)
+    else:
+        s = re.sub(r"[ \t\u00a0]+", " ", s)
+    s = _NOKTALAMA_ONCE.sub(r"\1", s)
+    s = _NOKTA_ONCE.sub(".", s)
+    return s.strip()

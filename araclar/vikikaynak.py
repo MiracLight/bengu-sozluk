@@ -8,6 +8,10 @@ import bz2
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from cekirdek.normal import metin_onar  # noqa: E402
 
 DOKUM = Path(__file__).resolve().parent.parent / "veri" / "ham" / "vikikaynak" / "trwikisource.xml.bz2"
 
@@ -82,6 +86,8 @@ def temizle(txt):
     t = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", t)
     t = re.sub(r"\[https?://\S+\s*([^\]]*)\]", r"\1", t)
     t = re.sub(r"</?(poem|center|div|span|p|big|small|i|b|sup|sub|br|font|table|tr|td)[^>]*>", "\n", t, flags=re.I)
+    t = re.sub(r"</?(?:section|noinclude|onlyinclude|includeonly|pages|nowiki|references|span|abbr|u|s|em|strong|blockquote|hr)\b[^>]*>",
+               "", t, flags=re.I)  # <section begin="A1"/> gibi bölüm etiketleri satır olarak kalmasın
     t = re.sub(r"'{2,}", "", t)
     t = re.sub(r"^[=:*#;|!{}].*$", "", t, flags=re.M)  # başlık, tablo, liste işaretleri
     return t
@@ -93,7 +99,7 @@ def satirlar(txt):
     for blok in re.split(r"\n\s*\n", temizle(txt)):
         dolu = False
         for s in blok.split("\n"):
-            s = re.sub(r"\s+", " ", s).strip(" \t ")
+            s = metin_onar(s).strip(" \t ")  # &acirc; → â, yumuşak tire, kalmış etiketler
             if 3 <= len(s) <= 220 and re.search(r"[A-Za-zÇĞİÖŞÜçğıöşüâîû]{2,}", s) and not s.startswith(("http", "Kaynak", "Not:")):
                 out.append((kita, s))
                 dolu = True

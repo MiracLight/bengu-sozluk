@@ -163,7 +163,7 @@
           <h4>Dil</h4>${Object.entries(DILLER).map(([k, d]) => kutu("dil", k, d)).join("")}
           <h4>Köken</h4>${Object.entries(KOKENLER).map(([k, d]) => kutu("koken", k, d)).join("")}
           <h4>Tür</h4>${TURLER.map(t => kutu("tur", t, t[0].toLocaleUpperCase("tr") + t.slice(1))).join("")}
-          <h4>Kaynak</h4>${kutu("kaynak", "bengu", "Bengü derlemesi")}${kutu("kaynak", "trwikt", "Türkçe Vikisözlük")}${kutu("kaynak", "enwikt-ota", "Wiktionary (Osmanlıca)")}${kutu("kaynak", "enwikt-otk", "Wiktionary (Eski Türkçe)")}${kutu("kaynak", "enwikt-tr", "Wiktionary (Türkçe)")}${kutu("kaynak", "vikisoz", "Vikisöz")}${kutu("kaynak", "redhouse1890", "Redhouse 1890")}${kutu("kaynak", "devellioglu", "Devellioğlu (yalnız başlık)")}
+          <h4>Kaynak</h4>${kutu("kaynak", "bengu", "Bengü derlemesi")}${kutu("kaynak", "trwikt", "Türkçe Vikisözlük")}${kutu("kaynak", "enwikt-ota", "Wiktionary (Osmanlıca)")}${kutu("kaynak", "enwikt-otk", "Wiktionary (Eski Türkçe)")}${kutu("kaynak", "enwikt-tr", "Wiktionary (Türkçe)")}${kutu("kaynak", "vikisoz", "Vikisöz")}${kutu("kaynak", "redhouse1890", "Redhouse 1890")}${kutu("kaynak", "kanar", "Kanar")}${kutu("kaynak", "devellioglu-tanim", "Devellioğlu")}${kutu("kaynak", "devellioglu", "Devellioğlu (yalnız başlık)")}
         </aside>
         <section>
           <p class="sonuc-bilgi">“${kacis(sorgu)}” için ${sayi(r.toplam)} madde başı</p>
@@ -222,7 +222,7 @@
         </div>
         ${k.koken_ayrinti ? `<p class="koken-ayr">${k.kaynak_id === "devellioglu" || k.kaynak_id === "redhouse1890" ? "Not" : "Köken"}: ${kacis(k.koken_ayrinti)}</p>` : ""}
         ${k.aciklama_dili === "en" && k.anlamlar.length ? `<p class="koken-ayr">Bu kaynaktaki açıklamalar İngilizcedir.</p>` : ""}
-        ${!k.anlamlar.length ? anlamsizHTML(m.baslik) : ""}
+        ${!k.anlamlar.length ? anlamsizHTML(m) : ""}
         <ol class="anlamlar">${k.anlamlar.map(a => `<li>${a.etiket && a.etiket !== "İngilizce açıklama" ? `<span class="anlam-etiket">${kacis(a.etiket)}</span> ` : ""}${kacis(a.metin)}
           ${k.ornekler.filter(o => o.anlam_sira === a.sira).map(o => { tumOrnekler.push([k, o]); const i = tumOrnekler.length - 1; return `
             <div class="tanik">
@@ -253,6 +253,7 @@
           ${eski.map(o => `<span class="gokturk" title="Göktürk harfleriyle">${kacis(o)}</span>`).join("")}
           ${cev.filter(c => c !== m.baslik).map(c => `<span class="ceviri" title="Çeviri yazı">${kacis(c)}</span>`).join("")}
         </div>
+        ${m.yazilis?.length && asil.some(k => k.anlamlar.length) ? `<section class="kayit">${yazilisHTML(m.yazilis)}</section>` : ""}
         ${asil.map(kayitHTML).join("")}
         <section class="kayit tanik-bolum" id="tanikBolum">
           <div class="kayit-ust"><span class="kayit-kaynak">Edebî Metinlerde</span><span class="tanik-say" id="tanikSay"></span></div>
@@ -284,11 +285,16 @@
 
   // ---------- Anlamı henüz olmayan maddeler: Rehber'e sor / Çevrimiçi ara ----------
   let anlamsizCizildi = false;
-  function anlamsizHTML(baslik) {
+  const yazilisHTML = esler => !esler?.length ? "" : `<div class="cikarim yazilis-esi">
+      <p class="yontem-notu">Bugünkü yazılışıyla olası karşılığı (sözlükteki maddesinden):</p>
+      <ul class="parca-liste">${esler.map(e => `<li><a href="${bag(e.baslik)}"><b>${kacis(e.baslik)}</b></a>: ${e.anlamlar.map(kacis).join("; ")}</li>`).join("")}</ul>
+    </div>`;
+
+  function anlamsizHTML(m) {
     if (anlamsizCizildi) return "";
     anlamsizCizildi = true;
     return `<div class="anlamsiz-kutu">
-      <p><b>Bu kelimenin anlamı henüz eklenmedi.</b> </p>
+      ${m.yazilis?.length ? yazilisHTML(m.yazilis) : `<p><b>Bu kelimenin anlamı henüz eklenmedi.</b> </p>`}
       <div class="anlamsiz-tuslar">
         <button class="tus dolu" id="rehbereSorTus" type="button">✦ Rehber'e sor</button>
         <button class="tus" id="cevrimiciTus" type="button">Çevrimiçi ara ↗</button>
@@ -300,7 +306,9 @@
   const cikarimHTML = c => !c?.aciklamalar?.length ? "" : `
     <div class="cikarim">
       <h4>Kanıta dayalı çıkarım</h4>
-      ${c.aciklamalar.map(a => a.tip === "parcalar"
+      ${c.aciklamalar.map(a => a.tip === "yazilis"
+        ? `<p class="yontem-notu">Bugünkü yazılışı:</p><ul class="parca-liste">${a.esler.map(e => `<li><a href="${bag(e.baslik)}"><b>${kacis(e.baslik)}</b></a>: ${e.anlamlar.map(kacis).join("; ")}</li>`).join("")}</ul>`
+        : a.tip === "parcalar"
         ? `<p class="yontem-notu">${kacis(a.baslik)}:</p><ul class="parca-liste">${a.parcalar.map(p => `<li>${p.ek ? `<i>${kacis(p.yazilan)}</i>` : `<a href="${bag(p.bicim)}"><b>${kacis(p.bicim)}</b></a>`}: ${kacis(p.anlam || "")}</li>`).join("")}</ul>`
         : a.tip === "ek"
         ? `<p><b>‑${kacis(a.ek)}</b> eki (${kacis(a.ek_aciklama)}) atılınca: <a href="${bag(a.kok.baslik)}"><b>${kacis(a.kok.baslik)}</b></a>: ${kacis(a.kok.anlam)}</p>`
@@ -311,7 +319,7 @@
 
   const cevrimiciHTML = r => {
     if (!r) return "";
-    const kaynak = r.kaynaklar.map(k => `<div class="cevrimici-kaynak"><h5><a href="${kacis(k.url)}" target="_blank" rel="noopener">${kacis(k.ad)} ↗</a> <span class="rozet donem">${kacis(k.lisans)}</span></h5>
+    const kaynak = r.kaynaklar.map(k => `<div class="cevrimici-kaynak"><h5><a href="${kacis(k.url)}" target="_blank" rel="noopener">${kacis(k.ad)} ↗</a> <span class="rozet donem">${kacis(k.lisans)}</span>${k.bicim ? ` <span class="yontem-notu">(“${kacis(k.bicim)}” yazılışıyla)</span>` : ""}</h5>
       <ol class="anlamlar">${k.anlamlar.map(a => `<li>${a.dil ? `<span class="anlam-etiket">${kacis(a.dil)}</span> ` : ""}${kacis(a.anlam)}${k.aciklama_dili === "en" ? ` <span class="ing">(İng.)</span>` : ""}</li>`).join("")}</ol></div>`).join("");
     const rh = r.redhouse.length ? `<div class="cevrimici-kaynak"><h5>Redhouse 1890 (kamu malı), taranmış sayfa</h5>
       ${r.redhouse.map(x => `<p><a class="tus kucuk" href="${kacis(x.url)}" target="_blank" rel="noopener">Sayfa ${kacis(x.sayfa || "?")} ↗</a> <span class="ocr-alinti">${kacis(x.alinti)}</span></p>`).join("")}
@@ -337,9 +345,9 @@
       : `<div class="yapay-tahmin"><h4>Yapay zekâ tahmini <span class="rozet donem">${kacis(yz.saglayici)}${yz.model ? " · " + kacis(yz.model) : ""}</span></h4>
           <div class="yapay-metin">${kacis(yz.metin).replace(/\n/g, "<br>")}</div>
           <p class="uyari-notu">⚠ ${kacis(yz.uyari)}</p></div>`;
-    const ayarYok = !yz && !r.cevrimici ? `<p class="yontem-notu">Çevrimiçi arama ayarlardan kapatılmış. <a href="#/ayarlar">Ayarlar</a></p>` : "";
+    const ayarYok = !yz && !r.cevrimici ? `<p class="yontem-notu">Çevrimiçi arama ve yapay zekâ ayarlardan kapatılmış. <a href="#/ayarlar">Ayarlar</a></p>` : "";
     kutu.innerHTML = cikarimHTML(r.cikarim) + yzHTML + cevrimiciHTML(r.cevrimici) + ayarYok +
-      (!yz ? `<p class="yontem-notu">Kendi yapay zekâ anahtarınızı <a href="#/ayarlar">Ayarlar</a>'dan girerseniz Rehber anlam tahmini de yapabilir.</p>` : "");
+      (!yz && r.cevrimici ? `<p class="yontem-notu">Yapay zekâ tahmini kapalı. <a href="#/ayarlar">Ayarlar</a>'dan anahtarsız ücretsiz servisi ya da kendi anahtarınızı seçebilirsiniz.</p>` : "");
   }
 
   async function cevrimiciAra(baslik) {
@@ -390,14 +398,15 @@
         <label class="ayar-satir"><input type="checkbox" id="ayarCevrimici" ${a.cevrimici ? "checked" : ""}>
           Rehber gerektiğinde internette arayabilir (anlamı olmayan maddede “Rehber'e sor” düğmesine bastığınızda; dışarıya yalnız aranan kelime gönderilir)</label>
         <h3>Yapay zekâ tahmini (isteğe bağlı)</h3>
-        <p class="yontem-notu">Anlamı olmayan kelimelerde Rehber, kendi API anahtarınızla bir dil modeline sorar. Anahtar yalnız bu bilgisayarda saklanır.</p>
+        <p class="yontem-notu">Anlamı olmayan kelimelerde Rehber bir dil modeline sorar: anahtar gerektirmeyen ücretsiz bir servise ya da kendi API anahtarınızla seçtiğiniz sağlayıcıya. Yalnız “Rehber'e sor”a bastığınızda kelime ve sözlükteki ipuçları gönderilir; anahtar yalnız bu bilgisayarda saklanır.</p>
         <label class="ayar-satir">Sağlayıcı
           <select id="ayarSaglayici">
             <option value="" ${!a.saglayici ? "selected" : ""}>Kullanma</option>
+            <option value="ucretsiz" ${a.saglayici === "ucretsiz" ? "selected" : ""}>Ücretsiz servis (anahtar gerekmez, önerilen)</option>
             <option value="anthropic" ${a.saglayici === "anthropic" ? "selected" : ""}>Claude (Anthropic)</option>
             <option value="openai" ${a.saglayici === "openai" ? "selected" : ""}>OpenAI uyumlu servis (Gemini, Groq, OpenRouter, kendi sunucunuz…)</option>
           </select></label>
-        <label class="ayar-satir">API anahtarı <input type="password" id="ayarAnahtar" placeholder="${a.anahtar_var ? "Kayıtlı (değiştirmek için yeni anahtar girin)" : "Anahtarınızı yapıştırın"}" autocomplete="off"></label>
+        <label class="ayar-satir" id="anahtarSatir">API anahtarı <input type="password" id="ayarAnahtar" placeholder="${a.anahtar_var ? "Kayıtlı (değiştirmek için yeni anahtar girin)" : "Anahtarınızı yapıştırın"}" autocomplete="off"></label>
         <label class="ayar-satir" id="adresSatir">Servis adresi <input id="ayarAdres" value="${kacis(a.adres)}" placeholder="ör. https://generativelanguage.googleapis.com/v1beta/openai"></label>
         <label class="ayar-satir">Model (boş bırakılabilir) <input id="ayarModel" value="${kacis(a.model)}" placeholder="Claude için varsayılan: claude-opus-5-5"></label>
         <div class="anlamsiz-tuslar">
@@ -405,7 +414,11 @@
           ${a.anahtar_var ? `<button class="tus" id="ayarSil" type="button">Anahtarı sil</button>` : ""}
         </div>
       </section>`;
-    const adresGoster = () => { $("#adresSatir").hidden = $("#ayarSaglayici").value !== "openai"; };
+    const adresGoster = () => {
+      const sag = $("#ayarSaglayici").value;
+      $("#adresSatir").hidden = sag !== "openai";
+      $("#anahtarSatir").hidden = !sag || sag === "ucretsiz";
+    };
     adresGoster();
     $("#ayarSaglayici").onchange = adresGoster;
     const kaydet = async ek => {

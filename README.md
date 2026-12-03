@@ -37,7 +37,7 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
   - Sohbet havasında ya da yarım hatırlanan sorular: *"damlaya damlaya bir şey oluyordu ya, neydi"*, *"Kürk Mantolu bir kitap vardı kimindi"*, *"aklımda bir beyit var ama eksik: …"*
   - Kapsam seçimi: Hepsi · Kelime · Osmanlıca karşılık · Deyim / atasözü · Beyit veya cümle ara · Sanat / terim · Yazar / eser
 - **213 yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri; **120 edebî sanat, nazım biçimi ve terim**
-- **Anlamı henüz olmayan maddeler için** “Rehber'e sor”: kelimenin parçalarından ve sözlükteki akrabalarından kanıta dayalı çıkarım; isteğe bağlı çevrimiçi arama (Vikisözlük, Redhouse 1890 sayfası) ve kullanıcının kendi API anahtarıyla yapay zekâ tahmini
+- **Anlamı henüz olmayan maddeler için** bugünkü yazılışla eşleştirme (garb → garp, kalb → kalp, ahd → ahit) ve “Rehber'e sor”: kelimenin parçalarından ve sözlükteki akrabalarından kanıta dayalı çıkarım; çevrimiçi arama (Vikisözlük, Redhouse 1890 sayfası) ve yapay zekâ tahmini (anahtarsız ücretsiz servis ya da kullanıcının kendi API anahtarı)
 - **Günün seçkileri**, İSNAD biçiminde atıf kopyalama, Defterim, Osmanlıca klavye
 
 ### Yapay zekâ hakkında
@@ -46,9 +46,11 @@ Rehber'deki anlam modeli ([multilingual-e5-base](https://huggingface.co/intfloat
 bilgisayarınızda çalışır ve internete veri göndermez. **Bu model tanım ya da metin üretmez**: anlamca yakın
 kayıtları bulmaya yardım eder; gösterilen her bilgi kaynağı belli bir sözlük kaydı ya da beyittir.
 
-İsteğe bağlı **yapay zekâ tahmini** uygulamayla gelmez: kullanıcı Ayarlar'dan kendi API anahtarını (Claude ya da OpenAI uyumlu
-bir servis) girerse, anlamı sözlükte olmayan kelimelerde kullanılır; yanıt “yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir”
-uyarısıyla gösterilir ve sözlüğe kaydedilmez. Çevrimiçi arama yalnız düğmeye basıldığında yapılır ve dışarıya yalnız aranan kelime gider.
+**Yapay zekâ tahmini** yalnız anlamı sözlükte olmayan bir maddede “Rehber'e sor”a basıldığında yapılır. Varsayılan olarak
+anahtar gerektirmeyen ücretsiz, açık servisler (Kilo Code, LLM7.io, OVHcloud AI Endpoints) sırayla denenir; kullanıcı
+Ayarlar'dan kendi API anahtarını (Claude ya da OpenAI uyumlu bir servis) girebilir ya da yapay zekâyı tamamen kapatabilir.
+Dışarıya yalnız kelime ve sözlükte bulunan ipuçları gider. Yanıt “yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir”
+uyarısıyla gösterilir ve sözlüğe kaydedilmez. Çevrimiçi arama da yalnız düğmeye basıldığında yapılır.
 
 ## Kaynaklar ve lisanslar
 
@@ -61,7 +63,8 @@ uyarısıyla gösterilir ve sözlüğe kaydedilmez. Çevrimiçi arama yalnız d�
 | Ek atasözü ve deyimler | [Türkçe Vikisöz](https://tr.wikiquote.org) | CC BY-SA 4.0 |
 | Örnek maddeler, yazar biyografileri, edebî sanatlar | Bengü derlemesi (`veri/derleme/`) | CC BY-SA 4.0 |
 | Osmanlıca kelimelerin İngilizce açıklamaları (seçme) | Redhouse, *A Turkish and English Lexicon* (1890), [Internet Archive](https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890) | Kamu malı |
-| Osmanlıca kelime listesi (yalnız madde başları, tanımlar alınmadı) | Ferit Devellioğlu, *Osmanlıca-Türkçe Ansiklopedik Lûgat* | Yalnız başlık |
+| Osmanlıca kelime listesi | Ferit Devellioğlu, *Osmanlıca-Türkçe Ansiklopedik Lûgat* | Yalnız başlık |
+| Başka kaynakta Türkçe anlamı olmayan Osmanlıca maddelerin tanımları | Mehmet Kanar, *Osmanlı Türkçesi Sözlüğü*; Ferit Devellioğlu, *Osmanlıca-Türkçe Ansiklopedik Lûgat* | Telif hakkı eser sahiplerine aittir ([ayrıntı](VERI_LISANSI.md)) |
 | Anlam modeli | intfloat/multilingual-e5-base | MIT |
 | Yazı tipleri | EB Garamond, Amiri, Cinzel Decorative, Noto Sans Old Turkic | SIL OFL 1.1 |
 

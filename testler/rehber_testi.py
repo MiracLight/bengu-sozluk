@@ -51,7 +51,7 @@ DURUMLAR = [
 COZUMLEME = [
     ("Bir safâ bahşedelim gel şu dil-i nâşâde", {"dil-i nâşâde": "dil-i nâşâd", "bahşedelim": "bahşetmek"}),
     ("Yoh menüm kimi yanan âteş-i hicrân içre", {"menüm": "benim", "Yoh": "yok", "âteş": "ateş"}),
-    ("Ezelden şâh-ı aşkın bende-i fermânıyuz cânâ", {"Ezelden": "ezel", "fermânıyuz": "ferman"}),
+    ("Ezelden şâh-ı aşkın bende-i fermânıyuz cânâ", {"Ezelden": "ezel", "bende-i fermânıyuz": "bende-i ferman"}),  # kalıp: lügatte anlamı var
     ("Gönüllerimizde aşkın ateşi yanar", {"Gönüllerimizde": "gönül", "yanar": "yanmak"}),
 ]
 
