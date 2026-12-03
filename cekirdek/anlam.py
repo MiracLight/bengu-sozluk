@@ -82,6 +82,10 @@ def kodla(metinler, tur="passage", parti=64):
     """Metinleri birim uzunluklu vektörlere çevirir. e5 modeli 'query: ' / 'passage: ' önekleri ister."""
     import numpy as np
     tok, oturum, girdiler = _yukle_model()
+    # Benzer uzunluktaki metinler aynı partiye girsin: her parti en uzun metne göre doldurulduğu için
+    # karışık sırada boşa dolgu (pad) hesaplanıyordu. Sonuç sırası en sonda geri çevrilir; vektörler aynıdır.
+    sira = sorted(range(len(metinler)), key=lambda j: len(metinler[j]))
+    metinler = [metinler[j] for j in sira]
     out = []
     for i in range(0, len(metinler), parti):
         kodlar = tok.encode_batch([f"{tur}: {m}" for m in metinler[i:i + parti]])
@@ -95,7 +99,11 @@ def kodla(metinler, tur="passage", parti=64):
         v = (gizli * m).sum(1) / np.clip(m.sum(1), 1e-9, None)  # ortalama havuzlama
         v /= np.linalg.norm(v, axis=1, keepdims=True)
         out.append(v.astype(np.float32))
-    return np.vstack(out) if out else np.zeros((0, 768 if MODEL_ADI == "e5-base" else 384), dtype=np.float32)
+    if not out:
+        return np.zeros((0, 768 if MODEL_ADI == "e5-base" else 384), dtype=np.float32)
+    sonuc = np.empty((len(sira), out[0].shape[1]), dtype=np.float32)
+    sonuc[np.array(sira)] = np.vstack(out)
+    return sonuc
 
 
 _kapali = [False]
