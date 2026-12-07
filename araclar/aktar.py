@@ -64,6 +64,7 @@ CREATE VIRTUAL TABLE kayit_fts USING fts5(icerik, tokenize = 'unicode61 remove_d
 DIZINLER = """
 CREATE INDEX i_kayit_norm ON kayit(norm);
 CREATE INDEX i_kayit_ascii ON kayit(ascii);
+CREATE INDEX i_kayit_sikisik ON kayit(replace(norm,' ',''));  -- yazılış eşleri: darbımesel = darb-ı mesel
 CREATE INDEX i_kayit_tur ON kayit(tur);
 CREATE INDEX i_donem ON kayit_donem(donem, kayit_id);
 CREATE INDEX i_donem_k ON kayit_donem(kayit_id);

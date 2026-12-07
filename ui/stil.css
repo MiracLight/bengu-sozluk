@@ -399,3 +399,6 @@ html.yazi-cokbuyuk body { zoom: 1.25; }
 html.arap-gizli .arap:not(.ceviri-kutu .arap, #ceviriSonuc .arap) { display: none !important; }
 html.gokturk-gizli .gokturk { display: none !important; }
 html.ing-gizli .sonuc.ing-sonuc { display: none; }
+.gonderme { margin-top: 4px; font-size: 15px; color: var(--murekkep-soluk); }
+.gonderme a { color: var(--lacivert); }
+.esler .parca-liste li { margin: 4px 0; }
