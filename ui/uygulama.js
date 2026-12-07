@@ -407,7 +407,14 @@
     if (!kutu) return;
     kutu.innerHTML = `<p class="bos">${navigator.onLine ? "Rehber kaynakları tarıyor ve özetliyor…" : "Çevrimdışı: yalnız yerel kaynaklara bakılıyor…"}</p>`;
     kutu.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    const r = await api("arastir", yenile ? { q: baslik, yenile: "1" } : { q: baslik });
+    let r;
+    try {
+      r = await api("arastir", yenile ? { q: baslik, yenile: "1" } : { q: baslik });
+    } catch (e) {  // sunucu hatası ya da bağlantı kopması: sayfa "taranıyor" yazısında takılı kalmasın
+      kutu.innerHTML = `<p class="bos">Rehber araştırması tamamlanamadı (${kacis(e.message || "bağlantı hatası")}). Biraz sonra yeniden deneyin.</p>`;
+      return;
+    }
+    if (!r) { kutu.innerHTML = `<p class="bos">Rehber araştırması yanıt vermedi.</p>`; return; }
     kutu.innerHTML = arastirmaHTML(r);
     $("#yenidenArastir")?.addEventListener("click", () => rehberArastir(baslik, secici, true));
     kutu.querySelectorAll("[data-kaynak]").forEach(a => a.onclick = e => {
