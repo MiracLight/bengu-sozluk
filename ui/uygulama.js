@@ -548,7 +548,7 @@
           ${s.sonra ? `<span class="misra ${s.sonra_vurgu?.length ? "" : "soluk"}">${vurgula(s.sonra, s.sonra_vurgu)}</span>` : ""}
         </div>
         ${s.ceviri ? `<div class="aciklama">Türkiye Türkçesi: ${kacis(s.ceviri)}</div>` : ""}
-        <div class="kaynak-kunye"><span>${yazarBag(s.yazar, s.yazar_id)}, <i>${kacis(s.eser)}</i> <span class="rozet donem">${kacis(DONEMLER[s.donem]?.ad || "")}</span></span>
+        <div class="kaynak-kunye"><span>${yazarBag(s.yazar, s.yazar_id)}, <i>${kacis(s.eser)}</i> <span class="rozet donem">${kacis(DONEMLER[s.donem]?.ad || "")}</span>${s.bicim ? ` <span class="rozet" title="Kelime bu satırda başka bir yazılışla geçiyor">${kacis(s.bicim)}</span>` : ""}</span>
           <span>${!s.ceviri ? `<a class="tus kucuk" href="${cozumleBag([s.once, s.metin, s.sonra].filter(Boolean).join(" / "))}">Çözümle</a>` : ""}
           <a class="tus kucuk" href="${kacis(s.url)}" target="_blank" rel="noopener" title="Vikikaynak'ta aç (internet gerekir)">Vikikaynak ↗</a></span></div>
       </div>`;

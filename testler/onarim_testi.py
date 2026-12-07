@@ -153,6 +153,27 @@ def test_tanik_maddeleri_aktarimi():
     assert db.execute("SELECT tip FROM ilgili WHERE baslik='bâzirgân'").fetchone() == ("eski yazılışı",)
 
 
+def test_tanik_yazim_farklari():
+    import aktar
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript(aktar.SEMA)
+    db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", aktar.KAYNAKLAR)
+    y = aktar.Yazici(db)
+    for b in ("değil", "kul", "kıl", "darbımesel", "darb-ı mesel"):
+        y.kayit(baslik=b, dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("x", None)])
+    db.execute("INSERT INTO metin (id, yazar_id, eser, donem) VALUES (1, 'fuzuli', 'Divan', 'islami')")
+    for i, m in enumerate(["Gam degül itmazse ayruk", "Bu bir darb-ı meseldir", "Kul ile kıl"], 1):
+        db.execute("INSERT INTO satir (id, metin_id, sira, kita, metin) VALUES (?,1,?,1,?)", (i, i, m))
+        db.execute("INSERT INTO satir_fts(rowid, icerik) VALUES (?,?)", (i, ascii_(m)))
+    assert "kil" not in arama.eski_yazim_adaylari(db, "kul")  # kıl ayrı madde: kul'un eski yazımı sayılmaz
+    r = arama.tanik(db, "değil")
+    assert [s["metin"] for s in r["satirlar"]] == ["Gam degül itmazse ayruk"] and r["satirlar"][0]["bicim"] == "yazım farkıyla"
+    assert r["satirlar"][0]["vurgu"] == [[4, 9]]
+    r = arama.tanik(db, "darbımesel")
+    assert r["satirlar"] and r["satirlar"][0]["bicim"].startswith("başka yazılışı")
+
+
 def test_lugat_ayristirma():
     b, m = "âhen-dest", "demir elli, eli demir gibi olan. âhen-destâne 4 >L~'-Caİ (b. zf.) : demir elli olanlara yakışırcasına."
     assert lugat_derle._gomuluyu_ayir(b, m) == [("âhen-dest", "demir elli, eli demir gibi olan. "),
