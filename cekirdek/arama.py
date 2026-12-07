@@ -387,6 +387,69 @@ def _vurgular(db, metin, n, formlar):
     return out
 
 
+_ESKI_HARF = {"i": "u", "u": "i", "d": "t", "t": "d", "b": "p", "p": "b"}
+
+
+def eski_yazim_adaylari(db, n, en_cok=24):
+    """Eski metinlerdeki yazım farklarıyla (oglı / ogul, etdi / etti, olub / olup) aynı kelimenin olası biçimleri.
+
+    Karşılaştırma ascii biçimde yapılır (ğ/g, ş/s, ı/i farkı tam metin dizininde zaten yok sayılır). Yüksek ünlüler
+    (i ↔ u), d ↔ t, b ↔ p ve sondaki k → h değiştirilir. Sözlükte ayrı madde olan biçimler atılır (kul ≠ kıl)."""
+    a = ascii_(n)
+    if " " in a or len(a) < 4 or a.endswith(("mak", "mek")):
+        return []
+    secenek = [[c, _ESKI_HARF[c]] if c in _ESKI_HARF and i > 0 else [c] for i, c in enumerate(a)]
+    if a[-1] == "k":
+        secenek[-1] = ["k", "h"]
+    out = [""]
+    for s_ in secenek:
+        out = [o + c for o in out for c in s_][:400]
+    adaylar = []
+    for v in out:
+        if v != a and not db.execute("SELECT 1 FROM kayit WHERE ascii=? LIMIT 1", (v,)).fetchone():
+            adaylar.append(v)
+        if len(adaylar) >= en_cok:
+            break
+    return adaylar
+
+
+def _diger_bicimler(db, baslik, n, kendisi=False):
+    """Tanık aramasında ayrıca denenecek yazılışlar: [(ascii biçim, yol)]. kendisi: kelimenin kendisi de tam metinde aransın
+    (sözlükte olmayan, bu yüzden kelime dizininde bulunmayan kelimeler için: yavlak)."""
+    out = [(ascii_(n), None)] if kendisi else []
+    out += [(ascii_(e["baslik"]), "başka yazılışı: " + e["baslik"]) for e in yazilis_esleri(db, n, en_cok=4)]
+    out += [(ascii_(r[0]), "eski yazılışı: " + r[0]) for r in db.execute(
+        "SELECT DISTINCT i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id WHERE k.norm=? AND i.tip='eski yazılışı'", (n,))]
+    out += [(v, "yazım farkıyla") for v in eski_yazim_adaylari(db, n)]
+    gorulen, tekil = set() if kendisi else {ascii_(n)}, []
+    for b, yol in out:
+        if b and b not in gorulen:
+            gorulen.add(b)
+            tekil.append((b, yol))
+    return tekil
+
+
+def _bicim_satirlari(db, bicimler):
+    """Diğer yazılışların geçtiği satırlar: {satir_id: (yol, {satırdaki normal biçimler})}. Ekli biçimler de (ogulı) sayılır."""
+    bulunan = {}
+    for b, yol in bicimler:
+        jeton = b.split()
+        ifade = " + ".join(f'"{j}"' for j in jeton) + ("*" if len(b) >= 5 else "")
+        try:
+            satirlar = db.execute("SELECT s.id, s.metin FROM satir_fts f JOIN satir s ON s.id=f.rowid WHERE satir_fts MATCH ? LIMIT 300",
+                                  (ifade,)).fetchall()
+        except sqlite3.OperationalError:
+            continue
+        for sid, metin in satirlar:
+            if sid in bulunan:
+                continue
+            kelimeler = [m.group(0) for m in _KELIME.finditer(metin)]
+            eslesen = {normal(k) for k in kelimeler if any(ascii_(k).startswith(j) for j in jeton)}
+            if eslesen:
+                bulunan[sid] = (yol, eslesen)
+    return bulunan
+
+
 def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20, gelenek=""):
     """Edebî metinlerde (Vikikaynak derlemi) kelimenin geçtiği satırlar; beyit bağlamıyla."""
     n = normal(baslik)
@@ -404,6 +467,11 @@ def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20, gelenek=""):
     else:
         ids = [r[0] for r in db.execute("SELECT satir_id FROM satir_dizin WHERE norm=?", (n,))]
         formlar = {r[0] for r in db.execute("SELECT norm FROM cekim WHERE lemma=? OR lemma=?", (baslik, n))}
+    # başka yazılışlar (darbımesel / darb-ı mesel), eski yazılış eşleri (bâzirgân) ve eski yazım biçimleri (oglı, olub)
+    ek = {sid: v for sid, v in _bicim_satirlari(db, _diger_bicimler(db, baslik, n, kendisi=not ids)).items() if sid not in set(ids)}
+    for _, eslesen in ek.values():
+        formlar |= eslesen
+    ids = list(ids) + list(ek)
     if not ids:
         return {"toplam": 0, "satirlar": [], "yazarlar": [], "donemler": {}}
     yer = ",".join("?" * len(ids))
@@ -446,7 +514,9 @@ def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20, gelenek=""):
         sonraki = next((k for k in komsu if k["sira"] == r["sira"] + 1), None)
         onceki = next((k for k in komsu if k["sira"] == r["sira"] - 1), None)
         d = {k: r[k] for k in ("metin", "ceviri", "eski_yazi", "yazar_id", "yazar", "eser", "url", "donem", "gelenek", "metin_id", "sira", "sayfa_adi", "tarih", "yasam")}
-        d["vurgu"] = _vurgular(db, r["metin"], n, formlar) if " " not in n else []
+        d["vurgu"] = _vurgular(db, r["metin"], n, formlar) if " " not in n or r["id"] in ek else []
+        if r["id"] in ek and ek[r["id"]][0]:
+            d["bicim"] = ek[r["id"]][0]  # arayüz: "(eski yazımla)" gibi, bulunma yolu
         if r["ceviri"] is None:  # Orhun satırlarında bağlam yerine çeviri gösterilir
             if sonraki and (yer_(r) % 2 == 0 or not onceki):
                 d["sonra"] = sonraki["metin"]

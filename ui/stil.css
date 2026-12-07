@@ -406,3 +406,4 @@ html.ing-gizli .sonuc.ing-sonuc { display: none; }
 .atif-no { font-size: 12px; vertical-align: super; text-decoration: none; color: var(--lacivert); margin-left: 1px; }
 .arastirma-kaynak { font-size: 14px; padding-left: 22px; }
 .arastirma-kaynak li { margin: 3px 0; }
+.web-rozet { background: rgba(176, 62, 62, .1); color: var(--bordo); border-color: var(--bordo); }

@@ -375,6 +375,7 @@
   }
 
   // ---------- Rehber araştırması: kaynaklı, numaralı atıflı özet (yalnız yerel önbellekte saklanır) ----------
+  const webRozet = x => x?.yalniz_web ? ` <span class="rozet web-rozet" title="Yalnız genel web aramasından gelen kaynağa dayanıyor; güvenilirliği düşüktür">yalnız web kaynağı</span>` : "";
   const atifNo = (r, nolar) => (nolar || []).map(n => `<a class="atif-no" href="#" data-kaynak="${n}" title="${kacis(r.kaynaklar[n - 1]?.ad || "")}">[${n}]</a>`).join("");
 
   const arastirmaHTML = r => {
@@ -385,16 +386,17 @@
         <span>${s ? `<span class="rozet donem">${kacis(s.saglayici)}${s.model ? " · " + kacis(s.model) : ""}</span>` : ""}
         <span class="yontem-notu">${kacis(r.tarih)}${r.onbellekten ? " · bu bilgisayarda kayıtlı sonuç" : ""}</span>
         <button class="tus kucuk" id="yenidenArastir" type="button">Yeniden araştır</button></span></div>`;
-    const anlam = s?.anlamlar?.length ? `<h4>Anlamı</h4><ol class="anlamlar">${s.anlamlar.map(a => `<li>${kacis(a.metin)} ${atifNo(r, a.kaynak)}</li>`).join("")}</ol>` : "";
-    const koken = s?.koken ? `<p class="koken-ayr">Köken: ${kacis(s.koken.metin)} ${atifNo(r, s.koken.kaynak)}</p>` : "";
+    const anlam = s?.anlamlar?.length ? `<h4>Anlamı</h4><ol class="anlamlar">${s.anlamlar.map(a => `<li>${kacis(a.metin)} ${atifNo(r, a.kaynak)}${webRozet(a)}</li>`).join("")}</ol>` : "";
+    const koken = s?.koken ? `<p class="koken-ayr">Köken: ${kacis(s.koken.metin)} ${atifNo(r, s.koken.kaynak)}${webRozet(s.koken)}</p>` : "";
     const gecisH = gecis?.length ? `<h4>Geçtiği yerler</h4>${gecis.map(g => `<div class="tanik">
         <div class="beyit">${beyitHTML(g.metin)}</div>
-        <div class="kaynak-kunye"><span>${g.tur ? `<span class="rozet donem">${kacis(g.tur)}</span> ` : ""}${[g.yazar, g.eser].filter(Boolean).map(kacis).join(", ")} ${atifNo(r, [g.kaynak])}</span></div></div>`).join("")}` : "";
+        <div class="kaynak-kunye"><span>${g.tur ? `<span class="rozet donem">${kacis(g.tur)}</span> ` : ""}${[g.yazar, g.eser].filter(Boolean).map(kacis).join(", ")} ${atifNo(r, [g.kaynak])}${webRozet(g)}</span></div></div>`).join("")}` : "";
     const notlar = [s?.not, s?.atilan ? `Kaynaklarda doğrulanamayan ${s.atilan} bilgi ya da alıntı gösterilmedi.` : "",
       r.yapay_hata].filter(Boolean).map(n => `<p class="yontem-notu">${kacis(n)}</p>`).join("");
     const kaynak = r.kaynaklar.length ? `<h4>Kaynaklar</h4><ol class="arastirma-kaynak">${r.kaynaklar.map(k => `<li id="kaynak-${k.no}">
         ${k.url ? `<a href="${kacis(k.url)}" target="_blank" rel="noopener">${kacis(k.ad)} ↗</a>` : kacis(k.ad)}
-        <span class="rozet donem">${kacis(k.lisans || "")}</span> <span class="yontem-notu">(erişim ${kacis(r.tarih)})</span></li>`).join("")}</ol>` : "";
+        ${k.tur === "web" ? `<span class="rozet web-rozet">web</span>` : `<span class="rozet donem">${kacis(k.lisans || "")}</span>`} <span class="yontem-notu">(erişim ${kacis(r.tarih)})</span></li>`).join("")}</ol>
+      ${r.kaynaklar.some(k => k.tur === "web") ? `<p class="uyari-notu">⚠ Açık kaynaklar yetersiz kaldığı için ${kacis(r.web?.saglayici || "")} ile genel web araması yapıldı. Web sayfaları sözlük değildir; yalnız onlara dayanan bilgiler işaretlidir, güvenilirliği düşüktür.</p>` : ""}` : "";
     return `<section class="kayit arastirma">${ust}${anlam}${koken}${gecisH}${notlar}${kaynak}
       ${s ? `<p class="uyari-notu">⚠ ${kacis(r.uyari)}</p>` : ""}
       ${!r.cevrimici ? `<p class="yontem-notu">Çevrimiçi arama ayarlardan kapalı; yalnız yerel kaynaklar kullanıldı. <a href="#/ayarlar">Ayarlar</a></p>` : ""}
@@ -482,8 +484,20 @@
         <label class="ayar-satir" id="anahtarSatir">API anahtarı <input type="password" id="ayarAnahtar" placeholder="${a.anahtar_var ? "Kayıtlı (değiştirmek için yeni anahtar girin)" : "Anahtarınızı yapıştırın"}" autocomplete="off"></label>
         <label class="ayar-satir" id="adresSatir">Servis adresi <input id="ayarAdres" value="${kacis(a.adres)}" placeholder="ör. https://generativelanguage.googleapis.com/v1beta/openai"></label>
         <label class="ayar-satir">Model (boş bırakılabilir) <input id="ayarModel" value="${kacis(a.model)}" placeholder="Claude için varsayılan: claude-opus-5-5"></label>
+        <h3>Genel web araması (isteğe bağlı)</h3>
+        <p class="yontem-notu">Rehber araştırmasında açık kaynaklar (Vikisözlük, Vikisöz, Vikikaynak) yetersiz kalırsa genel web'de de aranır. Sonuçlar ayrı ve “yalnız web kaynağı” uyarısıyla gösterilir, yalnız bu bilgisayarda saklanır. Dışarıya yalnız aranan kelime gider.</p>
+        <label class="ayar-satir">Arama sağlayıcısı
+          <select id="ayarWeb">
+            <option value="" ${!a.web_saglayici ? "selected" : ""}>Kullanma</option>
+            <option value="brave" ${a.web_saglayici === "brave" ? "selected" : ""}>Brave Search API (anahtar)</option>
+            <option value="tavily" ${a.web_saglayici === "tavily" ? "selected" : ""}>Tavily (anahtar)</option>
+            <option value="searxng" ${a.web_saglayici === "searxng" ? "selected" : ""}>Kendi SearXNG sunucum (adres)</option>
+          </select></label>
+        <label class="ayar-satir" id="webAnahtarSatir">Arama anahtarı <input type="password" id="ayarWebAnahtar" placeholder="${a.web_anahtar_var ? "Kayıtlı (değiştirmek için yeni anahtar girin)" : "Anahtarınızı yapıştırın"}" autocomplete="off"></label>
+        <label class="ayar-satir" id="webAdresSatir">SearXNG adresi <input id="ayarWebAdres" value="${kacis(a.web_adres || "")}" placeholder="ör. https://searx.ornek.org"></label>
         <div class="anlamsiz-tuslar">
           <button class="tus dolu" id="ayarKaydet" type="button">Kaydet</button>
+          ${a.web_anahtar_var ? `<button class="tus" id="ayarWebSil" type="button">Arama anahtarını sil</button>` : ""}
           ${a.anahtar_var ? `<button class="tus" id="ayarSil" type="button">Anahtarı sil</button>` : ""}
         </div>
       </section>`;
@@ -494,12 +508,22 @@
     };
     adresGoster();
     $("#ayarSaglayici").onchange = adresGoster;
+    const webGoster = () => {
+      const w = $("#ayarWeb").value;
+      $("#webAnahtarSatir").hidden = !["brave", "tavily"].includes(w);
+      $("#webAdresSatir").hidden = w !== "searxng";
+    };
+    webGoster();
+    $("#ayarWeb").onchange = webGoster;
     const kaydet = async ek => {
       const govde = { cevrimici: $("#ayarCevrimici").checked, saglayici: $("#ayarSaglayici").value,
         performans: document.querySelector('#ayarPerformans input:checked')?.value || "dengeli", is_parcacigi: +$("#ayarIs").value,
-        adres: $("#ayarAdres").value, model: $("#ayarModel").value, ...ek };
+        adres: $("#ayarAdres").value, model: $("#ayarModel").value,
+        web_saglayici: $("#ayarWeb").value, web_adres: $("#ayarWebAdres").value, ...ek };
       const anahtar = $("#ayarAnahtar").value.trim();
       if (anahtar) govde.anahtar = anahtar;
+      const webAnahtar = $("#ayarWebAnahtar").value.trim();
+      if (webAnahtar) govde.web_anahtar = webAnahtar;
       const r = await fetch("/api/ayarlar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde) });
       bildir(r.ok ? "Ayarlar kaydedildi." : "Ayarlar kaydedilemedi.");
       ayarlarSayfasi().catch(hata);
@@ -520,6 +544,7 @@
     };
     ["#gorYazi", "#gorArap", "#gorGokturk", "#gorIng", "#gorYon"].forEach(id => $(id).addEventListener("change", gorKaydet));
     $("#ayarSil")?.addEventListener("click", () => kaydet({ anahtar_sil: true }));
+    $("#ayarWebSil")?.addEventListener("click", () => kaydet({ web_anahtar_sil: true }));
   }
 
   // ---------- Edebî metinlerde tanıklar (Vikikaynak derlemi) ----------
@@ -548,7 +573,7 @@
           ${s.sonra ? `<span class="misra ${s.sonra_vurgu?.length ? "" : "soluk"}">${vurgula(s.sonra, s.sonra_vurgu)}</span>` : ""}
         </div>
         ${s.ceviri ? `<div class="aciklama">Türkiye Türkçesi: ${kacis(s.ceviri)}</div>` : ""}
-        <div class="kaynak-kunye"><span>${yazarBag(s.yazar, s.yazar_id)}, <i>${kacis(s.eser)}</i> <span class="rozet donem">${kacis(DONEMLER[s.donem]?.ad || "")}</span></span>
+        <div class="kaynak-kunye"><span>${yazarBag(s.yazar, s.yazar_id)}, <i>${kacis(s.eser)}</i> <span class="rozet donem">${kacis(DONEMLER[s.donem]?.ad || "")}</span>${s.bicim ? ` <span class="rozet" title="Kelime bu satırda başka bir yazılışla geçiyor">${kacis(s.bicim)}</span>` : ""}</span>
           <span>${!s.ceviri ? `<a class="tus kucuk" href="${cozumleBag([s.once, s.metin, s.sonra].filter(Boolean).join(" / "))}">Çözümle</a>` : ""}
           <a class="tus kucuk" href="${kacis(s.url)}" target="_blank" rel="noopener" title="Vikikaynak'ta aç (internet gerekir)">Vikikaynak ↗</a></span></div>
       </div>`;
