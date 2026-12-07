@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import anlam, arama, ceviri, cevrimici, cikarim, derlem, rehber, yapay
+from cekirdek import anlam, arama, arastirma, ceviri, cevrimici, cikarim, derlem, rehber, yapay
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -58,6 +58,8 @@ ROTALAR = {
     # "Rehber'e sor" (anlamı olmayan madde): 1) kanıta dayalı çıkarım, 2) (izin varsa) çevrimiçi tarama,
     # 3) yapay zekâ tahmini. Yalnız düğmeye basıldığında çağrılır.
     "/api/rehbere_sor": lambda p: rehbere_sor(p.get("q", ""), p.get("asama", "hepsi")),
+    # 4) Rehber araştırması: kaynak toplama + kaynaklı yapay zekâ özeti (sonuç yalnız yerel önbellekte). Düğmeyle çağrılır.
+    "/api/arastir": lambda p: arastirma.arastir(db(), p.get("q", ""), p.get("yenile") == "1"),
     "/api/ayarlar": lambda p: yapay.ozet(),
     "/api/kullanici": lambda p: kullanici_oku(),
     "/api/durum": lambda p: {"anlamsal": anlam.hazir(), "model": "multilingual-" + (anlam.MODEL_ADI or "e5"), "surum": surum.SURUM, "tarih": surum.SURUM_TARIHI, "uygulama": "bengu"},

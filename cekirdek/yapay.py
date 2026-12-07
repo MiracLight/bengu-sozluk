@@ -105,17 +105,17 @@ def _istem(kelime, ipucu):
     return s
 
 
-def _claude(a, kelime, ipucu):
+def _claude(a, kelime, ipucu, sistem=SISTEM, istem=None, azami=4000):
     import anthropic
     istemci = anthropic.Anthropic(api_key=a["anahtar"], timeout=60.0, max_retries=1)
     yanit = istemci.beta.messages.create(
         model=a["model"] or CLAUDE_MODEL,
-        max_tokens=4000,
-        system=SISTEM,
+        max_tokens=azami,
+        system=sistem,
         output_config={"effort": "low"},
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
-        messages=[{"role": "user", "content": _istem(kelime, ipucu)}],
+        messages=[{"role": "user", "content": istem or _istem(kelime, ipucu)}],
     )
     if yanit.stop_reason == "refusal":
         return None, "Model bu isteği yanıtlamadı."
@@ -123,9 +123,9 @@ def _claude(a, kelime, ipucu):
     return metin, None
 
 
-def _sohbet(adres, model, yetki, kelime, ipucu, zaman=60):
-    govde = {"model": model, "max_tokens": 600, "temperature": 0.2,
-             "messages": [{"role": "system", "content": SISTEM}, {"role": "user", "content": _istem(kelime, ipucu)}]}
+def _sohbet(adres, model, yetki, kelime, ipucu, zaman=60, sistem=SISTEM, istem=None, azami=600):
+    govde = {"model": model, "max_tokens": azami, "temperature": 0.2,
+             "messages": [{"role": "system", "content": sistem}, {"role": "user", "content": istem or _istem(kelime, ipucu)}]}
     basliklar = {"Content-Type": "application/json", "User-Agent": "Bengu-sozluk/1.1"}
     if yetki:
         basliklar["Authorization"] = yetki
@@ -137,25 +137,52 @@ def _sohbet(adres, model, yetki, kelime, ipucu, zaman=60):
     return re.sub(r"(?s)<think>.*?</think>", "", metin).strip(), None  # akıl yürütme bloğu yanıta sızmasın
 
 
-def _openai_uyumlu(a, kelime, ipucu):
+def _openai_uyumlu(a, kelime, ipucu, **ek):
     adres = a["adres"].rstrip("/")
     if not adres.endswith("/chat/completions"):
         adres += "/chat/completions"
-    return _sohbet(adres, a["model"] or "default", f"Bearer {a['anahtar']}", kelime, ipucu)
+    return _sohbet(adres, a["model"] or "default", f"Bearer {a['anahtar']}", kelime, ipucu, **ek)
 
 
-def _ucretsiz(kelime, ipucu):
+def _ucretsiz(kelime, ipucu, **ek):
     """Anahtarsız servisleri sırayla dener: (metin, hata, servis adı, model)"""
     son_hata = None
     for ad, adres, model, yetki in UCRETSIZ:
         try:
-            metin, _ = _sohbet(adres, model, yetki, kelime, ipucu, zaman=30)
+            metin, _ = _sohbet(adres, model, yetki, kelime, ipucu, zaman=45 if ek else 30, **ek)
         except Exception as e:  # servis kapalı / kota doldu: sıradakini dene
             son_hata = e
             continue
         if metin:
             return metin, None, ad, model
     raise son_hata or RuntimeError("Ücretsiz servisler yanıt vermedi.")
+
+
+def _hata_metni(e):
+    return {"AuthenticationError": "API anahtarı geçersiz.", "RateLimitError": "Sağlayıcının kullanım sınırı doldu.",
+            "APIConnectionError": "Sağlayıcıya bağlanılamadı.", "HTTPError": "Sağlayıcı isteği reddetti.",
+            "URLError": "Sağlayıcıya bağlanılamadı.", "TimeoutError": "Sağlayıcı zamanında yanıt vermedi.",
+            "ModuleNotFoundError": "Claude kitaplığı (anthropic) kurulu değil."}.get(type(e).__name__, "Yapay zekâya ulaşılamadı.")
+
+
+def sohbet(sistem, istem, azami=1500):
+    """Genel amaçlı tek çağrı (Rehber araştırması için): {metin, saglayici, model} ya da {hata}. Ayarlardaki sağlayıcıyı kullanır."""
+    a = oku()
+    if not hazir():
+        return {"hata": "Yapay zekâ ayarlanmamış."}
+    ek = {"sistem": sistem, "istem": istem, "azami": azami}
+    try:
+        if a["saglayici"] == "ucretsiz":
+            metin, hata, servis, model = _ucretsiz(None, None, **ek)
+        elif a["saglayici"] == "anthropic":
+            (metin, hata), servis, model = _claude(a, None, None, **ek), "Claude (Anthropic)", a["model"] or CLAUDE_MODEL
+        else:
+            (metin, hata), servis, model = _openai_uyumlu(a, None, None, **ek), "OpenAI uyumlu servis", a["model"]
+    except Exception as e:
+        return {"hata": _hata_metni(e)}
+    if hata or not metin:
+        return {"hata": hata or "Boş yanıt geldi."}
+    return {"metin": metin, "saglayici": servis, "model": model}
 
 
 def tahmin(kelime, ipucu=""):
@@ -172,12 +199,7 @@ def tahmin(kelime, ipucu=""):
         else:
             metin, hata = _openai_uyumlu(a, kelime, ipucu)
     except Exception as e:  # ağ / anahtar / kota hatası: kullanıcıya kısa ve Türkçe söyle, anahtarı asla yazma
-        ad = type(e).__name__
-        hata = {"AuthenticationError": "API anahtarı geçersiz.", "RateLimitError": "Sağlayıcının kullanım sınırı doldu.",
-                "APIConnectionError": "Sağlayıcıya bağlanılamadı.", "HTTPError": "Sağlayıcı isteği reddetti.",
-                "URLError": "Sağlayıcıya bağlanılamadı.", "TimeoutError": "Sağlayıcı zamanında yanıt vermedi.",
-                "ModuleNotFoundError": "Claude kitaplığı (anthropic) kurulu değil."}.get(ad, "Yapay zekâya ulaşılamadı.")
-        return {"hata": hata}
+        return {"hata": _hata_metni(e)}
     if hata or not metin:
         return {"hata": hata or "Boş yanıt geldi."}
     if re.fullmatch(r"\W*bilmiyorum\W*", metin, re.I):
