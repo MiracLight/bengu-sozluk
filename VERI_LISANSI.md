@@ -20,6 +20,10 @@ dağıtılır. Veritabanını ya da türevlerini paylaşan kişi kaynağı belir
 Uygulama, her madde sayfasında ilgili kaydın kaynağını ve lisansını gösterir; tanık satırlarında Vikikaynak
 sayfasının bağlantısı bulunur.
 
+**Tanık taraması (Bengü tanık taraması):** Tanık derleminde geçip sözlükte bulunmayan, elle onaylanmış kelimeler
+(`veri/derleme/tanik_maddeleri.json`, `araclar/eksik_tara.py`) yalnız madde başı ve Vikikaynak tanık satırıyla eklenir;
+tanımları pakete girmez, Rehber araştırmasıyla kullanıcının bilgisayarında çevrimiçi getirilir.
+
 **Tanık derlemi seçimi:** Yalnız ölümünün üzerinden 70 yıl geçmiş yazarların eserleri ve anonim klasikler
 (Orhun Yazıtları, Dede Korkut Kitabı) alınmıştır (`araclar/vikikaynak.py → YAZARLAR`). Siyasi konuşmalar ve resmî
 belgeler alınmamıştır.

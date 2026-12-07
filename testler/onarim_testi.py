@@ -13,6 +13,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 from cekirdek import arama, yazilis  # noqa: E402
 from cekirdek.normal import ascii_, metin_onar, normal  # noqa: E402
+import eksik_tara  # noqa: E402
 import lugat_derle  # noqa: E402
 
 METIN = [
@@ -46,6 +47,7 @@ def test_metin_onar():
         assert metin_onar(girdi) == beklenen, (girdi, metin_onar(girdi), beklenen)
     assert metin_onar("قره‌غول") == "قره‌غول"  # Farsça birleştirmeme işareti korunur
     assert ascii_(metin_onar("hik­met")) == "hikmet"
+    assert normal("ķurb") == "kurb" and normal("luţf") == "lutf"  # tanık metinlerindeki ķ / ţ (ķamu, aķreb)
 
 
 def test_yazilis_adaylari():
@@ -119,6 +121,36 @@ def test_gonderme_ve_yazilis_esleri():
     assert [e["baslik"] for e in m["esler"]] == ["darbımesel"]
     m = arama.madde(db, "göz")  # zengin tanımlı maddede kısa anlamlar ("oda") başka maddeye bağlanmaz
     assert not any(a.get("gonderme") for a in m["kayitlar"][0]["anlamlar"])
+
+
+def test_eksik_tara_ayiklama():
+    bilinen = {"olmak", "oğul", "gönül", "tutmak", "yanak", "söylemek", "değil", "efken"}
+    kokler = {b[:-3] for b in bilinen if b[-3:] in ("mak", "mek")}
+    kokler |= {eksik_tara.iskelet(k) for k in kokler}
+    isk = {eksik_tara.iskelet(b) for b in bilinen}
+    yol = lambda w: eksik_tara.neden_bilinir(normal(w), bilinen, isk, kokler)
+    assert yol("gönülden") == "kök"
+    assert yol("yanağının") == "kök"  # k → ğ yumuşaması
+    assert yol("ogul") == "eski yazım" and yol("degül") == "eski yazım"
+    assert yol("oluyor") == "eylem çekimi" and yol("tuttuğum") == "eylem çekimi" and yol("olub") == "eylem çekimi"
+    assert yol("söylüyor") == "eylem çekimi"  # -yor önünde daralan ünlü
+    assert yol("üzre") is None and yol("müsehhar") is None  # gerçek eksik kavramlar elenmez
+
+
+def test_tanik_maddeleri_aktarimi():
+    import aktar
+    db = sqlite3.connect(":memory:")
+    db.executescript(aktar.SEMA)
+    db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", aktar.KAYNAKLAR)
+    y = aktar.Yazici(db)
+    y.kayit(baslik="bezirgân", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("tüccar", None)])
+    y.kayit(baslik="feylesûf", dil="ota", tur="kelime", kaynak="kanar", anlamlar=[("filozof", None)])
+    aktar.aktar_tanik_maddeleri(y, db)
+    kaynak = dict(db.execute("SELECT baslik, kaynak_id FROM kayit"))
+    assert kaynak["üzre"] == "bengu-tanik" and kaynak["feylesûf"] == "kanar"  # var olan madde yeniden eklenmez
+    assert db.execute("SELECT count(*) FROM ornek o JOIN kayit k ON k.id=o.kayit_id WHERE k.baslik='üzre'").fetchone()[0] == 1
+    assert ("bazirgan", "bezirgân") in db.execute("SELECT norm, lemma FROM cekim").fetchall()
+    assert db.execute("SELECT tip FROM ilgili WHERE baslik='bâzirgân'").fetchone() == ("eski yazılışı",)
 
 
 def test_lugat_ayristirma():

@@ -84,6 +84,9 @@ CREATE INDEX i_metin_yazar ON metin(yazar_id);
 
 KAYNAKLAR = [
     ("bengu", "Bengü Derlemesi", "Bengü", "Bengü", "", "Elle hazırlanmış, tanıklı maddeler (uzman denetimi bekliyor).", 0),
+    ("bengu-tanik", "Bengü tanık taraması", "Bengü (tanık)", "Kamu malı / CC BY-SA 4.0 (tanık metni)", "https://tr.wikisource.org",
+     "Tanık derleminde geçip sözlükte bulunmayan, elle onaylanmış kelimeler: madde başı ve tanık satırı. "
+     "Anlamı Rehber araştırmasıyla çevrimiçi getirilir.", 7),
     ("trwikt", "Türkçe Vikisözlük", "Vikisözlük", "CC BY-SA 4.0", "https://tr.wiktionary.org",
      "Türkçe ve Osmanlıca maddeler; kaikki.org (wiktextract) çıkarımı.", 1),
     ("enwikt-ota", "İngilizce Vikisözlük — Osmanlı Türkçesi", "Wiktionary (ota)", "CC BY-SA 4.0", "https://en.wiktionary.org",
@@ -719,6 +722,32 @@ def aktar_vikikaynak(db):
     print(f"  Vikikaynak: {sayfa} eser sayfası, {satir_say} satır, {len(dizin)} kelime bağlantısı")
 
 
+def aktar_tanik_maddeleri(y: Yazici, db):
+    """Aşama 3: tanık derleminden onaylanan eksik maddeler ve eski yazım eşleri (veri/derleme/tanik_maddeleri.json)."""
+    yol = DERLEME / "tanik_maddeleri.json"
+    if not yol.exists():
+        return
+    veri = json.loads(yol.read_text(encoding="utf-8"))
+    eklenen = 0
+    for m in veri["maddeler"]:
+        if db.execute("SELECT 1 FROM kayit WHERE norm=? LIMIT 1", (normal(m["madde"]),)).fetchone():
+            continue  # başka bir kaynaktan gelmiş: tekrar ekleme
+        t = m["tanik"]
+        y.kayit(baslik=m["madde"], dil=m["dil"], tur=m["tur"], kaynak="bengu-tanik", donem=["islami"],
+                ornekler=[(0, t["metin"], None, t.get("url"), t.get("yazar"), t.get("eser"), None, "Vikikaynak tanığı")])
+        eklenen += 1
+    esler = 0
+    for e in veri["yazilis_esleri"]:
+        hedef = [r[0] for r in db.execute("SELECT id FROM kayit WHERE norm=?", (normal(e["madde"]),))]
+        if not hedef:
+            continue
+        # aramada eski yazımla bulunsun (bâzirgân → bezirgân), madde sayfasında "eski yazılışı" olarak görünsün
+        db.execute("INSERT INTO cekim VALUES (?,?)", (normal(e["yazilis"]), e["madde"]))
+        db.executemany("INSERT INTO ilgili VALUES (?,?,?)", [(k, e["yazilis"], "eski yazılışı") for k in hedef])
+        esler += 1
+    print(f"  Tanık taraması: {eklenen} madde, {esler} eski yazım eşi")
+
+
 def main():
     t0 = time.time()
     gecici = HEDEF.with_suffix(".db.yeni")
@@ -747,6 +776,7 @@ def main():
     adim("vikisöz", aktar_vikisoz, y, db)
     adim("lügatler", aktar_lugat, y, db)
     adim("devellioğlu başlıkları", aktar_devellioglu, y, db)
+    adim("tanık taraması", aktar_tanik_maddeleri, y, db)
     adim("osmanlı dizini", kur_osmanli_dizin, db)
     adim("vikikaynak", aktar_vikikaynak, db)
     adim("dizinler", db.executescript, DIZINLER)
