@@ -223,7 +223,7 @@
         ${k.koken_ayrinti ? `<p class="koken-ayr">${k.kaynak_id === "devellioglu" || k.kaynak_id === "redhouse1890" ? "Not" : "Köken"}: ${kacis(k.koken_ayrinti)}</p>` : ""}
         ${k.aciklama_dili === "en" && k.anlamlar.length ? `<p class="koken-ayr">Bu kaynaktaki açıklamalar İngilizcedir.</p>` : ""}
         ${!k.anlamlar.length ? anlamsizHTML(m) : ""}
-        <ol class="anlamlar">${k.anlamlar.map(a => `<li>${a.etiket && a.etiket !== "İngilizce açıklama" ? `<span class="anlam-etiket">${kacis(a.etiket)}</span> ` : ""}${kacis(a.metin)}
+        <ol class="anlamlar">${k.anlamlar.map(a => `<li>${a.etiket && a.etiket !== "İngilizce açıklama" ? `<span class="anlam-etiket">${kacis(a.etiket)}</span> ` : ""}${kacis(a.metin)}${a.gonderme ? `<div class="gonderme">→ <a href="${bag(a.gonderme.baslik)}"><b>${kacis(a.gonderme.baslik)}</b></a> maddesinde: ${a.gonderme.anlamlar.map(kacis).join("; ")}</div>` : ""}
           ${k.ornekler.filter(o => o.anlam_sira === a.sira).map(o => { tumOrnekler.push([k, o]); const i = tumOrnekler.length - 1; return `
             <div class="tanik">
               <div class="beyit">${beyitHTML(o.metin)}</div>
@@ -255,12 +255,13 @@
         </div>
         ${m.yazilis?.length && asil.some(k => k.anlamlar.length) ? `<section class="kayit">${yazilisHTML(m.yazilis)}</section>` : ""}
         ${asil.map(kayitHTML).join("")}
+        ${eslerHTML(m.esler)}
         <section class="kayit tanik-bolum" id="tanikBolum">
           <div class="kayit-ust"><span class="kayit-kaynak">Edebî Metinlerde</span><span class="tanik-say" id="tanikSay"></span></div>
           <div id="tanikIcerik"><p class="bos">Tanıklar aranıyor…</p></div>
         </section>
         ${ozel.length ? `<details class="ozel-ad"><summary>Özel ad olarak kullanımı (${ozel.length})</summary>${ozel.map(kayitHTML).join("")}</details>` : ""}
-        <p class="lisans-notu">Kaynaklar: ${[...new Set(m.kayitlar.map(k => `${k.kaynak_ad} (${k.kaynak_lisans})`))].map(kacis).join(" · ")}</p>
+        <p class="lisans-notu">Kaynaklar: ${[...new Set([...m.kayitlar, ...(m.esler || [])].map(k => `${k.kaynak_ad} (${k.kaynak_lisans})`))].map(kacis).join(" · ")}</p>
       </article>`;
 
     const kopyala = metin => {
@@ -290,11 +291,21 @@
       <ul class="parca-liste">${esler.map(e => `<li><a href="${bag(e.baslik)}"><b>${kacis(e.baslik)}</b></a>: ${e.anlamlar.map(kacis).join("; ")}</li>`).join("")}</ul>
     </div>`;
 
+  // Aynı kelimenin boşluk / tire / izafet farkıyla yazılmış maddeleri (darbımesel = darb-ı mesel)
+  const eslerHTML = esler => !esler?.length ? "" : `<section class="kayit esler">
+      <div class="kayit-ust"><span class="kayit-kaynak">Başka yazılışla kayıtlar</span></div>
+      <ul class="parca-liste">${esler.map(e => `<li><a href="${bag(e.baslik)}"><b>${kacis(e.baslik)}</b></a> <span class="rozet donem" title="${kacis(e.kaynak_lisans)}">${kacis(e.kaynak_kisa)}</span>${e.anlamlar.length
+        ? ": " + e.anlamlar.map(kacis).join("; ") + (e.aciklama_dili === "en" ? ` <span class="ing">(İng.)</span>` : "")
+        : ` <span class="yontem-notu">(anlam kaydı yok)</span>`}</li>`).join("")}</ul>
+    </section>`;
+
   function anlamsizHTML(m) {
     if (anlamsizCizildi) return "";
     anlamsizCizildi = true;
     return `<div class="anlamsiz-kutu">
-      ${m.yazilis?.length ? yazilisHTML(m.yazilis) : `<p><b>Bu kelimenin anlamı henüz eklenmedi.</b> </p>`}
+      ${m.yazilis?.length ? yazilisHTML(m.yazilis) : m.esler?.some(e => e.anlamlar.length)
+        ? `<p>Bu yazılışın anlamı ayrıca kayıtlı değil; aynı kelimenin başka yazılışla kayıtları aşağıdadır.</p>`
+        : `<p><b>Bu kelimenin anlamı henüz eklenmedi.</b> </p>`}
       <div class="anlamsiz-tuslar">
         <button class="tus dolu" id="rehbereSorTus" type="button">✦ Rehber'e sor</button>
         <button class="tus" id="cevrimiciTus" type="button">Çevrimiçi ara ↗</button>

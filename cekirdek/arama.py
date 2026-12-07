@@ -163,6 +163,82 @@ def _oncelik(k, *bicimler):
     return (k["tur"] == "özel ad", kisaltma, not tam)
 
 
+_PARCA = re.compile(r"\s*[;,]\s*")
+
+
+def gonderme_coz(db, k, en_cok=6):
+    """Anlamı yalnız başka bir maddenin adı olan tanımlara (darbımesel: "atasözü") o maddenin anlamını ekler.
+
+    Veritabanına bir şey eklenmez; gösterim anında çözülür. Her anlamın "gonderme" alanı {baslik, anlamlar} olur."""
+    kendi = k["norm"]
+    # yalnız "ince" maddelerde: zengin tanımlı maddede (göz: "oda", "bakış") yanlış anlama gönderme riski var
+    if len(k["anlamlar"]) > 2 or any(len(a["metin"] or "") > 40 for a in k["anlamlar"]):
+        return k
+    for a in k["anlamlar"][:en_cok]:
+        metin = (a["metin"] or "").strip().rstrip(".")
+        if not metin or len(metin) > 40:
+            continue
+        parcalar = [normal(p) for p in _PARCA.split(metin) if p.strip()]
+        if not parcalar or any(len(p.split()) > 2 for p in parcalar):
+            continue
+        for p in parcalar:
+            if not p or p == kendi:
+                continue
+            hedef = db.execute(
+                """SELECT k.id, k.baslik FROM kayit k WHERE k.norm=? AND k.aciklama_dili='tr'
+                   AND k.tur NOT IN ('özel ad','kısaltma') AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
+                   ORDER BY (k.dil='tr') DESC, k.id LIMIT 3""", (p,)).fetchall()
+            for kid, hb in hedef:
+                # hedefin kendisi de kısa bir göndermeyse (atasözü: "darbımesel") döngüye girmemek için uzun tanımlar seçilir
+                anlamlar = [r[0] for r in db.execute("SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira", (kid,))
+                            if r[0] and len(r[0]) > len(metin) + 3 and normal(r[0]) != kendi]
+                # hedef tanımda kaynak kelime geçiyorsa (atasözü: "… darbımesel") doğru anlam odur: öne al
+                anlamlar = sorted(anlamlar, key=lambda m: kendi not in normal(m))[:2]
+                if anlamlar:
+                    a["gonderme"] = {"baslik": hb, "anlamlar": anlamlar}
+                    break
+            if "gonderme" in a:
+                break
+    return k
+
+
+def yazilis_esleri(db, norm_baslik, en_cok=6):
+    """Aynı kelimenin boşluk / tire / izafet farkıyla yazılmış başka maddeleri (darbımesel = darb-ı mesel).
+
+    Karşılaştırma boşluksuz normal biçimle yapılır (ş/s gibi harf farkları eş sayılmaz). Aynı kaynakta aynı tanımı
+    taşıyan çift kayıtlar teke indirilir."""
+    sikisik = norm_baslik.replace(" ", "")
+    if len(sikisik) < 4:
+        return []
+    out, gorulen = [], set()
+    for r in db.execute(
+            """SELECT k.id, k.baslik, k.dil, k.tur, k.aciklama_dili, s.kisa, s.ad, s.lisans FROM kayit k
+               JOIN kaynak s ON s.id=k.kaynak_id WHERE replace(k.norm,' ','')=? AND k.norm<>? AND k.tur<>'özel ad'
+               ORDER BY s.sira, k.id LIMIT 30""", (sikisik, norm_baslik)):
+        anlamlar = [x[0] for x in db.execute("SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira LIMIT 3", (r[0],))]
+        imza = (r[1], r[5], tuple(anlamlar))
+        if imza in gorulen:
+            continue
+        gorulen.add(imza)
+        out.append({"baslik": r[1], "dil": r[2], "tur": r[3], "aciklama_dili": r[4], "kaynak_kisa": r[5],
+                    "kaynak_ad": r[6], "kaynak_lisans": r[7], "anlamlar": anlamlar})
+        if len(out) >= en_cok:
+            break
+    return out
+
+
+def _cifti_at(kayitlar):
+    """Aynı kaynakta aynı başlık ve aynı tanımla iki kez geçen kayıtların (derleme artığı) ikincisini atar."""
+    out, gorulen = [], set()
+    for k in kayitlar:
+        imza = (k["kaynak_id"], k["baslik"], tuple(a["metin"] for a in k["anlamlar"]))
+        if k["anlamlar"] and imza in gorulen:
+            continue
+        gorulen.add(imza)
+        out.append(k)
+    return out
+
+
 def madde(db, baslik):
     n = normal(baslik)
     kayitlar = db.execute("""SELECT k.*, s.ad AS kaynak_ad, s.kisa AS kaynak_kisa, s.lisans AS kaynak_lisans, s.url AS kaynak_url
@@ -171,8 +247,13 @@ def madde(db, baslik):
     kayitlar = sorted(kayitlar, key=lambda k: _oncelik(k, baslik))
     if not kayitlar:
         return None
-    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": [_kayit_ayrinti(db, k) for k in kayitlar]}
-    if not any(k["anlamlar"] and k["aciklama_dili"] == "tr" for k in sonuc["kayitlar"]):
+    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": _cifti_at([_kayit_ayrinti(db, k) for k in kayitlar])}
+    for k in sonuc["kayitlar"]:
+        if k["aciklama_dili"] == "tr":
+            gonderme_coz(db, k)
+    sonuc["esler"] = yazilis_esleri(db, n)
+    if not any(k["anlamlar"] and k["aciklama_dili"] == "tr" for k in sonuc["kayitlar"]) and \
+            not any(e["anlamlar"] for e in sonuc["esler"]):
         # Türkçe anlamı olmayan madde (garb): bugünkü yazılışlı maddenin anlamı varsa doğrudan göster (garp: batı)
         from . import yazilis
         sonuc["yazilis"] = yazilis.bul(db, sonuc["baslik"])

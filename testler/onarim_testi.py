@@ -11,7 +11,7 @@ sys.path.insert(0, str(KOK))
 sys.path.insert(0, str(KOK / "araclar"))
 sys.stdout.reconfigure(encoding="utf-8")
 
-from cekirdek import yazilis  # noqa: E402
+from cekirdek import arama, yazilis  # noqa: E402
 from cekirdek.normal import ascii_, metin_onar, normal  # noqa: E402
 import lugat_derle  # noqa: E402
 
@@ -82,6 +82,43 @@ def test_yazilis_bul():
     assert ilk("bed") is None  # bed (kötü) → bet (yüz) rastlantısı alınmaz
     assert ilk("hakk") == "hak"  # hâk (toprak) değil
     assert ilk("vakt") == "vakit"
+
+
+def _madde_db():
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript("""CREATE TABLE kaynak (id TEXT PRIMARY KEY, ad, kisa, lisans, url, aciklama, sira);
+        CREATE TABLE kayit (id INTEGER PRIMARY KEY, baslik, norm, ascii, dil, tur, soz_turu, koken, koken_ayrinti, osmanli,
+                            ceviri, eski_yazi, kaynak_id, aciklama_dili);
+        CREATE TABLE anlam (kayit_id, sira, metin, etiket); CREATE TABLE ornek (kayit_id, anlam_sira, metin, yazar);
+        CREATE TABLE ilgili (kayit_id, baslik, tip); CREATE TABLE kayit_donem (kayit_id, donem); CREATE TABLE yazar (id, ad);
+        INSERT INTO kaynak VALUES ('trwikt','Türkçe Vikisözlük','Vikisözlük','CC BY-SA 4.0','',NULL,1),
+                                  ('devellioglu-tanim','Devellioğlu','Devellioğlu','telifli','',NULL,2);""")
+    for i, (b, dil, kaynak, anlamlar) in enumerate([
+            ("darbımesel", "tr", "trwikt", ["atasözü"]),
+            ("atasözü", "tr", "trwikt", ["uzun deneme ve gözlemlere dayanılarak söylenmiş, öğüt verici söz; darbımesel"]),
+            ("darb-ı mesel", "ota", "devellioglu-tanim", ["atalar sözü, ata sözleri"]),
+            ("darb-ı mesel", "ota", "devellioglu-tanim", ["atalar sözü, ata sözleri"]),
+            ("göz", "tr", "trwikt", ["görme organı", "oda", "bakış"]),
+            ("oda", "tr", "trwikt", ["evin oturma, yatma gibi işlere yarayan bölmesi"])], 1):
+        db.execute("INSERT INTO kayit (id, baslik, norm, ascii, dil, tur, kaynak_id, aciklama_dili) VALUES (?,?,?,?,?,?,?,?)",
+                   (i, b, normal(b), ascii_(b), dil, "kelime", kaynak, "tr"))
+        for j, a in enumerate(anlamlar):
+            db.execute("INSERT INTO anlam VALUES (?,?,?,NULL)", (i, j, a))
+    return db
+
+
+def test_gonderme_ve_yazilis_esleri():
+    db = _madde_db()
+    m = arama.madde(db, "darbımesel")
+    g = m["kayitlar"][0]["anlamlar"][0].get("gonderme")
+    assert g and g["baslik"] == "atasözü" and "öğüt" in g["anlamlar"][0], g
+    assert [e["baslik"] for e in m["esler"]] == ["darb-ı mesel"], m["esler"]  # çift Devellioğlu kaydı teke iner
+    m = arama.madde(db, "darb-ı mesel")
+    assert len(m["kayitlar"]) == 1  # aynı kaynakta aynı tanımlı çift kayıt gösterilmez
+    assert [e["baslik"] for e in m["esler"]] == ["darbımesel"]
+    m = arama.madde(db, "göz")  # zengin tanımlı maddede kısa anlamlar ("oda") başka maddeye bağlanmaz
+    assert not any(a.get("gonderme") for a in m["kayitlar"][0]["anlamlar"])
 
 
 def test_lugat_ayristirma():
