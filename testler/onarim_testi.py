@@ -47,6 +47,7 @@ def test_metin_onar():
         assert metin_onar(girdi) == beklenen, (girdi, metin_onar(girdi), beklenen)
     assert metin_onar("قره‌غول") == "قره‌غول"  # Farsça birleştirmeme işareti korunur
     assert ascii_(metin_onar("hik­met")) == "hikmet"
+    assert normal("ķurb") == "kurb" and normal("luţf") == "lutf"  # tanık metinlerindeki ķ / ţ (ķamu, aķreb)
 
 
 def test_yazilis_adaylari():
