@@ -1,0 +1,435 @@
+{
+ "aciklama": "Aşama 3: tanık derleminde (Vikikaynak) geçip sözlükte bulunmayan, elle elenip onaylanan maddeler (2026-12-07). Yalnız madde başı ve tanık satırı; anlam yok, Rehber araştırmasıyla getirilir. Üretici: araclar/eksik_tara.py",
+ "maddeler": [
+  {
+   "madde": "üzre",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "üzre",
+   "gecme_sayisi": 144,
+   "tanik": {
+    "metin": "Mehd-i feragat üzre havâ tutmasun karâr",
+    "yazar": "Fuzûlî",
+    "eser": "Ya Rab ne fitnedir ki cihan kıldı âşikâr",
+    "url": "https://tr.wikisource.org/wiki/Ya_Rab_ne_fitnedir_ki_cihan_k%C4%B1ld%C4%B1_%C3%A2%C5%9Fik%C3%A2r"
+   }
+  },
+  {
+   "madde": "n'ola",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "n’ola",
+   "gecme_sayisi": 76,
+   "tanik": {
+    "metin": "7-Ârızun yâdıyla nem-nâk olsa müjgânum n’ola",
+    "yazar": "Fuzûlî",
+    "eser": "Su Kasidesi (Kasîde Der Na't-ı Hazret-i Nebevî)",
+    "url": "https://tr.wikisource.org/wiki/Su_Kasidesi_%28Kas%C3%AEde_Der_Na%27t-%C4%B1_Hazret-i_Nebev%C3%AE%29"
+   }
+  },
+  {
+   "madde": "tevellâ",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "Tevella",
+   "gecme_sayisi": 12,
+   "tanik": {
+    "metin": "Tevella olmaktır bize alamet",
+    "yazar": "Kul Nesimi",
+    "eser": "Bizim Söyleyecek Sözümüz Vardır",
+    "url": "https://tr.wikisource.org/wiki/Bizim_S%C3%B6yleyecek_S%C3%B6z%C3%BCm%C3%BCz_Vard%C4%B1r"
+   }
+  },
+  {
+   "madde": "müsehhar",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "müsehhar",
+   "gecme_sayisi": 8,
+   "tanik": {
+    "metin": "Zülfikar’iyle kamu kıldın müsehhar âlemi",
+    "yazar": "Şah Hatâyî (Şah İsmail)",
+    "eser": "Bektaşî Şairleri ve Nefesleri",
+    "url": "https://tr.wikisource.org/wiki/Bekta%C5%9F%C3%AE_%C5%9Eairleri_ve_Nefesleri/Hatayi"
+   }
+  },
+  {
+   "madde": "âbrû",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "âbrû",
+   "gecme_sayisi": 7,
+   "tanik": {
+    "metin": "Muhît-i fazl u nühâ âbrû-yı hulk-ı hasen",
+    "yazar": "Recaizade Mahmud Ekrem",
+    "eser": "-an uyaklı sitâyiş",
+    "url": "https://tr.wikisource.org/wiki/Na%C4%9Fme-i_Seher/an_uyakl%C4%B1_sit%C3%A2yi%C5%9F"
+   }
+  },
+  {
+   "madde": "eâlî",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "eâlî",
+   "gecme_sayisi": 7,
+   "tanik": {
+    "metin": "Cem‘ etdi eâlî vü eâzım",
+    "yazar": "Fuzûlî",
+    "eser": "Dâstân-ı Leylî vü Mecnûn:",
+    "url": "https://tr.wikisource.org/wiki/Leyl%C3%A2_v%C3%BC_Mecn%C3%BBn/1001-1100"
+   }
+  },
+  {
+   "madde": "mehâsin",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "Mehasin",
+   "gecme_sayisi": 6,
+   "tanik": {
+    "metin": "Hayır! Mehasin-i Garb'ın birinde yok hevesi;",
+    "yazar": "Mehmet Âkif Ersoy",
+    "eser": "Fatih Kürsüsü'nden",
+    "url": "https://tr.wikisource.org/wiki/Fatih_K%C3%BCrs%C3%BCs%C3%BC%27nden"
+   }
+  },
+  {
+   "madde": "meânî",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "meânî",
+   "gecme_sayisi": 5,
+   "tanik": {
+    "metin": "175 Ey râkım-ı nüsha-i meânî",
+    "yazar": "Fuzûlî",
+    "eser": "Dâstân-ı Leylî vü Mecnûn:",
+    "url": "https://tr.wikisource.org/wiki/Leyl%C3%A2_v%C3%BC_Mecn%C3%BBn/101-200"
+   }
+  },
+  {
+   "madde": "tehayyür",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "tehayyür",
+   "gecme_sayisi": 5,
+   "tanik": {
+    "metin": "44 Eşyâya çoh etmezem tehayyür",
+    "yazar": "Fuzûlî",
+    "eser": "Dâstân-ı Leylî vü Mecnûn:",
+    "url": "https://tr.wikisource.org/wiki/Leyl%C3%A2_v%C3%BC_Mecn%C3%BBn/1-100"
+   }
+  },
+  {
+   "madde": "derneşmek",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "derneşüben",
+   "gecme_sayisi": 4,
+   "tanik": {
+    "metin": "Durağa derneşüben kamu kuşlar",
+    "yazar": "Kaygusuz Abdal",
+    "eser": "Bektaşî Şairleri ve Nefesleri",
+    "url": "https://tr.wikisource.org/wiki/Bekta%C5%9F%C3%AE_%C5%9Eairleri_ve_Nefesleri/Kaygusuz_Abdal"
+   }
+  },
+  {
+   "madde": "feûlün",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "feûlün",
+   "gecme_sayisi": 4,
+   "tanik": {
+    "metin": "Vezin: Feilâtün (fâilâtün) / feilâtün / feûlün (fa’lün)",
+    "yazar": "Ahmet Haşim",
+    "eser": "Başım",
+    "url": "https://tr.wikisource.org/wiki/Ba%C5%9F%C4%B1m"
+   }
+  },
+  {
+   "madde": "serleşker",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "serleşker",
+   "gecme_sayisi": 4,
+   "tanik": {
+    "metin": "Bize serleşker olmağa",
+    "yazar": null,
+    "eser": "Bektaşî Şairleri ve Nefesleri",
+    "url": "https://tr.wikisource.org/wiki/Bekta%C5%9F%C3%AE_%C5%9Eairleri_ve_Nefesleri/Muhyeddin_Abdal"
+   }
+  },
+  {
+   "madde": "lâfzatullah",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "lâfzatullah",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "Ma'ni-i lâfzatullah",
+    "yazar": null,
+    "eser": "Bektaşî Şairleri ve Nefesleri",
+    "url": "https://tr.wikisource.org/wiki/Bekta%C5%9F%C3%AE_%C5%9Eairleri_ve_Nefesleri/Muhyeddin_Abdal"
+   }
+  },
+  {
+   "madde": "müşkîn",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "müşkîn",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "Hele dâm-ı ser-i zülfünde müşkîn-dâne olmaz mı",
+    "yazar": "Recaizade Mahmud Ekrem",
+    "eser": "Kafiye-i Yâ/Beşinci Gazel",
+    "url": "https://tr.wikisource.org/wiki/Na%C4%9Fme-i_Seher/Kafiye-i_Y%C3%A2/Be%C5%9Finci_Gazel"
+   }
+  },
+  {
+   "madde": "sâliyâne",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "sâliyâne",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "Eğer hazineden sâliyâne virilürse sâliyâne âlîdir. Yüz elli binden iki yüz kırk bine dek virilsün.",
+    "yazar": "Fatih Sultan Mehmed (Avnî)",
+    "eser": "Fatih Kanunnâmesi",
+    "url": "https://tr.wikisource.org/wiki/Fatih_Kanunn%C3%A2mesi/B%C3%A2b-%C4%B1_s%C3%A2lis"
+   }
+  },
+  {
+   "madde": "tomtırak",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "tomtırâkı",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "Bâb-ı tak-ı tomtırâkı neyleyim âlemde ben",
+    "yazar": null,
+    "eser": "Zâhidâ Rûz-i Ezel Sübhân-ını Bektâşiler",
+    "url": "https://tr.wikisource.org/wiki/Z%C3%A2hid%C3%A2_R%C3%BBz-i_Ezel_S%C3%BCbh%C3%A2n-%C4%B1n%C4%B1_Bekt%C3%A2%C5%9Filer"
+   }
+  },
+  {
+   "madde": "vechullah",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "vechullah",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "Ali’dir Semme vechullah Ali’dir",
+    "yazar": null,
+    "eser": "Biz Urum Abdâlıyız Serdârımız Kızıl Deli",
+    "url": "https://tr.wikisource.org/wiki/Biz_Urum_Abd%C3%A2l%C4%B1y%C4%B1z_Serd%C3%A2r%C4%B1m%C4%B1z_K%C4%B1z%C4%B1l_Deli"
+   }
+  },
+  {
+   "madde": "vekâr",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "vekâr",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "Mamâfih gülüş istediği kadar insanın bir mümeyyiz vasfı mahiyetinde olsun, cumhur nazarında gülüş hiçbir zaman gözyaşının vekâr ve asaletini haiz değildir.",
+    "yazar": "Ahmet Haşim",
+    "eser": "Mizah",
+    "url": "https://tr.wikisource.org/wiki/Mizah"
+   }
+  },
+  {
+   "madde": "yavlak",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "yavlak",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "Uyanuk sanma seni yavlak katı uyursun",
+    "yazar": null,
+    "eser": "Bektaşî Şairleri ve Nefesleri",
+    "url": "https://tr.wikisource.org/wiki/Bekta%C5%9F%C3%AE_%C5%9Eairleri_ve_Nefesleri/Said_Emre"
+   }
+  },
+  {
+   "madde": "cerâyim",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "cerâyim",
+   "gecme_sayisi": 2,
+   "tanik": {
+    "metin": "Ahvâl-i cerâyim ve her ehl-i mansıbın âyidleri beyânındadur.",
+    "yazar": "Fatih Sultan Mehmed (Avnî)",
+    "eser": "Fatih Kanunnâmesi",
+    "url": "https://tr.wikisource.org/wiki/Fatih_Kanunn%C3%A2mesi"
+   }
+  },
+  {
+   "madde": "feylesûf",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "feylesûf",
+   "gecme_sayisi": 2,
+   "tanik": {
+    "metin": "528. Oldı on yaşında ol bir feylesûf",
+    "yazar": "Ahmedî",
+    "eser": "İskendernâme:",
+    "url": "https://tr.wikisource.org/wiki/%C4%B0skendern%C3%A2me/501-600"
+   }
+  },
+  {
+   "madde": "kerâmât",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "kerâmât",
+   "gecme_sayisi": 2,
+   "tanik": {
+    "metin": "Yetmezdi hiç makama kerâmât-ı evliyâ",
+    "yazar": "Şah Hatâyî (Şah İsmail)",
+    "eser": "Ey Hak kelâm içinde dedi Murtezâ seni",
+    "url": "https://tr.wikisource.org/wiki/Ey_Hak_Kel%C3%A2m_%C4%B0%C3%A7inde_Dedi_Murtez%C3%A2_Seni"
+   }
+  },
+  {
+   "madde": "mübeşşer",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "Mübeşşer",
+   "gecme_sayisi": 2,
+   "tanik": {
+    "metin": "Mübeşşer adımlarla ettim mürûr",
+    "yazar": "Tevfik Fikret",
+    "eser": "İzler",
+    "url": "https://tr.wikisource.org/wiki/%C4%B0zler"
+   }
+  },
+  {
+   "madde": "necl",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "necl",
+   "gecme_sayisi": 2,
+   "tanik": {
+    "metin": "Bir necl-i pâki ihsân etti o zâta Yezdân",
+    "yazar": "Recaizade Mahmud Ekrem",
+    "eser": "ân uyaklı Târîh-i Velâdet",
+    "url": "https://tr.wikisource.org/wiki/Na%C4%9Fme-i_Seher/%C3%A2n_uyakl%C4%B1_T%C3%A2r%C3%AEh-i_Vel%C3%A2det"
+   }
+  },
+  {
+   "madde": "vifâk",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "vifâk",
+   "gecme_sayisi": 2,
+   "tanik": {
+    "metin": "El-vifâk ey baht-ı vârûn el-amân ey çarh-ı dûn",
+    "yazar": "Recaizade Mahmud Ekrem",
+    "eser": "Kafiye-i Tâ/İkinci Gazel",
+    "url": "https://tr.wikisource.org/wiki/Na%C4%9Fme-i_Seher/Kafiye-i_T%C3%A2/%C4%B0kinci_Gazel"
+   }
+  },
+  {
+   "madde": "zıyk",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "zıyka",
+   "gecme_sayisi": 2,
+   "tanik": {
+    "metin": "Şimdi nâ-çâr oldu konmak mehd-i zıyka âyişe",
+    "yazar": "Recaizade Mahmud Ekrem",
+    "eser": "âk uyaklı Târîh-i Velâdet",
+    "url": "https://tr.wikisource.org/wiki/Na%C4%9Fme-i_Seher/ak_uyakl%C4%B1_T%C3%A2r%C3%AEh-i_Vel%C3%A2det"
+   }
+  },
+  {
+   "madde": "cevlân",
+   "dil": "ota",
+   "tur": "kelime",
+   "metindeki_yazilis": "cevlânı",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "2732 Gönülde dûst temkin bulsa olmaz gözde cevlânı",
+    "yazar": "Fuzûlî",
+    "eser": "Dâstân-ı Leylî vü Mecnûn:",
+    "url": "https://tr.wikisource.org/wiki/Leyl%C3%A2_v%C3%BC_Mecn%C3%BBn/2701-2800"
+   }
+  },
+  {
+   "madde": "dostlanmak",
+   "dil": "tr",
+   "tur": "kelime",
+   "metindeki_yazilis": "dostlandın",
+   "gecme_sayisi": 3,
+   "tanik": {
+    "metin": "Boynun eğip dostlandın mı yaylalar",
+    "yazar": "Ruhsatî",
+    "eser": "Vardım Nazlı Yarin Ziyaretine",
+    "url": "https://tr.wikisource.org/wiki/Vard%C4%B1m_Nazl%C4%B1_Yarin_Ziyaretine"
+   }
+  }
+ ],
+ "yazilis_esleri": [
+  {
+   "yazilis": "bâzirgân",
+   "madde": "bezirgân"
+  },
+  {
+   "yazilis": "tohm",
+   "madde": "tohum"
+  },
+  {
+   "yazilis": "gülsitân",
+   "madde": "gülistan"
+  },
+  {
+   "yazilis": "tercemân",
+   "madde": "tercüman"
+  },
+  {
+   "yazilis": "şehenşeh",
+   "madde": "şehinşah"
+  },
+  {
+   "yazilis": "beğlerbeği",
+   "madde": "beylerbeyi"
+  },
+  {
+   "yazilis": "yalnayak",
+   "madde": "yalınayak"
+  },
+  {
+   "yazilis": "kaafile",
+   "madde": "kafile"
+  },
+  {
+   "yazilis": "möhlet",
+   "madde": "mühlet"
+  },
+  {
+   "yazilis": "efken",
+   "madde": "efgen"
+  },
+  {
+   "yazilis": "sovuk",
+   "madde": "soğuk"
+  },
+  {
+   "yazilis": "yöğürmek",
+   "madde": "yügürmek"
+  },
+  {
+   "yazilis": "adahlu",
+   "madde": "adaklı"
+  },
+  {
+   "yazilis": "negâh",
+   "madde": "nâgâh"
+  },
+  {
+   "yazilis": "sanavber",
+   "madde": "sanevber"
+  },
+  {
+   "yazilis": "ırgalanmak",
+   "madde": "ırgalamak"
+  }
+ ]
+}

@@ -137,6 +137,22 @@ def test_eksik_tara_ayiklama():
     assert yol("üzre") is None and yol("müsehhar") is None  # gerçek eksik kavramlar elenmez
 
 
+def test_tanik_maddeleri_aktarimi():
+    import aktar
+    db = sqlite3.connect(":memory:")
+    db.executescript(aktar.SEMA)
+    db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", aktar.KAYNAKLAR)
+    y = aktar.Yazici(db)
+    y.kayit(baslik="bezirgân", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("tüccar", None)])
+    y.kayit(baslik="feylesûf", dil="ota", tur="kelime", kaynak="kanar", anlamlar=[("filozof", None)])
+    aktar.aktar_tanik_maddeleri(y, db)
+    kaynak = dict(db.execute("SELECT baslik, kaynak_id FROM kayit"))
+    assert kaynak["üzre"] == "bengu-tanik" and kaynak["feylesûf"] == "kanar"  # var olan madde yeniden eklenmez
+    assert db.execute("SELECT count(*) FROM ornek o JOIN kayit k ON k.id=o.kayit_id WHERE k.baslik='üzre'").fetchone()[0] == 1
+    assert ("bazirgan", "bezirgân") in db.execute("SELECT norm, lemma FROM cekim").fetchall()
+    assert db.execute("SELECT tip FROM ilgili WHERE baslik='bâzirgân'").fetchone() == ("eski yazılışı",)
+
+
 def test_lugat_ayristirma():
     b, m = "âhen-dest", "demir elli, eli demir gibi olan. âhen-destâne 4 >L~'-Caİ (b. zf.) : demir elli olanlara yakışırcasına."
     assert lugat_derle._gomuluyu_ayir(b, m) == [("âhen-dest", "demir elli, eli demir gibi olan. "),
