@@ -402,3 +402,7 @@ html.ing-gizli .sonuc.ing-sonuc { display: none; }
 .gonderme { margin-top: 4px; font-size: 15px; color: var(--murekkep-soluk); }
 .gonderme a { color: var(--lacivert); }
 .esler .parca-liste li { margin: 4px 0; }
+.arastirma h4 { margin: 14px 0 6px; font-size: 17px; }
+.atif-no { font-size: 12px; vertical-align: super; text-decoration: none; color: var(--lacivert); margin-left: 1px; }
+.arastirma-kaynak { font-size: 14px; padding-left: 22px; }
+.arastirma-kaynak li { margin: 3px 0; }

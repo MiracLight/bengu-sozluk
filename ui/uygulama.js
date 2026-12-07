@@ -201,7 +201,15 @@
     yukleniyor();
     anlamsizCizildi = false;
     const m = await api("madde", { b: baslik });
-    if (!m) { icerik.innerHTML = `<p class="bos" style="text-align:center">“${kacis(baslik)}” maddesi bulunamadı. <a href="#/ara/${encodeURIComponent(baslik)}">Bu kelimeyi arayın</a>.</p>`; return; }
+    if (!m) {
+      icerik.innerHTML = `<article class="kart suslu" style="padding:30px 36px">
+        <p class="bos" style="text-align:center">“${kacis(baslik)}” sözlükte kayıtlı değil. <a href="#/ara/${encodeURIComponent(baslik)}">Bu kelimeyi arayın</a>
+          ya da Rehber kaynaklarda araştırsın.</p>
+        <p style="text-align:center"><button class="tus dolu" id="arastirTus" type="button">✦ Rehber araştırsın</button></p>
+        <div id="arastirmaSonuc"></div></article>`;
+      $("#arastirTus").onclick = () => rehberArastir(baslik, "#arastirmaSonuc");
+      return;
+    }
     const asil = m.kayitlar.filter(k => k.tur !== "özel ad");
     const ozel = m.kayitlar.filter(k => k.tur === "özel ad");
     const ilk = asil[0] || m.kayitlar[0];
@@ -246,6 +254,7 @@
           <div class="madde-eylemler">
             <button class="tus ${kayitli ? "dolu" : ""}" id="defterTus">${kayitli ? "★ Defterimde" : "☆ Defterime ekle"}</button>
             <button class="tus" id="atifTus">Atıf kopyala (İSNAD)</button>
+            <button class="tus" id="arastirTus" title="Anlamını, kökenini ve geçtiği yerleri açık kaynaklarda araştırır">✦ Rehber araştırsın</button>
           </div>
         </div>
         <div class="madde-yazilis">
@@ -256,6 +265,7 @@
         ${m.yazilis?.length && asil.some(k => k.anlamlar.length) ? `<section class="kayit">${yazilisHTML(m.yazilis)}</section>` : ""}
         ${asil.map(kayitHTML).join("")}
         ${eslerHTML(m.esler)}
+        <div id="arastirmaSonuc"></div>
         <section class="kayit tanik-bolum" id="tanikBolum">
           <div class="kayit-ust"><span class="kayit-kaynak">Edebî Metinlerde</span><span class="tanik-say" id="tanikSay"></span></div>
           <div id="tanikIcerik"><p class="bos">Tanıklar aranıyor…</p></div>
@@ -280,6 +290,8 @@
       maddeSayfasi(baslik);
     };
     $("#rehbereSorTus")?.addEventListener("click", () => rehbereSor(m.baslik));
+    $("#arastirTus").onclick = () => rehberArastir(m.baslik, "#arastirmaSonuc");
+    $("#anlamsizArastirTus")?.addEventListener("click", () => rehberArastir(m.baslik, "#arastirmaSonuc"));
     $("#cevrimiciTus")?.addEventListener("click", () => cevrimiciAra(m.baslik));
     tanikYukle(m.baslik).catch(e => { $("#tanikIcerik").innerHTML = `<p class="bos">${kacis(e.message)}</p>`; });
   }
@@ -307,7 +319,8 @@
         ? `<p>Bu yazılışın anlamı ayrıca kayıtlı değil; aynı kelimenin başka yazılışla kayıtları aşağıdadır.</p>`
         : `<p><b>Bu kelimenin anlamı henüz eklenmedi.</b> </p>`}
       <div class="anlamsiz-tuslar">
-        <button class="tus dolu" id="rehbereSorTus" type="button">✦ Rehber'e sor</button>
+        <button class="tus dolu" id="anlamsizArastirTus" type="button">✦ Rehber araştırsın</button>
+        <button class="tus" id="rehbereSorTus" type="button">Sözlükte ipucu ara</button>
         <button class="tus" id="cevrimiciTus" type="button">Çevrimiçi ara ↗</button>
       </div>
       <div id="anlamsizSonuc"></div>
@@ -359,6 +372,48 @@
     const ayarYok = !yz && !r.cevrimici ? `<p class="yontem-notu">Çevrimiçi arama ve yapay zekâ ayarlardan kapatılmış. <a href="#/ayarlar">Ayarlar</a></p>` : "";
     kutu.innerHTML = cikarimHTML(r.cikarim) + yzHTML + cevrimiciHTML(r.cevrimici) + ayarYok +
       (!yz && r.cevrimici ? `<p class="yontem-notu">Yapay zekâ tahmini kapalı. <a href="#/ayarlar">Ayarlar</a>'dan anahtarsız ücretsiz servisi ya da kendi anahtarınızı seçebilirsiniz.</p>` : "");
+  }
+
+  // ---------- Rehber araştırması: kaynaklı, numaralı atıflı özet (yalnız yerel önbellekte saklanır) ----------
+  const atifNo = (r, nolar) => (nolar || []).map(n => `<a class="atif-no" href="#" data-kaynak="${n}" title="${kacis(r.kaynaklar[n - 1]?.ad || "")}">[${n}]</a>`).join("");
+
+  const arastirmaHTML = r => {
+    if (r.hata) return `<p class="bos">${kacis(r.hata)}</p>`;
+    const s = r.sentez;
+    const gecis = s?.gecis?.length ? s.gecis : r.gecis_dogrudan;
+    const ust = `<div class="kayit-ust"><span class="kayit-kaynak">Rehber araştırması</span>
+        <span>${s ? `<span class="rozet donem">${kacis(s.saglayici)}${s.model ? " · " + kacis(s.model) : ""}</span>` : ""}
+        <span class="yontem-notu">${kacis(r.tarih)}${r.onbellekten ? " · bu bilgisayarda kayıtlı sonuç" : ""}</span>
+        <button class="tus kucuk" id="yenidenArastir" type="button">Yeniden araştır</button></span></div>`;
+    const anlam = s?.anlamlar?.length ? `<h4>Anlamı</h4><ol class="anlamlar">${s.anlamlar.map(a => `<li>${kacis(a.metin)} ${atifNo(r, a.kaynak)}</li>`).join("")}</ol>` : "";
+    const koken = s?.koken ? `<p class="koken-ayr">Köken: ${kacis(s.koken.metin)} ${atifNo(r, s.koken.kaynak)}</p>` : "";
+    const gecisH = gecis?.length ? `<h4>Geçtiği yerler</h4>${gecis.map(g => `<div class="tanik">
+        <div class="beyit">${beyitHTML(g.metin)}</div>
+        <div class="kaynak-kunye"><span>${g.tur ? `<span class="rozet donem">${kacis(g.tur)}</span> ` : ""}${[g.yazar, g.eser].filter(Boolean).map(kacis).join(", ")} ${atifNo(r, [g.kaynak])}</span></div></div>`).join("")}` : "";
+    const notlar = [s?.not, s?.atilan ? `Kaynaklarda doğrulanamayan ${s.atilan} bilgi ya da alıntı gösterilmedi.` : "",
+      r.yapay_hata].filter(Boolean).map(n => `<p class="yontem-notu">${kacis(n)}</p>`).join("");
+    const kaynak = r.kaynaklar.length ? `<h4>Kaynaklar</h4><ol class="arastirma-kaynak">${r.kaynaklar.map(k => `<li id="kaynak-${k.no}">
+        ${k.url ? `<a href="${kacis(k.url)}" target="_blank" rel="noopener">${kacis(k.ad)} ↗</a>` : kacis(k.ad)}
+        <span class="rozet donem">${kacis(k.lisans || "")}</span> <span class="yontem-notu">(erişim ${kacis(r.tarih)})</span></li>`).join("")}</ol>` : "";
+    return `<section class="kayit arastirma">${ust}${anlam}${koken}${gecisH}${notlar}${kaynak}
+      ${s ? `<p class="uyari-notu">⚠ ${kacis(r.uyari)}</p>` : ""}
+      ${!r.cevrimici ? `<p class="yontem-notu">Çevrimiçi arama ayarlardan kapalı; yalnız yerel kaynaklar kullanıldı. <a href="#/ayarlar">Ayarlar</a></p>` : ""}
+      ${r.hatalar?.length ? `<p class="yontem-notu">Bazı kaynaklara ulaşılamadı (internet bağlantınızı denetleyin).</p>` : ""}
+      <p class="yontem-notu">Telifli sözlüklerde kendiniz bakabilirsiniz: ${r.baglantilar.map(b => `<a href="${kacis(b.url)}" target="_blank" rel="noopener">${kacis(b.ad)} ↗</a>`).join(" · ")}</p></section>`;
+  };
+
+  async function rehberArastir(baslik, secici, yenile = false) {
+    const kutu = $(secici);
+    if (!kutu) return;
+    kutu.innerHTML = `<p class="bos">${navigator.onLine ? "Rehber kaynakları tarıyor ve özetliyor…" : "Çevrimdışı: yalnız yerel kaynaklara bakılıyor…"}</p>`;
+    kutu.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const r = await api("arastir", yenile ? { q: baslik, yenile: "1" } : { q: baslik });
+    kutu.innerHTML = arastirmaHTML(r);
+    $("#yenidenArastir")?.addEventListener("click", () => rehberArastir(baslik, secici, true));
+    kutu.querySelectorAll("[data-kaynak]").forEach(a => a.onclick = e => {
+      e.preventDefault();
+      kutu.querySelector(`#kaynak-${a.dataset.kaynak}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   }
 
   async function cevrimiciAra(baslik) {
