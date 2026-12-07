@@ -413,13 +413,15 @@ def eski_yazim_adaylari(db, n, en_cok=24):
     return adaylar
 
 
-def _diger_bicimler(db, baslik, n):
-    """Tanık aramasında ayrıca denenecek yazılışlar: [(ascii biçim, yol)]"""
-    out = [(ascii_(e["baslik"]), "başka yazılışı: " + e["baslik"]) for e in yazilis_esleri(db, n, en_cok=4)]
+def _diger_bicimler(db, baslik, n, kendisi=False):
+    """Tanık aramasında ayrıca denenecek yazılışlar: [(ascii biçim, yol)]. kendisi: kelimenin kendisi de tam metinde aransın
+    (sözlükte olmayan, bu yüzden kelime dizininde bulunmayan kelimeler için: yavlak)."""
+    out = [(ascii_(n), None)] if kendisi else []
+    out += [(ascii_(e["baslik"]), "başka yazılışı: " + e["baslik"]) for e in yazilis_esleri(db, n, en_cok=4)]
     out += [(ascii_(r[0]), "eski yazılışı: " + r[0]) for r in db.execute(
         "SELECT DISTINCT i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id WHERE k.norm=? AND i.tip='eski yazılışı'", (n,))]
     out += [(v, "yazım farkıyla") for v in eski_yazim_adaylari(db, n)]
-    gorulen, tekil = {ascii_(n)}, []
+    gorulen, tekil = set() if kendisi else {ascii_(n)}, []
     for b, yol in out:
         if b and b not in gorulen:
             gorulen.add(b)
@@ -466,7 +468,7 @@ def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20, gelenek=""):
         ids = [r[0] for r in db.execute("SELECT satir_id FROM satir_dizin WHERE norm=?", (n,))]
         formlar = {r[0] for r in db.execute("SELECT norm FROM cekim WHERE lemma=? OR lemma=?", (baslik, n))}
     # başka yazılışlar (darbımesel / darb-ı mesel), eski yazılış eşleri (bâzirgân) ve eski yazım biçimleri (oglı, olub)
-    ek = {sid: v for sid, v in _bicim_satirlari(db, _diger_bicimler(db, baslik, n)).items() if sid not in set(ids)}
+    ek = {sid: v for sid, v in _bicim_satirlari(db, _diger_bicimler(db, baslik, n, kendisi=not ids)).items() if sid not in set(ids)}
     for _, eslesen in ek.values():
         formlar |= eslesen
     ids = list(ids) + list(ek)
@@ -513,7 +515,7 @@ def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20, gelenek=""):
         onceki = next((k for k in komsu if k["sira"] == r["sira"] - 1), None)
         d = {k: r[k] for k in ("metin", "ceviri", "eski_yazi", "yazar_id", "yazar", "eser", "url", "donem", "gelenek", "metin_id", "sira", "sayfa_adi", "tarih", "yasam")}
         d["vurgu"] = _vurgular(db, r["metin"], n, formlar) if " " not in n or r["id"] in ek else []
-        if r["id"] in ek:
+        if r["id"] in ek and ek[r["id"]][0]:
             d["bicim"] = ek[r["id"]][0]  # arayüz: "(eski yazımla)" gibi, bulunma yolu
         if r["ceviri"] is None:  # Orhun satırlarında bağlam yerine çeviri gösterilir
             if sonraki and (yer_(r) % 2 == 0 or not onceki):

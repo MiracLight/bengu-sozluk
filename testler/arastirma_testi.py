@@ -15,7 +15,7 @@ sys.path.insert(0, str(KOK))
 sys.stdout.reconfigure(encoding="utf-8")
 os.environ["LOCALAPPDATA"] = tempfile.mkdtemp()  # önbellek ve ayarlar geçici klasörde
 
-from cekirdek import arastirma, yapay  # noqa: E402
+from cekirdek import arastirma, web, yapay  # noqa: E402
 
 yapay.AYAR_DOSYA = Path(os.environ["LOCALAPPDATA"]) / "Bengu" / "ayarlar.json"
 
@@ -52,7 +52,7 @@ def test_dogrula_kaynaksizi_ve_uydurmayi_atar():
            "not": ""}
     d = arastirma.dogrula(ham, k)
     assert [a["metin"] for a in d["anlamlar"]] == ["atasözü, atalar sözü"]
-    assert d["koken"] == {"metin": "Arapça darb ve mesel", "kaynak": [2]}  # "2" gibi metin numarası da kabul
+    assert d["koken"] == {"metin": "Arapça darb ve mesel", "kaynak": [2], "yalniz_web": False}  # "2" gibi metin numarası da kabul
     assert [g["metin"] for g in d["gecis"]] == ["Damlaya damlaya göl olur.", "Nesebündür mesel hatîblere"]
     assert d["atilan"] == 3
 
@@ -97,6 +97,41 @@ def test_yapay_zeka_yoksa_kaynaklar_gosterilir():
     r = arastirma.arastir(_db(), "mesel", yenile=True)
     assert r["sentez"] is None and r["yapay_hata"] and len(r["kaynaklar"]) == 3
     assert [g["metin"] for g in r["gecis_dogrudan"]] == ["Nesebündür mesel hatîblere"]
+
+
+def test_web_telifli_sozlukleri_atar():
+    web._brave = lambda a, q, n: [{"baslik": "TDK", "url": "https://sozluk.gov.tr/x", "metin": "telifli tanım"},
+                                  {"baslik": "Blog", "url": "https://www.ornek.com/a", "metin": "<b>darbımesel</b> atasözü demektir"},
+                                  {"baslik": "Boş", "url": "https://bos.com", "metin": ""}]
+    r = web.ara({"web_saglayici": "brave", "web_anahtar": "x"}, "darbımesel")
+    assert [(x["alan"], x["metin"]) for x in r] == [("ornek.com", "darbımesel atasözü demektir")]
+    assert not web.hazir({"web_saglayici": "brave", "web_anahtar": ""}) and web.hazir({"web_saglayici": "searxng", "web_adres": "http://x"})
+
+
+def test_web_yalniz_acik_kaynak_yetersizse_ve_isaretli():
+    cagri = []
+    arastirma.yerel_kaynaklar = lambda db, k: []
+    arastirma.cevrimici_kaynaklar = lambda k, h: [dict(KAYNAKLAR[0])]  # tek sözlük kaydı: yetersiz
+    web.ara = lambda a, q, n=6: (cagri.append(q), [{"baslik": "Blog", "url": "https://ornek.com", "alan": "ornek.com",
+                                                    "metin": "darbımesel: atalar sözü, mesel"}])[1]
+    eski_oku = yapay.oku
+    yapay.oku = lambda: {**yapay.VARSAYILAN, "cevrimici": True, "web_saglayici": "brave", "web_anahtar": "x"}
+    yapay.hazir = lambda: True
+    yanit = {"anlamlar": [{"metin": "atalar sözü", "kaynak": [2]}, {"metin": "atasözü", "kaynak": [1, 2]}], "gecis": []}
+    yapay.sohbet = lambda s, i, azami=0: {"metin": json.dumps(yanit), "saglayici": "Deneme", "model": "m"}
+    try:
+        r = arastirma.arastir(_db(), "darbımesel", yenile=True)
+    finally:
+        yapay.oku = eski_oku
+    assert cagri and r["web"]["sonuc"] == 1 and r["kaynaklar"][-1]["tur"] == "web"
+    assert [a["yalniz_web"] for a in r["sentez"]["anlamlar"]] == [True, False]
+
+
+def test_web_ayarlari_anahtari_disari_vermez():
+    o = yapay.yaz({"web_saglayici": "brave", "web_anahtar": "gizli"})
+    assert o["web_saglayici"] == "brave" and o["web_anahtar_var"] and "gizli" not in json.dumps(o)
+    assert yapay.yaz({"web_saglayici": "kotu"})["web_saglayici"] == ""
+    assert not yapay.yaz({"web_anahtar_sil": True})["web_anahtar_var"]
 
 
 def main():

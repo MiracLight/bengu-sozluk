@@ -22,7 +22,8 @@ from pathlib import Path
 AYAR_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "ayarlar.json"
 _kilit = threading.Lock()
 VARSAYILAN = {"saglayici": "ucretsiz", "anahtar": "", "adres": "", "model": "", "cevrimici": True,
-              "performans": "dengeli", "is_parcacigi": 0, "ayar_surumu": 2}
+              "performans": "dengeli", "is_parcacigi": 0, "ayar_surumu": 2,
+              "web_saglayici": "", "web_anahtar": "", "web_adres": ""}  # isteğe bağlı genel web araması (web.py)
 SAGLAYICILAR = ("", "ucretsiz", "anthropic", "openai")
 # Anahtar istemeyen, OpenAI uyumlu ücretsiz servisler (sırayla denenir; biri kapanırsa sonraki kullanılır).
 # (ad, adres, model, Authorization başlığı ya da None)
@@ -62,6 +63,7 @@ def ozet():
     a = oku()
     return {"saglayici": a["saglayici"], "anahtar_var": bool(a["anahtar"]), "adres": a["adres"], "model": a["model"],
             "cevrimici": a["cevrimici"], "performans": a["performans"], "is_parcacigi": a["is_parcacigi"],
+            "web_saglayici": a["web_saglayici"], "web_anahtar_var": bool(a["web_anahtar"]), "web_adres": a["web_adres"],
             "cekirdek_sayisi": os.cpu_count() or 1}
 
 
@@ -81,10 +83,14 @@ def yaz(degisiklik):
                     a[k] = 0
             elif k == "saglayici":
                 a[k] = v if v in SAGLAYICILAR else ""
+            elif k == "web_saglayici":
+                a[k] = v if v in ("", "brave", "tavily", "searxng") else ""
             elif isinstance(v, str):
                 a[k] = v.strip()[:500]
     if degisiklik.get("anahtar_sil"):
         a["anahtar"] = ""
+    if degisiklik.get("web_anahtar_sil"):
+        a["web_anahtar"] = ""
     with _kilit:
         AYAR_DOSYA.parent.mkdir(parents=True, exist_ok=True)
         AYAR_DOSYA.write_text(json.dumps(a, ensure_ascii=False), encoding="utf-8")
