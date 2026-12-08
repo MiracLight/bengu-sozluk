@@ -8,12 +8,14 @@ Arama katmanları (puan sırasıyla):
   5. Tam metin: tanımlar ve örnek cümlelerde geçen kelime
 """
 import datetime
+import random
 import re
+import threading
 import sqlite3
 import unicodedata
 from pathlib import Path
 
-from .normal import normal, ascii_, arap_normal, arap_mi
+from .normal import normal, ascii_, arap_normal, arap_mi, metin_onar
 
 VERITABANI = Path(__file__).resolve().parent.parent / "veri" / "bengu.db"
 KAYNAK_SIRA = {"bengu": 0, "trwikt": 1, "enwikt-ota": 2, "enwikt-otk": 3}
@@ -319,6 +321,100 @@ def gunun_seckisi(db):
     return {"kelime": madde(db, k[0]) if k else None,
             "deyim": dict(deyim) if deyim else None, "atasozu": dict(atasozu) if atasozu else None,
             "beyit": beyit, "sanat": dict(sanat) if sanat else None}
+
+
+# ---------- Rastgele Osmanlıca kelime ----------
+# Havuz: Arap harfli yazılışı ve Türkçe anlamı olan, Arapça / Farsça kökenli (ya da Osmanlıca maddesi olup Türkçe kökenli
+# olmadığı bilinen) kelime ve tamlamalar. Bozuk, gönderme niteliğinde ya da İngilizce tanımlar elenir.
+# Veritabanı salt okunur olduğundan havuz ilk istekte bir kez kurulur.
+_OSM_HAVUZ = None
+_OSM_KILIT = threading.Lock()
+_OSM_YAZI = re.compile(r"^[\u0600-\u06FF\u200c ]+$")  # yalnız Arap harfleri (Farsça birleştirmeme işareti ve boşluk serbest)
+_TR_EK = re.compile(r"(?:m[ae]k|l[ıiuü]k?|[cç][ıiuü](?:l[ıiuü]k)?|s[ıiuü]z)$")  # kökeni bilinmeyenlerde Türkçe yapım ekleri
+_ING = re.compile(r"\b(?:the|of|and|with|which|from|is|are)\b", re.I)
+_GONDERME = re.compile(r"çekimi|yazılışı|yazımı|sözcüğünün|kelimesinin|biçimi\b|\bbkz\b|bakınız|→|=|"
+                       r"erkek adı|kadın adı|kız adı|\bbir ad\b|\?", re.I)
+_KAYNAK_ONCELIK = {"kanar": 1, "trwikt": 2, "bengu": 0}
+
+
+def _osm_anlamlar(baslik, metinler, en_cok=3):
+    """Tanımları temizler; gönderme, İngilizce, Arap harfli ya da başlığın kendisinden ibaret olanları atar."""
+    def sade(x):  # vasiyyet = vasiyet, mu'cize = mucize, sarâhat = sarahat
+        return re.sub(r"(.)\1", r"\1", re.sub(r"['’‘ʿʾ`\-]", "", ascii_(x)))
+    kendisi = {sade(baslik)}
+    out, gorulen = [], set()
+    for m in metinler:
+        m = metin_onar(m or "").strip(" .;,|")
+        if len(m) < 3 or arap_mi(m) or _GONDERME.search(m) or _ING.search(m):
+            continue
+        a = sade(m)
+        if a in kendisi or a in gorulen:
+            continue
+        gorulen.add(a)
+        ilk = {"i": "İ", "ı": "I"}.get(m[0], m[0].upper())  # Türkçe büyük harf: ilim → İlim
+        out.append(ilk + m[1:])
+        if len(out) == en_cok:
+            break
+    return out
+
+
+def _osm_havuz(db):
+    global _OSM_HAVUZ
+    with _OSM_KILIT:
+        if _OSM_HAVUZ is not None:
+            return _OSM_HAVUZ
+        satirlar = db.execute("""
+            SELECT k.id, k.baslik, k.norm, k.osmanli, k.koken, k.kaynak_id, k.dil
+            FROM kayit k WHERE k.osmanli IS NOT NULL AND k.aciklama_dili='tr' AND k.tur IN ('kelime','tamlama')
+              AND k.kaynak_id IN ('trwikt','kanar','bengu') AND length(k.norm) BETWEEN 3 AND 24
+              AND (k.koken IN ('Ar','Fa') OR (k.dil='ota' AND k.koken IS NULL))""").fetchall()
+        turkce = {r[0] for r in db.execute("SELECT DISTINCT norm FROM kayit WHERE koken IN ('T','Bt','Diğer')")}
+        anlam = {}
+        for kid, metin in db.execute("""SELECT a.kayit_id, a.metin FROM anlam a JOIN kayit k ON k.id=a.kayit_id
+                                        WHERE k.osmanli IS NOT NULL AND k.kaynak_id IN ('trwikt','kanar','bengu')
+                                        ORDER BY a.kayit_id, a.sira"""):
+            anlam.setdefault(kid, []).append(metin)
+        secilen = {}
+        for r in satirlar:
+            osm = metin_onar(r["osmanli"])
+            if not osm or not _OSM_YAZI.match(osm) or not re.fullmatch(r"[^\d\s(][^\d()]*", r["baslik"]) \
+                    or r["baslik"][0].isupper() or arap_mi(r["baslik"]):
+                continue
+            n = r["norm"]
+            if n.endswith(("mak", "mek")) or (" " in n and "-" not in r["baslik"]) or \
+                    ((r["koken"] is None or r["dil"] == "tr") and len(n) >= 6 and _TR_EK.search(n)) or \
+                    (r["koken"] is None and n in turkce):
+                continue  # Türkçe ekle türemiş kelimeler (faydalanmak, kahveci) ve söz öbekleri Osmanlıca seçkiye girmesin
+            anl = _osm_anlamlar(r["baslik"], anlam.get(r["id"], []))
+            if not anl:
+                continue
+            aday = {"baslik": r["baslik"], "osmanli": osm, "koken": r["koken"], "anlamlar": anl, "kaynak_id": r["kaynak_id"]}
+            onceki = secilen.get(r["norm"])
+            # Aynı kelimenin birden çok kaydı varsa: kökeni yazılı olan, sonra daha çok anlamlı olan, sonra kaynak önceliği
+            if onceki is None or (aday["koken"] is not None, len(anl), -_KAYNAK_ONCELIK[r["kaynak_id"]]) > \
+                    (onceki["koken"] is not None, len(onceki["anlamlar"]), -_KAYNAK_ONCELIK[onceki["kaynak_id"]]):
+                if onceki and not aday["koken"]:
+                    aday["koken"] = onceki["koken"]
+                secilen[r["norm"]] = aday
+            elif not onceki["koken"] and aday["koken"]:
+                onceki["koken"] = aday["koken"]
+        _OSM_HAVUZ = sorted(secilen.values(), key=lambda x: normal(x["baslik"]))
+        return _OSM_HAVUZ
+
+
+def rastgele_osmanlica(db, haric=""):
+    """Havuzdan rastgele bir Osmanlıca kelime: Arap harfli yazılışı, kökeni ve en çok üç anlamıyla.
+    haric: art arda aynı kelime gelmesin diye son gösterilen başlıklar (virgülle)."""
+    havuz = _osm_havuz(db)
+    if not havuz:
+        return None
+    atla = set(_liste(haric)[-20:])
+    for _ in range(10):
+        k = random.choice(havuz)
+        if k["baslik"] not in atla:
+            break
+    kaynak = db.execute("SELECT kisa, ad FROM kaynak WHERE id=?", (k["kaynak_id"],)).fetchone()
+    return {**k, "kaynak": (kaynak["kisa"] or kaynak["ad"]) if kaynak else k["kaynak_id"], "toplam": len(havuz)}
 
 
 _ESER_EKI = re.compile(r"\s+(şiiri|şiir|romanı|roman|kitabı|kitap|öyküsü|hikâyesi|hikayesi|türküsü|deyişi|oyunu|eseri|adlı eser)$")

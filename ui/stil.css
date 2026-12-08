@@ -116,6 +116,22 @@ h1, h2, h3 { font-weight: 600; }
 .devam { display: inline-block; margin-top: 10px; font-weight: 600; text-decoration: none; }
 .devam:hover { text-decoration: underline; }
 
+/* Rastgele Osmanlıca kelime (Ana Sayfa) */
+.rastgele-osm { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 28px; align-items: center; padding: 26px 30px; transition: opacity .2s; }
+.rastgele-osm.yenileniyor { opacity: .55; }
+.osm-levha { display: flex; align-items: center; justify-content: center; min-height: 150px; padding: 14px; border: 1px solid var(--altin); border-radius: 6px;
+  background: radial-gradient(circle at center, #fbf4e2 0%, #f1e1bb 100%); box-shadow: inset 0 0 0 5px var(--kart), inset 0 0 0 6px var(--altin); }
+.osm-levha .arap { font-size: 58px; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+.osm-govde h2 a { color: inherit; text-decoration: none; }
+.osm-govde h2 a:hover { text-decoration: underline; }
+.osm-rozetler { margin: 4px 0 8px; min-height: 4px; }
+.osm-anlamlar { margin: 6px 0 4px; padding-left: 22px; font-size: 18px; line-height: 1.55; }
+.osm-anlamlar.tek { padding-left: 0; }
+.osm-alt { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 12px; }
+.osm-alt .devam { margin-top: 0; }
+.osm-kaynak { margin-left: auto; font-size: 13.5px; color: var(--murekkep-soluk); font-style: italic; }
+@media (max-width: 860px) { .rastgele-osm { grid-template-columns: 1fr; } .osm-levha .arap { font-size: 46px; } .osm-kaynak { margin-left: 0; } }
+
 .beyit { font-size: 22px; font-style: italic; text-align: center; line-height: 1.7; margin: 14px 0; }
 .beyit .misra { display: block; }
 .kaynak-satir { text-align: center; color: var(--murekkep-soluk); font-size: 15px; }
@@ -396,7 +412,7 @@ mark { background: linear-gradient(transparent 55%, rgba(217,185,106,.6) 55%); c
 .ayar-secim small { display: block; font-size: 15px; color: var(--murekkep-soluk); line-height: 1.4; }
 html.yazi-buyuk body { zoom: 1.12; }
 html.yazi-cokbuyuk body { zoom: 1.25; }
-html.arap-gizli .arap:not(.ceviri-kutu .arap, #ceviriSonuc .arap) { display: none !important; }
+html.arap-gizli .arap:not(.ceviri-kutu .arap, #ceviriSonuc .arap, .rastgele-osm .arap) { display: none !important; }
 html.gokturk-gizli .gokturk { display: none !important; }
 html.ing-gizli .sonuc.ing-sonuc { display: none; }
 .gonderme { margin-top: 4px; font-size: 15px; color: var(--murekkep-soluk); }
