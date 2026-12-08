@@ -2,6 +2,7 @@
 
 Veritabanı ya da internet gerektirmez.  Çalıştırma:  python testler/onarim_testi.py
 """
+import json
 import sqlite3
 import sys
 from pathlib import Path
@@ -201,6 +202,33 @@ def test_vikikaynak_anonim_ve_duzyazi():
     assert v.kimlik("İbrahim Alâeddin Gövsa") == "ibrahim-alaeddin-govsa"
     assert v.YAZARLAR["Nâbi"][0] == "nabi" and v.YAZARLAR["Ahmed Yesevi"][0] == "ahmed-yesevi"
     assert all(o is None or o <= 1955 for _, _, _, o in v.YAZARLAR.values()), "telif süresi dolmamış yazar"
+
+
+def test_eser_katalogu():
+    """Telifli eser kataloğu: eser adıyla (ekli ya da yazar adlı sorgularla) bulunur; tam metni derlemde olan eser okunabilir."""
+    import aktar
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript(aktar.SEMA)
+    db.execute("INSERT INTO yazar VALUES ('necip-fazil','Necip Fazıl Kısakürek',NULL,'1904 – 1983','gunumuz','Cumhuriyet','şair','')")
+    db.execute("INSERT INTO yazar VALUES ('faruk-nafiz','Faruk Nafiz Çamlıbel',NULL,'1898 – 1973','gunumuz','Cumhuriyet','şair','')")
+    db.execute("INSERT INTO eser VALUES ('necip-fazil',0,'Kaldırımlar','1928','şiir','İlk kitabı.')")
+    aktar.aktar_katalog(db)
+    k = json.loads((KOK / "veri" / "derleme" / "eser_katalogu.json").read_text(encoding="utf-8"))
+    assert all(e["yazar_id"] for e in k["eserler"]) and not any("metin" in e for e in k["eserler"])  # tam metin yok
+    assert db.execute("SELECT count(*) FROM eser WHERE yazar_id='necip-fazil' AND ad='Kaldırımlar'").fetchone()[0] == 1
+    for q in ("Kaldırımlar", "kaldırımlar şiiri", "Necip Fazıl Kaldırımlar", "KALDIRIMLAR"):
+        r = arama.katalog_bul(db, q)
+        assert r and r[0]["yazar_id"] == "necip-fazil" and r[0]["telifli"], (q, r)
+    assert any(e["kitap"] == "Kaldırımlar" for e in arama.katalog_bul(db, "kaldırımlar"))  # şiir de kitap da
+    assert arama.katalog_bul(db, "Faruk Nafiz Kaldırımlar") == []
+    db.execute("PRAGMA foreign_keys=OFF")
+    db.execute("INSERT INTO kayit (id, baslik, norm, ascii, dil, tur, kaynak_id) VALUES (1, 'ses', 'ses', 'ses', 'tr', 'kelime', 'trwikt')")
+    assert arama._eserler(db, "ses") == [] and arama._eserler(db, "kaldırımlar")  # sözlük kelimesine eser kartı yok
+    db.execute("INSERT INTO metin (id, yazar_id, eser, sayfa, url) VALUES (7, 'cenap', 'Elhân-ı Şitâ', 'Elhân-ı Şitâ', 'u')")
+    arama._METIN_ESER.clear()
+    r = arama.katalog_bul(db, "elhan-ı şita")
+    assert r and r[0]["metin_id"] == 7 and not r[0]["telifli"], r
 
 
 def main():

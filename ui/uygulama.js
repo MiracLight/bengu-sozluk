@@ -168,6 +168,7 @@
         <section>
           <p class="sonuc-bilgi">“${kacis(sorgu)}” için ${sayi(r.toplam)} madde başı</p>
           ${r.kok ? `<div class="kok-notu">Aradığınız “<b>${kacis(r.kok.sorgu)}</b>” kelimesinin ${r.kok.yol === "çekim" ? "sözlük biçimi" : "kökü"} <a href="${bag(r.kok.madde)}"><b>${kacis(r.kok.madde)}</b></a> olarak bulundu.</div>` : ""}
+          ${eserKartlari(r.eserler)}
           <div id="sonucListe">${r.sonuclar.length ? r.sonuclar.map(kart).join("") + dahaTus(r)
             : `<p class="bos">Bu aramaya uygun madde bulunamadı. <a href="#/rehber/${encodeURIComponent(sorgu)}">Rehber'e sorun</a> — yarım ya da yanlış hatırlanan kelimeleri de bulabilir.</p>`}</div>
         </section>
@@ -181,6 +182,21 @@
     aramaDurum = { sorgu, sec };
   }
   let aramaDurum = null;
+  // Eser adıyla arama: derlemde tam metni olan eserler okunur; telifli eserlerin yalnız künyesi var, metni Rehber kaynağıyla bulur
+  function eserKartlari(eserler) {
+    if (!eserler?.length) return "";
+    return `<div class="eser-kartlari">${eserler.map(e => {
+      const kunye = [e.tur, e.kitap ? `<i>${kacis(e.kitap)}</i>` : "", e.yil].filter(Boolean).join(", ");
+      const istek = `${e.ad} ${e.yazar || ""}${e.tur === "şiir" ? " şiiri" : ""}`.trim();
+      return `<div class="eser-karti kart">
+        <h4>${e.metin_id ? `<a href="#/metin/${e.metin_id}">${kacis(e.ad)}</a>` : kacis(e.ad)}
+          <span class="eser-yazar">${e.yazar_id ? `<a href="#/yazar/${kacis(e.yazar_id)}">${kacis(e.yazar || e.yazar_id)}</a>` : kacis(e.yazar || "")}</span></h4>
+        ${kunye ? `<p class="sonuc-alt">${kunye}</p>` : ""}${e.notu ? `<p>${kacis(e.notu)}</p>` : ""}
+        <p class="sonuc-alt">${e.metin_id ? `Tam metni derlemde: <a href="#/metin/${e.metin_id}">oku</a>`
+          : `Telifli eser; tam metni pakette yok. <a href="#/rehber/${encodeURIComponent(istek)}">Rehber internette kaynağıyla bulsun</a>`}</p>
+      </div>`;
+    }).join("")}</div>`;
+  }
   icerik.addEventListener("click", e => {
     if (e.target.id !== "dahaTus" || !aramaDurum) return;
     e.target.disabled = true;

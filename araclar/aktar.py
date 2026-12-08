@@ -55,6 +55,8 @@ CREATE TABLE ingilizce (tr_norm TEXT, en TEXT);          -- Türkçe kelimenin �
 CREATE TABLE osmanli_dizin (ar_norm TEXT, kayit_id INTEGER); -- Arap harfiyle arama
 CREATE TABLE karsilik (tr_norm TEXT, kayit_id INTEGER, puan REAL, yol TEXT, bonus REAL DEFAULT 0);  -- Günümüz Türkçesi → Osmanlıca
 -- Tanık metin derlemi (Vikikaynak): eser sayfaları ve satırları
+-- Telifli eserlerin kataloğu (yalnız künye; tam metin yok): eser adıyla arama ve Rehber'in doğrulaması için
+CREATE TABLE katalog (id INTEGER PRIMARY KEY, yazar_id TEXT, ad TEXT, norm TEXT, ascii TEXT, tur TEXT, yil TEXT, kitap TEXT, notu TEXT);
 CREATE TABLE metin (id INTEGER PRIMARY KEY, yazar_id TEXT, eser TEXT, sayfa TEXT, donem TEXT, gelenek TEXT, kaynak_id TEXT, url TEXT, tarih TEXT);
 CREATE TABLE satir (id INTEGER PRIMARY KEY, metin_id INTEGER, sira INTEGER, kita INTEGER, metin TEXT, ceviri TEXT, eski_yazi TEXT);
 CREATE TABLE satir_dizin (norm TEXT, satir_id INTEGER);
@@ -79,6 +81,9 @@ CREATE INDEX i_karsilik ON karsilik(tr_norm);
 CREATE INDEX i_karsilik_k ON karsilik(kayit_id);
 CREATE INDEX i_satir_dizin ON satir_dizin(norm);
 CREATE INDEX i_satir_metin ON satir(metin_id, sira);
+CREATE INDEX i_katalog_norm ON katalog(norm);
+CREATE INDEX i_katalog_ascii ON katalog(ascii);
+CREATE INDEX i_metin_eser ON metin(eser);
 CREATE INDEX i_metin_yazar ON metin(yazar_id);
 """
 
@@ -729,6 +734,28 @@ def aktar_vikikaynak(db):
     print(f"  Vikikaynak: {sayfa} eser sayfası, {satir_say} satır, {len(dizin)} kelime bağlantısı")
 
 
+def aktar_katalog(db):
+    """Telifli eserlerin kataloğu (veri/derleme/eser_katalogu.json): künye ve kısa tanıtım; tam metin pakete girmez.
+    Kataloğun kitapları yazar sayfasındaki eser listesine de eklenir; yazar derlemesinde olmayan yazarlar tanıtılır."""
+    k = json.loads((DERLEME / "eser_katalogu.json").read_text(encoding="utf-8"))
+    var = {r[0] for r in db.execute("SELECT id FROM yazar")}
+    for y_ in k["yazarlar"]:
+        if y_["id"] not in var:
+            db.execute("INSERT INTO yazar VALUES (?,?,?,?,?,?,?,?)", (y_["id"], y_["ad"], y_.get("gorunen"), y_["yasam"],
+                       y_["donem"], y_["gelenek"], ",".join(y_["tur"]), y_["biyografi"]))
+    eser_var = {(r[0], normal(r[1])) for r in db.execute("SELECT yazar_id, ad FROM eser")}
+    sira = dict(db.execute("SELECT yazar_id, max(sira) + 1 FROM eser GROUP BY yazar_id"))
+    for e in k["eserler"]:
+        db.execute("INSERT INTO katalog (yazar_id, ad, norm, ascii, tur, yil, kitap, notu) VALUES (?,?,?,?,?,?,?,?)",
+                   (e["yazar_id"], e["ad"], normal(e["ad"]), ascii_(e["ad"]), e["tur"], e["yil"], e["kitap"], e["not"]))
+        if not e["kitap"] and (e["yazar_id"], normal(e["ad"])) not in eser_var:  # kitap düzeyindeki eser
+            s = sira.get(e["yazar_id"], 0)
+            sira[e["yazar_id"]] = s + 1
+            eser_var.add((e["yazar_id"], normal(e["ad"])))
+            db.execute("INSERT INTO eser VALUES (?,?,?,?,?,?)", (e["yazar_id"], s, e["ad"], e["yil"], e["tur"], e["not"]))
+    print(f"  Eser kataloğu: {len(k['eserler'])} eser, {len(k['yazarlar'])} yeni yazar")
+
+
 def aktar_tanik_maddeleri(y: Yazici, db):
     """Aşama 3: tanık derleminden onaylanan eksik maddeler ve eski yazım eşleri (veri/derleme/tanik_maddeleri.json)."""
     yol = DERLEME / "tanik_maddeleri.json"
@@ -773,6 +800,7 @@ def main():
         print(f"  ({time.time() - t:.0f} sn)", flush=True)
 
     adim("derleme", aktar_derleme, y, db)
+    adim("eser kataloğu", aktar_katalog, db)
     adim("trwikt", aktar_trwikt, y, db, osm_harita)
     adim("enwikt-ota", aktar_enwikt_ota, y, osm_harita, koken_harita)
     adim("enwikt-otk", aktar_enwikt_otk, y)
