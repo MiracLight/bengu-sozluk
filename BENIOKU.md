@@ -50,7 +50,9 @@ dosyaları dışarıda bırakır. Depoya kaynak kod ve derleme betikleri girer; 
 
 - **Türkçe Vikikaynak** (tanık derlemi) — Wikimedia dökümü `dumps.wikimedia.org/trwikisource`, kamu malı / CC BY-SA.
   `araclar/vikikaynak.py` yalnız beyaz listedeki yazarları (ölümünün üzerinden 70 yıl geçmiş) ve anonim klasikleri
-  (Orhun Yazıtları, Dede Korkut) alır; siyasi konuşmalar ve resmî belgeler alınmaz. Orhun tablosundan çeviri yazı,
+  (Orhun Yazıtları, Dede Korkut) alır; yazarı belli olmayan türkü, mani, ağıt, fıkra, masal ve divan manzumelerini
+  kategoriye göre (`ANONIM_KATEGORI`) ekler; siyasi konuşmalar, resmî belgeler ve çeviriler alınmaz. 220 karakterden
+  uzun düzyazı satırları cümle sınırından bölünür. Orhun tablosundan çeviri yazı,
   Göktürk harfli asıl ve Türkiye Türkçesi çevirisi ayrı ayrı çıkarılır. Yeni yazar eklemek için `YAZARLAR` sözlüğüne
   ekleyip biyografisini `veri/derleme/yazarlar_ek.json` dosyasına yazın.
 - **Türkçe Vikisöz** — "Türkçe atasözleri/A…Z" listelerinden, başka kaynakta olmayan atasözü ve deyimler (açıklamasız).

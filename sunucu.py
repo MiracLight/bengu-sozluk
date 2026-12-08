@@ -73,6 +73,7 @@ ROTALAR = {
     "/api/nabiz": lambda p: nabiz(p.get("p", "")),
     "/api/tanik": lambda p: arama.tanik(db(), p.get("b", ""), p.get("yazar", ""), p.get("donem", ""), _int(p.get("sayfa"))),
     "/api/metin": lambda p: arama.metin(db(), _int(p.get("id"), 0)),
+    "/api/katalog": lambda p: arama.katalog_bul(db(), p.get("q", "")),
     "/api/ceviri": lambda p: ceviri.cevir(db(), p.get("q", ""), "ota-tr" if p.get("yon") == "ota-tr" else "tr-ota"),
     "/api/donem": lambda p: arama.donem_listesi(db(), p.get("d", ""), _int(p.get("sayfa")), tur=p.get("tur", ""), q=p.get("q", "")),
 }

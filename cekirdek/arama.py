@@ -99,7 +99,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     if tam_var:
         kok = None  # kelime yazıldığı biçimiyle sözlükte var; "sözlük biçimi …" notu yanıltır
     if not puan:
-        return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok}
+        return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok, "eserler": _eserler(db, sorgu)}
 
     # Süzgeçler
     kosul, arg = [f"k.id IN ({','.join('?' * len(puan))})"], list(puan)
@@ -142,7 +142,19 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         g["baslik"] = g["kayitlar"][0]["baslik"]
     bas = (max(1, sayfa) - 1) * boyut
     return {"sorgu": sorgu, "toplam": len(sirali), "sonuclar": sirali[bas:bas + boyut], "kok": kok,
-            "sayfa": sayfa, "boyut": boyut}
+            "sayfa": sayfa, "boyut": boyut, "eserler": _eserler(db, sorgu) if sayfa <= 1 else []}
+
+
+def _eserler(db, sorgu):
+    """Arama sonuçlarının üstündeki eser kartları. Tek kelimelik sorgu sözlükte madde başıysa ("ses", "deniz")
+    eser kartı gösterilmez; "ses şiiri" ya da "yahya kemal ses" gibi açık eser istekleri gösterilir."""
+    q = normal(sorgu)
+    try:
+        if " " not in q and db.execute("SELECT 1 FROM kayit WHERE norm=? LIMIT 1", (q,)).fetchone():
+            return []
+        return katalog_bul(db, sorgu)
+    except sqlite3.OperationalError:  # katalog tablosu olmayan eski veritabanı
+        return []
 
 
 def _kayit_ayrinti(db, k):
@@ -307,6 +319,71 @@ def gunun_seckisi(db):
     return {"kelime": madde(db, k[0]) if k else None,
             "deyim": dict(deyim) if deyim else None, "atasozu": dict(atasozu) if atasozu else None,
             "beyit": beyit, "sanat": dict(sanat) if sanat else None}
+
+
+_ESER_EKI = re.compile(r"\s+(şiiri|şiir|romanı|roman|kitabı|kitap|öyküsü|hikâyesi|hikayesi|türküsü|deyişi|oyunu|eseri|adlı eser)$")
+
+
+_METIN_ESER = {}
+
+
+def _metin_eser_dizini(db):
+    """Vikikaynak eser adı / sayfa başlığı (normal biçim) → metin kimlikleri; veritabanı başına bir kez kurulur."""
+    anahtar = db.execute("PRAGMA database_list").fetchone()[2] or id(db)
+    if anahtar not in _METIN_ESER:
+        d = {}
+        for mid, eser, sayfa in db.execute("SELECT id, eser, sayfa FROM metin ORDER BY id"):
+            for ad in {normal(eser or ""), normal((sayfa or "").split("/")[0])}:
+                if ad:
+                    d.setdefault(ad, []).append(mid)
+        _METIN_ESER[anahtar] = d
+    return _METIN_ESER[anahtar]
+
+
+def katalog_bul(db, sorgu, n=6):
+    """Eser adıyla arama: telifli eser kataloğu (tam metin yok) + Vikikaynak derlemindeki eser sayfaları (tam metin var).
+    "Kaldırımlar", "kaldırımlar şiiri", "necip fazıl kaldırımlar" → [{ad, yazar, yazar_id, tur, yil, kitap, notu, metin_id, url, telifli}]"""
+    q = _ESER_EKI.sub("", normal(sorgu))
+    if len(q) < 3:
+        return []
+    yazar_adlari = [(r[0], normal(r[1] or ""), normal(r[2] or "")) for r in db.execute("SELECT id, ad, gorunen FROM yazar")]
+    yazar_filtre = None
+    for yid, ad, gor in yazar_adlari:  # sorguda yazar adı da geçiyorsa ayıkla: "necip fazıl kaldırımlar"
+        for a in (ad, gor, " ".join(ad.split()[:2])):
+            if a and len(a) > 3 and (q.startswith(a + " ") or q.endswith(" " + a)):
+                yazar_filtre, q = yid, q.replace(a, "").strip()
+                break
+        if yazar_filtre:
+            break
+    if len(q) < 3:
+        return []
+    qa = ascii_(q)
+    out, gorulen = [], set()
+
+    def uygun(yid):
+        return not yazar_filtre or yid == yazar_filtre
+
+    sorgular = [("k.norm=? OR k.ascii=?", (q, qa), 100), ("k.norm LIKE ?", (q.replace("%", "") + "%",), 70)]
+    for kosul, arg, puan in sorgular:
+        for r in db.execute(f"""SELECT k.*, COALESCE(y.gorunen, y.ad) AS yazar FROM katalog k LEFT JOIN yazar y ON y.id=k.yazar_id
+                                WHERE {kosul} ORDER BY k.kitap IS NOT NULL, length(k.norm) LIMIT 20""", arg):
+            a = (r["yazar_id"], r["norm"], r["kitap"])
+            if a in gorulen or not uygun(r["yazar_id"]):
+                continue
+            gorulen.add(a)
+            out.append({"ad": r["ad"], "yazar": r["yazar"], "yazar_id": r["yazar_id"], "tur": r["tur"], "yil": r["yil"],
+                        "kitap": r["kitap"], "notu": r["notu"], "metin_id": None, "url": None, "telifli": True, "puan": puan})
+    for mid in _metin_eser_dizini(db).get(q, [])[:10]:
+        r = db.execute("""SELECT m.id, m.eser, m.url, m.yazar_id, m.tarih, COALESCE(y.gorunen, y.ad, m.yazar_id) AS yazar
+                          FROM metin m LEFT JOIN yazar y ON y.id=m.yazar_id WHERE m.id=?""", (mid,)).fetchone()
+        a = (r["yazar_id"], q, "vk")
+        if a in gorulen or not uygun(r["yazar_id"]):
+            continue
+        gorulen.add(a)
+        out.append({"ad": r["eser"], "yazar": r["yazar"], "yazar_id": r["yazar_id"], "tur": None, "yil": r["tarih"],
+                    "kitap": None, "notu": None, "metin_id": r["id"], "url": r["url"], "telifli": False, "puan": 95})
+    out.sort(key=lambda d: -d["puan"])
+    return out[:n]
 
 
 def oneri(db, sorgu, n=8):

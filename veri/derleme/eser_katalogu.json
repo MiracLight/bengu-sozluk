@@ -1,0 +1,5691 @@
+{
+ "aciklama": "Telifli (yazarı 1955'ten sonra ölmüş ya da yaşayan) eserlerin kataloğu: yalnız künye ve kısa tanıtım, tam metin YOK. Tam metni Rehber kaynağıyla internetten getirir.",
+ "denetim": "Claude bilgisiyle derlendi (2026-12); yıllar ve kitap eşlemeleri uzman denetimi bekliyor. Kitabı bilinmeyen şiirlerde kitap boş bırakıldı.",
+ "yazarlar": [
+  {
+   "id": "halikarnas-balikcisi",
+   "ad": "Halikarnas Balıkçısı (Cevat Şakir Kabaağaçlı)",
+   "yasam": "1890 – 1973",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "hikâyeci",
+    "romancı"
+   ],
+   "biyografi": "Bodrum'a sürgün edilip orada kalan, Ege ve Akdeniz denizcilerini anlatan yazar. \"Mavi Yolculuk\"un öncüsüdür.",
+   "eserler": []
+  },
+  {
+   "id": "ahmet-muhip-diranas",
+   "ad": "Ahmet Muhip Dıranas",
+   "yasam": "1909 – 1980",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair",
+    "oyun yazarı"
+   ],
+   "biyografi": "Saf şiir anlayışına bağlı, sembolist etkili şiirleriyle tanınan şair.",
+   "eserler": []
+  },
+  {
+   "id": "arif-nihat-asya",
+   "ad": "Arif Nihat Asya",
+   "yasam": "1904 – 1975",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair"
+   ],
+   "biyografi": "Millî ve dinî duyguları işleyen şiirleriyle tanınan şair; \"Bayrak şairi\" diye anılır.",
+   "eserler": []
+  },
+  {
+   "id": "ahmet-kutsi-tecer",
+   "ad": "Ahmet Kutsi Tecer",
+   "yasam": "1901 – 1967",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair",
+    "oyun yazarı",
+    "halkbilimci"
+   ],
+   "biyografi": "Halk şiiri geleneğinden beslenen şiirleri ve Sivas'ta Âşık Veysel'i tanıtmasıyla bilinir.",
+   "eserler": []
+  },
+  {
+   "id": "can-yucel",
+   "ad": "Can Yücel",
+   "yasam": "1926 – 1999",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair",
+    "çevirmen"
+   ],
+   "biyografi": "Gündelik dili ve argoyu şiire taşıyan, Shakespeare çevirileriyle de tanınan şair.",
+   "eserler": []
+  },
+  {
+   "id": "ozdemir-asaf",
+   "ad": "Özdemir Asaf",
+   "yasam": "1923 – 1981",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair"
+   ],
+   "biyografi": "Kısa, düşündürücü ve oyunlu şiirleriyle tanınan şair.",
+   "eserler": []
+  },
+  {
+   "id": "sezai-karakoc",
+   "ad": "Sezai Karakoç",
+   "yasam": "1933 – 2021",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair",
+    "düşünür"
+   ],
+   "biyografi": "İkinci Yeni'ye yakın, metafizik ve dinî şiirleriyle tanınan şair; Diriliş dergisini çıkardı.",
+   "eserler": []
+  },
+  {
+   "id": "umit-yasar",
+   "ad": "Ümit Yaşar Oğuzcan",
+   "yasam": "1926 – 1984",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair"
+   ],
+   "biyografi": "Aşk ve hüzün temalı, bestelenmiş şiirleriyle tanınan şair.",
+   "eserler": []
+  },
+  {
+   "id": "necati-cumali",
+   "ad": "Necati Cumalı",
+   "yasam": "1921 – 2001",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair",
+    "hikâyeci",
+    "romancı",
+    "oyun yazarı"
+   ],
+   "biyografi": "Ege kırsalını ve kasabalarını anlatan eserleriyle tanınır.",
+   "eserler": []
+  },
+  {
+   "id": "yusuf-atilgan",
+   "ad": "Yusuf Atılgan",
+   "yasam": "1921 – 1989",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "romancı",
+    "hikâyeci"
+   ],
+   "biyografi": "Az sayıda ama etkili eserleriyle modern Türk romanının öncülerindendir.",
+   "eserler": []
+  },
+  {
+   "id": "bedri-rahmi",
+   "ad": "Bedri Rahmi Eyüboğlu",
+   "yasam": "1911 – 1975",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "ressam",
+    "şair"
+   ],
+   "biyografi": "Halk sanatı motiflerini resim ve şiirinde kullanan sanatçı.",
+   "eserler": []
+  },
+  {
+   "id": "neset-ertas",
+   "ad": "Neşet Ertaş",
+   "yasam": "1938 – 2012",
+   "donem": "gunumuz",
+   "gelenek": "Halk",
+   "tur": [
+    "halk ozanı",
+    "bağlama ustası"
+   ],
+   "biyografi": "Kırşehir abdallık geleneğinden gelen, bozkırın tezenesi diye anılan ozan. Türküleri telif kapsamındadır.",
+   "eserler": []
+  },
+  {
+   "id": "asik-mahzuni",
+   "ad": "Âşık Mahzuni Şerif",
+   "yasam": "1939 – 2002",
+   "donem": "gunumuz",
+   "gelenek": "Halk",
+   "tur": [
+    "halk ozanı"
+   ],
+   "biyografi": "Toplumsal içerikli deyiş ve türküleriyle tanınan âşık.",
+   "eserler": []
+  },
+  {
+   "id": "orhan-pamuk",
+   "ad": "Orhan Pamuk",
+   "yasam": "1952 –",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "romancı"
+   ],
+   "biyografi": "Nobel Edebiyat Ödülü'nü (2006) alan romancı.",
+   "eserler": []
+  },
+  {
+   "id": "latife-tekin",
+   "ad": "Latife Tekin",
+   "yasam": "1957 –",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "romancı"
+   ],
+   "biyografi": "Büyülü gerçekçi anlatımıyla tanınan romancı.",
+   "eserler": []
+  },
+  {
+   "id": "ismet-ozel",
+   "ad": "İsmet Özel",
+   "yasam": "1944 –",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair",
+    "denemeci"
+   ],
+   "biyografi": "Toplumcu şiirden İslamcı düşünceye geçişiyle bilinen şair.",
+   "eserler": []
+  },
+  {
+   "id": "hilmi-yavuz",
+   "ad": "Hilmi Yavuz",
+   "yasam": "1936 –",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair",
+    "denemeci"
+   ],
+   "biyografi": "Doğu ve Batı şiirini birleştiren, hüzün ve zaman temalı şiirleriyle tanınan şair.",
+   "eserler": []
+  },
+  {
+   "id": "ataol-behramoglu",
+   "ad": "Ataol Behramoğlu",
+   "yasam": "1942 –",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair"
+   ],
+   "biyografi": "Toplumcu gerçekçi şiirin önemli adlarından.",
+   "eserler": []
+  },
+  {
+   "id": "cahit-zarifoglu",
+   "ad": "Cahit Zarifoğlu",
+   "yasam": "1940 – 1987",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair",
+    "hikâyeci"
+   ],
+   "biyografi": "Mistik ve modern şiir dilini birleştiren şair; Mavera dergisinin kurucularından.",
+   "eserler": []
+  },
+  {
+   "id": "ahmet-umit",
+   "ad": "Ahmet Ümit",
+   "yasam": "1960 –",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "romancı"
+   ],
+   "biyografi": "Polisiye romanlarıyla tanınan yazar.",
+   "eserler": []
+  },
+  {
+   "id": "mustafa-kutlu",
+   "ad": "Mustafa Kutlu",
+   "yasam": "1947 –",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "hikâyeci"
+   ],
+   "biyografi": "Kasaba ve taşra hayatını anlatan öyküleriyle tanınan yazar.",
+   "eserler": []
+  },
+  {
+   "id": "furuzan",
+   "ad": "Füruzan",
+   "yasam": "1932 –",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "hikâyeci",
+    "romancı"
+   ],
+   "biyografi": "Kadın ve çocukların dünyasını işleyen öyküleriyle tanınır.",
+   "eserler": []
+  },
+  {
+   "id": "tomris-uyar",
+   "ad": "Tomris Uyar",
+   "yasam": "1941 – 2003",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "hikâyeci",
+    "çevirmen"
+   ],
+   "biyografi": "Modern Türk öykücülüğünün önemli adlarından.",
+   "eserler": []
+  },
+  {
+   "id": "nezihe-meric",
+   "ad": "Nezihe Meriç",
+   "yasam": "1925 – 2009",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "hikâyeci"
+   ],
+   "biyografi": "Kadınların iç dünyasını modern bir anlatımla işleyen öykücü.",
+   "eserler": []
+  },
+  {
+   "id": "vusat-o-bener",
+   "ad": "Vüs'at O. Bener",
+   "yasam": "1922 – 2005",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "hikâyeci",
+    "romancı"
+   ],
+   "biyografi": "Yabancılaşma ve iç monolog ağırlıklı öyküleriyle tanınan yazar.",
+   "eserler": []
+  },
+  {
+   "id": "onat-kutlar",
+   "ad": "Onat Kutlar",
+   "yasam": "1936 – 1995",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "hikâyeci",
+    "şair"
+   ],
+   "biyografi": "Masalsı öyküleri ve sinema yazılarıyla tanınan yazar.",
+   "eserler": []
+  },
+  {
+   "id": "kemal-ozer",
+   "ad": "Kemal Özer",
+   "yasam": "1935 – 2009",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair"
+   ],
+   "biyografi": "İkinci Yeni ile başlayıp toplumcu şiire yönelen şair.",
+   "eserler": []
+  },
+  {
+   "id": "nilgun-marmara",
+   "ad": "Nilgün Marmara",
+   "yasam": "1958 – 1987",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair"
+   ],
+   "biyografi": "Ölümünden sonra tanınan, karanlık ve yoğun şiirlerin şairi.",
+   "eserler": []
+  },
+  {
+   "id": "didem-madak",
+   "ad": "Didem Madak",
+   "yasam": "1970 – 2011",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair"
+   ],
+   "biyografi": "Gündelik hayatı ve kadın dünyasını işleyen şair.",
+   "eserler": []
+  },
+  {
+   "id": "kucuk-iskender",
+   "ad": "küçük İskender",
+   "yasam": "1964 – 2019",
+   "donem": "gunumuz",
+   "gelenek": "Cumhuriyet",
+   "tur": [
+    "şair"
+   ],
+   "biyografi": "Sıra dışı dili ve uç temalı şiirleriyle tanınan şair.",
+   "eserler": []
+  }
+ ],
+ "eserler": [
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Örümcek Ağı",
+   "tur": "şiir",
+   "yil": "1925",
+   "kitap": null,
+   "not": "İlk şiir kitabı."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Kaldırımlar",
+   "tur": "şiir",
+   "yil": "1928",
+   "kitap": null,
+   "not": "Şairi tanıtan ikinci kitabı; kaldırımlarda yalnız dolaşan şehirli insanın iç dünyası."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Ben ve Ötesi",
+   "tur": "şiir",
+   "yil": "1932",
+   "kitap": null,
+   "not": "Metafizik ürperti ve ölüm temalı şiirler."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Sonsuzluk Kervanı",
+   "tur": "şiir",
+   "yil": "1955",
+   "kitap": null,
+   "not": "Dinî ve tasavvufi şiirler."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Çile",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": null,
+   "not": "Bütün şiirlerini topladığı ve gözden geçirdiği kitap."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Tohum",
+   "tur": "oyun",
+   "yil": "1935",
+   "kitap": null,
+   "not": "İlk tiyatro eseri."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Bir Adam Yaratmak",
+   "tur": "oyun",
+   "yil": "1938",
+   "kitap": null,
+   "not": "Bir yazarın iç hesaplaşmasını anlatan oyun."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Reis Bey",
+   "tur": "oyun",
+   "yil": "1964",
+   "kitap": null,
+   "not": "Bir yargıcın vicdan muhasebesi."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Para",
+   "tur": "oyun",
+   "yil": "1942",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Sabır Taşı",
+   "tur": "oyun",
+   "yil": "1940",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "O ve Ben",
+   "tur": "anı",
+   "yil": "1974",
+   "kitap": null,
+   "not": "Manevi dönüşümünü anlattığı eser."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Babıâli",
+   "tur": "anı",
+   "yil": "1975",
+   "kitap": null,
+   "not": "Basın dünyası anıları."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Aynadaki Yalan",
+   "tur": "roman",
+   "yil": "1980",
+   "kitap": null,
+   "not": "Tek romanı."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Büyük Doğu",
+   "tur": "dergi",
+   "yil": "1943",
+   "kitap": null,
+   "not": "Çıkardığı fikir ve sanat dergisi."
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Kaldırımlar",
+   "tur": "şiir",
+   "yil": "1928",
+   "kitap": "Kaldırımlar",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Otel Odaları",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Bekleyen",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Geceye Hitap",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Kör Ebe",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Bu Yağmur",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Sakarya Türküsü",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Çile",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Zindandan Mehmed'e Mektup",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Ses",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Anneciğim",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Sayıklama",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Hasret",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Gurbet",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Dua",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Allahım",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Nöbetçi",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Kafa Kâğıdı",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Destan",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Ben Bir Seyyahım",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Benim Dünyam",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Bir Gece",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Ahşap Konak",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": "Çile",
+   "not": null
+  },
+  {
+   "yazar_id": "necip-fazil",
+   "ad": "Dişi Örümcek",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Güneşi İçenlerin Türküsü",
+   "tur": "şiir",
+   "yil": "1928",
+   "kitap": null,
+   "not": "Bakû'da yayımlanan ilk şiir kitabı."
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "835 Satır",
+   "tur": "şiir",
+   "yil": "1929",
+   "kitap": null,
+   "not": "Serbest ve kırık dizeli yeni şiirin Türkiye'deki ilk büyük örneklerinden."
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Jokond ile Si-Ya-U",
+   "tur": "şiir",
+   "yil": "1929",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Varan 3",
+   "tur": "şiir",
+   "yil": "1930",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "1+1=Bir",
+   "tur": "şiir",
+   "yil": "1930",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Sesini Kaybeden Şehir",
+   "tur": "şiir",
+   "yil": "1931",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Benerci Kendini Niçin Öldürdü?",
+   "tur": "şiir",
+   "yil": "1932",
+   "kitap": null,
+   "not": "Manzum hikâye."
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Gece Gelen Telgraf",
+   "tur": "şiir",
+   "yil": "1932",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Portreler",
+   "tur": "şiir",
+   "yil": "1935",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Taranta-Babu'ya Mektuplar",
+   "tur": "şiir",
+   "yil": "1935",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Simavne Kadısı Oğlu Şeyh Bedreddin Destanı",
+   "tur": "şiir",
+   "yil": "1936",
+   "kitap": null,
+   "not": "Şeyh Bedreddin ayaklanmasını anlatan destan."
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Memleketimden İnsan Manzaraları",
+   "tur": "şiir",
+   "yil": "1966",
+   "kitap": null,
+   "not": "Ölümünden sonra yayımlanan büyük destansı eser; 1941-1950 arasında yazıldı."
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Kurtuluş Savaşı Destanı",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": "Kuvâyi Milliye adıyla da bilinir."
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Saat 21-22 Şiirleri",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": "Hapishanede yazdığı şiirler."
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Yeni Şiirler",
+   "tur": "şiir",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Kafatası",
+   "tur": "oyun",
+   "yil": "1932",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Unutulan Adam",
+   "tur": "oyun",
+   "yil": "1935",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Ferhad ile Şirin",
+   "tur": "oyun",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Yaşamak Güzel Şey Be Kardeşim",
+   "tur": "roman",
+   "yil": "1967",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Kan Konuşmaz",
+   "tur": "roman",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Davet",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": "Kurtuluş Savaşı Destanı",
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Yaşamaya Dair",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Ceviz Ağacı",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Hasret",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Kız Çocuğu",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Salkımsöğüt",
+   "tur": "şiir",
+   "yil": "1928",
+   "kitap": "Güneşi İçenlerin Türküsü",
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Karıma Mektup",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Masalların Masalı",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "En Güzel Deniz",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Sana Dair",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Bugün Pazar",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Piraye İçin Yazılmış Saat 21-22 Şiirleri",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": "Saat 21-22 Şiirleri",
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Bir Ayrılış Hikâyesi",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Kerem Gibi",
+   "tur": "şiir",
+   "yil": "1930",
+   "kitap": "Varan 3",
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Makinalaşmak",
+   "tur": "şiir",
+   "yil": "1929",
+   "kitap": "835 Satır",
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Akrep Gibisin Kardeşim",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Hapiste Yatacak Olana Bazı Öğütler",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Mavi Gözlü Dev, Minnacık Kadın ve Hanımeli",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Vatan Haini",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Hiroşima Kız Çocuğu",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Angina Pektoris",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Güzel Günler Göreceğiz Çocuklar",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Ben İçeri Düştüğümden Beri",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nazim-hikmet",
+   "ad": "Kuvâyi Milliye",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": "Kurtuluş Savaşı Destanı",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Kendi Gökkubbemiz",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": null,
+   "not": "Aruzla yazdığı, Türkçe ve İstanbul merkezli şiirler."
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Eski Şiirin Rüzgârıyla",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": null,
+   "not": "Divan şiiri ağzıyla yazılmış gazel ve şarkılar."
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Rubâiler ve Hayyam Rubâilerini Türkçe Söyleyiş",
+   "tur": "şiir",
+   "yil": "1963",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Aziz İstanbul",
+   "tur": "deneme",
+   "yil": "1964",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Eğil Dağlar",
+   "tur": "deneme",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Siyasi ve Edebî Portreler",
+   "tur": "deneme",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Çocukluğum, Gençliğim, Siyasi ve Edebî Hatıralarım",
+   "tur": "anı",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Sessiz Gemi",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Açık Deniz",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Aziz İstanbul",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Kandilli'de Eylül Sonu",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Ses",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Rindlerin Akşamı",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Ok",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Akıncılar",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Mohaç Türküsü",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Süleymaniye'de Bayram Sabahı",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Atik Valde'den İnen Sokakta",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Erenköyü'nde Bahar",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Endülüs'te Raks",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Bir Başka Tepeden",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Vuslat",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Gece",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Rindlerin Ölümü",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Itrî",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Hayal Şehir",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Mehlika Sultan",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Ziyaret",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Koca Mustapaşa",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Kar Musikileri",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Deniz",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Eylülde Gidiş",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "yahya-kemal",
+   "ad": "Mûsikî",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Kendi Gökkubbemiz",
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Ömrümde Sükût",
+   "tur": "şiir",
+   "yil": "1933",
+   "kitap": null,
+   "not": "İlk kitabı."
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Otuz Beş Yaş",
+   "tur": "şiir",
+   "yil": "1946",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Düşten Güzel",
+   "tur": "şiir",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Sonrası",
+   "tur": "şiir",
+   "yil": "1957",
+   "kitap": null,
+   "not": "Ölümünden sonra yayımlandı."
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Ziya'ya Mektuplar",
+   "tur": "mektup",
+   "yil": "1957",
+   "kitap": null,
+   "not": "Ziya Osman Saba'ya yazdığı mektuplar."
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Otuz Beş Yaş",
+   "tur": "şiir",
+   "yil": "1946",
+   "kitap": "Otuz Beş Yaş",
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Memleket İsterim",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Desem ki",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Gün Eksilmesin Penceremden",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Ölümden Sonra",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Bir Kediye Mektup",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Haydi Abbas",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-sitki",
+   "ad": "Ağaç",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Semaver",
+   "tur": "hikâye",
+   "yil": "1936",
+   "kitap": null,
+   "not": "İlk öykü kitabı."
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Sarnıç",
+   "tur": "hikâye",
+   "yil": "1939",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Şahmerdan",
+   "tur": "hikâye",
+   "yil": "1940",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Lüzumsuz Adam",
+   "tur": "hikâye",
+   "yil": "1948",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Mahalle Kahvesi",
+   "tur": "hikâye",
+   "yil": "1950",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Havuz Başı",
+   "tur": "hikâye",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Son Kuşlar",
+   "tur": "hikâye",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Alemdağ'da Var Bir Yılan",
+   "tur": "hikâye",
+   "yil": "1954",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Az Şekerli",
+   "tur": "hikâye",
+   "yil": "1954",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Medarı Maişet Motoru",
+   "tur": "roman",
+   "yil": "1944",
+   "kitap": null,
+   "not": "Birtakım İnsanlar adıyla da yayımlandı."
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Kayıp Aranıyor",
+   "tur": "roman",
+   "yil": "1953",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Şimdi Sevişme Vakti",
+   "tur": "şiir",
+   "yil": "1953",
+   "kitap": null,
+   "not": "Tek şiir kitabı."
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Semaver",
+   "tur": "hikâye",
+   "yil": "1936",
+   "kitap": "Semaver",
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Sarnıç",
+   "tur": "hikâye",
+   "yil": "1939",
+   "kitap": "Sarnıç",
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Lüzumsuz Adam",
+   "tur": "hikâye",
+   "yil": "1948",
+   "kitap": "Lüzumsuz Adam",
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Kestaneci Dostum",
+   "tur": "hikâye",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Haritada Bir Nokta",
+   "tur": "hikâye",
+   "yil": "1952",
+   "kitap": "Son Kuşlar",
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Son Kuşlar",
+   "tur": "hikâye",
+   "yil": "1952",
+   "kitap": "Son Kuşlar",
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Hişt Hişt",
+   "tur": "hikâye",
+   "yil": "1954",
+   "kitap": "Alemdağ'da Var Bir Yılan",
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Dülger Balığının Ölümü",
+   "tur": "hikâye",
+   "yil": "1954",
+   "kitap": "Alemdağ'da Var Bir Yılan",
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Menekşeli Vadi",
+   "tur": "hikâye",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sait-faik",
+   "ad": "Stelyanos Hrisopulos Gemisi",
+   "tur": "hikâye",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Beş Şehir",
+   "tur": "deneme",
+   "yil": "1946",
+   "kitap": null,
+   "not": "Ankara, Erzurum, Konya, Bursa ve İstanbul üzerine denemeler."
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Huzur",
+   "tur": "roman",
+   "yil": "1949",
+   "kitap": null,
+   "not": "İstanbul'da geçen, Doğu ile Batı arasında kalmış aydınların romanı."
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Saatleri Ayarlama Enstitüsü",
+   "tur": "roman",
+   "yil": "1961",
+   "kitap": null,
+   "not": "Modernleşmeyi ironik bir dille anlatan roman."
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Sahnenin Dışındakiler",
+   "tur": "roman",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Mahur Beste",
+   "tur": "roman",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Abdullah Efendinin Rüyaları",
+   "tur": "hikâye",
+   "yil": "1943",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Yaz Yağmuru",
+   "tur": "hikâye",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Şiirler",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": null,
+   "not": "Tek şiir kitabı."
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "XIX. Asır Türk Edebiyatı Tarihi",
+   "tur": "inceleme",
+   "yil": "1949",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Ne İçindeyim Zamanın",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Şiirler",
+   "not": null
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Bursa'da Zaman",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Şiirler",
+   "not": null
+  },
+  {
+   "yazar_id": "tanpinar",
+   "ad": "Ses",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": "Şiirler",
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Ekmek Kavgası",
+   "tur": "hikâye",
+   "yil": "1949",
+   "kitap": null,
+   "not": "İlk öykü kitabı."
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Baba Evi",
+   "tur": "roman",
+   "yil": "1949",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Avare Yıllar",
+   "tur": "roman",
+   "yil": "1950",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Cemile",
+   "tur": "roman",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Bereketli Topraklar Üzerinde",
+   "tur": "roman",
+   "yil": "1954",
+   "kitap": null,
+   "not": "Çukurova'ya çalışmaya giden köylülerin romanı."
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Murtaza",
+   "tur": "roman",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Vukuat Var",
+   "tur": "roman",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Gurbet Kuşları",
+   "tur": "roman",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Eskici ve Oğulları",
+   "tur": "roman",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Kanlı Topraklar",
+   "tur": "roman",
+   "yil": "1963",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "72. Koğuş",
+   "tur": "hikâye",
+   "yil": "1954",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-kemal",
+   "ad": "Hanımın Çiftliği",
+   "tur": "roman",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Sarı Sıcak",
+   "tur": "hikâye",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "İnce Memed",
+   "tur": "roman",
+   "yil": "1955",
+   "kitap": null,
+   "not": "Toroslarda eşkıyalığa çıkan Memed'in destansı romanı; dört cilt (1955-1987)."
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Teneke",
+   "tur": "roman",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Orta Direk",
+   "tur": "roman",
+   "yil": "1960",
+   "kitap": null,
+   "not": "Dağın Öte Yüzü üçlemesinin ilki."
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Yer Demir Gök Bakır",
+   "tur": "roman",
+   "yil": "1963",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Ölmez Otu",
+   "tur": "roman",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Ağrıdağı Efsanesi",
+   "tur": "roman",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Binboğalar Efsanesi",
+   "tur": "roman",
+   "yil": "1971",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Demirciler Çarşısı Cinayeti",
+   "tur": "roman",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Yusufçuk Yusuf",
+   "tur": "roman",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Yılanı Öldürseler",
+   "tur": "roman",
+   "yil": "1976",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Deniz Küstü",
+   "tur": "roman",
+   "yil": "1978",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Kale Kapısı",
+   "tur": "roman",
+   "yil": "1985",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Bir Ada Hikâyesi",
+   "tur": "roman",
+   "yil": "1997",
+   "kitap": null,
+   "not": "Dört ciltlik dizi (1997-2002)."
+  },
+  {
+   "yazar_id": "yasar-kemal",
+   "ad": "Ağıtlar",
+   "tur": "derleme",
+   "yil": "1943",
+   "kitap": null,
+   "not": "Derlediği halk ağıtları."
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Çalıkuşu",
+   "tur": "roman",
+   "yil": "1922",
+   "kitap": null,
+   "not": "Feride'nin Anadolu'da öğretmenlik yıllarını anlatan roman."
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Dudaktan Kalbe",
+   "tur": "roman",
+   "yil": "1925",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Akşam Güneşi",
+   "tur": "roman",
+   "yil": "1926",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Yeşil Gece",
+   "tur": "roman",
+   "yil": "1928",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Acımak",
+   "tur": "roman",
+   "yil": "1928",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Yaprak Dökümü",
+   "tur": "roman",
+   "yil": "1930",
+   "kitap": null,
+   "not": "Bir ailenin çözülüşünü anlatan roman."
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Kızılcık Dalları",
+   "tur": "roman",
+   "yil": "1932",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Gökyüzü",
+   "tur": "roman",
+   "yil": "1935",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Değirmen",
+   "tur": "roman",
+   "yil": "1944",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Miskinler Tekkesi",
+   "tur": "roman",
+   "yil": "1946",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Anadolu Notları",
+   "tur": "gezi",
+   "yil": "1936",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "resat-nuri",
+   "ad": "Bir Kadın Düşmanı",
+   "tur": "roman",
+   "yil": "1927",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Kiralık Konak",
+   "tur": "roman",
+   "yil": "1922",
+   "kitap": null,
+   "not": "Üç kuşak arasındaki değer çatışması."
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Nur Baba",
+   "tur": "roman",
+   "yil": "1922",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Hüküm Gecesi",
+   "tur": "roman",
+   "yil": "1927",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Sodom ve Gomore",
+   "tur": "roman",
+   "yil": "1928",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Yaban",
+   "tur": "roman",
+   "yil": "1932",
+   "kitap": null,
+   "not": "Kurtuluş Savaşı yıllarında Anadolu köyündeki bir aydının romanı."
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Ankara",
+   "tur": "roman",
+   "yil": "1934",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Bir Sürgün",
+   "tur": "roman",
+   "yil": "1937",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Panorama",
+   "tur": "roman",
+   "yil": "1953",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Erenlerin Bağından",
+   "tur": "mensur şiir",
+   "yil": "1922",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yakup-kadri",
+   "ad": "Zoraki Diplomat",
+   "tur": "anı",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halide-edib",
+   "ad": "Handan",
+   "tur": "roman",
+   "yil": "1912",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halide-edib",
+   "ad": "Mev'ut Hüküm",
+   "tur": "roman",
+   "yil": "1918",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halide-edib",
+   "ad": "Ateşten Gömlek",
+   "tur": "roman",
+   "yil": "1922",
+   "kitap": null,
+   "not": "Kurtuluş Savaşı romanı."
+  },
+  {
+   "yazar_id": "halide-edib",
+   "ad": "Vurun Kahpeye",
+   "tur": "roman",
+   "yil": "1926",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halide-edib",
+   "ad": "Sinekli Bakkal",
+   "tur": "roman",
+   "yil": "1936",
+   "kitap": null,
+   "not": "II. Abdülhamid dönemi İstanbul'unda geçen roman."
+  },
+  {
+   "yazar_id": "halide-edib",
+   "ad": "Mor Salkımlı Ev",
+   "tur": "anı",
+   "yil": "1963",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halide-edib",
+   "ad": "Türk'ün Ateşle İmtihanı",
+   "tur": "anı",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halide-edib",
+   "ad": "Tatarcık",
+   "tur": "roman",
+   "yil": "1939",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "refik-halit",
+   "ad": "Memleket Hikâyeleri",
+   "tur": "hikâye",
+   "yil": "1919",
+   "kitap": null,
+   "not": "Anadolu'yu konu alan öyküler."
+  },
+  {
+   "yazar_id": "refik-halit",
+   "ad": "Gurbet Hikâyeleri",
+   "tur": "hikâye",
+   "yil": "1940",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "refik-halit",
+   "ad": "Yezid'in Kızı",
+   "tur": "roman",
+   "yil": "1939",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "refik-halit",
+   "ad": "Çete",
+   "tur": "roman",
+   "yil": "1942",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "refik-halit",
+   "ad": "Sürgün",
+   "tur": "roman",
+   "yil": "1941",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "refik-halit",
+   "ad": "Anahtar",
+   "tur": "roman",
+   "yil": "1951",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "refik-halit",
+   "ad": "Eskici",
+   "tur": "hikâye",
+   "yil": "1940",
+   "kitap": "Gurbet Hikâyeleri",
+   "not": null
+  },
+  {
+   "yazar_id": "refik-halit",
+   "ad": "Şeftali Bahçeleri",
+   "tur": "hikâye",
+   "yil": "1919",
+   "kitap": "Memleket Hikâyeleri",
+   "not": null
+  },
+  {
+   "yazar_id": "peyami-safa",
+   "ad": "Dokuzuncu Hariciye Koğuşu",
+   "tur": "roman",
+   "yil": "1930",
+   "kitap": null,
+   "not": "Hasta bir gencin iç dünyasını anlatan roman."
+  },
+  {
+   "yazar_id": "peyami-safa",
+   "ad": "Fatih-Harbiye",
+   "tur": "roman",
+   "yil": "1931",
+   "kitap": null,
+   "not": "Doğu-Batı ikilemini işleyen roman."
+  },
+  {
+   "yazar_id": "peyami-safa",
+   "ad": "Bir Tereddüdün Romanı",
+   "tur": "roman",
+   "yil": "1933",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "peyami-safa",
+   "ad": "Matmazel Noraliya'nın Koltuğu",
+   "tur": "roman",
+   "yil": "1949",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "peyami-safa",
+   "ad": "Yalnızız",
+   "tur": "roman",
+   "yil": "1951",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "peyami-safa",
+   "ad": "Sözde Kızlar",
+   "tur": "roman",
+   "yil": "1923",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "peyami-safa",
+   "ad": "Canan",
+   "tur": "roman",
+   "yil": "1927",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "peyami-safa",
+   "ad": "Cingöz Recai",
+   "tur": "polisiye",
+   "yil": "1924",
+   "kitap": null,
+   "not": "Server Bedi takma adıyla yazdığı polisiye dizisi."
+  },
+  {
+   "yazar_id": "oktay-rifat",
+   "ad": "Garip",
+   "tur": "şiir",
+   "yil": "1941",
+   "kitap": null,
+   "not": "Orhan Veli ve Melih Cevdet ile ortak kitap; Birinci Yeni (Garip) akımının bildirgesi."
+  },
+  {
+   "yazar_id": "oktay-rifat",
+   "ad": "Yaşayıp Ölmek, Aşk ve Avarelik Üzerine Şiirler",
+   "tur": "şiir",
+   "yil": "1945",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oktay-rifat",
+   "ad": "Güzelleme",
+   "tur": "şiir",
+   "yil": "1945",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oktay-rifat",
+   "ad": "Perçemli Sokak",
+   "tur": "şiir",
+   "yil": "1956",
+   "kitap": null,
+   "not": "İkinci Yeni'ye yaklaştığı kitap."
+  },
+  {
+   "yazar_id": "oktay-rifat",
+   "ad": "Aşık Merdiveni",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oktay-rifat",
+   "ad": "Elleri Var Özgürlüğün",
+   "tur": "şiir",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oktay-rifat",
+   "ad": "Danaburnu",
+   "tur": "roman",
+   "yil": "1980",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oktay-rifat",
+   "ad": "Bir Kadın Penceresinden",
+   "tur": "roman",
+   "yil": "1976",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Rahatı Kaçan Ağaç",
+   "tur": "şiir",
+   "yil": "1946",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Telgrafhane",
+   "tur": "şiir",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Kolları Bağlı Odysseus",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Göçebe Denizin Üstünde",
+   "tur": "şiir",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Aylaklar",
+   "tur": "roman",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Gizli Emir",
+   "tur": "roman",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Anı",
+   "tur": "şiir",
+   "yil": "1946",
+   "kitap": "Rahatı Kaçan Ağaç",
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Telgrafhane",
+   "tur": "şiir",
+   "yil": "1952",
+   "kitap": "Telgrafhane",
+   "not": null
+  },
+  {
+   "yazar_id": "melih-cevdet",
+   "ad": "Sicilya Kıyıları",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Havaya Çizilen Dünya",
+   "tur": "şiir",
+   "yil": "1935",
+   "kitap": null,
+   "not": "İlk kitabı."
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Çocuk ve Allah",
+   "tur": "şiir",
+   "yil": "1940",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Taşa Basan Çocuk",
+   "tur": "şiir",
+   "yil": "1945",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Üç Şehitler Destanı",
+   "tur": "şiir",
+   "yil": "1949",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Asu",
+   "tur": "şiir",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Toprak Ana",
+   "tur": "şiir",
+   "yil": "1950",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Çakırın Destanı",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Batı Acısı",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Vietnam Savaşımız",
+   "tur": "şiir",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Haydi",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Uzaklarla Giyinmek",
+   "tur": "şiir",
+   "yil": "1981",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "daglarca",
+   "ad": "Toprak Ana",
+   "tur": "şiir",
+   "yil": "1950",
+   "kitap": "Toprak Ana",
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Duvar",
+   "tur": "şiir",
+   "yil": "1948",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Sisler Bulvarı",
+   "tur": "şiir",
+   "yil": "1954",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Yağmur Kaçağı",
+   "tur": "şiir",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Ben Sana Mecburum",
+   "tur": "şiir",
+   "yil": "1960",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Bela Çiçeği",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Yasak Sevişmek",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Tutuklunun Günlüğü",
+   "tur": "şiir",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Böyle Bir Sevmek",
+   "tur": "şiir",
+   "yil": "1977",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Elde Var Hüzün",
+   "tur": "şiir",
+   "yil": "1982",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Sokaktaki Adam",
+   "tur": "roman",
+   "yil": "1953",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Zenciler Birbirine Benzemez",
+   "tur": "roman",
+   "yil": "1957",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Kurtlar Sofrası",
+   "tur": "roman",
+   "yil": "1963",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Bıçağın Ucu",
+   "tur": "roman",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Ben Sana Mecburum",
+   "tur": "şiir",
+   "yil": "1960",
+   "kitap": "Ben Sana Mecburum",
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Sisler Bulvarı",
+   "tur": "şiir",
+   "yil": "1954",
+   "kitap": "Sisler Bulvarı",
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Hani Kurtulmuştuk",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Bir Sap Kırmızı Karanfil",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Ölüm Nedir",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "attila-ilhan",
+   "ad": "Üçüncü Şahsın Şiiri",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Üvercinka",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": null,
+   "not": "İkinci Yeni'nin önemli kitaplarından."
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Göçebe",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Beni Öp Sonra Doğur Beni",
+   "tur": "şiir",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Uçurumda Açan",
+   "tur": "şiir",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Sıcak Nal",
+   "tur": "şiir",
+   "yil": "1988",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Güz Bitigi",
+   "tur": "şiir",
+   "yil": "1988",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Şapkam Dolu Çiçekle",
+   "tur": "deneme",
+   "yil": "1976",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Günübirlik",
+   "tur": "deneme",
+   "yil": "1982",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Üvercinka",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": "Üvercinka",
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Sizin Hiç Babanız Öldü mü",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Elmas",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Gül",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Kışın",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemal-sureya",
+   "ad": "Sana Bir Şey Söyleyeceğim",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Arz-ı Hal",
+   "tur": "şiir",
+   "yil": "1949",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Türkiyem",
+   "tur": "şiir",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Dünyanın En Güzel Arabistanı",
+   "tur": "şiir",
+   "yil": "1959",
+   "kitap": null,
+   "not": "İkinci Yeni'nin başlıca kitaplarından."
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Tütünler Islak",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Her Pazartesi",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Divan",
+   "tur": "şiir",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Toplandılar",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Kayayı Delen İncir",
+   "tur": "şiir",
+   "yil": "1982",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Göğe Bakma Durağı",
+   "tur": "şiir",
+   "yil": "1959",
+   "kitap": "Dünyanın En Güzel Arabistanı",
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Akşam Yağmurları",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-uyar",
+   "ad": "Acının Coğrafyası",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "İkindi Üstü",
+   "tur": "şiir",
+   "yil": "1947",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Dirlik Düzenlik",
+   "tur": "şiir",
+   "yil": "1954",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Yerçekimli Karanfil",
+   "tur": "şiir",
+   "yil": "1957",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Umutsuzlar Parkı",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Petrol",
+   "tur": "şiir",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Nerde Antigone",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Tragedyalar",
+   "tur": "şiir",
+   "yil": "1964",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Çağrılmayan Yakup",
+   "tur": "şiir",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Kirli Ağustos",
+   "tur": "şiir",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Sonrası Kalır",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Ben Ruhi Bey Nasılım",
+   "tur": "şiir",
+   "yil": "1976",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Bezik Oynayan Kadınlar",
+   "tur": "şiir",
+   "yil": "1982",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Masa da Masaymış Ha",
+   "tur": "şiir",
+   "yil": "1957",
+   "kitap": "Yerçekimli Karanfil",
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Mendilimde Kan Sesleri",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "edip-cansever",
+   "ad": "Yerçekimli Karanfil",
+   "tur": "şiir",
+   "yil": "1957",
+   "kitap": "Yerçekimli Karanfil",
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Güneşi Yakanların Selamı",
+   "tur": "şiir",
+   "yil": "1935",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "İstanbul",
+   "tur": "şiir",
+   "yil": "1947",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Günaydın Yeryüzü",
+   "tur": "şiir",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Galile Denizi",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Çivi Yazısı",
+   "tur": "şiir",
+   "yil": "1960",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Otağ",
+   "tur": "şiir",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Mısırkalyoniyakatabar",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Taşbaskısı",
+   "tur": "şiir",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Atlas",
+   "tur": "şiir",
+   "yil": "1987",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ilhan-berk",
+   "ad": "Uzun Bir Adam",
+   "tur": "anı",
+   "yil": "1982",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ece-ayhan",
+   "ad": "Kınar Hanımın Denizleri",
+   "tur": "şiir",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ece-ayhan",
+   "ad": "Bakışsız Bir Kedi Kara",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ece-ayhan",
+   "ad": "Ortodoksluklar",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ece-ayhan",
+   "ad": "Devlet ve Tabiat",
+   "tur": "şiir",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ece-ayhan",
+   "ad": "Yort Savul",
+   "tur": "şiir",
+   "yil": "1977",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ece-ayhan",
+   "ad": "Zambaklı Padişah",
+   "tur": "şiir",
+   "yil": "1981",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ece-ayhan",
+   "ad": "Meçhul Öğrenci Anıtı",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Ortodoksluklar",
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Kapalı Çarşı",
+   "tur": "şiir",
+   "yil": "1945",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Çevre",
+   "tur": "şiir",
+   "yil": "1951",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Evler",
+   "tur": "şiir",
+   "yil": "1953",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Eski Toprak",
+   "tur": "şiir",
+   "yil": "1956",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Arada",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Divançe",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "İki Başına Yürümek",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Yaz Dönemi",
+   "tur": "şiir",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Söyleriz",
+   "tur": "şiir",
+   "yil": "1980",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Edebiyatımızda İsimler Sözlüğü",
+   "tur": "sözlük",
+   "yil": "1960",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Gece Saat On",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Kaçak",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "behcet-necatigil",
+   "ad": "Sevgilerde",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ziya-osman",
+   "ad": "Sebil ve Güvercinler",
+   "tur": "şiir",
+   "yil": "1943",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ziya-osman",
+   "ad": "Geçen Zaman",
+   "tur": "şiir",
+   "yil": "1947",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ziya-osman",
+   "ad": "Nefes Almak",
+   "tur": "şiir",
+   "yil": "1957",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ziya-osman",
+   "ad": "Mesut İnsanlar Fotoğrafhanesi",
+   "tur": "hikâye",
+   "yil": "1951",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Han Duvarları",
+   "tur": "şiir",
+   "yil": "1925",
+   "kitap": null,
+   "not": "Ünlü şiirine adını veren kitap."
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Akarsu",
+   "tur": "şiir",
+   "yil": "1932",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Suda Halkalar",
+   "tur": "şiir",
+   "yil": "1953",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Heyecan ve Sükûn",
+   "tur": "şiir",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Akını",
+   "tur": "oyun",
+   "yil": "1922",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Han Duvarları",
+   "tur": "şiir",
+   "yil": "1925",
+   "kitap": "Han Duvarları",
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Sanat",
+   "tur": "şiir",
+   "yil": "1918",
+   "kitap": "Dinle Neyden",
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Çoban Çeşmesi",
+   "tur": "şiir",
+   "yil": "1926",
+   "kitap": "Çoban Çeşmesi",
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Memleket",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "faruk-nafiz",
+   "ad": "Onuncu Yıl Marşı",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Hasretinden Prangalar Eskittim",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": null,
+   "not": "Tek şiir kitabı."
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Terketmedi Sevdan Beni",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Hasretinden Prangalar Eskittim",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Hasretinden Prangalar Eskittim",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Hasretinden Prangalar Eskittim",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Anadolu",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Hasretinden Prangalar Eskittim",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Otuz Üç Kurşun",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Hasretinden Prangalar Eskittim",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Adiloş Bebe",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Hasretinden Prangalar Eskittim",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Unutamadığım",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Hasretinden Prangalar Eskittim",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Karanfil Sokağı",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Hasretinden Prangalar Eskittim",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmed-arif",
+   "ad": "Vay Kurban",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": "Hasretinden Prangalar Eskittim",
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Uzun İnce Bir Yoldayım",
+   "tur": "deyiş",
+   "yil": "1944",
+   "kitap": "Deyişler",
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Benim Sadık Yârim Kara Topraktır",
+   "tur": "deyiş",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Dostlar Beni Hatırlasın",
+   "tur": "deyiş",
+   "yil": "1970",
+   "kitap": "Dostlar Beni Hatırlasın",
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Gönül Sana Nasihatim",
+   "tur": "deyiş",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Kara Toprak",
+   "tur": "deyiş",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Esti Bahar Yeli",
+   "tur": "deyiş",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Atatürk'e Ağıt",
+   "tur": "deyiş",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Gönül Gurbet Ele Varma",
+   "tur": "deyiş",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-veysel",
+   "ad": "Derdimi Dökersem Derin Dereye",
+   "tur": "deyiş",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "aziz-nesin",
+   "ad": "İt Kuyruğu",
+   "tur": "hikâye",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "aziz-nesin",
+   "ad": "Fil Hamdi",
+   "tur": "hikâye",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "aziz-nesin",
+   "ad": "Gol Kralı",
+   "tur": "hikâye",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "aziz-nesin",
+   "ad": "Zübük",
+   "tur": "roman",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "aziz-nesin",
+   "ad": "Yaşar Ne Yaşar Ne Yaşamaz",
+   "tur": "roman",
+   "yil": "1977",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "aziz-nesin",
+   "ad": "Kadın Olan Erkek",
+   "tur": "hikâye",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "aziz-nesin",
+   "ad": "Böyle Gelmiş Böyle Gitmez",
+   "tur": "anı",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "aziz-nesin",
+   "ad": "Toros Canavarı",
+   "tur": "hikâye",
+   "yil": "1953",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "rifat-ilgaz",
+   "ad": "Hababam Sınıfı",
+   "tur": "roman",
+   "yil": "1957",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "rifat-ilgaz",
+   "ad": "Karartma Geceleri",
+   "tur": "roman",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "rifat-ilgaz",
+   "ad": "Sınıf",
+   "tur": "şiir",
+   "yil": "1944",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "rifat-ilgaz",
+   "ad": "Yaşadıkça",
+   "tur": "şiir",
+   "yil": "1948",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "rifat-ilgaz",
+   "ad": "Radarın Anahtarı",
+   "tur": "hikâye",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "rifat-ilgaz",
+   "ad": "Yıldız Karayel",
+   "tur": "roman",
+   "yil": "1981",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Esir Şehrin İnsanları",
+   "tur": "roman",
+   "yil": "1956",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Esir Şehrin Mahpusu",
+   "tur": "roman",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Devlet Ana",
+   "tur": "roman",
+   "yil": "1967",
+   "kitap": null,
+   "not": "Osmanlı Devleti'nin kuruluşunu anlatan roman."
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Yorgun Savaşçı",
+   "tur": "roman",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Rahmet Yolları Kesti",
+   "tur": "roman",
+   "yil": "1957",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Köyün Kamburu",
+   "tur": "roman",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Yediçınar Yaylası",
+   "tur": "roman",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Kurt Kanunu",
+   "tur": "roman",
+   "yil": "1969",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Bozkırdaki Çekirdek",
+   "tur": "roman",
+   "yil": "1967",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-tahir",
+   "ad": "Sağırdere",
+   "tur": "roman",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oguz-atay",
+   "ad": "Tutunamayanlar",
+   "tur": "roman",
+   "yil": "1972",
+   "kitap": null,
+   "not": "Türk romanında modernizmin dönüm noktası sayılır."
+  },
+  {
+   "yazar_id": "oguz-atay",
+   "ad": "Tehlikeli Oyunlar",
+   "tur": "roman",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oguz-atay",
+   "ad": "Korkuyu Beklerken",
+   "tur": "hikâye",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oguz-atay",
+   "ad": "Bir Bilim Adamının Romanı",
+   "tur": "roman",
+   "yil": "1975",
+   "kitap": null,
+   "not": "Mustafa İnan'ın hayatı."
+  },
+  {
+   "yazar_id": "oguz-atay",
+   "ad": "Oyunlarla Yaşayanlar",
+   "tur": "oyun",
+   "yil": "1985",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "oguz-atay",
+   "ad": "Günlük",
+   "tur": "günlük",
+   "yil": "1987",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tarik-bugra",
+   "ad": "Küçük Ağa",
+   "tur": "roman",
+   "yil": "1964",
+   "kitap": null,
+   "not": "Kurtuluş Savaşı yıllarında Akşehir'de geçen roman."
+  },
+  {
+   "yazar_id": "tarik-bugra",
+   "ad": "Küçük Ağa Ankara'da",
+   "tur": "roman",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tarik-bugra",
+   "ad": "İbiş'in Rüyası",
+   "tur": "roman",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tarik-bugra",
+   "ad": "Firavun İmanı",
+   "tur": "roman",
+   "yil": "1976",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tarik-bugra",
+   "ad": "Osmancık",
+   "tur": "roman",
+   "yil": "1983",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tarik-bugra",
+   "ad": "Yağmur Beklerken",
+   "tur": "roman",
+   "yil": "1981",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "haldun-taner",
+   "ad": "Keşanlı Ali Destanı",
+   "tur": "oyun",
+   "yil": "1964",
+   "kitap": null,
+   "not": "Epik tiyatronun Türkiye'deki önemli örneği."
+  },
+  {
+   "yazar_id": "haldun-taner",
+   "ad": "Gözlerimi Kaparım Vazifemi Yaparım",
+   "tur": "oyun",
+   "yil": "1964",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "haldun-taner",
+   "ad": "Eşeğin Gölgesi",
+   "tur": "oyun",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "haldun-taner",
+   "ad": "Tuş",
+   "tur": "hikâye",
+   "yil": "1953",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "haldun-taner",
+   "ad": "Şişhaneye Yağmur Yağıyordu",
+   "tur": "hikâye",
+   "yil": "1954",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "haldun-taner",
+   "ad": "On İkiye Bir Var",
+   "tur": "hikâye",
+   "yil": "1954",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "haldun-taner",
+   "ad": "Sancho'nun Sabahı",
+   "tur": "hikâye",
+   "yil": "1969",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-kulebi",
+   "ad": "Adamın Biri",
+   "tur": "şiir",
+   "yil": "1946",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-kulebi",
+   "ad": "Rüzgâr",
+   "tur": "şiir",
+   "yil": "1949",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-kulebi",
+   "ad": "Atatürk Kurtuluş Savaşında",
+   "tur": "şiir",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-kulebi",
+   "ad": "Yeşeren Otlar",
+   "tur": "şiir",
+   "yil": "1954",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-kulebi",
+   "ad": "Süt",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-kulebi",
+   "ad": "Türkiye Güzellemesi",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-kulebi",
+   "ad": "Türkiye Güzellemesi",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": "Türkiye Güzellemesi",
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-seyfi",
+   "ad": "Fırtına ve Kar",
+   "tur": "şiir",
+   "yil": "1919",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-seyfi",
+   "ad": "Peri Kızı ile Çoban Hikâyesi",
+   "tur": "şiir",
+   "yil": "1919",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-seyfi",
+   "ad": "Gönülden Sesler",
+   "tur": "şiir",
+   "yil": "1922",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-seyfi",
+   "ad": "Kervan",
+   "tur": "şiir",
+   "yil": "1933",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yusuf-ziya",
+   "ad": "Akından Akına",
+   "tur": "şiir",
+   "yil": "1916",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yusuf-ziya",
+   "ad": "Bir Selvi Gölgesi",
+   "tur": "şiir",
+   "yil": "1938",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yusuf-ziya",
+   "ad": "Cenk Ağıtları",
+   "tur": "şiir",
+   "yil": "1918",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yusuf-ziya",
+   "ad": "Akbaba",
+   "tur": "dergi",
+   "yil": "1922",
+   "kitap": null,
+   "not": "Çıkardığı mizah dergisi."
+  },
+  {
+   "yazar_id": "halit-fahri",
+   "ad": "Cenk Duyguları",
+   "tur": "şiir",
+   "yil": "1917",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halit-fahri",
+   "ad": "Paravan",
+   "tur": "şiir",
+   "yil": "1919",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halit-fahri",
+   "ad": "Gülistanlar ve Harabeler",
+   "tur": "şiir",
+   "yil": "1922",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halit-fahri",
+   "ad": "Bulutlara Yakın",
+   "tur": "şiir",
+   "yil": "1945",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "fakir-baykurt",
+   "ad": "Yılanların Öcü",
+   "tur": "roman",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "fakir-baykurt",
+   "ad": "Irazca'nın Dirliği",
+   "tur": "roman",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "fakir-baykurt",
+   "ad": "Onuncu Köy",
+   "tur": "roman",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "fakir-baykurt",
+   "ad": "Tırpan",
+   "tur": "roman",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "fakir-baykurt",
+   "ad": "Kaplumbağalar",
+   "tur": "roman",
+   "yil": "1980",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sevgi-soysal",
+   "ad": "Tante Rosa",
+   "tur": "hikâye",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sevgi-soysal",
+   "ad": "Yürümek",
+   "tur": "roman",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sevgi-soysal",
+   "ad": "Yenişehir'de Bir Öğle Vakti",
+   "tur": "roman",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sevgi-soysal",
+   "ad": "Şafak",
+   "tur": "roman",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "adalet-agaoglu",
+   "ad": "Ölmeye Yatmak",
+   "tur": "roman",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "adalet-agaoglu",
+   "ad": "Bir Düğün Gecesi",
+   "tur": "roman",
+   "yil": "1979",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "adalet-agaoglu",
+   "ad": "Hayır",
+   "tur": "roman",
+   "yil": "1987",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "adalet-agaoglu",
+   "ad": "Fikrimin İnce Gülü",
+   "tur": "roman",
+   "yil": "1976",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bilge-karasu",
+   "ad": "Troya'da Ölüm Vardı",
+   "tur": "hikâye",
+   "yil": "1963",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bilge-karasu",
+   "ad": "Uzun Sürmüş Bir Günün Akşamı",
+   "tur": "roman",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bilge-karasu",
+   "ad": "Göçmüş Kediler Bahçesi",
+   "tur": "hikâye",
+   "yil": "1979",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bilge-karasu",
+   "ad": "Gece",
+   "tur": "roman",
+   "yil": "1985",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tezer-ozlu",
+   "ad": "Eski Bahçe",
+   "tur": "hikâye",
+   "yil": "1978",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tezer-ozlu",
+   "ad": "Çocukluğun Soğuk Geceleri",
+   "tur": "roman",
+   "yil": "1980",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tezer-ozlu",
+   "ad": "Yaşamın Ucuna Yolculuk",
+   "tur": "roman",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "gulten-akin",
+   "ad": "Rüzgâr Saati",
+   "tur": "şiir",
+   "yil": "1956",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "gulten-akin",
+   "ad": "Kestim Kara Saçlarımı",
+   "tur": "şiir",
+   "yil": "1960",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "gulten-akin",
+   "ad": "Sığda",
+   "tur": "şiir",
+   "yil": "1964",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "gulten-akin",
+   "ad": "Kırmızı Karanfil",
+   "tur": "şiir",
+   "yil": "1971",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "gulten-akin",
+   "ad": "İlahiler",
+   "tur": "şiir",
+   "yil": "1983",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "gulten-akin",
+   "ad": "Ah Kimselerin Vakti Yok",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-ozakman",
+   "ad": "Şu Çılgın Türkler",
+   "tur": "roman",
+   "yil": "2005",
+   "kitap": null,
+   "not": "Kurtuluş Savaşı'nı belgesel roman tarzında anlatır."
+  },
+  {
+   "yazar_id": "turgut-ozakman",
+   "ad": "Ocak",
+   "tur": "oyun",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "turgut-ozakman",
+   "ad": "Kanavaria",
+   "tur": "oyun",
+   "yil": "1960",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halikarnas-balikcisi",
+   "ad": "Ege Kıyılarından",
+   "tur": "hikâye",
+   "yil": "1939",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halikarnas-balikcisi",
+   "ad": "Aganta Burina Burinata",
+   "tur": "roman",
+   "yil": "1946",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halikarnas-balikcisi",
+   "ad": "Ötelerin Çocuğu",
+   "tur": "roman",
+   "yil": "1956",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halikarnas-balikcisi",
+   "ad": "Uluç Reis",
+   "tur": "roman",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halikarnas-balikcisi",
+   "ad": "Turgut Reis",
+   "tur": "roman",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halikarnas-balikcisi",
+   "ad": "Deniz Gurbetçileri",
+   "tur": "roman",
+   "yil": "1969",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "halikarnas-balikcisi",
+   "ad": "Mavi Sürgün",
+   "tur": "anı",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-muhip-diranas",
+   "ad": "Şiirler",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": null,
+   "not": "Tek şiir kitabı."
+  },
+  {
+   "yazar_id": "ahmet-muhip-diranas",
+   "ad": "Gölgeler",
+   "tur": "oyun",
+   "yil": "1947",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-muhip-diranas",
+   "ad": "Fahriye Abla",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": "Şiirler",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-muhip-diranas",
+   "ad": "Olvido",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": "Şiirler",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-muhip-diranas",
+   "ad": "Kar",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": "Şiirler",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-muhip-diranas",
+   "ad": "Serenad",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": "Şiirler",
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-muhip-diranas",
+   "ad": "Selvi",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": "Şiirler",
+   "not": null
+  },
+  {
+   "yazar_id": "arif-nihat-asya",
+   "ad": "Heykeltıraş",
+   "tur": "şiir",
+   "yil": "1924",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "arif-nihat-asya",
+   "ad": "Dualar ve Aminler",
+   "tur": "şiir",
+   "yil": "1946",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "arif-nihat-asya",
+   "ad": "Kubbe-i Hadrâ",
+   "tur": "şiir",
+   "yil": "1956",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "arif-nihat-asya",
+   "ad": "Rubâiyyât-ı Arif",
+   "tur": "şiir",
+   "yil": "1956",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "arif-nihat-asya",
+   "ad": "Bir Bayrak Rüzgâr Bekliyor",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "arif-nihat-asya",
+   "ad": "Bayrak",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "arif-nihat-asya",
+   "ad": "Fetih Marşı",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "arif-nihat-asya",
+   "ad": "Naat",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-kutsi-tecer",
+   "ad": "Şiirler",
+   "tur": "şiir",
+   "yil": "1932",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-kutsi-tecer",
+   "ad": "Köşebaşı",
+   "tur": "oyun",
+   "yil": "1947",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-kutsi-tecer",
+   "ad": "Orda Bir Köy Var Uzakta",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-kutsi-tecer",
+   "ad": "Nerdesin",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "can-yucel",
+   "ad": "Yazma",
+   "tur": "şiir",
+   "yil": "1950",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "can-yucel",
+   "ad": "Sevgi Duvarı",
+   "tur": "şiir",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "can-yucel",
+   "ad": "Bir Siyasinin Şiirleri",
+   "tur": "şiir",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "can-yucel",
+   "ad": "Ölüm ve Oğlum",
+   "tur": "şiir",
+   "yil": "1976",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "can-yucel",
+   "ad": "Rengâhenk",
+   "tur": "şiir",
+   "yil": "1982",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "can-yucel",
+   "ad": "Gökyokuş",
+   "tur": "şiir",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "can-yucel",
+   "ad": "Kuzgun Kuzgun Kuzguncuk",
+   "tur": "şiir",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "can-yucel",
+   "ad": "Sevgi Duvarı",
+   "tur": "şiir",
+   "yil": "1973",
+   "kitap": "Sevgi Duvarı",
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Dünya Kaçtı Gözüme",
+   "tur": "şiir",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Sen Sen Sen",
+   "tur": "şiir",
+   "yil": "1956",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Bir Kapı Önünde",
+   "tur": "şiir",
+   "yil": "1957",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Yumuşaklık Ayaklanması",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Çiçekli Yalnızlık",
+   "tur": "şiir",
+   "yil": "1971",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Benden Sonra Mutluluk",
+   "tur": "şiir",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Yalnızlık Paylaşılmaz",
+   "tur": "şiir",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Lavinia",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ozdemir-asaf",
+   "ad": "Bir Kapı Önünde",
+   "tur": "şiir",
+   "yil": "1957",
+   "kitap": "Bir Kapı Önünde",
+   "not": null
+  },
+  {
+   "yazar_id": "sezai-karakoc",
+   "ad": "Körfez",
+   "tur": "şiir",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sezai-karakoc",
+   "ad": "Şahdamar",
+   "tur": "şiir",
+   "yil": "1962",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sezai-karakoc",
+   "ad": "Hızırla Kırk Saat",
+   "tur": "şiir",
+   "yil": "1967",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sezai-karakoc",
+   "ad": "Taha'nın Kitabı",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sezai-karakoc",
+   "ad": "Gül Muştusu",
+   "tur": "şiir",
+   "yil": "1969",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sezai-karakoc",
+   "ad": "Monna Rosa",
+   "tur": "şiir",
+   "yil": "1980",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sezai-karakoc",
+   "ad": "Monna Rosa",
+   "tur": "şiir",
+   "yil": "1980",
+   "kitap": "Monna Rosa",
+   "not": null
+  },
+  {
+   "yazar_id": "umit-yasar",
+   "ad": "Bir Daha Ölmek",
+   "tur": "şiir",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "umit-yasar",
+   "ad": "Ben Bir Yüz Bulmuştum",
+   "tur": "şiir",
+   "yil": "1960",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "umit-yasar",
+   "ad": "Kırk Yaş Şiirleri",
+   "tur": "şiir",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necati-cumali",
+   "ad": "Kızılçullu Yolu",
+   "tur": "şiir",
+   "yil": "1943",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necati-cumali",
+   "ad": "Mayıs Ayı Gelmeden",
+   "tur": "şiir",
+   "yil": "1948",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necati-cumali",
+   "ad": "Tütün Zamanı",
+   "tur": "roman",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necati-cumali",
+   "ad": "Susuz Yaz",
+   "tur": "hikâye",
+   "yil": "1962",
+   "kitap": null,
+   "not": "Sinemaya da aktarılan aynı adlı öyküyü içerir."
+  },
+  {
+   "yazar_id": "necati-cumali",
+   "ad": "Boş Beşik",
+   "tur": "oyun",
+   "yil": "1949",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "necati-cumali",
+   "ad": "Viran Dağlar",
+   "tur": "oyun",
+   "yil": "1955",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yusuf-atilgan",
+   "ad": "Bodur Minareden Öte",
+   "tur": "hikâye",
+   "yil": "1960",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yusuf-atilgan",
+   "ad": "Aylak Adam",
+   "tur": "roman",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yusuf-atilgan",
+   "ad": "Anayurt Oteli",
+   "tur": "roman",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "yusuf-atilgan",
+   "ad": "Canistan",
+   "tur": "roman",
+   "yil": "2000",
+   "kitap": null,
+   "not": "Yarım kalan, ölümünden sonra yayımlanan roman."
+  },
+  {
+   "yazar_id": "bedri-rahmi",
+   "ad": "Yaradana Mektuplar",
+   "tur": "şiir",
+   "yil": "1941",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bedri-rahmi",
+   "ad": "Karadut",
+   "tur": "şiir",
+   "yil": "1948",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bedri-rahmi",
+   "ad": "Tuz",
+   "tur": "şiir",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bedri-rahmi",
+   "ad": "Dördüncü Selim",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bedri-rahmi",
+   "ad": "Karadut",
+   "tur": "şiir",
+   "yil": "1948",
+   "kitap": "Karadut",
+   "not": null
+  },
+  {
+   "yazar_id": "bedri-rahmi",
+   "ad": "Canım İstanbul",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "bedri-rahmi",
+   "ad": "Mayıs Türküsü",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "neset-ertas",
+   "ad": "Gönül Dağı",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "neset-ertas",
+   "ad": "Zahidem",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "neset-ertas",
+   "ad": "Neredesin Sen",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "neset-ertas",
+   "ad": "Doğduğum Yer",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "neset-ertas",
+   "ad": "Hata Benim",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "neset-ertas",
+   "ad": "Ah Yalan Dünya",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "neset-ertas",
+   "ad": "Gönül Ne Gezersin Seyran Yerinde",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "neset-ertas",
+   "ad": "Niye Çattın Kaşlarını",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-mahzuni",
+   "ad": "Dumanlı Dumanlı Oy Bizim Eller",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-mahzuni",
+   "ad": "Yuh Yuh",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-mahzuni",
+   "ad": "Ali'ye Kaldı",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "asik-mahzuni",
+   "ad": "Merdo",
+   "tur": "türkü",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "falih-rifki",
+   "ad": "Ateş ve Güneş",
+   "tur": "anı",
+   "yil": "1918",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "falih-rifki",
+   "ad": "Zeytindağı",
+   "tur": "anı",
+   "yil": "1932",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "falih-rifki",
+   "ad": "Çankaya",
+   "tur": "anı",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "falih-rifki",
+   "ad": "Yalnız Dünya",
+   "tur": "deneme",
+   "yil": "1980",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "memduh-sevket",
+   "ad": "Ayaşlı ve Kiracıları",
+   "tur": "roman",
+   "yil": "1934",
+   "kitap": null,
+   "not": "Ankara'da bir apartmanda geçen roman."
+  },
+  {
+   "yazar_id": "memduh-sevket",
+   "ad": "Ankara Postası",
+   "tur": "roman",
+   "yil": "1928",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "suat-dervis",
+   "ad": "Fosforlu Cevriye",
+   "tur": "roman",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "suat-dervis",
+   "ad": "Ankara Mahpusu",
+   "tur": "roman",
+   "yil": "1957",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "suat-dervis",
+   "ad": "Bu Roman Olan Şeylerin Romanıdır",
+   "tur": "roman",
+   "yil": "1937",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "leyla-erbil",
+   "ad": "Hallaç",
+   "tur": "hikâye",
+   "yil": "1960",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "leyla-erbil",
+   "ad": "Tuhaf Bir Kadın",
+   "tur": "roman",
+   "yil": "1971",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "leyla-erbil",
+   "ad": "Karanlığın Günü",
+   "tur": "roman",
+   "yil": "1985",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sevim-burak",
+   "ad": "Yanık Saraylar",
+   "tur": "hikâye",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sevim-burak",
+   "ad": "Afrika Dansı",
+   "tur": "hikâye",
+   "yil": "1982",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "samiha-ayverdi",
+   "ad": "Aşk Budur",
+   "tur": "roman",
+   "yil": "1938",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "samiha-ayverdi",
+   "ad": "İbrahim Efendi Konağı",
+   "tur": "anı",
+   "yil": "1964",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "samiha-ayverdi",
+   "ad": "Boğaziçi'nde Tarih",
+   "tur": "deneme",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemil-meric",
+   "ad": "Bu Ülke",
+   "tur": "deneme",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemil-meric",
+   "ad": "Umrandan Uygarlığa",
+   "tur": "deneme",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemil-meric",
+   "ad": "Mağaradakiler",
+   "tur": "deneme",
+   "yil": "1978",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cemil-meric",
+   "ad": "Jurnal",
+   "tur": "günlük",
+   "yil": "1992",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sabahattin-eyuboglu",
+   "ad": "Mavi ve Kara",
+   "tur": "deneme",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "sabahattin-eyuboglu",
+   "ad": "Sanat Üzerine Denemeler ve Eleştiriler",
+   "tur": "deneme",
+   "yil": "1964",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nurullah-atac",
+   "ad": "Günlerin Getirdiği",
+   "tur": "deneme",
+   "yil": "1946",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nurullah-atac",
+   "ad": "Karalama Defteri",
+   "tur": "deneme",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nurullah-atac",
+   "ad": "Sözden Söze",
+   "tur": "deneme",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nurullah-atac",
+   "ad": "Günce",
+   "tur": "günlük",
+   "yil": "1972",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "huseyin-cahit",
+   "ad": "Hayal İçinde",
+   "tur": "roman",
+   "yil": "1898",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "huseyin-cahit",
+   "ad": "Hayat-ı Muhayyel",
+   "tur": "hikâye",
+   "yil": "1899",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "huseyin-cahit",
+   "ad": "Kırık Hayatlar",
+   "tur": "roman",
+   "yil": "1924",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "mithat-cemal",
+   "ad": "Mehmet Akif",
+   "tur": "biyografi",
+   "yil": "1939",
+   "kitap": null,
+   "not": "Mehmet Âkif'in hayatı ve şiiri."
+  },
+  {
+   "yazar_id": "mithat-cemal",
+   "ad": "Bir Muharrir Hatırası",
+   "tur": "anı",
+   "yil": "1940",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "fuat-koprulu",
+   "ad": "Türk Edebiyatında İlk Mutasavvıflar",
+   "tur": "inceleme",
+   "yil": "1918",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "fuat-koprulu",
+   "ad": "Osmanlı İmparatorluğu'nun Kuruluşu",
+   "tur": "inceleme",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "fuat-koprulu",
+   "ad": "Türk Edebiyatı Tarihi",
+   "tur": "inceleme",
+   "yil": "1926",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Cevdet Bey ve Oğulları",
+   "tur": "roman",
+   "yil": "1982",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Sessiz Ev",
+   "tur": "roman",
+   "yil": "1983",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Beyaz Kale",
+   "tur": "roman",
+   "yil": "1985",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Kara Kitap",
+   "tur": "roman",
+   "yil": "1990",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Yeni Hayat",
+   "tur": "roman",
+   "yil": "1994",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Benim Adım Kırmızı",
+   "tur": "roman",
+   "yil": "1998",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Kar",
+   "tur": "roman",
+   "yil": "2002",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "İstanbul: Hatıralar ve Şehir",
+   "tur": "anı",
+   "yil": "2003",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Masumiyet Müzesi",
+   "tur": "roman",
+   "yil": "2008",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Kafamda Bir Tuhaflık",
+   "tur": "roman",
+   "yil": "2014",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Kırmızı Saçlı Kadın",
+   "tur": "roman",
+   "yil": "2016",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "orhan-pamuk",
+   "ad": "Veba Geceleri",
+   "tur": "roman",
+   "yil": "2021",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "latife-tekin",
+   "ad": "Sevgili Arsız Ölüm",
+   "tur": "roman",
+   "yil": "1983",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "latife-tekin",
+   "ad": "Berci Kristin Çöp Masalları",
+   "tur": "roman",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "latife-tekin",
+   "ad": "Gece Dersleri",
+   "tur": "roman",
+   "yil": "1986",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "latife-tekin",
+   "ad": "Buzdan Kılıçlar",
+   "tur": "roman",
+   "yil": "1989",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ismet-ozel",
+   "ad": "Geceleyin Bir Koşu",
+   "tur": "şiir",
+   "yil": "1966",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ismet-ozel",
+   "ad": "Evet İsyan",
+   "tur": "şiir",
+   "yil": "1969",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ismet-ozel",
+   "ad": "Cinayetler Kitabı",
+   "tur": "şiir",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ismet-ozel",
+   "ad": "Celladıma Gülümserken",
+   "tur": "şiir",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ismet-ozel",
+   "ad": "Erbain",
+   "tur": "şiir",
+   "yil": "1987",
+   "kitap": null,
+   "not": "Şiirlerinin toplu baskısı."
+  },
+  {
+   "yazar_id": "ismet-ozel",
+   "ad": "Üç Mesele",
+   "tur": "deneme",
+   "yil": "1978",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "hilmi-yavuz",
+   "ad": "Bakış Kuşu",
+   "tur": "şiir",
+   "yil": "1969",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "hilmi-yavuz",
+   "ad": "Bedreddin Üzerine Şiirler",
+   "tur": "şiir",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "hilmi-yavuz",
+   "ad": "Doğu Şiirleri",
+   "tur": "şiir",
+   "yil": "1977",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "hilmi-yavuz",
+   "ad": "Yaz Şiirleri",
+   "tur": "şiir",
+   "yil": "1981",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "hilmi-yavuz",
+   "ad": "Gizemli Şiirler",
+   "tur": "şiir",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "hilmi-yavuz",
+   "ad": "Zaman Şiirleri",
+   "tur": "şiir",
+   "yil": "1987",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ataol-behramoglu",
+   "ad": "Bir Gün Mutlaka",
+   "tur": "şiir",
+   "yil": "1965",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ataol-behramoglu",
+   "ad": "Yolculuk Tutkusu",
+   "tur": "şiir",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ataol-behramoglu",
+   "ad": "Kuşatmada",
+   "tur": "şiir",
+   "yil": "1978",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ataol-behramoglu",
+   "ad": "Yaşadıklarımdan Öğrendiğim Bir Şey Var",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ataol-behramoglu",
+   "ad": "Mustafa Suphi Destanı",
+   "tur": "şiir",
+   "yil": null,
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-zarifoglu",
+   "ad": "İşaret Çocukları",
+   "tur": "şiir",
+   "yil": "1967",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-zarifoglu",
+   "ad": "Yedi Güzel Adam",
+   "tur": "şiir",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-zarifoglu",
+   "ad": "Menziller",
+   "tur": "şiir",
+   "yil": "1977",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "cahit-zarifoglu",
+   "ad": "Yaşamak",
+   "tur": "günlük",
+   "yil": "1980",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-umit",
+   "ad": "Sis ve Gece",
+   "tur": "roman",
+   "yil": "1996",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-umit",
+   "ad": "Patasana",
+   "tur": "roman",
+   "yil": "2000",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-umit",
+   "ad": "Beyoğlu Rapsodisi",
+   "tur": "roman",
+   "yil": "2003",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-umit",
+   "ad": "Bab-ı Esrar",
+   "tur": "roman",
+   "yil": "2008",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "ahmet-umit",
+   "ad": "İstanbul Hatırası",
+   "tur": "roman",
+   "yil": "2010",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "mustafa-kutlu",
+   "ad": "Ortadaki Adam",
+   "tur": "hikâye",
+   "yil": "1970",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "mustafa-kutlu",
+   "ad": "Yokuşa Akan Sular",
+   "tur": "hikâye",
+   "yil": "1979",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "mustafa-kutlu",
+   "ad": "Uzun Hikâye",
+   "tur": "hikâye",
+   "yil": "2000",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "furuzan",
+   "ad": "Parasız Yatılı",
+   "tur": "hikâye",
+   "yil": "1971",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "furuzan",
+   "ad": "Kuşatma",
+   "tur": "hikâye",
+   "yil": "1972",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "furuzan",
+   "ad": "47'liler",
+   "tur": "roman",
+   "yil": "1974",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "furuzan",
+   "ad": "Benim Sinemalarım",
+   "tur": "hikâye",
+   "yil": "1973",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tomris-uyar",
+   "ad": "İpek ve Bakır",
+   "tur": "hikâye",
+   "yil": "1971",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tomris-uyar",
+   "ad": "Dizboyu Papatyalar",
+   "tur": "hikâye",
+   "yil": "1975",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tomris-uyar",
+   "ad": "Yürekte Bukağı",
+   "tur": "hikâye",
+   "yil": "1979",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "tomris-uyar",
+   "ad": "Yaz Düşleri, Düş Kışları",
+   "tur": "hikâye",
+   "yil": "1981",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nezihe-meric",
+   "ad": "Bozbulanık",
+   "tur": "hikâye",
+   "yil": "1953",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nezihe-meric",
+   "ad": "Korsan Çıkmazı",
+   "tur": "roman",
+   "yil": "1961",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "vusat-o-bener",
+   "ad": "Dost",
+   "tur": "hikâye",
+   "yil": "1952",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "vusat-o-bener",
+   "ad": "Yaşamasız",
+   "tur": "roman",
+   "yil": "1957",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "vusat-o-bener",
+   "ad": "Buzul Çağının Virüsü",
+   "tur": "roman",
+   "yil": "1984",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "onat-kutlar",
+   "ad": "İshak",
+   "tur": "hikâye",
+   "yil": "1959",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "onat-kutlar",
+   "ad": "Peri Gazozu",
+   "tur": "deneme",
+   "yil": "1981",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-ozer",
+   "ad": "Gül ve Sigara",
+   "tur": "şiir",
+   "yil": "1958",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kemal-ozer",
+   "ad": "Ölçülük",
+   "tur": "şiir",
+   "yil": "1968",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nilgun-marmara",
+   "ad": "Daktiloya Çekilmiş Şiirler",
+   "tur": "şiir",
+   "yil": "1988",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "nilgun-marmara",
+   "ad": "Metinler Kitabı",
+   "tur": "şiir",
+   "yil": "2009",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "didem-madak",
+   "ad": "Grapon Kâğıtları",
+   "tur": "şiir",
+   "yil": "2000",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "didem-madak",
+   "ad": "Ah'lar Ağacı",
+   "tur": "şiir",
+   "yil": "2002",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "didem-madak",
+   "ad": "Pulbiber Mahallesi",
+   "tur": "şiir",
+   "yil": "2007",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kucuk-iskender",
+   "ad": "Gözlerim Sığmıyor Yüzüme",
+   "tur": "şiir",
+   "yil": "1986",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kucuk-iskender",
+   "ad": "Ciğerimin Kenti",
+   "tur": "şiir",
+   "yil": "1989",
+   "kitap": null,
+   "not": null
+  },
+  {
+   "yazar_id": "kucuk-iskender",
+   "ad": "Kahrolsun Cemal Süreya",
+   "tur": "şiir",
+   "yil": "2004",
+   "kitap": null,
+   "not": null
+  }
+ ]
+}
