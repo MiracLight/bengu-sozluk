@@ -10,9 +10,24 @@
   const sayi = n => Number(n).toLocaleString("tr-TR");
   const bag = b => "#/madde/" + encodeURIComponent(b);
 
+  // Yerel sunucuya ulaşılamazsa tarayıcı yalnız "Failed to fetch" der. Kısa kesintilerde (sunucu meşgul,
+  // bilgisayar uykudan yeni döndü) birkaç kez yeniden dener; olmazsa anlaşılır bir hata verir.
+  const BAGLANTI_HATASI = "Bengü'nün bilgisayarınızda çalışan sunucusuna ulaşılamadı.";
+  const bekle = ms => new Promise(c => setTimeout(c, ms));
+  async function getir(adres, secenek) {
+    for (const ara of [0, 700, 2000]) {
+      if (ara) await bekle(ara);
+      try { return await fetch(adres, secenek); }
+      catch (e) { if (e.name === "AbortError") throw e; }
+    }
+    const e = new Error(BAGLANTI_HATASI);
+    e.baglanti = true;
+    throw e;
+  }
+
   async function api(yol, p = {}) {
     const qs = new URLSearchParams(Object.entries(p).filter(([, v]) => v !== "" && v != null)).toString();
-    const r = await fetch(`/api/${yol}${qs ? "?" + qs : ""}`);
+    const r = await getir(`/api/${yol}${qs ? "?" + qs : ""}`);
     if (r.status === 404) return null;
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).hata || r.statusText);
     return r.json();
@@ -52,7 +67,16 @@
   const beyitHTML = metin => kacis(metin).split(" / ").map(m => `<span class="misra">${m}</span>`).join("");
   const yazarBag = (ad, id) => id ? `<a class="yazar-bag" href="#/yazar/${kacis(id)}">${kacis(ad)}</a>` : kacis(ad);
   const yukleniyor = () => { icerik.innerHTML = `<p class="bos" style="text-align:center">Yükleniyor…</p>`; };
-  const hata = e => { icerik.innerHTML = `<p class="bos" style="text-align:center">Bir sorun oluştu: ${kacis(e.message)}</p>`; };
+  const hata = e => {
+    const baglanti = e?.baglanti || e instanceof TypeError && /fetch|network|load failed/i.test(e.message);
+    icerik.innerHTML = baglanti ? `<div class="bos" style="text-align:center">
+        <p>${BAGLANTI_HATASI}</p>
+        <p style="font-size:15px">Pencere uzun süre arka planda kaldıysa ya da bilgisayar uykudan döndüyse Bengü kapanmış olabilir.
+          Önce yeniden deneyin; olmazsa bu pencereyi kapatıp Bengü'yü yeniden açın.</p>
+        <p><button class="tus dolu" type="button" id="hataYeniden">Yeniden dene</button></p></div>`
+      : `<p class="bos" style="text-align:center">Bir sorun oluştu: ${kacis(e?.message)}</p>`;
+    $("#hataYeniden")?.addEventListener("click", () => yonlendir());
+  };
 
   // Künye: derleme tanıklarında yazar/eser/yüzyıl; Vikisözlük örneklerinde ham "ref"
   function kunye(o, baglantili = true) {
@@ -293,7 +317,7 @@
     $("#arastirTus").onclick = () => rehberArastir(m.baslik, "#arastirmaSonuc");
     $("#anlamsizArastirTus")?.addEventListener("click", () => rehberArastir(m.baslik, "#arastirmaSonuc"));
     $("#cevrimiciTus")?.addEventListener("click", () => cevrimiciAra(m.baslik));
-    tanikYukle(m.baslik).catch(e => { $("#tanikIcerik").innerHTML = `<p class="bos">${kacis(e.message)}</p>`; });
+    tanikYukle(m.baslik).catch(e => { $("#tanikIcerik").innerHTML = `<p class="bos">${kacis(e.baglanti ? BAGLANTI_HATASI + " Biraz sonra yeniden deneyin." : e.message)}</p>`; });
   }
 
   // ---------- Anlamı henüz olmayan maddeler: Rehber'e sor / Çevrimiçi ara ----------
@@ -413,7 +437,7 @@
     try {
       r = await api("arastir", yenile ? { q: baslik, yenile: "1" } : { q: baslik });
     } catch (e) {  // sunucu hatası ya da bağlantı kopması: sayfa "taranıyor" yazısında takılı kalmasın
-      kutu.innerHTML = `<p class="bos">Rehber araştırması tamamlanamadı (${kacis(e.message || "bağlantı hatası")}). Biraz sonra yeniden deneyin.</p>`;
+      kutu.innerHTML = `<p class="bos">Rehber araştırması tamamlanamadı (${kacis(e.baglanti ? BAGLANTI_HATASI : e.message || "bağlantı hatası")}). Biraz sonra yeniden deneyin.</p>`;
       return;
     }
     if (!r) { kutu.innerHTML = `<p class="bos">Rehber araştırması yanıt vermedi.</p>`; return; }
@@ -1252,10 +1276,18 @@
 
   durumGuncelle(false);
 
-  // Masaüstü uygulaması: pencere açık olduğu sürece sunucuya "buradayım" sinyali (kapanınca sunucu da kapanır)
-  const nabiz = () => fetch("/api/nabiz", { cache: "no-store" }).catch(() => {});
+  // Masaüstü uygulaması: pencere açık olduğu sürece sunucuya "buradayım" sinyali (kapanınca sunucu da kapanır).
+  // Pencere kapanırken bunu ayrıca bildirir; arka planda yavaşlayan sinyaller kapanma sanılmasın diye.
+  const pencereKimlik = Math.random().toString(36).slice(2, 12);
+  const nabiz = () => fetch(`/api/nabiz?p=${pencereKimlik}`, { cache: "no-store" }).catch(() => {});
   nabiz();
   setInterval(nabiz, 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) nabiz(); });
+  window.addEventListener("focus", nabiz);
+  window.addEventListener("pageshow", nabiz);
+  window.addEventListener("pagehide", () => {
+    try { navigator.sendBeacon("/api/kapat", JSON.stringify({ p: pencereKimlik })); } catch { /* yoksay */ }
+  });
   api("durum").then(d => {
     const alt = document.querySelector(".alt p");
     if (alt && d?.surum) alt.insertAdjacentHTML("afterbegin", `Sürüm ${kacis(d.surum)} · `);
