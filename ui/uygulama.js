@@ -116,6 +116,11 @@
         </article>` : ""}
       </div>
 
+      <h2 class="bolum-baslik">Rastgele Bir Osmanlıca Kelime</h2>
+      <section class="kart suslu rastgele-osm" id="rastgeleOsm" aria-live="polite">
+        <p class="bos" style="text-align:center;margin:0">Yükleniyor…</p>
+      </section>
+
       <section class="kart rehber-cagri">
         <div><div class="etiket">Rehber ✦</div><h3 style="margin:2px 0">Sorunuzu kendi cümlenizle sorun</h3></div>
         <div class="ornek-kelimeler" style="margin:0">${REHBER_ORNEK.slice(0, 5).map(o => `<a href="#/rehber/${encodeURIComponent(o)}">${kacis(o)}</a>`).join("")}</div>
@@ -125,6 +130,44 @@
       <nav class="donem-seridi">
         ${Object.entries(DONEMLER).map(([k, d]) => `<a href="#/donem/${k}"><b>${d.ad}</b><span>${d.aralik} · ${sayi(ist.donem[k] || 0)} kayıt</span></a>`).join("")}
       </nav>`;
+      rastgeleOsmanlica();
+  }
+
+  // Rastgele Osmanlıca kelime: Arap harfli yazılışı, kökeni ve anlamıyla; "Yeni kelime" ile sayfa yenilenmeden değişir.
+  // Son gösterilenler sunucuya bildirilir ki aynı kelime art arda gelmesin.
+  const osmGosterilen = [];
+  async function rastgeleOsmanlica() {
+    const kutu = $("#rastgeleOsm");
+    if (!kutu) return;
+    kutu.classList.add("yenileniyor");
+    let k;
+    try {
+      k = await api("rastgele_osmanlica", { haric: osmGosterilen.join(",") });
+    } catch (e) {
+      kutu.innerHTML = `<p class="bos" style="text-align:center;margin:0">Kelime getirilemedi: ${kacis(e.message)}</p>`;
+      return;
+    } finally {
+      kutu.classList.remove("yenileniyor");
+    }
+    if (!k || !document.body.contains(kutu)) return;
+    osmGosterilen.push(k.baslik);
+    if (osmGosterilen.length > 20) osmGosterilen.shift();
+    kutu.innerHTML = `
+      <div class="osm-levha"><span class="arap" lang="ota-Arab">${kacis(k.osmanli)}</span></div>
+      <div class="osm-govde">
+        <h2><a href="${bag(k.baslik)}">${kacis(k.baslik)}</a></h2>
+        <div class="osm-rozetler">${rozetKoken(k.koken)}</div>
+        ${k.anlamlar.length > 1 ? `<ol class="osm-anlamlar">${k.anlamlar.map(a => `<li>${kacis(a)}</li>`).join("")}</ol>`
+          : `<p class="osm-anlamlar tek">${kacis(k.anlamlar[0])}</p>`}
+        <div class="osm-alt">
+          <button type="button" class="tus dolu" id="osmYeni" title="Başka bir kelime göster">↻ Yeni kelime</button>
+          <button type="button" class="tus" id="osmKopya" title="Kelimeyi, yazılışını ve anlamını kopyala">Kopyala</button>
+          <a class="devam" href="${bag(k.baslik)}">Maddenin tamamı →</a>
+          <span class="osm-kaynak">${kacis(k.kaynak)} · ${sayi(k.toplam)} kelimelik seçkiden</span>
+        </div>
+      </div>`;
+    $("#osmYeni").onclick = rastgeleOsmanlica;
+    $("#osmKopya").onclick = () => kopyalaMetin(`${k.baslik} (${k.osmanli}): ${k.anlamlar.join("; ")}`);
   }
 
   // ---------- Arama ----------

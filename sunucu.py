@@ -45,6 +45,7 @@ ROTALAR = {
                                     p.get("dil", ""), p.get("kaynak", ""), _int(p.get("sayfa"))),
     "/api/madde": lambda p: arama.madde(db(), p.get("b", "")),
     "/api/gunun": lambda p: arama.gunun_seckisi(db()),
+    "/api/rastgele_osmanlica": lambda p: arama.rastgele_osmanlica(db(), p.get("haric", "")),
     "/api/oneri": lambda p: arama.oneri(db(), p.get("q", "")),
     "/api/yazarlar": lambda p: arama.yazarlar(db()),
     "/api/yazar": lambda p: arama.yazar(db(), p.get("id", "")),

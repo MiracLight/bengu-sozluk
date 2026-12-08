@@ -184,6 +184,43 @@ def test_lugat_ayristirma():
     assert not lugat_derle.baslik_gecerli("SmSI") and lugat_derle.baslik_gecerli("âb-ı hayat")
 
 
+def test_rastgele_osmanlica():
+    """Rastgele Osmanlıca kelime seçkisi: yalnız Arap harfli, Türkçe anlamlı, Arapça/Farsça kökenli düzgün kayıtlar."""
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript("""CREATE TABLE kaynak (id TEXT, ad TEXT, kisa TEXT);
+        CREATE TABLE kayit (id INTEGER PRIMARY KEY, baslik TEXT, norm TEXT, dil TEXT, tur TEXT, koken TEXT, osmanli TEXT,
+                            kaynak_id TEXT, aciklama_dili TEXT);
+        CREATE TABLE anlam (kayit_id INTEGER, sira INTEGER, metin TEXT);
+        INSERT INTO kaynak VALUES ('kanar','Kanar','Kanar'), ('trwikt','Türkçe Vikisözlük','Vikisözlük');""")
+    kayitlar = [  # (başlık, dil, köken, Arap harfli, kaynak, açıklama dili, anlamlar)
+        ("hasnâ", "ota", "Ar", "حسنا", "kanar", "tr", ["güzel kız, güzel kadın"]),
+        ("ilim", "tr", "Ar", "علم", "trwikt", "tr", ["ilim", "bilgi", "bilgi", "Çoğul ad çekimi."]),
+        ("şems", "ota", None, "شمس", "trwikt", "tr", ["güneş"]),
+        ("faydalanmak", "tr", "Ar", "فائده‌لنمك", "trwikt", "tr", ["yararlanmak"]),
+        ("toprak", "ota", None, "طوپراق", "trwikt", "tr", ["yer"]),
+        ("tehlike", "ota", "Ar", "تهلكه", "trwikt", "en", ["danger"]),
+        ("melul", "tr", "Ar", "ملول", "trwikt", "tr", ["sad and the like"]),
+        ("yalancı", "ota", None, "یلانجی", "trwikt", "tr", ["یالانجی sözcüğünün farklı yazılışı"]),
+        ("vasiyyet", "ota", "Ar", "وصيت", "kanar", "tr", ["vasiyet"]),
+        ("Veli", "tr", "Ar", "ولی", "trwikt", "tr", ["Bir erkek adı."]),
+        ("aşk", "tr", "Ar", "ask", "trwikt", "tr", ["sevgi"]),
+    ]
+    for i, (b, dil, koken, osm, kaynak, ad, anl) in enumerate(kayitlar, 1):
+        db.execute("INSERT INTO kayit VALUES (?,?,?,?,?,?,?,?,?)", (i, b, normal(b), dil, "kelime", koken, osm, kaynak, ad))
+        db.executemany("INSERT INTO anlam VALUES (?,?,?)", [(i, j, m) for j, m in enumerate(anl, 1)])
+    db.execute("INSERT INTO kayit VALUES (99,'toprak','toprak','tr','kelime','T',NULL,'trwikt','tr')")
+    arama._OSM_HAVUZ = None
+    havuz = {k["baslik"]: k for k in arama._osm_havuz(db)}
+    arama._OSM_HAVUZ = None
+    assert set(havuz) == {"hasnâ", "ilim", "şems"}, sorted(havuz)
+    assert havuz["ilim"]["anlamlar"] == ["Bilgi"], havuz["ilim"]
+    assert havuz["hasnâ"]["anlamlar"] == ["Güzel kız, güzel kadın"]
+    k = arama.rastgele_osmanlica(db, "hasnâ,şems")
+    arama._OSM_HAVUZ = None
+    assert k["toplam"] == 3 and k["osmanli"] and k["kaynak"] in ("Kanar", "Vikisözlük"), k
+
+
 def main():
     hata = 0
     for ad, islev in list(globals().items()):
