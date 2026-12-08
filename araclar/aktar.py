@@ -719,6 +719,12 @@ def aktar_vikikaynak(db):
             dizin += [(n, sid) for n in normlar if n in gecerli]
             db.execute("INSERT INTO satir_fts(rowid, icerik) VALUES (?,?)", (sid, ascii_(metin)))
     db.executemany("INSERT INTO satir_dizin VALUES (?,?)", dizin)
+    # Bengü yazar derlemesinde kaydı olmayan Vikikaynak yazarları (ve anonim türler) için kısa tanıtım
+    var = {r[0] for r in db.execute("SELECT id FROM yazar")}
+    gecen = {r[0] for r in db.execute("SELECT DISTINCT yazar_id FROM metin")}
+    yeni = [k for yid, k in vikikaynak.yazar_kayitlari().items() if yid in gecen and yid not in var]
+    db.executemany("INSERT INTO yazar (id, ad, yasam, donem, gelenek, tur, biyografi) VALUES (?,?,?,?,?,'şair',?)", yeni)
+    print(f"  Vikikaynak: {len(yeni)} yazar kaydı eklendi")
     print(f"  Vikikaynak: {sayfa} eser sayfası, {satir_say} satır, {len(dizin)} kelime bağlantısı")
 
 

@@ -1,22 +1,21 @@
-"""Geçici: Vikikaynak'ta derleme girmeyen sayfaların dökümü."""
-import json, re, sys, gzip
+"""Geçici: eski ve yeni vikikaynak.py ile derlem karşılaştırması + eser listesi."""
+import json, sys, gzip, subprocess, importlib.util, collections
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "araclar"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import vikikaynak as vk
-alinan = {b for *_, b, s, t in vk.metinler()}
-ana, tarama, _ = vk._oku()
-out = []
-for b, t in ana:
-    if b in alinan or t.lstrip().lower().startswith("#yönlendi"):
-        continue
-    kat = [k.strip() for k in re.findall(r"\[\[\s*(?:Kategori|Category)\s*:\s*([^\]|]+)", t)]
-    m = vk.YAZAR_ALAN.search(t)
-    yz = re.sub(r"\[\[|\]\]|Yazar:", "", m.group(1)).strip() if m else ""
-    m = re.search(r"\|\s*(?:çevirmen|tercüme)\s*=\s*([^\n|}]*)", t)
-    cev = m.group(1).strip() if m else ""
-    s = vk.satirlar(t)
-    out.append([b, yz, cev, kat[:6], len(s), vk.tarih_bul(t), s[0][1][:60] if s else ""])
-with gzip.open(".github/analiz/cikti/kalan.json.gz", "wt", encoding="utf-8") as f:
-    json.dump(out, f, ensure_ascii=False)
-print(len(out))
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "araclar")); sys.path.insert(0, str(KOK))
+eski_kod = subprocess.run(["git", "show", "origin/main:araclar/vikikaynak.py"], capture_output=True, text=True, cwd=KOK).stdout
+(KOK / "araclar" / "vk_eski.py").write_text(eski_kod, encoding="utf-8")
+def yukle(ad):
+    sp = importlib.util.spec_from_file_location(ad, KOK / "araclar" / f"{ad}.py"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+sonuc = {}
+for ad in ("vk_eski", "vikikaynak"):
+    vk = yukle(ad)
+    eserler = []
+    for a, yid, donem, gel, eser, bas, s, tar in vk.metinler():
+        eserler.append([yid, a, donem, gel, eser, bas, len(s), sum(len(x[1]) for x in s)])
+    sonuc[ad] = eserler
+    print(ad, "sayfa", len(eserler), "satır", sum(e[6] for e in eserler), "bayt", sum(e[7] for e in eserler), flush=True)
+    if ad == "vikikaynak":
+        sonuc["yazar_kayit"] = vk.yazar_kayitlari()
+with gzip.open(KOK / ".github/analiz/cikti/eserler.json.gz", "wt", encoding="utf-8") as f:
+    json.dump(sonuc, f, ensure_ascii=False)

@@ -51,10 +51,10 @@ YAZARLAR = {
     "Kadı Burhaneddin": ("kadi-burhaneddin", "islami", "Divan", 1398), "Virani": ("virani", "islami", "Tekke", 1600),
     "Süleyman Nazif": ("suleyman-nazif", "bati", "Yeni", 1927), "Muhyiddin Abdal": ("muhyiddin-abdal", "islami", "Tekke", 1529),
     "Teslim Abdal": ("teslim-abdal", "islami", "Tekke", 1700), "Yemini": ("yemini", "islami", "Tekke", 1533),
-    "Kul Mustafa": ("kul-mustafa", "islami", "Halk", 1659), "Hayretî": ("hayreti", "islami", "Divan", 1535),
+    "Kul Mustafa": ("kayikci-kul-mustafa", "islami", "Halk", 1659), "Hayretî": ("hayreti", "islami", "Divan", 1535),
     "Ali Ekrem Bolayır": ("ali-ekrem", "bati", "Yeni", 1937), "Ahmedî": ("ahmedi", "islami", "Divan", 1413),
     "Şeyhî": ("seyhi", "islami", "Divan", 1431), "Ahmet Refik Altınay": ("ahmet-refik", "bati", "Yeni", 1937),
-    "Ruhsati": ("ruhsati", "islami", "Halk", 1911), "Bağdadlı Rûhî": ("ruhi", "islami", "Divan", 1605),
+    "Ruhsati": ("ruhsati", "islami", "Halk", 1911), "Bağdadlı Rûhî": ("ruhi-bagdadi", "islami", "Divan", 1605),
     "Harabi": ("harabi", "islami", "Tekke", 1917), "Sabahattin Ali": ("sabahattin-ali", "gunumuz", "Cumhuriyet", 1948),
     "Fıtnat Hanım": ("fitnat-hanim", "islami", "Divan", 1780), "Zekeriyazade Yahya": ("seyhulislam-yahya", "islami", "Divan", 1644),
     "Hayalî": ("hayali", "islami", "Divan", 1557), "Şeref Hanım": ("seref-hanim", "islami", "Divan", 1861),
@@ -63,14 +63,164 @@ YAZARLAR = {
     "Balım Sultan": ("balim-sultan", "islami", "Tekke", 1519), "Rüştü Onur": ("rustu-onur", "gunumuz", "Cumhuriyet", 1942),
     "Halit Ziya Uşaklıgil": ("halit-ziya", "bati", "Yeni", 1945), "Ahmet Mithat Efendi": ("ahmet-mithat", "bati", "Yeni", 1912),
 }
+# 2026-12 genişletmesi: Vikikaynak'ta yazar sayfası olan, ölümünün üzerinden 70 yıl geçmiş (ya da XIX. yüzyıl ve
+# öncesinde yaşadığı bilinen) şair ve yazarlar. Siyasetçiler, resmî belgeler ve çeviri metinler bilerek dışarıda.
+EK_YAZARLAR = {
+    # Var olan yazarların Vikikaynak'taki başka yazılışları
+    "Nâbi": ("nabi", "islami", "Divan", 1712), "Şeyh Galip": ("seyh-galib", "islami", "Divan", 1799),
+    "Ruhsatî": ("ruhsati", "islami", "Halk", 1911), "Halid Ziya Uşaklıgil": ("halit-ziya", "bati", "Yeni", 1945),
+    "Hoca Dehhani": ("hoca-dehhani", "islami", "Divan", 1300), "Niyâzî-i Mısrî": ("niyazi-misri", "islami", "Tekke", 1694),
+    "Erzurumlu İbrahim Hakkı": ("erzurumlu-ibrahim-hakki", "islami", "Tekke", 1780),
+    "Enderunlu Vâsıf": ("enderunlu-vasif", "islami", "Divan", 1824), "Enderunlu Vasıf": ("enderunlu-vasif", "islami", "Divan", 1824),
+    "Leylâ Hanım": ("leyla-saz", "bati", "Yeni", 1936), "Zeyneb Hatun": ("zeynep-hatun", "islami", "Divan", 1474),
+    "Aşık Dertli": ("dertli", "islami", "Halk", 1846), "Sümmani": ("summani", "islami", "Halk", 1915),
+    "Ahmet Rasim": ("ahmet-rasim", "bati", "Yeni", 1932), "Ahmed Yesevi": ("ahmed-yesevi", "gecis", "Tekke", 1166),
+    "Nasreddin Hoca": ("nasreddin-hoca", "islami", "Halk", 1284),
+    # Divan şairleri
+    "Sürûrî": ("sururi", "islami", "Tekke", 1591), "Nebîl": ("nebil", "bati", "Divan", 1890),
+    "Abdülahad Nûrî": ("abdulahad-nuri", "islami", "Tekke", 1651), "Mezâkî": ("mezaki", "islami", "Divan", 1676),
+    "Rahmî": ("rahmi", "islami", "Divan", 1752), "Adni Mahmut Paşa": ("adni-mahmud-pasa", "islami", "Divan", 1474),
+    "Üsküdarlı Nûri Mehmed Efendi": ("nuri-mehmed", "islami", "Divan", 1721), "Cevrî": ("cevri", "islami", "Divan", 1654),
+    "Kânî": ("kani", "islami", "Divan", 1791), "Abdî": ("abdi", "islami", "Divan", 1769), "Sermed": ("sermed", "islami", "Divan", 1787),
+    "Lâmekânî": ("lamekani", "islami", "Tekke", 1625), "Antepli Aynî": ("ayni", "islami", "Divan", 1837),
+    "Ahmed Sadık Zîver Paşa": ("ziver-pasa", "islami", "Divan", 1862), "Senih Efendi": ("senih", "bati", "Divan", 1900),
+    "Süleyman Senîh Efendi": ("senih", "bati", "Divan", 1900), "Osman Şems": ("osman-sems", "bati", "Divan", 1893),
+    "Ani Hatun": ("ani-hatun", "islami", "Divan", 1710), "Âdile Sultan": ("adile-sultan", "bati", "Divan", 1899),
+    "Hatice Nakiye Hanım": ("nakiye-hanim", "bati", "Divan", 1899), "Tevhide Hanım": ("tevhide-hanim", "bati", "Divan", 1901),
+    "Feride Hanım": ("feride-hanim", "bati", "Divan", 1903), "Şâkir": ("sakir", "islami", "Divan", 1745),
+    "Vasıf Osman Bey": ("vasif-osman", "islami", "Divan", 1824), "Agahi": ("agahi", "bati", "Halk", 1921),
+    "Abdürrezzâk Nevres": ("nevres", "bati", "Divan", 1876), "Fazıl Paşa": ("fazil-pasa", "bati", "Divan", 1876),
+    "Sekkaki": ("sekkaki", "islami", "Divan", 1420), "İzzeddin Hasanoğlu": ("hasanoglu", "islami", "Divan", 1260),
+    "Kaytazzade Mehmet Nazım": ("kaytazzade-nazim", "bati", "Yeni", 1924), "Rifat Bey": ("rifat-bey", "bati", "Divan", 1888),
+    "II. Osman": ("genc-osman", "islami", "Divan", 1622), "II. Mahmud": ("mahmud2", "islami", "Divan", 1839),
+    "II. Murat": ("murad2", "islami", "Divan", 1451), "III. Murad": ("murad3", "islami", "Divan", 1595),
+    "III. Selim": ("selim3", "islami", "Divan", 1808), "III. Ahmet": ("ahmed3", "islami", "Divan", 1736),
+    "Mehmed Dâniş": ("mehmed-danis", "islami", "Divan", 1837), "Hafız Ahmet Paşa": ("hafiz-ahmed-pasa", "islami", "Divan", 1632),
+    # Tekke ve Bektaşî şairleri (çoğu XVI. yüzyıl; Sadettin Nüzhet Ergun'un antolojisinden)
+    "Kalender": ("kalender", "islami", "Tekke", 1527), "Seher Abdal": ("seher-abdal", "islami", "Tekke", 1600),
+    "Sadık Abdal": ("sadik-abdal", "islami", "Tekke", 1700), "Sersem Ali Baba": ("sersem-ali", "islami", "Tekke", 1569),
+    "Abdal": ("abdal", "islami", "Tekke", 1600), "Yetim Ali Çelebi": ("yetim-ali", "islami", "Tekke", 1552),
+    "Fâzılî": ("fazili", "islami", "Tekke", 1600), "Fazli": ("fazli", "islami", "Tekke", 1605),
+    "Hüseynî": ("huseyni", "islami", "Tekke", 1621), "Husrev": ("husrev", "islami", "Tekke", 1595),
+    "Câferî": ("caferi", "islami", "Tekke", 1600), "Kul Hasan": ("kul-hasan", "islami", "Halk", 1736),
+    "Şemsî": ("semsi", "islami", "Tekke", 1600), "Kanberî": ("kanberi", "islami", "Tekke", 1600),
+    "Yetimî": ("yetimi", "islami", "Tekke", 1600), "Sânî": ("sani", "islami", "Tekke", 1586),
+    "Nemayî": ("nemayi", "islami", "Tekke", 1596), "Vahdeti Baba": ("vahdeti", "islami", "Tekke", 1598),
+    "Askerî": ("askeri", "islami", "Tekke", 1591), "Kelâmî": ("kelami", "islami", "Tekke", 1600),
+    "Şâhî": ("sahi", "islami", "Tekke", 1600), "Haydarî": ("haydari", "islami", "Tekke", 1600),
+    "Koyun Abdal": ("koyun-abdal", "islami", "Tekke", 1600), "Tufeylî": ("tufeyli", "islami", "Tekke", 1600),
+    "Feyzi Hasan Baba": ("feyzi-hasan", "islami", "Tekke", 1600), "Kul Âdil": ("kul-adil", "islami", "Tekke", 1600),
+    "Kul Mazlum": ("kul-mazlum", "islami", "Tekke", 1600), "Azmî": ("azmi", "islami", "Tekke", 1600),
+    "Seyyid Ali Sultan": ("seyyid-ali-sultan", "islami", "Tekke", 1450), "Sâfî": ("safi", "islami", "Tekke", 1600),
+    "Arşî": ("arsi", "islami", "Tekke", 1562), "Öksüz Dede": ("oksuz-dede", "islami", "Tekke", 1600),
+    "Himmeti Baba": ("himmeti", "islami", "Tekke", 1600), "Ballı Baba": ("balli-baba", "islami", "Tekke", 1600),
+    "Ahû": ("ahu", "islami", "Tekke", 1600), "Derviş Mehmed": ("dervis-mehmed", "islami", "Tekke", 1600),
+    "Kul Bayramlı": ("kul-bayramli", "islami", "Tekke", 1700), "Sıdkı Baba": ("sidki-baba", "bati", "Tekke", 1928),
+    "Kul Mehmet": ("kul-mehmed", "islami", "Halk", 1600),
+    # Halk şairleri ve âşıklar
+    "Âşık Garip": ("asik-garip", "islami", "Halk", 1700), "Aşık Kerem": ("asik-kerem", "islami", "Halk", 1600),
+    "Kurbani": ("kurbani", "islami", "Halk", 1550), "Âşık Âhû Karaoğlu": ("ahu-karaoglu", "islami", "Halk", 1700),
+    "Âşık Elesker": ("asik-elesker", "bati", "Halk", 1926), "Âşık Şenlik": ("asik-senlik", "bati", "Halk", 1913),
+    "Âşık Necef Daşkentli": ("necef-daskentli", "bati", "Halk", 1919), "Âşık Mesleki": ("asik-mesleki", "gunumuz", "Halk", 1939),
+    "Erbabi": ("erbabi", "bati", "Halk", 1884), "Ak Aşık": ("ak-asik", "islami", "Halk", 1860),
+    # Yeni edebiyat ve Cumhuriyet (ölümü 1955 ve öncesi)
+    "Rıza Tevfik Bölükbaşı": ("riza-tevfik", "bati", "Yeni", 1949), "Kemalettin Kamu": ("kemalettin-kamu", "gunumuz", "Cumhuriyet", 1948),
+    "Ömer Bedrettin Uşaklı": ("omer-bedrettin", "gunumuz", "Cumhuriyet", 1946),
+    "İbrahim Alâeddin Gövsa": ("govsa", "gunumuz", "Cumhuriyet", 1949), "Zati Arca": ("zati-arca", "gunumuz", "Cumhuriyet", 1943),
+    "Osman Cemal Kaygılı": ("osman-cemal", "gunumuz", "Cumhuriyet", 1945),
+}
+YAZARLAR.update({k: v for k, v in EK_YAZARLAR.items() if k not in YAZARLAR})
+
 ANONIM = [  # (başlık deseni, eser adı, yazar kimliği, dönem, gelenek)
     (re.compile(r"^Orhun Yazıtları"), "Orhun Yazıtları", "yollug-tigin", "islam-oncesi", "Yazıt"),
     (re.compile(r"^(Dede Korkut|Kitâb-ı Dedem Korkut)"), "Dede Korkut Kitabı", "dede-korkut", "islami", "Halk"),
+    (re.compile(r"^Marifetname(/|$)"), "Marifetnâme", "erzurumlu-ibrahim-hakki", "islami", "Tekke"),
 ]
+# Yazarı belli olmayan halk ve divan ürünleri: Vikikaynak kategorisine göre. (kategori deseni, yazar kimliği, dönem, gelenek)
+# Eser adı sayfa başlığıdır. Yazar alanı boş ya da "Anonim" olmalı; çeviri ve söz yazarı belli olan sayfalar alınmaz.
+ANONIM_KATEGORI = [
+    (re.compile(r"(?i)türküleri\b|^türküler$|^yöresi belli olmayan türküler$|^türkü hikâyeleri$"), "anonim-turku", "islami", "Halk"),
+    (re.compile(r"(?i)manileri$|^maniler$|^türüne göre maniler$|^yörelere göre maniler$"), "anonim-mani", "islami", "Halk"),
+    (re.compile(r"(?i)ninniler"), "anonim-ninni", "islami", "Halk"),
+    (re.compile(r"(?i)ağıtlar|ağıtları$"), "anonim-agit", "islami", "Halk"),
+    (re.compile(r"(?i)^tekerlemeler$|bilmeceler"), "anonim-tekerleme", "islami", "Halk"),
+    (re.compile(r"(?i)destanlar$|masallar$|efsaneleri$|efsaneler$|^deyim hikâyeleri$|^atasözü hikâyeleri$"), "anonim-anlati", "islami", "Halk"),
+    (re.compile(r"(?i)^nasreddin hoca fıkraları$"), "nasreddin-hoca", "islami", "Halk"),
+    (re.compile(r"(?i)^(koşmalar|karşılamalar|nefesler|semailer|varsağılar|deyişler)$"), "anonim-halk", "islami", "Halk"),
+    (re.compile(r"(?i)^islam ilahileri$|^ilahiler$"), "anonim-ilahi", "islami", "Tekke"),
+    (re.compile(r"(?i)^(gazeller|kasideler|tâhmis-i kasideler|tarihler \(divan şiiri\)|şarkılar \(divan şiiri\)|tuyuğlar|rubailer|"
+                r"osmanlı kitabeleri|osmanlı çeşme kitabeleri)$|kalıbıyla yazılmış divan şiirleri$"), "anonim-divan", "islami", "Divan"),
+]
+ANONIM_YAZAR = {"", "anonim", "halk", "anonymous", "bilinmiyor"}
+KATEGORI = re.compile(r"\[\[\s*(?:Kategori|Category)\s*:\s*([^\]|]+)")
+CEVIRI = re.compile(r"\|\s*(?:çevirmen|tercüme|çeviren)\s*=\s*[^\s|}]", re.I)
+SOZ_ALAN = re.compile(r"\|\s*(?:söz|söz yazarı|sözler|söz ve müzik|söz-müzik|şair)\s*=\s*([^\n|}]*)", re.I)
+SOZ_SATIR = re.compile(r"(?im)^[\s'*]*(?:söz|sözler|söz ve müzik|söz-müzik|söz/müzik)\s*:\s*'*([^\n']+)")
+CEVIRI_KAT = re.compile(r"(?i)çevrilmiş|çeviri|sovyet|tıva|tatarca|azerbaycan şarkıları|çocuk şarkıları|yirmi üç nisan|marşlar")
+
+
+def anonim_bul(baslik, txt):
+    """Yazarı belli olmayan halk/divan ürünü mü? (yazar_id, dönem, gelenek) ya da None."""
+    m = YAZAR_ALAN.search(txt)
+    if m and re.sub(r"\[\[|\]\]|Yazar:", "", m.group(1)).strip().lower() not in ANONIM_YAZAR:
+        return None
+    if CEVIRI.search(txt):
+        return None
+    kat = [k.strip() for k in KATEGORI.findall(txt)]
+    if any(CEVIRI_KAT.search(k) for k in kat):
+        return None
+    for m in list(SOZ_ALAN.finditer(txt)) + list(SOZ_SATIR.finditer(txt)):
+        deger = re.sub(r"\[\[|\]\]|Yazar:", "", m.group(1)).strip().lower()
+        if deger and deger not in ANONIM_YAZAR and "anonim" not in deger and "halk" not in deger:
+            return None  # söz yazarı belli (çağdaş bir ozan olabilir): telif riski
+    for desen, yid, donem, gelenek in ANONIM_KATEGORI:
+        if any(desen.search(k) for k in kat):
+            return yid, donem, gelenek
+    return None
 ANTOLOJI = re.compile(r"^(Bektaşî Şairleri ve Nefesleri|Bektaşi Şairleri ve Nefesleri|Halk Edebiyatı Antolojisi)/(.+)$")
 PARANTEZ = re.compile(r"^(.*?)\s*\(([^()]+)\)\s*$")
 YAZAR_ALAN = re.compile(r"\|\s*(?:yazar|eser sahibi|müellif)\s*=\s*([^\n|}]+)", re.I)
 BASLIK_ALAN = re.compile(r"\|\s*başlık\s*=\s*([^\n|}]+)", re.I)
+
+
+def kimlik(ad):
+    """Yazar adından Bengü yazar kimliği: "Âşık Şenlik" → "asik-senlik"."""
+    t = ad.replace("İ", "I").lower().translate(str.maketrans("çğıöşüâîûêô’'", "cgiosuaiueo  "))
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+ANONIM_KAYIT = {  # yazarı belli olmayan ürünlerin derlemde görünen adı
+    "anonim-turku": ("Anonim türküler", "Yöresine göre derlenmiş, söz yazarı bilinmeyen halk türküleri."),
+    "anonim-mani": ("Anonim maniler", "Halk arasında söylenen, söyleyeni bilinmeyen maniler."),
+    "anonim-ninni": ("Anonim ninniler", "Halk ağzından derlenmiş ninniler."),
+    "anonim-agit": ("Anonim ağıtlar", "Ölüm, ayrılık ve felaket üzerine yakılmış, yakanı bilinmeyen ağıtlar."),
+    "anonim-tekerleme": ("Tekerlemeler ve bilmeceler", "Halk arasında söylenen tekerleme ve bilmeceler."),
+    "anonim-anlati": ("Destan, masal ve efsaneler", "Halk anlatıları: destanlar, masallar, efsaneler ve deyim/atasözü hikâyeleri."),
+    "anonim-halk": ("Anonim halk şiiri", "Söyleyeni bilinmeyen koşma, karşılama, nefes ve deyişler."),
+    "anonim-ilahi": ("Anonim ilahiler", "Söyleyeni bilinmeyen dinî ve tasavvufi ilahiler."),
+    "anonim-divan": ("Divan şiiri (şairi belirsiz)", "Vikikaynak'ta şairi belirtilmemiş gazel, kaside, şarkı, tarih ve kitabe manzumeleri."),
+    "nasreddin-hoca": ("Nasreddin Hoca", "XIII. yüzyılda Akşehir'de yaşadığı kabul edilen, adına anlatılan fıkralarla tanınan halk bilgesi. Fıkralar anonimdir."),
+}
+YAZAR_SAYFASI = {}  # metinler() doldurur: Vikikaynak "Yazar:" sayfaları
+
+
+def yazar_kayitlari():
+    """metinler()'den sonra çağrılır: derlemde geçen yazar kimlikleri için (id, ad, yaşam, dönem, gelenek, biyografi).
+    Bengü'nün kendi yazar derlemesinde kaydı olmayan yazarlar Vikikaynak yazar sayfasından tanıtılır."""
+    out = {}
+    for yid, (ad, bio) in ANONIM_KAYIT.items():
+        out[yid] = (yid, ad, "", "islami", "Halk" if yid != "anonim-divan" else "Divan", bio)
+    for ad, (yid, donem, gelenek, olum) in YAZARLAR.items():
+        if yid in out:
+            continue
+        txt = YAZAR_SAYFASI.get(ad, "")
+        alan = dict((k.strip(), v.strip()) for k, v in re.findall(r"\|\s*([^=|\n]{1,30}?)\s*=\s*([^\n|]*)", txt[:4000]))
+        dog, ol = alan.get("doğumyılı", "").strip("? "), alan.get("ölümyılı", "").strip("? ")
+        yasam = f"{dog or '?'} – {ol or olum or '?'}" if (dog or ol or olum) else ""
+        bio = metin_onar(re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]|'{2,}", r"\1", alan.get("açıklamalar", ""))).strip(" .")
+        bio = (bio + ". " if bio else "") + "Metinleri Türkçe Vikikaynak'tan alınmıştır."
+        out[yid] = (yid, ad, yasam, donem, gelenek, bio)
+    return out
 
 
 def temizle(txt):
@@ -93,14 +243,32 @@ def temizle(txt):
     return t
 
 
+CUMLE_SONU = re.compile(r"(?<=[.!?…;:])\s+(?=[\"'«“‘(\-–—]?[A-ZÇĞİÖŞÜÂÎÛ0-9])")
+
+
+def parcala(s, sinir=220):
+    """Düzyazı paragraflarını (220 karakterden uzun satırlar) cümle cümle, sınırı aşmayan parçalara böler."""
+    if len(s) <= sinir:
+        return [s]
+    out, cur = [], ""
+    for c in CUMLE_SONU.split(s):
+        if cur and len(cur) + 1 + len(c) > sinir:
+            out.append(cur)
+            cur = c
+        else:
+            cur = f"{cur} {c}" if cur else c
+    if cur:
+        out.append(cur)
+    return [p for p in out if len(p) <= sinir * 1.5]  # bölünemeyen çok uzun parçalar (tablo, liste) atılır
+
+
 def satirlar(txt):
     """Kıtalara (boş satırla ayrılan bloklar) bölünmüş satır listesi: [(kita_no, satir), …]"""
     out, kita = [], 0
     for blok in re.split(r"\n\s*\n", temizle(txt)):
         dolu = False
-        for s in blok.split("\n"):
-            s = metin_onar(s).strip(" \t ")  # &acirc; → â, yumuşak tire, kalmış etiketler
-            if 3 <= len(s) <= 220 and re.search(r"[A-Za-zÇĞİÖŞÜçğıöşüâîû]{2,}", s) and not s.startswith(("http", "Kaynak", "Not:")):
+        for s in (p for ham in blok.split("\n") for p in parcala(metin_onar(ham).strip(" \t "))):  # &acirc; → â, yumuşak tire, kalmış etiketler
+            if 3 <= len(s) <= 330 and re.search(r"[A-Za-zÇĞİÖŞÜçğıöşüâîû]{2,}", s) and not s.startswith(("http", "Kaynak", "Not:")):
                 out.append((kita, s))
                 dolu = True
         if dolu:
@@ -141,8 +309,11 @@ def yazar_bul(baslik, txt):
     if m and m.group(2).strip() in YAZARLAR:
         return m.group(2).strip(), m.group(1).strip()
     m = ANTOLOJI.match(baslik)
-    if m and m.group(2).strip() in YAZARLAR:
-        return m.group(2).strip(), m.group(1)
+    if m:
+        ad = m.group(2).strip()
+        if ad not in YAZARLAR:  # antolojideki (XVI–XIX. yy) Bektaşî ve halk şairleri
+            YAZARLAR[ad] = (kimlik(ad), "islami", "Tekke", None)
+        return ad, m.group(1)
     for ad in YAZARLAR:
         if re.search(r"\[\[\s*(?:Kategori|Category)\s*:\s*" + re.escape(ad) + r"(?:\s|\]|\|)", txt):
             return ad, baslik.split("/")[-1]
@@ -186,6 +357,7 @@ def _oku():
 def metinler():
     """(yazar_adı, yazar_id, dönem, gelenek, eser, sayfa_başlığı, satırlar, tarih) üretir."""
     ana, tarama, yazar_sayfasi = _oku()
+    YAZAR_SAYFASI.update(yazar_sayfasi)
     # Yazar sayfalarındaki eser bağlantıları → sayfa başlığı: yazar adı
     yazar_eseri = {}
     for ad, txt in yazar_sayfasi.items():
@@ -219,9 +391,13 @@ def metinler():
             yid, donem, gelenek, _ = YAZARLAR[ad]
         else:
             an = next((a for a in ANONIM if a[0].search(baslik)), None)
-            if not an:
-                continue
-            ad, eser, yid, donem, gelenek = None, an[1], an[2], an[3], an[4]
+            if an:
+                ad, eser, yid, donem, gelenek = None, an[1], an[2], an[3], an[4]
+            else:
+                ak = anonim_bul(baslik, txt)
+                if not ak:
+                    continue
+                ad, eser, (yid, donem, gelenek) = None, baslik.split("/")[0], ak
         s = satirlar(txt)
         if len(s) >= 2:
             yield ad, yid, donem, gelenek, eser, baslik, s, tarih_bul(txt)
