@@ -45,6 +45,8 @@ DURUMLAR = [
     ("aşk ile sevda arasındaki fark", "karsilastir", "aşk / sevda", {}, set()),
     ("Fuzûlî kimdir", "yazar", "", {"yazar": "fuzuli"}, set()),
     ("Tanzimat yazarları", "yazarlar", "", {"donem": "bati"}, set()),
+    ("Kaldırımlar, çilekeş yalnızların annesi;", "dize", "Kaldırımlar, çilekeş yalnızların annesi;", {}, set()),
+    ("Necip Fazıl: Kaldırımlar, çilekeş yalnızların annesi", "dize", "Kaldırımlar, çilekeş yalnızların annesi", {}, set()),
 ]
 
 # Çözümleyici: (metin, {yazılan: beklenen sözlük biçimi})
@@ -53,6 +55,8 @@ COZUMLEME = [
     ("Yoh menüm kimi yanan âteş-i hicrân içre", {"menüm": "benim", "Yoh": "yok", "âteş": "ateş"}),
     ("Ezelden şâh-ı aşkın bende-i fermânıyuz cânâ", {"Ezelden": "ezel", "bende-i fermânıyuz": "bende-i ferman"}),  # kalıp: lügatte anlamı var
     ("Gönüllerimizde aşkın ateşi yanar", {"Gönüllerimizde": "gönül", "yanar": "yanmak"}),
+    ("Vatan, öksüzler anası / Yaşatırsak, bir o yaşar...", {"Yaşatırsak": "yaşatmak", "o": "o", "yaşar": "yaşamak"}),
+    ("gidiyordu sevmeseydin", {"gidiyordu": "gitmek", "sevmeseydin": "sevmek"}),
 ]
 
 

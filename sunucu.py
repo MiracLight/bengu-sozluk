@@ -60,6 +60,7 @@ ROTALAR = {
     "/api/rehbere_sor": lambda p: rehbere_sor(p.get("q", ""), p.get("asama", "hepsi")),
     # 4) Rehber araştırması: kaynak toplama + kaynaklı yapay zekâ özeti (sonuç yalnız yerel önbellekte). Düğmeyle çağrılır.
     "/api/arastir": lambda p: arastirma.arastir(db(), p.get("q", ""), p.get("yenile") == "1"),
+    "/api/arastir_dize": lambda p: arastirma.dize_arastir(db(), p.get("q", ""), p.get("ipucu", ""), p.get("yenile") == "1"),
     "/api/ayarlar": lambda p: yapay.ozet(),
     "/api/kullanici": lambda p: kullanici_oku(),
     "/api/durum": lambda p: {"anlamsal": anlam.hazir(), "model": "multilingual-" + (anlam.MODEL_ADI or "e5"), "surum": surum.SURUM, "tarih": surum.SURUM_TARIHI, "uygulama": "bengu"},
