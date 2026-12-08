@@ -21,8 +21,15 @@ from pathlib import Path
 
 KULLANICI = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu"
 KILIT = KULLANICI / "calisiyor.json"
-NABIZ_ZAMAN_ASIMI = 150         # sn: arayüzden sinyal gelmezse pencere kapanmış sayılır
-ILK_NABIZ_BEKLEME = 120          # sn: tarayıcı kipinde sayfanın açılması için tanınan süre
+SABIT_PORT = 47821              # sabit bağlantı noktası: pencere tercihleri (defter, geçmiş) korunur
+# Arayüz her 5 sn'de sinyal gönderir; ama simge durumuna küçültülmüş ya da arka plandaki pencerede tarayıcı
+# zamanlayıcıları dakikada bire kadar yavaşlatır, uyuyan sekmeler hiç göndermez. Pencereler kapanırken bunu ayrıca
+# bildirdiği için (/api/kapat) sinyal kesintisine uzun bir süre tanınabilir.
+NABIZ_ZAMAN_ASIMI = 900         # sn: hiç sinyal gelmeyen pencere kapanmış sayılır
+EDGE_KAPANDI_PAYI = 90          # sn: kendi Edge penceremiz kapandıysa başka pencereler için kısa süre (yavaşlatılmış zamanlayıcı dakikada bir)
+ILK_NABIZ_BEKLEME = 120         # sn: açılışta ve uykudan dönüşte sayfanın sinyal göndermesi için tanınan süre
+YENIDEN_YUKLEME_PAYI = 15       # sn: bir pencere kapandığını bildirdikten sonra (yenileme olabilir) beklenen süre
+EDGE_DEVIR_SURESI = 20          # sn: Edge bundan önce çıkarsa pencereyi zaten açık bir Edge sürecine devretmiştir
 
 
 def gunluk_kur():
@@ -44,16 +51,22 @@ def uyari(baslik, metin, hata=True):
         print(f"{baslik}: {metin}")
 
 
+def bengu_mu(adres, sure=8):
+    """Adreste çalışan bir Bengü sunucusu var mı? (Model yüklenirken yanıt birkaç saniye gecikebilir.)"""
+    try:
+        with urllib.request.urlopen(f"{adres}/api/durum", timeout=sure) as r:
+            return json.loads(r.read()).get("uygulama") == "bengu"
+    except Exception:
+        return False
+
+
 def calisan_ornek():
     """Zaten açık bir Bengü varsa adresini döndürür."""
     try:
-        d = json.loads(KILIT.read_text(encoding="utf-8"))
-        with urllib.request.urlopen(f"{d['adres']}/api/durum", timeout=2) as r:
-            if json.loads(r.read()).get("uygulama") == "bengu":
-                return d["adres"]
+        adres = json.loads(KILIT.read_text(encoding="utf-8"))["adres"]
     except Exception:
-        pass
-    return None
+        adres = f"http://127.0.0.1:{SABIT_PORT}"
+    return adres if bengu_mu(adres) else None
 
 
 def edge_bul():
@@ -165,8 +178,14 @@ def main():
     try:
         import sunucu
         try:
-            srv = sunucu.olustur(47821)  # sabit bağlantı noktası: pencere tercihleri korunur
+            srv = sunucu.olustur(SABIT_PORT)
         except OSError:
+            # Nokta dolu: büyük olasılıkla açılmakta olan başka bir Bengü. Ona bağlan, ikinci sunucu kurma.
+            adres = f"http://127.0.0.1:{SABIT_PORT}"
+            if bengu_mu(adres, 15):
+                g.info("Bağlantı noktasında açık bir Bengü bulundu; yeni pencere açılıyor")
+                pencere_ac(adres, g, "--tarayici" in args)
+                return
             srv = sunucu.olustur(0)
     except Exception as e:
         g.exception("Sunucu başlatılamadı")
@@ -179,17 +198,36 @@ def main():
 
     try:
         surec = pencere_ac(adres, g, "--tarayici" in args)
-        baslangic = time.time()
-        # Pencere açık olduğu sürece bekle: Edge süreci yaşıyorsa ya da arayüzden yakın zamanda sinyal geldiyse
+        baslangic = onceki = muhlet = time.time()
+        edge_kapandi = None  # kendi Edge penceremizin kapandığı an
+        # Pencere açık olduğu sürece bekle: Edge süreci yaşıyorsa ya da açık bir pencereden sinyal geliyorsa
         while True:
             time.sleep(2)
             simdi = time.time()
-            edge_acik = surec is not None and surec.poll() is None
-            son = sunucu.son_nabiz()
-            nabiz_taze = (simdi - son) < (25 if surec is not None else NABIZ_ZAMAN_ASIMI) and son > baslangic
-            ilk_bekleme = (simdi - baslangic) < (15 if surec is not None else ILK_NABIZ_BEKLEME)
-            if not (edge_acik or nabiz_taze or ilk_bekleme):
-                break
+            if simdi - onceki > 30:  # bilgisayar uyku/hazırda bekletmeden döndü: sayfalara yeniden süre tanı
+                g.info("Uykudan dönüldü (%.0f sn); pencerelere yeniden süre tanınıyor", simdi - onceki)
+                muhlet = simdi
+            onceki = simdi
+            if surec is not None and surec.poll() is not None:
+                if simdi - baslangic < EDGE_DEVIR_SURESI:
+                    # Edge pencereyi zaten çalışan bir Edge sürecine devretti (ör. arka planda açık kalmış Edge);
+                    # süreç bizim pencerenin ömrünü göstermiyor, yalnız arayüz sinyallerine bakılır.
+                    g.info("Edge pencereyi açık bir Edge sürecine devretti; pencere sinyalleri izlenecek")
+                else:
+                    g.info("Bengü penceresi (Edge) kapandı")
+                    edge_kapandi = simdi
+                surec = None
+            if surec is not None:
+                continue
+            sure = EDGE_KAPANDI_PAYI if edge_kapandi else NABIZ_ZAMAN_ASIMI
+            if sunucu.acik_pencere(simdi - sure):
+                continue
+            if not edge_kapandi and simdi - muhlet < ILK_NABIZ_BEKLEME:
+                continue
+            if simdi - sunucu.son_kapanis() < YENIDEN_YUKLEME_PAYI:
+                continue
+            g.info("Açık pencere kalmadı")
+            break
     except KeyboardInterrupt:
         pass
     finally:

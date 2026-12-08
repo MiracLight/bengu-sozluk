@@ -82,7 +82,87 @@ OCR_SIMGE = re.compile(r"[•^■£®©$@\\~►♦✓€±°«»_<>{}|#]")
 KUYRUK_COP = re.compile(r"(?:\s+\S*" + OCR_SIMGE.pattern + r"\S*)+\s*$")
 ETIKET = (r"[(<{]?\s*(?:[aftbş]|fr|it|yun|ar|ing|alm|lât|rum|bulg|moğ|mac|rus|ibr|süry)\s*[.;,!]\s*"
           r"(?:[a-zçşğıüA-Z]{1,5}\s*[.;,!:]\s*){0,5}(?:[^()]{0,30})\)")
-GOMULU = re.compile(r"\s" + ETIKET + r"\s*[:;]\s*", re.I)
+# Gömülü madde işareti: "BAŞLIK <Arap harfli yazılışın tarama çöpü> (a. i.) : açıklama". Taramada nokta ve açılan
+# ayraç sıkça bozulur: "(a i. külfet'den c. : …) :", "( a - seyyâh'ın c. ) :", "(f- J-) :", "(b„ î.) :", "^a. i.) :",
+# "("ka" uzun okunur, f. i.) :", "Cf. b. s.) :". Bazı maddelerde ":" yerine doğrudan gönderme gelir: "(a. i.), (bkz : …)".
+# Bu yüzden işaret kapanan ayraçtan geriye doğru aranır: ayraç içinde köken/tür kısaltması varsa yeni madde başlar.
+GOMULU_SON = re.compile(r"\)\s*[•.,;]*\s*(?::|;|(?=\(\s*bkz)|(?=\[\s*aslı))\s*")
+GOMULU_KISALTMA = re.compile(r"(?:^|[\s,\"'“(^])(?:[aâftbşiîİ]|fr|it|yun|ar|ing|alm|lât|rum|bulg|moğ|mac|rus|ibr|süry|cü)"
+                             r"\s*(?=[.,;:)\-*„'’•^]|\s+[a-zçşğıüîİ]{1,3}\s*[.,)])")
+
+
+GOMULU_EK = re.compile(r"\bc\s*\.|\bmüen\s*\.|'[nN]?(?:den|dan|ten|tan|[ıiuü]n)\b")  # "(… ağa'nın Arap, c.)"
+
+
+class _Isaret:
+    def __init__(self, bas, son, kesin=True):
+        self.bas, self.son, self.kesin = bas, son, kesin
+
+    def start(self):
+        return self.bas
+
+    def end(self):
+        return self.son
+
+
+GOMULU_ACIK = re.compile(r"[(<{]\s*(?:[aftbş])\s*[.,]\s*(?:[a-zçşğıüî]{1,3}\s*[.,\-\d]*\s*){0,2}[^()\[\]:]{0,40}?:\s*")
+
+
+GOMULU_YARIM = re.compile(r"\(\s*[aftb]\s*[.\-]\s*(?:[a-zçşğıüî]{1,3}\s*\.\s*){0,2}")
+
+
+def _isaretler(metin):
+    """Açıklamadaki gömülü madde işaretleri (başlangıç, bitiş). Kapanan ayracı kaybolmuşlar da: "alâmet (a.: alâmât"."""
+    hepsi = list(_kapali_isaretler(metin))
+    for m in GOMULU_ACIK.finditer(metin):
+        if "bkz" not in m.group() and not any(i.bas <= m.start() < i.son or m.start() <= i.bas < m.end() for i in hepsi):
+            hepsi.append(_Isaret(m.start(), m.end()))
+    for m in GOMULU_YARIM.finditer(metin):  # ayracı da iki noktası da kaybolmuş: "tezâvürât (a. tezâvür'ün c.) …"
+        if ")" not in metin[m.end():m.end() + 25] and \
+                not any(i.bas <= m.start() < i.son or m.start() <= i.bas < m.end() for i in hepsi):
+            hepsi.append(_Isaret(m.start(), m.end(), kesin=False))
+    return sorted(hepsi, key=lambda i: i.bas)
+
+
+def _kapali_isaretler(metin):
+    onceki = 0
+    for m in GOMULU_SON.finditer(metin):
+        kapa = m.start()
+        pencere_bas = max(onceki, kapa - 90)
+        pencere = metin[pencere_bas:kapa]
+        ac = pencere.rfind("(")
+        if ac < 0:
+            ac = max(pencere.rfind("{"), pencere.rfind("<"))
+        if pencere.rfind(")") > ac:  # açılan ayraç kaybolmuş, önceki ayraç başka bir şeye ait: "(bkz : x ). y C b. s.) :"
+            pencere_bas += pencere.rfind(")") + 1
+            pencere = metin[pencere_bas:kapa]
+            ac = -1
+        ic = pencere[ac + 1:] if ac >= 0 else pencere[-45:]
+        if "bkz" in ic or ")" in ic:
+            continue
+        if ac < 0 and not re.match(r"\s*:", metin[kapa + 1:]):
+            continue  # açılan ayracı kaybolmuş işaret yalnız ":" ile kabul edilir
+        k = GOMULU_KISALTMA.search(ic) or GOMULU_EK.search(ic)
+        kesin = bool(k)
+        if not k:
+            # "âb-i- güşâde (açılmış su): …" gibi kelimesi kelimesine çeviri ayracı da madde başlatır; ama işaret
+            # kesin olmadığından ayrım yalnız başlık okunabilirse yapılır
+            if ac < 0 or not re.match(r"\s*:", metin[kapa + 1:]):
+                continue
+            k = re.search(r"\S", ic) or re.search(r"$", ic)
+        if ac >= 0:
+            bas = pencere_bas + ac
+        else:
+            bas = pencere_bas + len(pencere) - len(ic) + k.start()
+            if metin[bas].isspace() or metin[bas] in ",\"'“(^":
+                bas += 1  # eşleşmenin başındaki ayırıcı başlığın sonu değildir
+            while bas > pencere_bas and not metin[bas - 1].isspace():
+                bas -= 1  # kısaltmaya yapışık çöp: "Cf.", "^a."
+        yield _Isaret(bas, m.end(), kesin)
+        onceki = m.end()
+
+
+
 
 
 KUCUK_KELIME = re.compile(r"^[a-zâîûêôçğışöü'’\-]{2,}$")
@@ -96,7 +176,7 @@ def ocr_temizle(s):
     s = re.sub(r"(?<=[\s(])‘(?=\w)", "", s)  # ‘belge → belge
     s = re.sub(r"\b(\w+)- (?=[a-zçğışöü])", lambda m: m.group(1) if len(m.group(1)) > 2 else m.group(0), s)  # bayrak- lar
     s = KUYRUK_COP.sub("", s)
-    s = re.sub(r"\s+\S*" + OCR_SIMGE.pattern + r"\S*", " ", s)  # kalan tekil çöp sözcükler
+    s = re.sub(r"(?:^|\s+)\S*" + OCR_SIMGE.pattern + r"\S*", " ", s)  # kalan tekil çöp sözcükler
     s = re.sub(ETIKET + r"\s*:?", "", s)  # kalmış köken / tür etiketi: "(a. i.)", "(f. b. s.):"
     s = re.sub(r"(?:^|(?<=\s))[a-zA-Zîİ]\.?(?=\s)", "", s)  # tek harflik tarama artığı: "î. aklık", "J Lc"
     s = re.sub(r"\s+\d{1,2}\s*$", "", s)  # sondaki yarım numara: "… sebebolan. 3"
@@ -120,27 +200,70 @@ def _gomuluyu_ayir(baslik, metin):
     """Açıklamanın içine karışmış sonraki madde(ler)i ayırır: [(başlık, açıklama), …]
     Desen: "… önceki açıklama. YENİ-BAŞLIK <Arap harfli yazılışın tarama çöpü> (a. i.) : yeni açıklama"."""
     out, onceki_son, onceki_baslik = [], 0, baslik
-    for m in GOMULU.finditer(metin):
+    for m in _isaretler(metin):
+        if onceki_son == 0 and not any(KUCUK_KELIME.match(t.strip(",.")) for t in metin[:m.start()].split()):
+            onceki_son = m.end()  # açıklamanın başındaki kendi etiketi: "(a. i.) : …"
+            continue
+        if re.search(r"(?:^|\s)\d{1,2}\s*\.\s*$", metin[onceki_son:m.start()]):
+            continue  # "3. (sinh'in c.) : diş yuvaları" — aynı maddenin numaralı anlamı
         on = metin[onceki_son:m.start()]
+        on = re.sub(r"\S+$", lambda t: " " if not KUCUK_KELIME.match(t.group()) else t.group(), on)  # ayraca yapışık çöp
         tokenler = list(re.finditer(r"\S+", on))
         i = len(tokenler) - 1
-        while i >= 0 and not KUCUK_KELIME.match(tokenler[i].group().rstrip(",")) and len(tokenler) - i <= 8:
-            i -= 1  # Arap harfli yazılışın okunamamış hâli
+        harf = ascii_(baslik)[:1]
+        while i >= 0 and len(tokenler) - i <= 8 and not (KUCUK_KELIME.match(tokenler[i].group().rstrip(","))
+                                                          and ascii_(tokenler[i].group())[:1] == harf):
+            if re.match(r"^(?:[a-zçğışöüâîû]{2,}|\d{1,2})[.;]$", tokenler[i].group()):
+                i = -1  # cümle sonu geçilemez: başlık işaretin hemen önünde olmalı
+                break
+            i -= 1  # Arap harfli yazılışın okunamamış hâli ("ojl", "ıjrj" gibi küçük harfli çöp de olabilir)
+        if i >= 0 and len(tokenler) - i > 8:
+            i = -1
+        son_i = i
+        # Başlığın baş harfi tutmayan devamı da başlıktır: "bism-i şâh", "el-cünûnü fünûn", "ve helümme cerrâ".
+        # Arap harfli yazılışın tarama çöpü ("ojl", "ıjrj", "jta") Türkçe sözcüğe benzemez: j içerir ya da ünlüsü azdır.
+        while i >= 0 and son_i < len(tokenler) - 1 and son_i - i < 3 and _turkce_gibi(tokenler[son_i + 1].group()):
+            son_i += 1
         bas_i = i
-        while bas_i >= 0 and i - bas_i < 3 and TR_KELIME.match(tokenler[bas_i].group().strip(",")) \
-                and not tokenler[bas_i - 1].group().endswith((".", ":", ";", "]", ")", "”")) if bas_i > 0 else False:
-            bas_i -= 1  # "aşkâr, aşkârâ" gibi çok sözcüklü başlıklar (önceki cümle bitene dek)
-        if i < 0:
-            continue
-        aday = " ".join(t.group() for t in tokenler[bas_i:i + 1]).strip(" ,")
-        aday = re.split(r",\s*", aday)[0]
-        b = _baslik_duzelt(aday)
-        if not baslik_gecerli(b) or ascii_(b)[:1] != ascii_(baslik)[:1] or b[:1].isupper():
-            continue
-        out.append((onceki_baslik, on[:tokenler[bas_i].start()]))
+        # "maktûl, maktule" gibi virgüllü başlık dizisi ya da "şâh-ı aşk" gibi izafetli başlık: önceki sözcük de başlığa
+        # katılır. (Eski koşul öncelik hatası yüzünden "* tekellüf" gibi çöpü de katıp başlığı geçersiz kılıyordu.)
+        while bas_i > 0 and i - bas_i < 2 and TR_KELIME.match(tokenler[bas_i - 1].group().rstrip(",")) \
+                and (re.search(r"(?:,|-[ıiuüy]{1,2})$", tokenler[bas_i - 1].group())
+                     or tokenler[bas_i - 1].group() == tokenler[bas_i].group()):  # ikileme: "çâk çâk"
+            bas_i -= 1
+        b = None
+        if i >= 0:
+            aday = " ".join(t.group() for t in tokenler[bas_i:son_i + 1]).strip(" ,")
+            b = _baslik_duzelt(re.split(r",\s*", aday)[0])
+            if not baslik_gecerli(b) or ascii_(b)[:1] != ascii_(baslik)[:1] or b[:1].isupper():
+                b = None
+        # Başlık okunamasa da etiketten sonrası başka bir maddenin açıklamasıdır: önceki açıklama burada kesilir,
+        # sahipsiz kalan parça alınmaz (eskiden önceki maddenin sonuna eklenip "tekehhün … tekellüf İ< (a …):" oluyordu).
+        if not m.kesin and (not b or (bas_i > 0 and not tokenler[bas_i - 1].group().endswith((".", ";", ")", "]")))):
+            continue  # kesin olmayan işaret: başlık okunamadıysa ya da önceki cümle bitmemişse açıklamanın parçasıdır
+        kes = tokenler[bas_i].start() if b else _kesim_yeri(on, tokenler)
+        out.append((onceki_baslik, on[:kes]))
         onceki_son, onceki_baslik = m.end(), b
     out.append((onceki_baslik, metin[onceki_son:]))
-    return out
+    return [(b, a) for b, a in out if b]
+
+
+def _turkce_gibi(t):
+    if not KUCUK_KELIME.match(t) or len(t) < 3 or "j" in t:
+        return False
+    return sum(c in "aeıioöuüâîûê" for c in t) * 3 >= len(re.sub(r"[-'’]", "", t))
+
+
+def _kesim_yeri(on, tokenler):
+    """Başlığı okunamayan gömülü maddede önceki açıklamanın bittiği yer: son cümle sonu (". " ya da ")"),
+    yoksa sondaki bozuk sözcüklerin başı."""
+    son = max((m.end() for m in re.finditer(r"[.;:!?)\]](?=\s)", on)), default=-1)
+    if son > 0:
+        return son
+    i = len(tokenler)
+    while i > 0 and not KUCUK_KELIME.match(tokenler[i - 1].group().rstrip(",")):
+        i -= 1
+    return tokenler[i - 1].end() if i > 0 else 0
 
 
 def lugat_oku(yol):
@@ -170,7 +293,8 @@ def lugat_oku(yol):
                         continue
                 temiz = metin_onar(ocr_temizle(m))
                 temiz = re.sub(r"\(\s*bkz\s*[:.]\s*", "(bkz. ", temiz or "")
-                anlamlar = [a for a in anlamlara_bol(temiz) if len(re.sub(r"[^\w]", "", a)) >= 2]
+                anlamlar = [re.sub(r"\.\s*\d{1,2}\.?$", "", a) for a in anlamlara_bol(temiz)]  # "… ayırma. 2"
+                anlamlar = [a for a in anlamlar if len(re.sub(r"[^\w]", "", a)) >= 2]
                 if not anlamlar:
                     red["boş"] += 1
                     continue
@@ -188,6 +312,10 @@ def lugat_oku(yol):
 KANAR_MADDE = re.compile(r"^(?P<b>[^\[\]()]+?)\s*\[?\s*(?:\((?P<k>[A-Za-zİı.\-<>]+)\)?)?\s*\[\s*(?P<a>[^\[]*?)\s*\[\s*(?P<t>.*)$")
 KANAR_ETIKETLI = re.compile(rf"^(?P<b>[{HARF}'’\-]+(?: [{HARF}'’\-]+)?)\s*\((?P<k>[A-Za-zİı.\-<>]+)\)\s+(?P<t>[^\[\]]+)$")
 KANAR_DEYIM = re.compile(rf"^(?P<b>[{HARF}'’\- ]+? {FIIL}(?:/{FIIL})*|[{HARF}'’]+(?:etmek|eylemek|olmak|edilmek|olunmak))\s+(?P<t>[^\[\]]+)$")
+
+
+KANAR_ICINDE = re.compile(rf"(?<=[.;])\s+([{HARF}'’‘\-]+(?: [{HARF}'’‘\-]+){{0,2}}(?:\([{HARF}]\))?)(?:\s+/\S{{0,3}})?\s*"
+                          r"\(((?:A|F|T|Fr|Yun|İt|Rum|Ar|Fa)(?:[.\-<>]+[A-Za-zİı]*)*\.?)\)+\s*(?:\[[^\[\]]{0,8}\]|\[[\s\u0600-\u06ff]*)?\s*")
 
 
 def _koken(k):
@@ -226,8 +354,19 @@ def kanar_oku(yol):
             continue  # sağdan sola dönmüş, okunamaz satır: ".zırcahil] اجهل … (.T.-A (echelüminkaragöz"
         if maddeler:  # satır kayması: önceki açıklamanın devamı
             maddeler[-1][3] += " " + s
-    out, gorulen = [], set()
+    # Aynı satırda ya da satır kaymasıyla açıklamaya karışmış sonraki madde: "gelecek. âtîdeki (A.-T.) [ ] ilerideki"
+    ayrik = []
     for b, k, a, t in maddeler:
+        parcalar = KANAR_ICINDE.split(t)
+        ayrik.append([b, k, a, parcalar[0]])
+        for j in range(1, len(parcalar) - 2, 3):
+            yb, yk, yt = parcalar[j].strip(), parcalar[j + 1], parcalar[j + 2]
+            if baslik_gecerli(yb) and ascii_(yb)[:1] == ascii_(b)[:1]:
+                ayrik.append([yb, yk, "", yt])
+            # başlık okunamazsa parça atılır: önceki maddenin tanımına eklenmez
+    out, gorulen = [], set()
+    for b, k, a, t in ayrik:
+        t = re.sub(r"^\s*[\[\]]+\s*", "", t)  # "[ testi": Arap harfli yazılışın boş kalmış ayracı
         b = b.split("/")[0].strip()  # "âbâd etmek/eylemek" → "âbâd etmek"
         b = re.sub(r"\s+", " ", b)
         a = a.strip(" ()")
