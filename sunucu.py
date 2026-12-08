@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import mimetypes
+import socket
 import sys
 import threading
 import time
@@ -21,6 +22,11 @@ KOK = Path(__file__).resolve().parent
 UI = KOK / "ui"
 _yerel = threading.local()
 _son_nabiz = [time.time()]  # arayüzün son "buradayım" sinyali (pencere kapanınca sunucuyu kapatmak için)
+# Açık pencereler: pencere kimliği -> son sinyal zamanı. Pencere kapanırken (pagehide) /api/kapat ile kendini siler;
+# böylece başlatıcı, arka planda yavaşlatılmış (simge durumuna küçültülmüş) bir pencereyi kapanmış sanmaz.
+_pencereler = {}
+_son_kapanis = [0.0]
+_pencere_kilit = threading.Lock()
 gunluk = logging.getLogger("bengu")
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("text/javascript", ".js")
@@ -64,7 +70,7 @@ ROTALAR = {
     "/api/ayarlar": lambda p: yapay.ozet(),
     "/api/kullanici": lambda p: kullanici_oku(),
     "/api/durum": lambda p: {"anlamsal": anlam.hazir(), "model": "multilingual-" + (anlam.MODEL_ADI or "e5"), "surum": surum.SURUM, "tarih": surum.SURUM_TARIHI, "uygulama": "bengu"},
-    "/api/nabiz": lambda p: (_son_nabiz.__setitem__(0, time.time()), {"tamam": True})[1],
+    "/api/nabiz": lambda p: nabiz(p.get("p", "")),
     "/api/tanik": lambda p: arama.tanik(db(), p.get("b", ""), p.get("yazar", ""), p.get("donem", ""), _int(p.get("sayfa"))),
     "/api/metin": lambda p: arama.metin(db(), _int(p.get("id"), 0)),
     "/api/ceviri": lambda p: ceviri.cevir(db(), p.get("q", ""), "ota-tr" if p.get("yon") == "ota-tr" else "tr-ota"),
@@ -75,6 +81,31 @@ ROTALAR = {
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
 KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-rehber-gecmis", "bengu-gec-surum"}
+
+
+def nabiz(pencere=""):
+    """Arayüzün "buradayım" sinyali (pencere başına)."""
+    simdi = time.time()
+    with _pencere_kilit:
+        _son_nabiz[0] = simdi
+        _pencereler[(pencere or "-")[:40]] = simdi
+    return {"tamam": True}
+
+
+def pencere_kapandi(pencere=""):
+    with _pencere_kilit:
+        _pencereler.pop((pencere or "-")[:40], None)
+        _son_kapanis[0] = time.time()
+
+
+def acik_pencere(esik):
+    """`esik` zamanından sonra sinyal göndermiş (ve kapandığını bildirmemiş) pencere sayısı."""
+    with _pencere_kilit:
+        return sum(1 for t in _pencereler.values() if t > esik)
+
+
+def son_kapanis():
+    return _son_kapanis[0]
 
 
 def kullanici_oku():
@@ -145,6 +176,14 @@ class Isleyici(BaseHTTPRequestHandler):
 
     def do_POST(self):
         yol_ = urlparse(self.path).path
+        if yol_ == "/api/kapat" and self._host_uygun():  # pencere kapanıyor (navigator.sendBeacon)
+            boy = int(self.headers.get("Content-Length") or 0)
+            try:
+                veri = json.loads(self.rfile.read(boy)) if 0 < boy < 1000 else {}
+            except ValueError:
+                veri = {}
+            pencere_kapandi(str(veri.get("p", "")) if isinstance(veri, dict) else "")
+            return self._gonder(200, b'{"tamam":true}', "application/json")
         if not self._host_uygun() or yol_ not in ("/api/kullanici", "/api/ayarlar") or \
                 not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._gonder(403, b"{}", "application/json")
@@ -178,10 +217,13 @@ class Isleyici(BaseHTTPRequestHandler):
             try:
                 veri = f(p)
                 kod = 200 if veri is not None else 404
+                # JSON'a çevirme de korunur: çevrilemeyen bir değer bağlantıyı yanıtsız koparıp
+                # arayüzde "Failed to fetch" gösteriyordu
+                govde = json.dumps(veri, ensure_ascii=False, default=_json_uyarla).encode("utf-8")
             except Exception as e:  # hatayı arayüze ilet ve günlüğe yaz, sunucu çökmesin
                 gunluk.exception("API hatası: %s", self.path)
-                veri, kod = {"hata": str(e)}, 500
-            return self._gonder(kod, json.dumps(veri, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+                kod, govde = 500, json.dumps({"hata": str(e)}, ensure_ascii=False).encode("utf-8")
+            return self._gonder(kod, govde, "application/json; charset=utf-8")
         yol = (UI / (u.path.lstrip("/") or "index.html")).resolve()
         if not yol.is_relative_to(UI) or not yol.is_file():
             return self._gonder(404, "Bulunamadı".encode(), "text/plain; charset=utf-8")
@@ -195,6 +237,39 @@ class Isleyici(BaseHTTPRequestHandler):
             super().handle_one_request()
         except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
             pass  # pencere kapanırken yarım kalan istekler
+        except Exception:  # beklenmeyen hata: sessizce kaybolmasın, günlüğe yazılsın
+            gunluk.exception("İstek işlenemedi: %s", getattr(self, "path", "?"))
+            raise
+
+
+def _json_uyarla(o):
+    """numpy sayıları, kümeler vb. JSON'a çevrilebilsin."""
+    if hasattr(o, "item") and callable(o.item):
+        try:
+            return o.item()
+        except (TypeError, ValueError):
+            pass
+    if hasattr(o, "tolist"):
+        return o.tolist()
+    if isinstance(o, (set, frozenset, tuple)):
+        return list(o)
+    if isinstance(o, Path):
+        return str(o)
+    raise TypeError(f"{type(o).__name__} JSON'a çevrilemez")
+
+
+class Sunucu(ThreadingHTTPServer):
+    """Windows'ta SO_REUSEADDR, bağlantı noktası başka bir Bengü tarafından dinlenirken bile ikinci bir sunucunun
+    aynı noktaya bağlanmasına izin veriyor; istekler iki süreç arasında rastgele bölünüyor ve biri kapanınca
+    arayüz "Failed to fetch" alıyordu. Bu yüzden Windows'ta noktayı özel (SO_EXCLUSIVEADDRUSE) olarak alıyoruz:
+    nokta doluysa OSError verilir ve başlatıcı açık olan Bengü'ye bağlanır."""
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 _guncelleme = {"zaman": 0, "sonuc": None}
@@ -247,8 +322,7 @@ def _isit():
 
 def olustur(port=0):
     """Sunucuyu oluşturur (port=0: boş bir bağlantı noktası seçilir). serve_forever() çağıran tarafa kalır."""
-    sunucu = ThreadingHTTPServer(("127.0.0.1", port), Isleyici)
-    sunucu.daemon_threads = True
+    sunucu = Sunucu(("127.0.0.1", port), Isleyici)
     if anlam.hazir():  # modeli arka planda ısıt: ilk Rehber sorusu beklemesin
         threading.Thread(target=_isit, daemon=True).start()
     else:
