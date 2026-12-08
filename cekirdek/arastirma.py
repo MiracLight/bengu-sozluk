@@ -351,7 +351,7 @@ def web_kaynaklari(ayar, kelime, hatalar):
     return web_oku(ayar, web_sorgulari(kelime), kelime, hatalar)
 
 
-GUVEN_TUR = {"sözlük": 5, "söz": 4, "metin": 4, "ansiklopedi": 2, "web": 1}
+GUVEN_TUR = {"sözlük": 5, "katalog": 5, "söz": 4, "metin": 4, "ansiklopedi": 2, "web": 1}
 
 
 def kaynaklari_hazirla(kaynaklar, kelime):
@@ -575,6 +575,36 @@ def _sayfa_baglami(site, baslik, dize, satir=3):
     return {"bolum": bolum, "metin": " / ".join(parca)}
 
 
+def katalog_eslesme(db, dize, ipucu=""):
+    """Bengü eser kataloğunda (telifli eserler: ad, yazar, yıl, kitap; tam metin yok) dizenin ait olabileceği şiir.
+    Şiirler çoğunlukla ilk kelimeleriyle adlanır: dizenin ilk 1-3 kelimesi (varsa şair ipucuyla) tam ad olarak aranır.
+    Katalog yoksa (eski veritabanı) boş döner."""
+    bul = getattr(arama, "katalog_bul", None)
+    if not bul:
+        return []
+    kelimeler = re.findall(r"[^\W\d_]+", dize)
+    out = []
+    for n in (3, 2, 1):
+        if len(kelimeler) < n:
+            continue
+        aday = " ".join(kelimeler[:n])
+        try:
+            sonuc = bul(db, (ipucu + " " + aday).strip()) or (bul(db, aday) if ipucu else [])
+        except Exception:  # noqa: BLE001 — katalog tablosu yok
+            return []
+        out += [k for k in sonuc if k.get("puan", 0) >= 95 and normal(k["ad"] or "") == normal(aday)]
+        if out:
+            break
+    return out[:3]
+
+
+def _katalog_kaynagi(k):
+    parca = [k["ad"], k.get("yazar") or "", k.get("tur") or "", str(k.get("yil") or ""), ("Kitap: " + k["kitap"]) if k.get("kitap") else ""]
+    return {"ad": "Bengü eser kataloğu", "lisans": "Künye bilgisi", "url": k.get("url") or "", "tur": "katalog",
+            "baslik": k["ad"], "yazar": k.get("yazar"), "bolum": k["ad"],
+            "metin": " — ".join(x for x in parca if x) + (". " + k["notu"] if k.get("notu") else "")}
+
+
 def dize_kaynaklari(dize, ipucu, hatalar):
     """Vikisöz ve Vikikaynak'ta dizeyi (önce tırnaklı tam ifade, bulunamazsa kelimelerle) arar."""
     sorgu = " ".join(re.findall(r"[^\W_]+", dize))
@@ -647,7 +677,7 @@ def dize_arastir(db, dize, ipucu="", yenile=False):
     Yapay zekâ ayarlıysa yalnız bu kaynaklardan şair / şiir adını çıkarır; her bilgi kaynakla doğrulanır."""
     dize = re.sub(r"\s+", " ", (dize or "")).strip(" ;,.…\"“”'")[:200]
     ipucu = (ipucu or "").strip()[:60]
-    if len(_dize_jetonlari(dize)) < 2:
+    if len(_dize_jetonlari(dize)) < (1 if ipucu else 2):
         return {"hata": "Aranacak dize çok kısa."}
     anahtar = "dize:" + normal(dize) + ("|" + normal(ipucu) if ipucu else "")
     if not yenile:
@@ -665,8 +695,19 @@ def dize_arastir(db, dize, ipucu="", yenile=False):
                                  "bolum": s.get("siir") or "", "metin": " / ".join(d["metin"] for d in s["dizeler"])})
     except Exception:  # noqa: BLE001
         pass
+    katalog = katalog_eslesme(db, dize, ipucu)
+    toplanan += [_katalog_kaynagi(k) for k in katalog]
+    if katalog and not ipucu and katalog[0].get("yazar"):
+        ipucu = katalog[0]["yazar"]  # katalog şairi biliyor: çevrimiçi arama onunla daraltılır
     if ayar["cevrimici"]:
         toplanan += dize_kaynaklari(dize, ipucu, hatalar)
+        if katalog and katalog[0].get("telifli", True):
+            # tam metin pakette yok: şiir adı + şairle de ara (Vikisöz'de şairin sayfası, şiirin Vikipedi maddesi)
+            ek = dize_kaynaklari(katalog[0]["ad"] + " " + (katalog[0].get("yazar") or ""), "", hatalar)
+            for k in ek:  # şiirin adını geçiren sayfa ilgilidir, dizeyi içermese de
+                if _gecer_mi(k["metin"] + " " + k["baslik"], katalog[0]["ad"]):
+                    k["arama"] = False
+            toplanan += ek
         if web.hazir(ayar) and not any(_kapsama(dize, k["metin"]) >= 0.7 for k in toplanan):
             sorgular = [f'"{dize}" ' + (ipucu + " " if ipucu else "") + "şiir", f'"{dize}"']
             sonuclar = web_oku(ayar, sorgular, dize, hatalar)
@@ -678,7 +719,7 @@ def dize_arastir(db, dize, ipucu="", yenile=False):
     eslesme = sorted(({"kaynak": k["no"], "baslik": k.get("baslik") or "", "bolum": k.get("bolum") or "", "yazar": k.get("yazar"),
                        "metin": k["metin"], "kapsama": round(_kapsama(dize, k["metin"]), 2), "web": k["tur"] == "web"}
                       for k in kaynaklar if _kapsama(dize, k["metin"]) >= 0.6), key=lambda e: (e["web"], -e["kapsama"]))
-    sonuc = {"dize": dize, "ipucu": ipucu, "tarih": datetime.date.today().isoformat(), "kaynaklar": kaynaklar,
+    sonuc = {"dize": dize, "ipucu": ipucu, "tarih": datetime.date.today().isoformat(), "kaynaklar": kaynaklar, "katalog": katalog,
              "eslesme": eslesme[:6], "hatalar": hatalar, "cevrimici": bool(ayar["cevrimici"]), "web": web_durum,
              "web_ayarli": web.hazir(ayar), "sentez": None, "yapay_hata": None,
              "uyari": "Şair ve şiir bilgisi yapay zekâ ile, yalnız listelenen kaynaklardan çıkarıldı; kaynaklara bakarak doğrulayın. "

@@ -240,6 +240,34 @@ def test_web_oku_sayfayi_okur_ve_birlestirir():
     assert len(r) == 1 and r[0]["okundu"] and "okul anlamına gelir" in r[0]["metin"]
 
 
+def test_dize_katalogla_sairi_bulur():
+    eski = (arastirma._getir, yapay.oku, yapay.hazir, getattr(arastirma.arama, "katalog_bul", None))
+    sorgular = []
+    arastirma._getir = lambda u: (sorgular.append(urllib.parse.unquote(u)), {"query": {"search": []}})[1]
+    yapay.oku = lambda: {**yapay.VARSAYILAN, "cevrimici": True}
+    yapay.hazir = lambda: False
+    arastirma.arama.katalog_bul = lambda db, q, n=6: ([{"ad": "Kaldırımlar", "yazar": "Necip Fazıl Kısakürek", "yil": 1928,
+                                                       "kitap": "Çile", "tur": "şiir", "notu": None, "url": None,
+                                                       "metin_id": None, "telifli": True, "puan": 100}]
+                                                     if normal_(q) == "kaldirimlar" else [])
+    try:
+        r = arastirma.dize_arastir(_db(), "Kaldırımlar, çilekeş yalnızların annesi", yenile=True)
+    finally:
+        arastirma._getir, yapay.oku, yapay.hazir = eski[:3]
+        if eski[3]:
+            arastirma.arama.katalog_bul = eski[3]
+        else:
+            del arastirma.arama.katalog_bul
+    assert r["katalog"][0]["yazar"] == "Necip Fazıl Kısakürek" and r["ipucu"] == "Necip Fazıl Kısakürek"
+    assert r["kaynaklar"][0]["tur"] == "katalog"
+    assert any("Kaldırımlar Necip Fazıl" in u for u in sorgular)  # şiir adı + şairle de aranır
+
+
+def normal_(q):
+    from cekirdek.normal import ascii_
+    return ascii_(q).strip()
+
+
 def main():
     hata = 0
     for ad, islev in list(globals().items()):

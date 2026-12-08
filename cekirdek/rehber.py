@@ -648,7 +648,7 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
             if ek_b:
                 var_b = {b["baslik"] for b in yanit["bolumler"]}
                 yanit["bolumler"] = [b for b in ek_b if b["baslik"] not in var_b] + yanit["bolumler"]
-        yanit["bolumler"] = _tekillestir(yanit["bolumler"])
+        yanit["bolumler"] = _katalog_bolumu(db, soru, c) + _tekillestir(yanit["bolumler"])
         if c["niyet"] not in ("cozumle", "kafiye", "yazar", "yazarlar", "karsilastir", "beyit_tamamla", "hatirla", "dize") and anahtar:
             var = {b["tip"] for b in yanit["bolumler"]}
             turler = ("kelime", "karsilik", "deyim") if kip == "hizli" else ("kelime", "karsilik", "deyim", "sanat", "yazar", "beyit")
@@ -660,6 +660,25 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
     yanit["ozet"] = _ozet(yanit)
     yanit["oneriler"] = _soru_onerileri(db, yanit)
     return yanit
+
+
+def _katalog_bolumu(db, soru, c):
+    """"Kaldırımlar şiiri", "Necip Fazıl Kaldırımlar" gibi bir eser adı sorulduysa eser kataloğundaki künye en üste gelir;
+    telifli eserin metni pakette olmadığı için Rehber onu açık kaynaklarda (ve ayarlıysa webde) kendiliğinden arar."""
+    bul = getattr(arama, "katalog_bul", None)
+    if not bul or c["niyet"] not in ("tanik", "ara", "anlam", "yazar", "hatirla"):
+        return []
+    try:
+        k = [x for x in bul(db, soru) if x.get("puan", 0) >= 95]
+    except Exception:  # noqa: BLE001 — eski veritabanında katalog yok
+        return []
+    if not k:
+        return []
+    k = k[0]
+    if not k.get("telifli", True):
+        return []  # Vikikaynak derlemindeki eser: tam metin zaten yerelde, tanık bölümleri gösterir
+    return [{"tip": "dize_arastir", "baslik": f"“{k['ad']}”" + (f" — {k['yazar']}" if k.get("yazar") else ""),
+             "veri": {"metin": k["ad"], "ipucu": k.get("yazar") or "", "otomatik": True}}]
 
 
 def _performans():

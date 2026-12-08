@@ -1047,7 +1047,10 @@
         <span class="yontem-notu">${kacis(r.tarih)}${r.onbellekten ? " · bu bilgisayarda kayıtlı sonuç" : ""}</span>
         <button class="tus kucuk" id="dizeYeniden" type="button">Yeniden araştır</button></span></div>`;
     const alan = (ad, x) => x ? `<div><b>${ad}:</b> ${kacis(x.metin)} ${atifNo(r, x.kaynak)}${webRozet(x)}</div>` : "";
-    const kimlik = s && (s.sair || s.siir || s.eser) ? `<div class="dize-kimlik">${alan("Şair", s.sair)}${alan("Şiir", s.siir)}${alan("Eser", s.eser)}</div>` : "";
+    const kat = r.katalog?.[0];
+    const katalogH = kat && !(s && (s.sair || s.siir)) ? `<div class="dize-kimlik"><div><b>Bengü eser kataloğu:</b> “${kacis(kat.ad)}”${kat.yazar ? ", " + kacis(kat.yazar) : ""}${kat.yil ? ` (${kacis(String(kat.yil))})` : ""}${kat.kitap ? `, <i>${kacis(kat.kitap)}</i>` : ""}</div>
+        ${kat.telifli ? `<p class="yontem-notu">Telifli eser: tam metni pakette yok; Rehber açık kaynaklarda ve (ayarlıysa) webde arar.</p>` : kat.metin_id ? `<a class="tus kucuk" href="#/metin/${kat.metin_id}">Tam metni aç</a>` : ""}</div>` : "";
+    const kimlik = s && (s.sair || s.siir || s.eser) ? `<div class="dize-kimlik">${alan("Şair", s.sair)}${alan("Şiir", s.siir)}${alan("Eser", s.eser)}</div>` : katalogH;
     const dizeler = s?.dizeler?.length ? s.dizeler : r.eslesme.map(e => ({ metin: e.metin, kaynak: e.kaynak, baslik: e.baslik, bolum: e.bolum, yazar: e.yazar, yalniz_web: e.web }));
     const dizeH = dizeler.length ? `<h4>Geçtiği yer</h4>${dizeler.map(d => `<div class="tanik">
         <div class="beyit">${beyitHTML(d.metin)}</div>
