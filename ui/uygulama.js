@@ -10,9 +10,24 @@
   const sayi = n => Number(n).toLocaleString("tr-TR");
   const bag = b => "#/madde/" + encodeURIComponent(b);
 
+  // Yerel sunucuya ulaşılamazsa tarayıcı yalnız "Failed to fetch" der. Kısa kesintilerde (sunucu meşgul,
+  // bilgisayar uykudan yeni döndü) birkaç kez yeniden dener; olmazsa anlaşılır bir hata verir.
+  const BAGLANTI_HATASI = "Bengü'nün bilgisayarınızda çalışan sunucusuna ulaşılamadı.";
+  const bekle = ms => new Promise(c => setTimeout(c, ms));
+  async function getir(adres, secenek) {
+    for (const ara of [0, 700, 2000]) {
+      if (ara) await bekle(ara);
+      try { return await fetch(adres, secenek); }
+      catch (e) { if (e.name === "AbortError") throw e; }
+    }
+    const e = new Error(BAGLANTI_HATASI);
+    e.baglanti = true;
+    throw e;
+  }
+
   async function api(yol, p = {}) {
     const qs = new URLSearchParams(Object.entries(p).filter(([, v]) => v !== "" && v != null)).toString();
-    const r = await fetch(`/api/${yol}${qs ? "?" + qs : ""}`);
+    const r = await getir(`/api/${yol}${qs ? "?" + qs : ""}`);
     if (r.status === 404) return null;
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).hata || r.statusText);
     return r.json();
@@ -52,7 +67,16 @@
   const beyitHTML = metin => kacis(metin).split(" / ").map(m => `<span class="misra">${m}</span>`).join("");
   const yazarBag = (ad, id) => id ? `<a class="yazar-bag" href="#/yazar/${kacis(id)}">${kacis(ad)}</a>` : kacis(ad);
   const yukleniyor = () => { icerik.innerHTML = `<p class="bos" style="text-align:center">Yükleniyor…</p>`; };
-  const hata = e => { icerik.innerHTML = `<p class="bos" style="text-align:center">Bir sorun oluştu: ${kacis(e.message)}</p>`; };
+  const hata = e => {
+    const baglanti = e?.baglanti || e instanceof TypeError && /fetch|network|load failed/i.test(e.message);
+    icerik.innerHTML = baglanti ? `<div class="bos" style="text-align:center">
+        <p>${BAGLANTI_HATASI}</p>
+        <p style="font-size:15px">Pencere uzun süre arka planda kaldıysa ya da bilgisayar uykudan döndüyse Bengü kapanmış olabilir.
+          Önce yeniden deneyin; olmazsa bu pencereyi kapatıp Bengü'yü yeniden açın.</p>
+        <p><button class="tus dolu" type="button" id="hataYeniden">Yeniden dene</button></p></div>`
+      : `<p class="bos" style="text-align:center">Bir sorun oluştu: ${kacis(e?.message)}</p>`;
+    $("#hataYeniden")?.addEventListener("click", () => yonlendir());
+  };
 
   // Künye: derleme tanıklarında yazar/eser/yüzyıl; Vikisözlük örneklerinde ham "ref"
   function kunye(o, baglantili = true) {
@@ -253,8 +277,16 @@
       $("#arastirTus").onclick = () => rehberArastir(baslik, "#arastirmaSonuc");
       return;
     }
-    const asil = m.kayitlar.filter(k => k.tur !== "özel ad");
-    const ozel = m.kayitlar.filter(k => k.tur === "özel ad");
+    // Türkçe açıklamalı kayıtlar her zaman önce; İngilizce açıklamalı kayıtlar ikincil. Türkçe tanım yalnız özel ad
+    // kaydındaysa (Dersim: "Tunceli ilinin eski adı") o kayıt gizlenmez, en üstte gösterilir.
+    const trAnlamli = k => k.aciklama_dili === "tr" && k.anlamlar.length;
+    let asil = m.kayitlar.filter(k => k.tur !== "özel ad");
+    let ozel = m.kayitlar.filter(k => k.tur === "özel ad");
+    if (!asil.some(trAnlamli) && ozel.some(trAnlamli)) {
+      asil = [...ozel.filter(trAnlamli), ...asil];
+      ozel = ozel.filter(k => !trAnlamli(k));
+    }
+    asil = [...asil.filter(trAnlamli), ...asil.filter(k => !trAnlamli(k))];
     const ilk = asil[0] || m.kayitlar[0];
     const osm = [...new Set(m.kayitlar.map(k => k.osmanli).filter(Boolean))];
     const eski = [...new Set(m.kayitlar.map(k => k.eski_yazi).filter(Boolean))];
@@ -266,7 +298,7 @@
       const ilgiliGrup = {};
       k.ilgili.forEach(i => (ilgiliGrup[i.tip] ||= []).push(i));
       return `
-      <section class="kayit">
+      <section class="kayit${k.aciklama_dili === "en" && asil.some(trAnlamli) ? " ingilizce" : ""}">
         <div class="kayit-ust">
           <span class="kayit-kaynak" title="${kacis(k.kaynak_lisans)}">${kacis(k.kaynak_ad)}</span>
           <span>${rozetTur(k.tur)}${rozetDil(k.dil)}${rozetKoken(k.koken)}${rozetDonem(k.donem)}</span>
@@ -336,7 +368,7 @@
     $("#arastirTus").onclick = () => rehberArastir(m.baslik, "#arastirmaSonuc");
     $("#anlamsizArastirTus")?.addEventListener("click", () => rehberArastir(m.baslik, "#arastirmaSonuc"));
     $("#cevrimiciTus")?.addEventListener("click", () => cevrimiciAra(m.baslik));
-    tanikYukle(m.baslik).catch(e => { $("#tanikIcerik").innerHTML = `<p class="bos">${kacis(e.message)}</p>`; });
+    tanikYukle(m.baslik).catch(e => { $("#tanikIcerik").innerHTML = `<p class="bos">${kacis(e.baglanti ? BAGLANTI_HATASI + " Biraz sonra yeniden deneyin." : e.message)}</p>`; });
   }
 
   // ---------- Anlamı henüz olmayan maddeler: Rehber'e sor / Çevrimiçi ara ----------
@@ -456,7 +488,7 @@
     try {
       r = await api("arastir", yenile ? { q: baslik, yenile: "1" } : { q: baslik });
     } catch (e) {  // sunucu hatası ya da bağlantı kopması: sayfa "taranıyor" yazısında takılı kalmasın
-      kutu.innerHTML = `<p class="bos">Rehber araştırması tamamlanamadı (${kacis(e.message || "bağlantı hatası")}). Biraz sonra yeniden deneyin.</p>`;
+      kutu.innerHTML = `<p class="bos">Rehber araştırması tamamlanamadı (${kacis(e.baglanti ? BAGLANTI_HATASI : e.message || "bağlantı hatası")}). Biraz sonra yeniden deneyin.</p>`;
       return;
     }
     if (!r) { kutu.innerHTML = `<p class="bos">Rehber araştırması yanıt vermedi.</p>`; return; }
@@ -1033,13 +1065,86 @@
             <td>${k.ek ? `<i>${kacis(k.bicim)}</i>` : k.bulundu ? `<a href="${bag(k.bicim)}">${kacis(k.bicim)}</a>` : `<span class="bos">—</span>`}
               ${k.osmanli ? `<span class="arap" style="font-size:20px">${kacis(k.osmanli)}</span>` : ""}
               ${k.kalip ? `<span class="rozet tur">kalıp</span>` : ""}</td>
-            <td>${k.anlam ? kacis(k.anlam) : `<span class="bos">sözlükte bulunamadı</span>`}
+            <td${!k.bulundu && !k.ek ? ` data-coz-arastir="${kacis(k.yazilan)}"` : ""}>${k.anlam ? kacis(k.anlam) : `<span class="bos">sözlükte bulunamadı</span>`}
+              ${k.yol === "fiil" ? `<span class="rozet tur" title="Çekimli fiil; mastarına indirildi">fiil</span>` : ""}
+              ${k.diger?.length ? `<details class="coz-diger"><summary>Diğer anlamlar (${k.diger.length})</summary><ol>${k.diger.map(a => `<li>${kacis(a)}</li>`).join("")}</ol></details>` : ""}
               ${k.baska ? `<div class="coz-baska">Başka okuma: <a href="${bag(k.baska.bicim)}">${kacis(k.baska.bicim)}</a> ${kacis(k.baska.ek)}${k.baska.anlam ? " — " + kacis(k.baska.anlam) : ""}</div>` : ""}
               ${k.yol === "eski biçim" ? `<span class="rozet donem">eski biçim</span>` : ""}</td>
             <td>${rozetKoken(k.koken)}</td>
           </tr>`).join("")}</tbody>
       </table>
-      <p class="yontem-notu">Her satır sözlükteki bir kaydın ilk tanımıdır; bağlama göre doğru anlam farklı olabilir. Altı çizili “Başka okuma”, ekli okunuşun da mümkün olduğunu gösterir.</p>`;
+      <p class="yontem-notu">${v.kelimeler.some(k => k.baglam)
+        ? "Çok anlamlı kelimelerde, bilgisayarınızdaki anlam modeli metne (bağlama) en yakın sözlük tanımını seçti; öteki tanımlar “Diğer anlamlar”da."
+        : "Her satır sözlükteki bir kaydın ilk gerçek tanımıdır; bağlama göre doğru anlam “Diğer anlamlar” arasında olabilir."}
+        Altı çizili “Başka okuma”, ekli okunuşun da mümkün olduğunu gösterir. Sözlükte bulunamayan kelimeleri Rehber açık kaynaklarda araştırır.</p>`;
+  }
+
+  // Çözümlemede sözlükte bulunamayan kelimeler: Rehber araştırması (kaynaklı; yalnız bu bilgisayarda saklanır)
+  async function cozumlemeArastir(kok) {
+    const hucreler = [...kok.querySelectorAll("[data-coz-arastir]")].slice(0, 8);
+    await Promise.all(hucreler.map(async td => {
+      const kelime = td.dataset.cozArastir.toLocaleLowerCase("tr");
+      td.innerHTML = `<span class="bos">Rehber araştırıyor…</span>`;
+      let r;
+      try { r = await api("arastir", { q: kelime }); } catch { r = null; }
+      const s = r?.sentez;
+      const sozluk = r?.kaynaklar?.find(k => k.tur === "sözlük" && !k.ad.startsWith("Bengü"));
+      const ayrinti = `<a class="tus kucuk" href="${bag(kelime)}">ayrıntı</a>`;
+      if (s?.anlamlar?.length) {
+        td.innerHTML = `${kacis(s.anlamlar[0].metin)} <span class="rozet donem" title="${kacis(r.uyari)}">Rehber araştırması</span>
+          ${s.anlamlar[0].yalniz_web ? `<span class="rozet web-rozet">yalnız web kaynağı</span>` : ""} ${ayrinti}`;
+      } else if (sozluk) {
+        td.innerHTML = `${kacis(sozluk.metin.slice(0, 220))} <span class="rozet donem">${kacis(sozluk.ad)}</span> ${ayrinti}`;
+      } else if (r && !r.cevrimici) {
+        td.innerHTML = `<span class="bos">sözlükte bulunamadı</span> <span class="yontem-notu">(çevrimiçi araştırma <a href="#/ayarlar">Ayarlar</a>'da kapalı)</span>`;
+      } else {
+        td.innerHTML = `<span class="bos">sözlükte ve açık kaynaklarda bulunamadı</span>${r?.hatalar?.length ? ` <span class="yontem-notu">(bazı kaynaklara ulaşılamadı)</span>` : ""}`;
+      }
+    }));
+  }
+
+  // Şiir dizesi araştırması: hangi şiir, hangi şair (kaynaklı)
+  const dizeArastirmaHTML = r => {
+    if (r.hata) return `<p class="bos">${kacis(r.hata)}</p>`;
+    const s = r.sentez;
+    const ust = `<div class="kayit-ust"><span class="kayit-kaynak">Rehber araştırması</span>
+        <span>${s ? `<span class="rozet donem">${kacis(s.saglayici)}${s.model ? " · " + kacis(s.model) : ""}</span>` : ""}
+        <span class="yontem-notu">${kacis(r.tarih)}${r.onbellekten ? " · bu bilgisayarda kayıtlı sonuç" : ""}</span>
+        <button class="tus kucuk" id="dizeYeniden" type="button">Yeniden araştır</button></span></div>`;
+    const alan = (ad, x) => x ? `<div><b>${ad}:</b> ${kacis(x.metin)} ${atifNo(r, x.kaynak)}${webRozet(x)}</div>` : "";
+    const kimlik = s && (s.sair || s.siir || s.eser) ? `<div class="dize-kimlik">${alan("Şair", s.sair)}${alan("Şiir", s.siir)}${alan("Eser", s.eser)}</div>` : "";
+    const dizeler = s?.dizeler?.length ? s.dizeler : r.eslesme.map(e => ({ metin: e.metin, kaynak: e.kaynak, baslik: e.baslik, bolum: e.bolum, yazar: e.yazar, yalniz_web: e.web }));
+    const dizeH = dizeler.length ? `<h4>Geçtiği yer</h4>${dizeler.map(d => `<div class="tanik">
+        <div class="beyit">${beyitHTML(d.metin)}</div>
+        <div class="kaynak-kunye"><span>${[d.yazar, d.bolum && d.bolum !== d.baslik ? d.bolum : "", d.baslik].filter(Boolean).map(kacis).join(" · ")} ${atifNo(r, [d.kaynak])}${webRozet(d)}</span></div></div>`).join("")}`
+      : `<p class="bos">Bu dize açık kaynaklarda bulunamadı.</p>`;
+    const notlar = [s?.not, s?.atilan ? `Kaynaklarda doğrulanamayan ${s.atilan} bilgi gösterilmedi.` : "", r.kaynaklar.length ? r.yapay_hata : ""].filter(Boolean)
+      .map(n => `<p class="yontem-notu">${kacis(n)}</p>`).join("");
+    const kaynak = r.kaynaklar.length ? `<h4>Kaynaklar</h4><ol class="arastirma-kaynak">${r.kaynaklar.map(k => `<li id="kaynak-${k.no}">
+        ${k.url ? `<a href="${kacis(k.url)}" target="_blank" rel="noopener">${kacis(k.ad)} ↗</a>` : kacis(k.ad)}
+        ${k.tur === "web" ? `<span class="rozet web-rozet">web</span>` : `<span class="rozet donem">${kacis(k.lisans || "")}</span>`}</li>`).join("")}</ol>` : "";
+    return `<section class="kayit arastirma">${ust}${kimlik}${dizeH}${notlar}${kaynak}
+      ${s ? `<p class="uyari-notu">⚠ ${kacis(r.uyari)}</p>` : ""}
+      ${!r.cevrimici ? `<p class="yontem-notu">Çevrimiçi arama ayarlardan kapalı; yalnız yerel derlem tarandı. <a href="#/ayarlar">Ayarlar</a></p>` : ""}
+      ${r.cevrimici && !r.web_ayarli && !dizeler.length ? `<p class="yontem-notu">Yeni (telifli) şiirler çoğunlukla açık kaynaklarda yer almaz. <a href="#/ayarlar">Ayarlar</a>'dan genel web araması (Brave, Tavily ya da SearXNG) açarsanız Rehber webde de arar.</p>` : ""}
+      ${r.hatalar?.length ? `<p class="yontem-notu">Bazı kaynaklara ulaşılamadı (internet bağlantınızı denetleyin).</p>` : ""}</section>`;
+  };
+
+  async function dizeArastir(metin, ipucu, kutu, yenile = false) {
+    kutu.innerHTML = `<p class="bos">${navigator.onLine ? "Rehber dizeyi Vikisöz, Vikikaynak ve öteki kaynaklarda arıyor…" : "Çevrimdışı: yalnız yerel derleme bakılıyor…"}</p>`;
+    let r;
+    try {
+      r = await api("arastir_dize", { q: metin, ipucu, ...(yenile ? { yenile: "1" } : {}) });
+    } catch (e) {
+      kutu.innerHTML = `<p class="bos">Rehber araştırması tamamlanamadı (${kacis(e.message || "bağlantı hatası")}).</p>`;
+      return;
+    }
+    kutu.innerHTML = dizeArastirmaHTML(r || { hata: "Rehber araştırması yanıt vermedi." });
+    kutu.querySelector("#dizeYeniden")?.addEventListener("click", () => dizeArastir(metin, ipucu, kutu, true));
+    kutu.querySelectorAll("[data-kaynak]").forEach(a => a.onclick = e => {
+      e.preventDefault();
+      kutu.querySelector(`#kaynak-${a.dataset.kaynak}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   }
 
   function kafiyeHTML(v) {
@@ -1098,7 +1203,7 @@
     ilgili: "Eş / zıt anlamlı arıyorsunuz", karsilastir: "İki kelimeyi karşılaştırıyorsunuz", yazar: "Bir yazarı soruyorsunuz",
     yazarlar: "Bir dönemin / geleneğin yazarlarını soruyorsunuz", soz_bul: "Konusu anlatılan söz / terim arıyorsunuz",
     yazar_bul: "Anlattığınız yazarı arıyorsunuz", hatirla: "Yarım hatırladığınız bir şeyi arıyorsunuz",
-    beyit_tamamla: "Eksik hatırladığınız beyti arıyorsunuz" };
+    beyit_tamamla: "Eksik hatırladığınız beyti arıyorsunuz", dize: "Bir şiir dizesinin (mısranın) kaynağını arıyorsunuz" };
   const KAPSAM_ADI = { hepsi: "Hepsi", kelime: "Kelime", karsilik: "Osmanlıca karşılık", deyim: "Deyim / atasözü",
     beyit: "Beyit veya cümle ara", sanat: "Sanat / terim", yazar: "Yazar / eser" };
 
@@ -1167,7 +1272,7 @@
       <div class="rehber-anlayis">
         <span class="anlayis-baslik">✦ Anladığım:</span>
         <span class="anlayis-cip niyet">${kacis(kapsam !== "hepsi" ? "Kapsam: " + KAPSAM_ADI[kapsam] : (NIYET_ADI[r.niyet] || "Sözlük araması"))}</span>
-        ${r.kavram && r.niyet !== "cozumle" ? `<span class="anlayis-cip">Kavram: <b>${kacis(r.kavram)}</b></span>` : ""}
+        ${r.kavram && !["cozumle", "dize"].includes(r.niyet) ? `<span class="anlayis-cip">Kavram: <b>${kacis(r.kavram)}</b></span>` : ""}
         ${r.anlasilan.map(a => `<span class="anlayis-cip">${kacis(a.etiket)}</span>`).join("")}
         <a class="anlayis-duz" href="#/ara/${encodeURIComponent(r.niyet === "cozumle" ? soru : (r.kavram || soru))}">Yanlış mı anladım? Düz sözlük araması →</a>
       </div>
@@ -1189,6 +1294,9 @@
           : `<p class="bos">Uygun beyit bulunamadı.</p>`;
       }
       else if (b.tip === "cozumleme") govde = cozumlemeHTML(b.veri);
+      else if (b.tip === "dize_arastir") govde = `<div id="dizeArastirma" data-metin="${kacis(b.veri.metin)}" data-ipucu="${kacis(b.veri.ipucu || "")}">
+          ${b.veri.otomatik ? `<p class="yontem-notu">Bu dize Bengü'nün yerel derleminde (telifsiz, kamu malı metinler) bulunamadı. Rehber açık kaynaklarda arıyor…</p>`
+            : `<p style="text-align:center"><button class="tus" id="dizeArastirTus" type="button">✦ Rehber internette de arasın</button></p>`}</div>`;
       else if (b.tip === "kafiye") govde = kafiyeHTML(b.veri);
       else if (b.tip === "koken") govde = kokenHTML(b.veri);
       else if (b.tip === "karsilastir") govde = karsilastirHTML(b.veri);
@@ -1202,6 +1310,13 @@
       return `<section class="rehber-bolum"><h3 class="alt-baslik">${kacis(b.baslik)}</h3>${not}${govde}</section>`;
     };
     hedef.innerHTML = anlayis + r.bolumler.map(bolumHTML).join("") + oneriHTML;
+    const dizeKutu = $("#dizeArastirma");
+    if (dizeKutu) {
+      const basla = () => dizeArastir(dizeKutu.dataset.metin, dizeKutu.dataset.ipucu, dizeKutu);
+      if (r.bolumler.find(b => b.tip === "dize_arastir")?.veri.otomatik) basla();
+      else $("#dizeArastirTus")?.addEventListener("click", basla);
+    }
+    cozumlemeArastir(hedef);
     hedef.querySelectorAll("[data-kopya]").forEach(b => b.onclick = () => kopyalaMetin(b.dataset.kopya));
     $("#rehberDaha")?.addEventListener("click", e => rehberSonuc(soru, kapsam, +e.target.dataset.sayfa).catch(hata));
   }
@@ -1295,10 +1410,18 @@
 
   durumGuncelle(false);
 
-  // Masaüstü uygulaması: pencere açık olduğu sürece sunucuya "buradayım" sinyali (kapanınca sunucu da kapanır)
-  const nabiz = () => fetch("/api/nabiz", { cache: "no-store" }).catch(() => {});
+  // Masaüstü uygulaması: pencere açık olduğu sürece sunucuya "buradayım" sinyali (kapanınca sunucu da kapanır).
+  // Pencere kapanırken bunu ayrıca bildirir; arka planda yavaşlayan sinyaller kapanma sanılmasın diye.
+  const pencereKimlik = Math.random().toString(36).slice(2, 12);
+  const nabiz = () => fetch(`/api/nabiz?p=${pencereKimlik}`, { cache: "no-store" }).catch(() => {});
   nabiz();
   setInterval(nabiz, 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) nabiz(); });
+  window.addEventListener("focus", nabiz);
+  window.addEventListener("pageshow", nabiz);
+  window.addEventListener("pagehide", () => {
+    try { navigator.sendBeacon("/api/kapat", JSON.stringify({ p: pencereKimlik })); } catch { /* yoksay */ }
+  });
   api("durum").then(d => {
     const alt = document.querySelector(".alt p");
     if (alt && d?.surum) alt.insertAdjacentHTML("afterbegin", `Sürüm ${kacis(d.surum)} · `);

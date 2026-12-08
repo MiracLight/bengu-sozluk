@@ -138,7 +138,9 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         g["kayitlar"].append(dict(r))
     sirali = sorted(gruplar.values(), key=lambda g: (-g["puan"], len(g["baslik"]), g["baslik"]))
     for g in sirali:
-        g["kayitlar"].sort(key=lambda k: (*_oncelik(k, sorgu, kok and kok["madde"]), KAYNAK_SIRA.get(k["kaynak_id"], 9)))
+        # Türkçe tanımlı kayıt önce (Dersim: İngilizce kelime kaydı yerine Türkçe "Tunceli ilinin eski adı")
+        g["kayitlar"].sort(key=lambda k: (not (k["aciklama_dili"] == "tr" and k["anlam"]), *_oncelik(k, sorgu, kok and kok["madde"]),
+                                          KAYNAK_SIRA.get(k["kaynak_id"], 9)))
         g["baslik"] = g["kayitlar"][0]["baslik"]
     bas = (max(1, sayfa) - 1) * boyut
     return {"sorgu": sorgu, "toplam": len(sirali), "sonuclar": sirali[bas:bas + boyut], "kok": kok,
@@ -249,7 +251,10 @@ def madde(db, baslik):
     kayitlar = sorted(kayitlar, key=lambda k: _oncelik(k, baslik))
     if not kayitlar:
         return None
-    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": _cifti_at([_kayit_ayrinti(db, k) for k in kayitlar])}
+    ayrinti = [_kayit_ayrinti(db, k) for k in kayitlar]
+    # Aynı türde Türkçe açıklamalı kayıt İngilizce açıklamalıdan önce gelir (sıralama kararlı: diğer öncelikler korunur)
+    ayrinti.sort(key=lambda k: (k["tur"] == "özel ad", not (k["aciklama_dili"] == "tr" and k["anlamlar"])))
+    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": _cifti_at(ayrinti)}
     for k in sonuc["kayitlar"]:
         if k["aciklama_dili"] == "tr":
             gonderme_coz(db, k)

@@ -8,6 +8,7 @@ import os
 import sqlite3
 import sys
 import tempfile
+import urllib.parse
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
@@ -132,6 +133,65 @@ def test_web_ayarlari_anahtari_disari_vermez():
     assert o["web_saglayici"] == "brave" and o["web_anahtar_var"] and "gizli" not in json.dumps(o)
     assert yapay.yaz({"web_saglayici": "kotu"})["web_saglayici"] == ""
     assert not yapay.yaz({"web_anahtar_sil": True})["web_anahtar_var"]
+
+
+VIKISOZ_METIN = """== Kaldırımlar ==
+Sokakta yürüyorum, kimsecikler yok
+* Kaldırımlar, çilekeş yalnızların annesi;
+* Kaldırımlar, içimde yaşayan bir insan.
+== Başka şiir ==
+* Başka bir dize burada"""
+
+
+def _sahte_getir(cagri):
+    def getir(url):
+        cagri.append(url)
+        if "action=parse" in url:
+            return {"parse": {"wikitext": VIKISOZ_METIN}}
+        if "wikiquote" in url:
+            return {"query": {"search": [{"title": "Necip Fazıl Kısakürek",
+                                          "snippet": "<span class=\"searchmatch\">Kaldırımlar</span>, çilekeş yalnızların annesi;"}]}}
+        return {"query": {"search": []}}
+    return getir
+
+
+def test_dize_arastir_kaynak_ve_siir_adi():
+    cagri, model = [], []
+    eski = (arastirma._getir, yapay.oku, yapay.hazir, yapay.sohbet)
+    arastirma._getir = _sahte_getir(cagri)
+    yapay.oku = lambda: {**yapay.VARSAYILAN, "cevrimici": True}
+    yapay.hazir = lambda: True
+    yanit = {"sair": {"metin": "Necip Fazıl Kısakürek", "kaynak": [1]}, "siir": {"metin": "Kaldırımlar", "kaynak": [1]},
+             "eser": {"metin": "Çile", "kaynak": [1]},  # kaynakta geçmiyor: atılmalı
+             "dizeler": [{"metin": "Kaldırımlar, çilekeş yalnızların annesi;", "kaynak": 1},
+                         {"metin": "Uydurma bir dize burada yazıyor", "kaynak": 1}], "not": ""}
+    yapay.sohbet = lambda s, i, azami=0: (model.append(i), {"metin": json.dumps(yanit), "saglayici": "Deneme", "model": "m"})[1]
+    try:
+        r = arastirma.dize_arastir(_db(), "Kaldırımlar, çilekeş yalnızların annesi;", "Necip Fazıl", yenile=True)
+    finally:
+        arastirma._getir, yapay.oku, yapay.hazir, yapay.sohbet = eski
+    assert r["kaynaklar"][0]["ad"] == "Vikisöz: Necip Fazıl Kısakürek"
+    assert r["kaynaklar"][0]["bolum"] == "Kaldırımlar"  # sayfa vikimetninden şiirin başlığı
+    assert r["eslesme"] and r["eslesme"][0]["kapsama"] == 1.0
+    s = r["sentez"]
+    assert s["sair"]["metin"] == "Necip Fazıl Kısakürek" and s["siir"]["metin"] == "Kaldırımlar" and s["eser"] is None
+    assert [d["metin"] for d in s["dizeler"]] == ["Kaldırımlar, çilekeş yalnızların annesi;"] and s["atilan"] == 2
+    assert "Necip Fazıl" in model[0]  # kullanıcının ipucu modele gider
+    assert any("srsearch=" in u and "Kald" in urllib.parse.unquote(u) for u in cagri)
+
+
+def test_dize_arastir_yapay_zekasiz_eslesme_gosterir():
+    eski = (arastirma._getir, yapay.oku, yapay.hazir)
+    arastirma._getir = _sahte_getir([])
+    yapay.oku = lambda: {**yapay.VARSAYILAN, "cevrimici": True}
+    yapay.hazir = lambda: False
+    try:
+        r = arastirma.dize_arastir(_db(), "Kaldırımlar, çilekeş yalnızların annesi", yenile=True)
+        r2 = arastirma.dize_arastir(_db(), "kaldırımlar çilekeş yalnızların annesi")
+    finally:
+        arastirma._getir, yapay.oku, yapay.hazir = eski
+    assert r["sentez"] is None and r["eslesme"][0]["bolum"] == "Kaldırımlar"
+    assert r2.get("onbellekten")  # noktalama / büyük harf farkı aynı önbellek kaydı
 
 
 def main():
