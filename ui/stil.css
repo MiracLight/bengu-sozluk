@@ -432,3 +432,10 @@ html.ing-gizli .sonuc.ing-sonuc { display: none; }
 .coz-diger summary { cursor: pointer; }
 .coz-diger ol { margin: 4px 0 0 18px; padding: 0; }
 .dize-kimlik { font-size: 17px; line-height: 1.7; margin: 8px 0 4px; }
+
+/* Eser adıyla arama kartları (telifli eser kataloğu ve derlemdeki eserler) */
+.eser-kartlari { display: grid; gap: 10px; margin-bottom: 14px; }
+.eser-karti { padding: 10px 14px; border-left: 3px solid var(--altin); }
+.eser-karti h4 { margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.eser-karti .eser-yazar { font-weight: normal; font-size: 0.9em; opacity: 0.85; }
+.eser-karti p { margin: 2px 0; }
