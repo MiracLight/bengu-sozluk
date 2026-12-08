@@ -96,7 +96,8 @@ KAYNAKLAR = [
     ("enwikt-tr", "İngilizce Vikisözlük — Türkçe", "Wiktionary (tr)", "CC BY-SA 4.0", "https://en.wiktionary.org",
      "Türkçe Vikisözlük'te bulunmayan kelimeler; köken ve Osmanlıca yazılış bilgisi; kaikki.org çıkarımı.", 6),
     ("vikikaynak", "Türkçe Vikikaynak", "Vikikaynak", "Kamu malı / CC BY-SA 4.0", "https://tr.wikisource.org",
-     "Tanık metin derlemi: kamu malı edebî eserler (Orhun Yazıtları, Dede Korkut, Divan, Halk ve Tekke şiiri, Tanzimat sonrası). "
+     "Tanık metin derlemi: kamu malı edebî eserler (Orhun Yazıtları, Dede Korkut, Divan, Halk ve Tekke şiiri, Tanzimat sonrası; "
+     "anonim türkü, mani, ağıt, masal, Nasreddin Hoca fıkraları). "
      "Yalnız ölümünün üzerinden 70 yıl geçmiş yazarlar alınmıştır.", 4),
     ("vikisoz", "Türkçe Vikisöz", "Vikisöz", "CC BY-SA 4.0", "https://tr.wikiquote.org",
      "“Türkçe atasözleri” listelerinden, başka kaynakta bulunmayan atasözü ve deyimler (açıklamaları henüz yok).", 5),
@@ -723,7 +724,7 @@ def aktar_vikikaynak(db):
     var = {r[0] for r in db.execute("SELECT id FROM yazar")}
     gecen = {r[0] for r in db.execute("SELECT DISTINCT yazar_id FROM metin")}
     yeni = [k for yid, k in vikikaynak.yazar_kayitlari().items() if yid in gecen and yid not in var]
-    db.executemany("INSERT INTO yazar (id, ad, yasam, donem, gelenek, tur, biyografi) VALUES (?,?,?,?,?,'şair',?)", yeni)
+    db.executemany("INSERT INTO yazar (id, ad, yasam, donem, gelenek, tur, biyografi) VALUES (?,?,?,?,?,?,?)", yeni)
     print(f"  Vikikaynak: {len(yeni)} yazar kaydı eklendi")
     print(f"  Vikikaynak: {sayfa} eser sayfası, {satir_say} satır, {len(dizin)} kelime bağlantısı")
 

@@ -75,7 +75,7 @@ EK_YAZARLAR = {
     "Leylâ Hanım": ("leyla-saz", "bati", "Yeni", 1936), "Zeyneb Hatun": ("zeynep-hatun", "islami", "Divan", 1474),
     "Aşık Dertli": ("dertli", "islami", "Halk", 1846), "Sümmani": ("summani", "islami", "Halk", 1915),
     "Ahmet Rasim": ("ahmet-rasim", "bati", "Yeni", 1932), "Ahmed Yesevi": ("ahmed-yesevi", "gecis", "Tekke", 1166),
-    "Nasreddin Hoca": ("nasreddin-hoca", "islami", "Halk", 1284),
+    "Nasreddin Hoca": ("nasreddin-hoca", "islami", "Halk", 1284), "Muhyeddin Abdal": ("muhyiddin-abdal", "islami", "Tekke", 1529),
     # Divan şairleri
     "Sürûrî": ("sururi", "islami", "Tekke", 1591), "Nebîl": ("nebil", "bati", "Divan", 1890),
     "Abdülahad Nûrî": ("abdulahad-nuri", "islami", "Tekke", 1651), "Mezâkî": ("mezaki", "islami", "Divan", 1676),
@@ -205,21 +205,21 @@ YAZAR_SAYFASI = {}  # metinler() doldurur: Vikikaynak "Yazar:" sayfaları
 
 
 def yazar_kayitlari():
-    """metinler()'den sonra çağrılır: derlemde geçen yazar kimlikleri için (id, ad, yaşam, dönem, gelenek, biyografi).
+    """metinler()'den sonra çağrılır: derlemde geçen yazar kimlikleri için (id, ad, yaşam, dönem, gelenek, tür, biyografi).
     Bengü'nün kendi yazar derlemesinde kaydı olmayan yazarlar Vikikaynak yazar sayfasından tanıtılır."""
     out = {}
     for yid, (ad, bio) in ANONIM_KAYIT.items():
-        out[yid] = (yid, ad, "", "islami", "Halk" if yid != "anonim-divan" else "Divan", bio)
+        out[yid] = (yid, ad, "", "islami", "Halk" if yid != "anonim-divan" else "Divan", "anonim", bio)
     for ad, (yid, donem, gelenek, olum) in YAZARLAR.items():
         if yid in out:
             continue
         txt = YAZAR_SAYFASI.get(ad, "")
         alan = dict((k.strip(), v.strip()) for k, v in re.findall(r"\|\s*([^=|\n]{1,30}?)\s*=\s*([^\n|]*)", txt[:4000]))
         dog, ol = alan.get("doğumyılı", "").strip("? "), alan.get("ölümyılı", "").strip("? ")
-        yasam = f"{dog or '?'} – {ol or olum or '?'}" if (dog or ol or olum) else ""
+        yasam = f"{dog or '?'} – {ol or '?'}" if (dog or ol) else ""  # tahmini ölüm yılları (1600 vb.) gösterilmez
         bio = metin_onar(re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]|'{2,}", r"\1", alan.get("açıklamalar", ""))).strip(" .")
         bio = (bio + ". " if bio else "") + "Metinleri Türkçe Vikikaynak'tan alınmıştır."
-        out[yid] = (yid, ad, yasam, donem, gelenek, bio)
+        out[yid] = (yid, ad, yasam, donem, gelenek, "şair", bio)
     return out
 
 

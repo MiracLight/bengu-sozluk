@@ -25,8 +25,11 @@ sayfasının bağlantısı bulunur.
 tanımları pakete girmez, Rehber araştırmasıyla kullanıcının bilgisayarında çevrimiçi getirilir.
 
 **Tanık derlemi seçimi:** Yalnız ölümünün üzerinden 70 yıl geçmiş yazarların eserleri ve anonim klasikler
-(Orhun Yazıtları, Dede Korkut Kitabı) alınmıştır (`araclar/vikikaynak.py → YAZARLAR`). Siyasi konuşmalar ve resmî
-belgeler alınmamıştır.
+(Orhun Yazıtları, Dede Korkut Kitabı) alınmıştır (`araclar/vikikaynak.py → YAZARLAR`, `EK_YAZARLAR`). Yazarı belli
+olmayan halk ve divan ürünleri (türkü, mani, ninni, ağıt, tekerleme, bilmece, destan, masal, efsane, Nasreddin Hoca
+fıkraları, şairi belirtilmemiş gazel/kaside/tarih manzumeleri) Vikikaynak kategorisine göre alınır
+(`ANONIM_KATEGORI`); söz yazarı ya da çevirmeni belirtilmiş sayfalar alınmaz. Siyasi konuşmalar, resmî belgeler ve
+çeviri metinler alınmamıştır.
 
 ## Bengü derlemesi — CC BY-SA 4.0
 

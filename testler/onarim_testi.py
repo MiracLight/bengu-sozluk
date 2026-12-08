@@ -15,6 +15,7 @@ from cekirdek import arama, yazilis  # noqa: E402
 from cekirdek.normal import ascii_, metin_onar, normal  # noqa: E402
 import eksik_tara  # noqa: E402
 import lugat_derle  # noqa: E402
+import vikikaynak  # noqa: E402
 
 METIN = [
     ("Ve bir zaman bakacaksın sem&acirc;ya ağlayarak..", "Ve bir zaman bakacaksın semâya ağlayarak.."),
@@ -182,6 +183,24 @@ def test_lugat_ayristirma():
     assert lugat_derle.anlamlara_bol("1) kırmızı şarap; 2) gözyaşı.") == ["kırmızı şarap", "gözyaşı"]
     assert lugat_derle.ocr_temizle("kabile başkan|arı. bo§azlar") == "kabile başkanları. boğazlar"
     assert not lugat_derle.baslik_gecerli("SmSI") and lugat_derle.baslik_gecerli("âb-ı hayat")
+
+
+def test_vikikaynak_anonim_ve_duzyazi():
+    """Anonim halk/divan ürünleri kategoriyle alınır; söz yazarı ya da çevirmeni belli olanlar alınmaz; düzyazı bölünür."""
+    v = vikikaynak
+    turku = "{{eser|yazar=Anonim}}\nKarşıdan gelen yâr\nAl yanaklı yâr\n[[Kategori:Kırşehir türküleri]]"
+    assert v.anonim_bul("X", turku) == ("anonim-turku", "islami", "Halk")
+    assert v.anonim_bul("X", turku.replace("Karşıdan", "Söz: Neşet Ertaş\nKarşıdan")) is None
+    assert v.anonim_bul("X", turku.replace("yazar=Anonim", "yazar=Nâzım Hikmet")) is None
+    assert v.anonim_bul("X", turku.replace("yazar=Anonim", "yazar=Anonim|çevirmen=Biri")) is None
+    assert v.anonim_bul("X", "a\nb\n[[Kategori:Vikikaynak kullanıcıları tarafından çevrilmiş eserler]][[Kategori:Gazeller]]") is None
+    assert v.anonim_bul("X", "a\nb\n[[Kategori:Nasreddin Hoca fıkraları]]")[0] == "nasreddin-hoca"
+    assert v.anonim_bul("X", "a\nb\n[[Kategori:Türkiye Cumhuriyeti kanunları]]") is None
+    parca = v.parcala("Hoca bir gün eşeğine ters binmiş. " * 20)
+    assert len(parca) > 1 and all(len(p) <= 220 for p in parca), parca
+    assert v.kimlik("İbrahim Alâeddin Gövsa") == "ibrahim-alaeddin-govsa"
+    assert v.YAZARLAR["Nâbi"][0] == "nabi" and v.YAZARLAR["Ahmed Yesevi"][0] == "ahmed-yesevi"
+    assert all(o is None or o <= 1955 for _, _, _, o in v.YAZARLAR.values()), "telif süresi dolmamış yazar"
 
 
 def main():
