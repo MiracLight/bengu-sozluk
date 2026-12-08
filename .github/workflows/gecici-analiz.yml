@@ -1,0 +1,19 @@
+name: Geçici Vikikaynak çözümlemesi
+on:
+  push:
+    branches: ["claude/project-thread-hers8m"]
+    paths: [".github/analiz/**", ".github/workflows/gecici-analiz.yml", "araclar/vikikaynak.py"]
+jobs:
+  analiz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: |
+          mkdir -p veri/ham/vikikaynak
+          curl -sL -o veri/ham/vikikaynak/trwikisource.xml.bz2 https://dumps.wikimedia.org/trwikisource/latest/trwikisource-latest-pages-articles.xml.bz2
+          ls -la veri/ham/vikikaynak
+      - run: PYTHONUTF8=1 python .github/analiz/vk_analiz.py
+      - uses: actions/upload-artifact@v4
+        with: {name: analiz, path: analiz.json, retention-days: 3}
