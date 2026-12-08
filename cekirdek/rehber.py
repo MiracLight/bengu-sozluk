@@ -162,6 +162,38 @@ def _sozluk_bicimi(db, k):
     return n
 
 
+def _dize_mi(soru, q, yazar_var):
+    """Soru değil, bir şiir dizesi / mısra mı? ("Kaldırımlar, çilekeş yalnızların annesi;")
+    Noktalama ile bölünmüş, en az üç kelimelik, soru ya da istek sözü taşımayan metin dize sayılır.
+    Virgülle ayrılmış tek kelimeler ("aşk, sevda, gönül") dize değildir."""
+    ipucu = ""
+    on, _, son = soru.partition(":")
+    if son.strip() and len(on.split()) <= 4 and not re.search(r"[,;!…/]", on):
+        ipucu, metin = on.strip(), son  # "Necip Fazıl: Kaldırımlar, …" → şair ipucu + dize
+    elif yazar_var:
+        return None
+    else:
+        metin = soru
+    metin = metin.strip().strip("\"“”'")
+    if arap_mi(metin) or metin.endswith("?") or not re.search(r"[,;!…/]|\.\.\.|\n", metin):
+        return None
+    if re.search(r"(\.\.\.|…)\s*\w", metin):  # ortada boşluk bırakılmış yarım dize: hatırlama aramasına kalsın
+        return None
+    kelimeler = re.findall(r"[^\W\d_]+", metin)
+    if not 3 <= len(kelimeler) <= 40:
+        return None
+    if all(len(p.split()) < 2 for p in re.split(r"[,;/\n]", metin) if p.strip()):
+        return None
+    for desen in (ANLAM_SORU, TANIK_SOZ, YAZAR_SORU, YAZARLAR_SORU, ANLAMINDA, KONULU, HATIRLA_SOZ, HATIRLA_GENEL,
+                  COZUMLE_SOZ, OSM_KARSILIK, SANAT_SOZ, KOKEN_DESEN, ILGILI_DESEN, *KARSILASTIR, *(d for d, _ in TUR_SOZ),
+                  YAZAR_KISI, r"\b(icin|bul|bulur musun|listele|nasil|hangi|kim|kimin|nedir|neler|kelime\w*|sozcuk\w*|soz|sozler\w*)\b",
+                  r"\b(var|vardi|varmis|yazmis|yapmis|yazan|yasamis|katilmis|diye|bisey|bi sey|sey|seyi|geciyo\w*|roman\w*|kitab\w*|"
+                  r"eser\w*|adam|kadin|biri|birisi|mesnevi\w*|kaside\w*|paşa\w*|pasa\w*)\b"):
+        if re.search(desen, q):
+            return None
+    return metin.strip(), ipucu
+
+
 def cozumle(db, soru):
     """Soru → {niyet, kavram, suzgec, anlasilan(etiketler)}"""
     ham = re.sub(r"['’‘`]", " ", soru.strip())  # kesme işareti: Fuzûlî'nin → Fuzûlî nin
@@ -219,6 +251,12 @@ def cozumle(db, soru):
         metin = soru.split(":", 1)[1] if ":" in soru else (re.search(r"[\"“](.+?)[\"”]", soru).group(1) if re.search(r"[\"“](.+?)[\"”]", soru) else
                 re.sub(r"(?i)^\s*(çözümle|çöz|açıkla|sadeleştir|tahlil et)\s*", "", soru))
         return {"niyet": "cozumle", "kavram": metin.strip(), "suzgec": suzgec, "anlasilan": anlasilan, "konulu": False, "ek": {"metin": metin.strip()}}
+    dize = _dize_mi(soru, q, bool(y))
+    if dize:
+        dize, ipucu = dize
+        return {"niyet": "dize", "kavram": dize, "suzgec": suzgec, "anlasilan":
+                anlasilan + [{"tip": "parca", "deger": dize, "etiket": "Dize: " + dize}], "konulu": False,
+                "ek": {"metin": dize, "ipucu": ipucu if not y else y[1]}}
     if re.search(HATIRLA_GENEL, q) and not arap_mi(ham):
         parca = _hatirlanan_parca(soru, genel=True)
         if parca:
@@ -605,13 +643,13 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
         # Uzun, sohbet ya da tarif havasındaki sorular: birden çok yolu birlikte dene, güçlü sonuçları öne al
         kip = _performans()
         esik = {"hizli": 99, "tam": 3}.get(kip, 5)  # hızlı kipte birleşik çözücü çalışmaz
-        if len(soru.split()) >= esik and c["niyet"] not in ("cozumle", "kafiye", "karsilastir", "koken", "ilgili", "yazar", "yazarlar", "beyit_tamamla"):
+        if len(soru.split()) >= esik and c["niyet"] not in ("cozumle", "kafiye", "karsilastir", "koken", "ilgili", "yazar", "yazarlar", "beyit_tamamla", "dize"):
             ek_b = birlesik(db, soru, c)
             if ek_b:
                 var_b = {b["baslik"] for b in yanit["bolumler"]}
                 yanit["bolumler"] = [b for b in ek_b if b["baslik"] not in var_b] + yanit["bolumler"]
         yanit["bolumler"] = _tekillestir(yanit["bolumler"])
-        if c["niyet"] not in ("cozumle", "kafiye", "yazar", "yazarlar", "karsilastir", "beyit_tamamla", "hatirla") and anahtar:
+        if c["niyet"] not in ("cozumle", "kafiye", "yazar", "yazarlar", "karsilastir", "beyit_tamamla", "hatirla", "dize") and anahtar:
             var = {b["tip"] for b in yanit["bolumler"]}
             turler = ("kelime", "karsilik", "deyim") if kip == "hizli" else ("kelime", "karsilik", "deyim", "sanat", "yazar", "beyit")
             for tur in turler:
@@ -733,6 +771,15 @@ def _yeni_niyetler(db, yanit):
         r = derlem.ara(db, ek["metin"], sz.get("yazar", ""), sz.get("donem", ""), sz.get("gelenek", ""), 1, 10, anlamsal=True, esnek=True)
         yanit["bolumler"].append({"tip": "beyitler", "kapsam": "beyit", "tamamla": True,
                                   "baslik": f"Hatırladığınız parçaya uyan beyitler: “{ek['metin']}”", "veri": r})
+    elif niyet == "dize":
+        # Şiir dizesi: önce tanık derleminde birebir; yoksa (ya da yalnız yakın dizeler varsa) Rehber internette arar
+        r = derlem.ara(db, ek["metin"], sz.get("yazar", ""), sz.get("donem", ""), sz.get("gelenek", ""), 1, 10, anlamsal=True)
+        tam = bool(r["satirlar"]) and r["yol"] == "metin" and r["satirlar"][0]["kapsama"] >= 0.8
+        if r["satirlar"]:
+            yanit["bolumler"].append({"tip": "beyitler", "kapsam": "beyit", "baslik": f"Bu dizeye uyan beyit ve satırlar: “{ek['metin']}”",
+                                      "veri": r})
+        yanit["bolumler"].append({"tip": "dize_arastir", "baslik": "Rehber internette arıyor" if not tam else "İnternette de arayın",
+                                  "veri": {"metin": ek["metin"], "ipucu": ek.get("ipucu", ""), "otomatik": not tam}})
     elif niyet == "yazar_bul":
         yanit["bolumler"].append({"tip": "yazarlar", "baslik": f"“{kavram}” ile ilgili yazarlar", "veri": yazar_bul(db, kavram, sz)})
     elif niyet == "soz_bul":
@@ -1219,6 +1266,8 @@ def _ozet(y):
             return f"{len(v)} yazar."
         if t == "beyitler":
             return (f"{v['toplam']} beyit / cümle bulundu." if v["yol"] == "metin" else "Birebir geçen dize yok; anlamca yakın dizeler gösteriliyor.") if v["toplam"] else "Derlemde bulunamadı."
+        if t == "dize_arastir":
+            return "Bu dize Bengü'nün yerel derleminde yok; Rehber açık kaynaklarda ve (ayarlıysa) internette arıyor."
         if t == "yazar":
             return f"{v.get('gorunen') or v['ad']} ({v['yasam']}): {len(v['eserler'])} önemli eser, derlemde {v.get('satir_sayisi', 0)} satır."
         if t == "kelimeler" and not v:

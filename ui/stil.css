@@ -407,3 +407,12 @@ html.ing-gizli .sonuc.ing-sonuc { display: none; }
 .arastirma-kaynak { font-size: 14px; padding-left: 22px; }
 .arastirma-kaynak li { margin: 3px 0; }
 .web-rozet { background: rgba(176, 62, 62, .1); color: var(--bordo); border-color: var(--bordo); }
+
+/* İngilizce açıklamalı kayıt, Türkçe tanım varken ikincil görünür */
+.kayit.ingilizce { opacity: .85; font-size: 15px; }
+.kayit.ingilizce .anlamlar { font-size: 15.5px; }
+/* Çözümleme: öteki anlamlar ve şiir dizesi araştırması */
+.coz-diger { font-size: 14px; color: var(--murekkep-soluk); margin-top: 3px; }
+.coz-diger summary { cursor: pointer; }
+.coz-diger ol { margin: 4px 0 0 18px; padding: 0; }
+.dize-kimlik { font-size: 17px; line-height: 1.7; margin: 8px 0 4px; }
