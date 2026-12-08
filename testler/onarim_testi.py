@@ -186,6 +186,36 @@ def test_lugat_ayristirma():
     assert not lugat_derle.baslik_gecerli("SmSI") and lugat_derle.baslik_gecerli("âb-ı hayat")
 
 
+def test_lugat_gomulu_madde_sinirlari():
+    """Taramada bozulmuş madde işaretleri sonraki maddeyi öncekinin tanımına karıştırmamalı."""
+    ayir = lambda b, m: [(x, y.strip(" .*")) for x, y in lugat_derle._gomuluyu_ayir(b, m)]
+    basliklar = lambda b, m: [x for x, _ in lugat_derle._gomuluyu_ayir(b, m)]
+    # Bildirilen hata: "tekehhün: kâhinlik, falcılık etme. tekellüf İ< (a külfet'den: te- kellüfât):"
+    m = ("(bkz: iktihâl). tekehhün (a. ••) : kâhinlik, falcılık etme. * tekellüf >— İ&LT (a i. külfet'den c. : te- "
+         "kellüfât) : 1. külfetli, zahmetli iş görme. 2. özenme.")
+    sonuc = ayir("tekehhül", m)
+    assert [b for b, _ in sonuc] == ["tekehhül", "tekehhün", "tekellüf"], sonuc
+    assert sonuc[1][1] == "kâhinlik, falcılık etme", sonuc
+    # açılan ayraç kaybolmuş / tire ile yazılmış / ":" yerine gönderme
+    assert basliklar("rüveyde", "1. hoş, ince, nâzik. 2. kadın adı. rüveyha a. i.) : 1. incelik, zariflik.") == \
+        ["rüveyde", "rüveyha"]
+    assert basliklar("seyyâh", "yolcu; gezici, fr. touriste. seyyâhîn ( a - seyyâh'ın c. ) : seyyahlar") == \
+        ["seyyâh", "seyyâhîn"]
+    assert basliklar("ülüm ülüm", "bölük bölük, takım takım. ümm (a. i.), (bkz : ümm).") == ["ülüm ülüm", "ümm"]
+    # küçük harfli tarama çöpü başlık sanılmaz; virgüllü başlık dizisinin ilki alınır
+    assert basliklar("lüzüb", "yapışma. lüzûcî, lezcî ıjrj t ı j: )') (a. s.) : lüzûcetli, yapışkan.") == ["lüzüb", "lüzûcî"]
+    assert basliklar("destek", "elcik, küçük el. destere, dest-erre ojl C — O t aJv-O f. b. i.) : 1. el bıçkısı.") == \
+        ["destek", "destere"]
+    # izafetli ve çok sözcüklü başlıklar bütün kalır
+    assert basliklar("Bi-s-suhûle", "kolaylıkla. bism-i şâh cA-î» *•.-) (a. f. b. i.) : Bektâşilerce") == \
+        ["Bi-s-suhûle", "bism-i şâh"]
+    # başlığı okunamayan parça önceki maddeye eklenmez, atılır
+    assert ayir("tekehhül", "kâhinlik etme. ^-^ (a. i.) : külfet.") == [("tekehhül", "kâhinlik etme")]
+    # aynı maddenin numaralı anlamı ayrılmaz
+    assert basliklar("sünûh", "1. sağlam ve emin olma. 2. adamakıllı bilme. 3. (sinh'in c. ) : diş yuvaları.") == ["sünûh"]
+    # baştaki kendi etiketi madde başlatmaz
+    assert basliklar("büzürg-meniş", "(f. b. s.) : yaşlı, ulu.") == ["büzürg-meniş"]
+
 def test_vikikaynak_anonim_ve_duzyazi():
     """Anonim halk/divan ürünleri kategoriyle alınır; söz yazarı ya da çevirmeni belli olanlar alınmaz; düzyazı bölünür."""
     v = vikikaynak

@@ -5,7 +5,9 @@ Bir mısra, beyit ya da Osmanlıca ifadeyi kelime kelime sözlükte arar:
   - Tek kelimede: tam eşleşme → çekim sözlüğü → bilinen ekleri atma (Türkçe ve eski Anadolu Türkçesi ekleri,
     Farsça/Arapça çoğul ekleri)
   - Farsça tamlama (izafet) ekini "-i / -ı / -yi" ve bağlama "ü / u" ayrıca işaretler
-Metin üretmez: her satırdaki anlam, sözlükteki bir kaydın ilk tanımıdır.
+  - Çekimli fiiller: fiil eklerini atıp mastarı bulur (yaşatırsak → yaşatmak, yaşar → yaşamak)
+Metin üretmez: her satırdaki anlam, sözlükteki bir kaydın tanımıdır. Anlam modeli açıksa çok anlamlı kelimede bağlama en
+yakın tanım seçilir; kapalıysa ilk gerçek tanım ("o: o" gibi kendini tekrar eden tanımlar atlanır).
 """
 import re
 
@@ -27,6 +29,19 @@ EKLER = sorted(set("""
     uz üz ız iz yuz yüz yız yiz elim alım elüm alum eyim ayım dım dim dum düm sun sün
     """.split()), key=len, reverse=True)
 YUMUSAMA = {"b": "p", "c": "ç", "d": "t", "ğ": "k", "g": "k"}
+# Fiil çekim ekleri (sondan başa atılır): yaşatırsak → yaşat+ır+sak → yaşatmak, yaşar → yaşa+r → yaşamak
+FIIL_EKLER = sorted(set("""
+    sak sek sam sem san sen sanız seniz salar seler sa se ken
+    ar er ır ir ur ür r ıyor iyor uyor üyor yor acak ecek yacak yecek malı meli
+    dı di du dü tı tı ti tu tü dım dim dum düm dın din dun dün dık dik duk dük tık tik tuk tük dılar diler dular düler
+    mış miş muş müş arak erek yarak yerek ınca ince unca ünce yınca yince madan meden ıp ip up üp yıp yip
+    an en yan yen ası esi ası abil ebil yabil yebil alım elim ayım eyim asın esin sın sin sun sün
+    mam mem maz mez ma me ım im um üm ız iz uz üz
+    t dır dir dur dür tır tir tur tür ıl il ul ül l n ış iş uş üş
+    ydı ydi ydu ydü ydım ydim ydum ydüm ydın ydin ydun ydün ydık ydik yduk ydük ydınız ydiniz ydılar ydiler
+    ymış ymiş ymuş ymüş ysa yse ysam ysem ysan ysen ysak ysek
+    """.split()), key=len, reverse=True)
+TEK_HARF = {"o"}  # tek harfli gerçek kelimeler
 KISA_EKLER = ["ye", "ya", "e", "a", "yi", "yı", "i", "ı", "de", "da", "den", "dan", "in", "ın", "ım", "im", "um", "üm", "un", "ün"]
 
 # Eski Anadolu / Azerbaycan sahası Türkçesinde sık geçen biçimler (Bengü derlemesi; yaygın bilinen karşılıklar)
@@ -44,21 +59,37 @@ ESKI_BICIM = {
 
 
 def _kayit(db, n, yazilan=None, ozel=False):
-    """Bir biçim için en uygun kayıt: Türkçe açıklamalı; birebir yazılışı tutan, sonra Osmanlıca/Ar/Fa öncelikli."""
-    return db.execute(f"""
-        SELECT k.baslik, k.osmanli, k.koken, k.dil, k.tur,
-               (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam
+    """Bir biçim için en uygun kayıt: Türkçe açıklamalı; birebir yazılışı tutan, sonra Osmanlıca/Ar/Fa öncelikli.
+    Anlamı yalnız kelimenin kendisi olan kayıt ("o: o", "bir: bir") ve böyle tanımlar atlanır: ilk gerçek tanım seçilir."""
+    adaylar = db.execute(f"""
+        SELECT k.id, k.baslik, k.osmanli, k.koken, k.dil, k.tur
         FROM kayit k WHERE k.norm=? AND k.tur NOT IN ({"'kısaltma'" if ozel else "'özel ad','kısaltma'"}) AND k.aciklama_dili='tr'
           AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
         ORDER BY k.kaynak_id='bengu' DESC, (lower(k.baslik)=lower(?)) DESC, (k.baslik NOT LIKE '%’%' AND k.baslik NOT LIKE '%''%') DESC,
-                 (k.dil='ota' OR k.koken IN ('Ar','Fa')) DESC, k.tur='kelime' DESC, k.osmanli IS NOT NULL DESC, k.id LIMIT 1""",
-                      (n, yazilan or n)).fetchone()
+                 (k.dil='ota' OR k.koken IN ('Ar','Fa')) DESC, k.tur='kelime' DESC, k.osmanli IS NOT NULL DESC, k.id LIMIT 6""",
+                         (n, yazilan or n)).fetchall()
+    ilk = None
+    for k in adaylar:
+        anlamlar = [r[0] for r in db.execute("SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira", (k["id"],))]
+        gercek = [a for a in anlamlar if _gercek_tanim(a, k["baslik"])]
+        d = {"baslik": k["baslik"], "osmanli": k["osmanli"], "koken": k["koken"], "dil": k["dil"], "tur": k["tur"],
+             "anlam": (gercek or anlamlar or [None])[0], "anlamlar": gercek[:12]}
+        if gercek:
+            return d
+        ilk = ilk or d
+    return ilk
+
+
+def _gercek_tanim(metin, baslik):
+    """Tanım kelimenin kendisini tekrar etmiyorsa (o → "o") gerçek tanımdır."""
+    m = normal(re.sub(r"\(.*?\)|[.:;,!]", " ", metin or "")).strip()
+    return bool(m) and m != normal(baslik)
 
 
 def _bul(db, kelime):
     """Tek kelime → (kayıt, sözlük biçimi, yol)"""
     n = normal(kelime)
-    if len(n) < 2:
+    if len(n) < 2 and n not in TEK_HARF:
         return None, n, None
     k = _kayit(db, n, kelime)
     if k:
@@ -71,13 +102,17 @@ def _bul(db, kelime):
 
 
 def _fiil(db, aday):
-    """Fiil kökü → mastar kaydı (gid → gitmek, bahşed → bahşetmek)."""
-    for kok in (aday, aday[:-1] + YUMUSAMA.get(aday[-1], aday[-1])):
+    """Fiil kökü → mastar kaydı (gid → gitmek, bahşed → bahşetmek). Anlamı yalnız başka bir mastar olan kayıt
+    ("gidmek: gitmek") bulunursa yumuşamasız biçim yeğlenir."""
+    bulunan = []
+    for kok in dict.fromkeys((aday, aday[:-1] + YUMUSAMA.get(aday[-1], aday[-1]))):
         for mastar in (kok + "mek", kok + "mak"):
             k = _kayit(db, mastar)
             if k:
-                return k, mastar
-    return None, None
+                if len((k["anlam"] or "").split()) > 1:
+                    return k, mastar
+                bulunan.append((k, mastar))
+    return bulunan[0] if bulunan else (None, None)
 
 
 def _bul_ekli(db, n):
@@ -111,7 +146,35 @@ def _bul_ekli(db, n):
         adaylar = [a for a in dict.fromkeys(yeni) if len(a) >= 3][:12]
         if not adaylar:
             break
+    k, mastar = _fiil_coz(db, n)
+    if k:
+        return k, mastar, "fiil"
     return None, n, None
+
+
+def _fiil_coz(db, n):
+    """Çekimli fiil → mastar: fiil eklerini sondan atarak gövdeleri toplar; mastarı sözlükte olan en uzun gövdeyi seçer
+    (yaşar: yaşa+r → yaşamak, yaş+ar → yaşmak değil; yaşatırsak → yaşatmak)."""
+    govdeler, sira = {}, [n]
+    for derinlik in range(5):
+        yeni = []
+        for a in sira:
+            for ek in FIIL_EKLER:
+                if a.endswith(ek) and len(a) - len(ek) >= 2:
+                    g = a[:-len(ek)]
+                    if g not in govdeler:
+                        govdeler[g] = derinlik
+                        yeni.append(g)
+        sira = yeni[:40]
+        if not sira:
+            break
+    for g in sorted(govdeler, key=lambda g: (-len(g), govdeler[g])):
+        if len(g) < 2:
+            continue
+        k, mastar = _fiil(db, g)
+        if k:
+            return k, mastar
+    return None, None
 
 
 def _baska_okuma(db, n, secilen):
@@ -193,6 +256,7 @@ def cozumle(db, metin, sinir=60):
             out.append({"yazilan": "-" + izafet, "bicim": "izafet", "bulundu": True, "ek": True,
                         "anlam": "Farsça tamlama eki: önceki kelimeyi sonrakine bağlar (dil-i nâşâd = neşesiz gönül; sıra Türkçenin tersidir)"})
         i += 1
+    _baglam_sec(out, metin)
     bulunan = sum(1 for o in out if o["bulundu"] and not o.get("ek"))
     toplam = sum(1 for o in out if not o.get("ek"))
     return {"metin": metin, "kelimeler": out, "bulunan": bulunan, "toplam": toplam,
@@ -203,4 +267,32 @@ def _satir(yazilan, bicim, k, yol):
     if not k:
         return {"yazilan": yazilan, "bicim": bicim, "anlam": None, "bulundu": False}
     return {"yazilan": yazilan, "bicim": bicim, "anlam": k["anlam"], "osmanli": k["osmanli"], "koken": k["koken"],
-            "dil": k["dil"], "tur": k["tur"], "bulundu": True, "yol": yol}
+            "dil": k["dil"], "tur": k["tur"], "bulundu": True, "yol": yol, "_anlamlar": k.get("anlamlar") or []}
+
+
+def _baglam_sec(out, metin, en_cok=160):
+    """Birden çok anlamı olan kelimede, anlam modeli açıksa metne (bağlama) en yakın tanımı seçer; diğer tanımlar
+    "diger" alanında kalır. Model yoksa sözlükteki ilk gerçek tanım kalır. Metin üretilmez, yalnız seçim yapılır."""
+    secilecek = [o for o in out if len(o.get("_anlamlar") or []) > 1]
+    if secilecek and sum(len(o["_anlamlar"]) for o in secilecek) <= en_cok:
+        try:
+            from . import anlam
+            if anlam.hazir():
+                import numpy as np
+                pasajlar = [f"{o['bicim']}: {a}" for o in secilecek for a in o["_anlamlar"]]
+                v = anlam.kodla([metin], "query")[0]
+                p = anlam.kodla(pasajlar)
+                i = 0
+                for o in secilecek:
+                    n = len(o["_anlamlar"])
+                    en_iyi = int(np.argmax(p[i:i + n] @ v))
+                    if o["_anlamlar"][en_iyi] != o["anlam"]:
+                        o["anlam"] = o["_anlamlar"][en_iyi]
+                    o["baglam"] = True
+                    i += n
+        except Exception:  # noqa: BLE001 — model hatası çözümlemeyi durdurmasın
+            pass
+    for o in out:
+        diger = [a for a in o.pop("_anlamlar", None) or [] if a != o.get("anlam")]
+        if diger:
+            o["diger"] = diger[:10]
