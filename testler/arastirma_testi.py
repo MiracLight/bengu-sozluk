@@ -53,7 +53,7 @@ def test_dogrula_kaynaksizi_ve_uydurmayi_atar():
            "not": ""}
     d = arastirma.dogrula(ham, k)
     assert [a["metin"] for a in d["anlamlar"]] == ["atasözü, atalar sözü"]
-    assert d["koken"] == {"metin": "Arapça darb ve mesel", "kaynak": [2], "yalniz_web": False}  # "2" gibi metin numarası da kabul
+    assert d["koken"] == {"metin": "Arapça darb ve mesel", "kaynak": [2], "yalniz_web": False, "guven": "orta"}  # "2" gibi metin numarası da kabul
     assert [g["metin"] for g in d["gecis"]] == ["Damlaya damlaya göl olur.", "Nesebündür mesel hatîblere"]
     assert d["atilan"] == 3
 
@@ -81,7 +81,7 @@ def test_arastir_akisi_ve_onbellek():
     yapay.hazir = lambda: True
     yanit = {"anlamlar": [{"metin": "atasözü", "kaynak": [1]}], "koken": None,
              "gecis": [{"tur": "atasözü", "metin": "Damlaya damlaya göl olur.", "kaynak": 2}], "not": ""}
-    yapay.sohbet = lambda s, i, azami=0: (cagri.append(i), {"metin": json.dumps(yanit), "saglayici": "Deneme", "model": "m"})[1]
+    yapay.sohbet = lambda s, i, azami=0, ozen="low": (cagri.append(i), {"metin": json.dumps(yanit), "saglayici": "Deneme", "model": "m"})[1]
     r = arastirma.arastir(_db(), "darbımesel")
     assert r["sentez"]["anlamlar"][0]["metin"] == "atasözü" and r["sentez"]["gecis"]
     assert "[2] Vikisöz: Atasözleri" in cagri[0]  # model numaralı kaynakları görür
@@ -115,15 +115,16 @@ def test_web_yalniz_acik_kaynak_yetersizse_ve_isaretli():
     arastirma.cevrimici_kaynaklar = lambda k, h: [dict(KAYNAKLAR[0])]  # tek sözlük kaydı: yetersiz
     web.ara = lambda a, q, n=6: (cagri.append(q), [{"baslik": "Blog", "url": "https://ornek.com", "alan": "ornek.com",
                                                     "metin": "darbımesel: atalar sözü, mesel"}])[1]
-    eski_oku = yapay.oku
+    eski_oku, eski_sayfa = yapay.oku, arastirma.sayfa_oku
+    arastirma.sayfa_oku = lambda u: ""
     yapay.oku = lambda: {**yapay.VARSAYILAN, "cevrimici": True, "web_saglayici": "brave", "web_anahtar": "x"}
     yapay.hazir = lambda: True
     yanit = {"anlamlar": [{"metin": "atalar sözü", "kaynak": [2]}, {"metin": "atasözü", "kaynak": [1, 2]}], "gecis": []}
-    yapay.sohbet = lambda s, i, azami=0: {"metin": json.dumps(yanit), "saglayici": "Deneme", "model": "m"}
+    yapay.sohbet = lambda s, i, azami=0, ozen="low": {"metin": json.dumps(yanit), "saglayici": "Deneme", "model": "m"}
     try:
         r = arastirma.arastir(_db(), "darbımesel", yenile=True)
     finally:
-        yapay.oku = eski_oku
+        yapay.oku, arastirma.sayfa_oku = eski_oku, eski_sayfa
     assert cagri and r["web"]["sonuc"] == 1 and r["kaynaklar"][-1]["tur"] == "web"
     assert [a["yalniz_web"] for a in r["sentez"]["anlamlar"]] == [True, False]
 
@@ -165,7 +166,7 @@ def test_dize_arastir_kaynak_ve_siir_adi():
              "eser": {"metin": "Çile", "kaynak": [1]},  # kaynakta geçmiyor: atılmalı
              "dizeler": [{"metin": "Kaldırımlar, çilekeş yalnızların annesi;", "kaynak": 1},
                          {"metin": "Uydurma bir dize burada yazıyor", "kaynak": 1}], "not": ""}
-    yapay.sohbet = lambda s, i, azami=0: (model.append(i), {"metin": json.dumps(yanit), "saglayici": "Deneme", "model": "m"})[1]
+    yapay.sohbet = lambda s, i, azami=0, ozen="low": (model.append(i), {"metin": json.dumps(yanit), "saglayici": "Deneme", "model": "m"})[1]
     try:
         r = arastirma.dize_arastir(_db(), "Kaldırımlar, çilekeş yalnızların annesi;", "Necip Fazıl", yenile=True)
     finally:
@@ -192,6 +193,79 @@ def test_dize_arastir_yapay_zekasiz_eslesme_gosterir():
         arastirma._getir, yapay.oku, yapay.hazir = eski
     assert r["sentez"] is None and r["eslesme"][0]["bolum"] == "Kaldırımlar"
     assert r2.get("onbellekten")  # noktalama / büyük harf farkı aynı önbellek kaydı
+
+
+def test_pasaj_kelimeyi_aciklayan_yeri_secer():
+    dolgu = "Bu sitede çerez kullanılır ve menü bağlantıları burada durur. " * 12
+    metin = dolgu + "Mekteb kelimesi Arapça kökenlidir ve okul anlamına gelir. Eski dilde sıkça geçer. " + dolgu
+    p = arastirma._pasaj(metin, "mekteb")
+    assert "okul anlamına gelir" in p and len(p) <= arastirma.PASAJ + 2
+
+
+def test_sayfa_metni_menuyu_atar():
+    h = ("<html><nav>Ana sayfa Hakkımızda İletişim bağlantıları</nav><script>var x=1;</script>"
+         "<article><h1>Mekteb ne demek</h1><p>Mekteb, Arapça kökenli bir kelime olup okul demektir.</p>"
+         "<p>Bu satır da makalenin bir parçası olarak okunmalıdır, yeterince uzun bir paragraf.</p>" + "<p>ek paragraf metni burada duruyor</p>" * 30
+         + "</article><footer>Telif hakkı her hakkı saklıdır</footer></html>")
+    m = arastirma.sayfa_metni(h)
+    assert "okul demektir" in m and "var x" not in m and "Telif hakkı" not in m and "Hakkımızda" not in m
+
+
+def test_kaynak_siralama_ve_ilgisiz_arama_sonucu():
+    k = arastirma.kaynaklari_hazirla([
+        {"ad": "Web: blog", "tur": "web", "url": "w", "lisans": "", "arama": True, "metin": "mekteb okul demek"},
+        {"ad": "Vikikaynak: x", "tur": "metin", "url": "v", "lisans": "", "arama": True, "metin": "hiç ilgisi olmayan bir sayfa"},
+        {"ad": "Türkçe Vikisözlük", "tur": "sözlük", "url": "s", "lisans": "", "metin": "mekteb: okul"}], "mekteb")
+    assert [x["ad"] for x in k] == ["Türkçe Vikisözlük", "Web: blog"]  # sözlük önce, kelimeyi geçirmeyen arama sonucu atılır
+
+
+def test_guven_kaynaktan_hesaplanir():
+    k = arastirma.kaynaklari_hazirla([
+        {"ad": "Türkçe Vikisözlük", "tur": "sözlük", "url": "", "lisans": "", "metin": "mekteb: okul"},
+        {"ad": "Web: a", "tur": "web", "url": "", "lisans": "", "metin": "mekteb mektep okul"}], "mekteb")
+    d = arastirma.dogrula({"ozet": "Okul.", "anlamlar": [{"metin": "okul", "kaynak": [1, 2]}, {"metin": "Okul", "kaynak": [2]},
+                                                       {"metin": "yazı yeri", "kaynak": [2]}], "celiski": ""}, k)
+    assert [(a["metin"], a["guven"]) for a in d["anlamlar"]] == [("okul", "yüksek"), ("yazı yeri", "düşük")]  # tekrar atılır
+    assert d["ozet"] == "Okul."
+
+
+def test_web_oku_sayfayi_okur_ve_birlestirir():
+    eski = (web.ara, arastirma.sayfa_oku)
+    web.ara = lambda a, q, n=6: [{"baslik": "Mekteb", "url": "https://a.com/1", "alan": "a.com", "metin": "kısa parça mekteb"}]
+    arastirma.sayfa_oku = lambda u: "Giriş yazısı burada. Mekteb kelimesi okul anlamına gelir ve Arapçadır. Son."
+    try:
+        r = arastirma.web_oku({"web_saglayici": "brave"}, ["q1", "q2"], "mekteb", [])
+    finally:
+        web.ara, arastirma.sayfa_oku = eski
+    assert len(r) == 1 and r[0]["okundu"] and "okul anlamına gelir" in r[0]["metin"]
+
+
+def test_dize_katalogla_sairi_bulur():
+    eski = (arastirma._getir, yapay.oku, yapay.hazir, getattr(arastirma.arama, "katalog_bul", None))
+    sorgular = []
+    arastirma._getir = lambda u: (sorgular.append(urllib.parse.unquote(u)), {"query": {"search": []}})[1]
+    yapay.oku = lambda: {**yapay.VARSAYILAN, "cevrimici": True}
+    yapay.hazir = lambda: False
+    arastirma.arama.katalog_bul = lambda db, q, n=6: ([{"ad": "Kaldırımlar", "yazar": "Necip Fazıl Kısakürek", "yil": 1928,
+                                                       "kitap": "Çile", "tur": "şiir", "notu": None, "url": None,
+                                                       "metin_id": None, "telifli": True, "puan": 100}]
+                                                     if normal_(q) == "kaldirimlar" else [])
+    try:
+        r = arastirma.dize_arastir(_db(), "Kaldırımlar, çilekeş yalnızların annesi", yenile=True)
+    finally:
+        arastirma._getir, yapay.oku, yapay.hazir = eski[:3]
+        if eski[3]:
+            arastirma.arama.katalog_bul = eski[3]
+        else:
+            del arastirma.arama.katalog_bul
+    assert r["katalog"][0]["yazar"] == "Necip Fazıl Kısakürek" and r["ipucu"] == "Necip Fazıl Kısakürek"
+    assert r["kaynaklar"][0]["tur"] == "katalog"
+    assert any("Kaldırımlar Necip Fazıl" in u for u in sorgular)  # şiir adı + şairle de aranır
+
+
+def normal_(q):
+    from cekirdek.normal import ascii_
+    return ascii_(q).strip()
 
 
 def main():

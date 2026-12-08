@@ -111,14 +111,14 @@ def _istem(kelime, ipucu):
     return s
 
 
-def _claude(a, kelime, ipucu, sistem=SISTEM, istem=None, azami=4000):
+def _claude(a, kelime, ipucu, sistem=SISTEM, istem=None, azami=4000, ozen="low"):
     import anthropic
     istemci = anthropic.Anthropic(api_key=a["anahtar"], timeout=60.0, max_retries=1)
     yanit = istemci.beta.messages.create(
         model=a["model"] or CLAUDE_MODEL,
         max_tokens=azami,
         system=sistem,
-        output_config={"effort": "low"},
+        output_config={"effort": ozen},
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
         messages=[{"role": "user", "content": istem or _istem(kelime, ipucu)}],
@@ -129,8 +129,9 @@ def _claude(a, kelime, ipucu, sistem=SISTEM, istem=None, azami=4000):
     return metin, None
 
 
-def _sohbet(adres, model, yetki, kelime, ipucu, zaman=60, sistem=SISTEM, istem=None, azami=600):
-    govde = {"model": model, "max_tokens": azami, "temperature": 0.2,
+def _sohbet(adres, model, yetki, kelime, ipucu, zaman=60, sistem=SISTEM, istem=None, azami=600, ozen="low"):
+    # ozen: yalnız Claude için anlamlı; burada ayrıntılı işte sıcaklık düşürülür (kaynağa daha sadık, daha az uydurma)
+    govde = {"model": model, "max_tokens": azami, "temperature": 0.2 if ozen == "low" else 0.1,
              "messages": [{"role": "system", "content": sistem}, {"role": "user", "content": istem or _istem(kelime, ipucu)}]}
     basliklar = {"Content-Type": "application/json", "User-Agent": "Bengu-sozluk/1.1"}
     if yetki:
@@ -171,12 +172,13 @@ def _hata_metni(e):
             "ModuleNotFoundError": "Claude kitaplığı (anthropic) kurulu değil."}.get(type(e).__name__, "Yapay zekâya ulaşılamadı.")
 
 
-def sohbet(sistem, istem, azami=1500):
-    """Genel amaçlı tek çağrı (Rehber araştırması için): {metin, saglayici, model} ya da {hata}. Ayarlardaki sağlayıcıyı kullanır."""
+def sohbet(sistem, istem, azami=1500, ozen="low"):
+    """Genel amaçlı tek çağrı (Rehber araştırması için): {metin, saglayici, model} ya da {hata}. Ayarlardaki sağlayıcıyı kullanır.
+    ozen: "low" | "medium" | "high" — kaynak okuyup özetleyen işlerde "medium" (Claude daha dikkatli düşünür)."""
     a = oku()
     if not hazir():
         return {"hata": "Yapay zekâ ayarlanmamış."}
-    ek = {"sistem": sistem, "istem": istem, "azami": azami}
+    ek = {"sistem": sistem, "istem": istem, "azami": azami, "ozen": ozen}
     try:
         if a["saglayici"] == "ucretsiz":
             metin, hata, servis, model = _ucretsiz(None, None, **ek)
