@@ -416,3 +416,10 @@ html.ing-gizli .sonuc.ing-sonuc { display: none; }
 .coz-diger summary { cursor: pointer; }
 .coz-diger ol { margin: 4px 0 0 18px; padding: 0; }
 .dize-kimlik { font-size: 17px; line-height: 1.7; margin: 8px 0 4px; }
+/* Rehber araştırması: özet, kaynağa dayalı güven ve yapay zekâ yorumu */
+.arastirma-ozet { font-size: 17px; font-style: italic; margin: 6px 0 2px; }
+.rozet.guven { font-size: 11px; }
+.rozet.guven-y { background: #e6f2e6; color: #2d6a2d; border-color: #9cc59c; }
+.rozet.guven-o { background: #fbf3dc; color: #8a6a14; border-color: #dcc27a; }
+.rozet.guven-d { background: #f8e6e3; color: #8e3a2f; border-color: #d9a39b; }
+.yorum-oneri { margin: 8px 0 14px; }

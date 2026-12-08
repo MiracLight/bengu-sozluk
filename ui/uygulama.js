@@ -394,12 +394,14 @@
         <span>${s ? `<span class="rozet donem">${kacis(s.saglayici)}${s.model ? " · " + kacis(s.model) : ""}</span>` : ""}
         <span class="yontem-notu">${kacis(r.tarih)}${r.onbellekten ? " · bu bilgisayarda kayıtlı sonuç" : ""}</span>
         <button class="tus kucuk" id="yenidenArastir" type="button">Yeniden araştır</button></span></div>`;
-    const anlam = s?.anlamlar?.length ? `<h4>Anlamı</h4><ol class="anlamlar">${s.anlamlar.map(a => `<li>${kacis(a.metin)} ${atifNo(r, a.kaynak)}${webRozet(a)}</li>`).join("")}</ol>` : "";
-    const koken = s?.koken ? `<p class="koken-ayr">Köken: ${kacis(s.koken.metin)} ${atifNo(r, s.koken.kaynak)}${webRozet(s.koken)}</p>` : "";
+    const guvenRozet = x => x?.guven ? ` <span class="rozet guven guven-${x.guven === "yüksek" ? "y" : x.guven === "orta" ? "o" : "d"}" title="Kaynaklara göre güven: sözlük ya da iki bağımsız açık kaynak → yüksek; tek açık kaynak → orta; yalnız web → düşük">güven: ${kacis(x.guven)}</span>` : "";
+    const ozet = s?.ozet ? `<p class="arastirma-ozet">${kacis(s.ozet)}</p>` : "";
+    const anlam = s?.anlamlar?.length ? `${ozet}<h4>Anlamı</h4><ol class="anlamlar">${s.anlamlar.map(a => `<li>${kacis(a.metin)} ${atifNo(r, a.kaynak)}${guvenRozet(a)}${webRozet(a)}${a.not ? `<div class="yontem-notu">${kacis(a.not)}</div>` : ""}</li>`).join("")}</ol>` : "";
+    const koken = s?.koken ? `<p class="koken-ayr">Köken: ${kacis(s.koken.metin)} ${atifNo(r, s.koken.kaynak)}${guvenRozet(s.koken)}${webRozet(s.koken)}</p>` : "";
     const gecisH = gecis?.length ? `<h4>Geçtiği yerler</h4>${gecis.map(g => `<div class="tanik">
         <div class="beyit">${beyitHTML(g.metin)}</div>
         <div class="kaynak-kunye"><span>${g.tur ? `<span class="rozet donem">${kacis(g.tur)}</span> ` : ""}${[g.yazar, g.eser].filter(Boolean).map(kacis).join(", ")} ${atifNo(r, [g.kaynak])}${webRozet(g)}</span></div></div>`).join("")}` : "";
-    const notlar = [s?.not, s?.atilan ? `Kaynaklarda doğrulanamayan ${s.atilan} bilgi ya da alıntı gösterilmedi.` : "",
+    const notlar = [s?.celiski ? "Kaynaklar arasında ayrılık: " + s.celiski : "", s?.not, s?.atilan ? `Kaynaklarda doğrulanamayan ${s.atilan} bilgi ya da alıntı gösterilmedi.` : "",
       r.yapay_hata].filter(Boolean).map(n => `<p class="yontem-notu">${kacis(n)}</p>`).join("");
     const kaynak = r.kaynaklar.length ? `<h4>Kaynaklar</h4><ol class="arastirma-kaynak">${r.kaynaklar.map(k => `<li id="kaynak-${k.no}">
         ${k.url ? `<a href="${kacis(k.url)}" target="_blank" rel="noopener">${kacis(k.ad)} ↗</a>` : kacis(k.ad)}
@@ -1193,12 +1195,32 @@
     kutu.focus();
   }
 
-  async function rehberSonuc(soru, kapsam = "hepsi", sayfa = 1) {
+  // Kural tabanlı çözümleyici zayıf kaldığında yapay zekâ soruyu Rehber'in anladığı kalıplara çevirir (yanıt üretmez).
+  async function rehberYorumla(soru, kapsam, bos) {
+    const kutu = $("#rehberYorum");
+    if (!kutu) return;
+    kutu.innerHTML = `<p class="yontem-notu">✦ Rehber sorunuzu yapay zekâyla yeniden yorumluyor…</p>`;
+    let y;
+    try { y = await api("rehber_yorumla", { q: soru }); } catch { y = null; }
+    if (!y?.sorular?.length) { kutu.innerHTML = ""; return; }
+    if (bos) return rehberSonuc(y.sorular[0].soru, kapsam, 1, { asil: soru, yorum: y });
+    kutu.innerHTML = `<div class="rehber-oneriler yorum-oneri"><span>✦ Şunu mu demek istediniz?</span>
+      ${y.sorular.map(o => `<a class="tanik-cip" href="#/rehber/${encodeURIComponent(o.soru)}">${kacis(o.soru)}</a>`).join("")}
+      ${y.aciklama ? `<span class="yontem-notu">${kacis(y.aciklama)} (${kacis(y.saglayici || "yapay zekâ")})</span>` : ""}</div>`;
+  }
+
+  async function rehberSonuc(soru, kapsam = "hepsi", sayfa = 1, yorumdan = null) {
     const hedef = $("#rehberSonuc");
     hedef.innerHTML = `<p class="bos" style="text-align:center">Aranıyor…</p>`;
     const r = await api("rehber", { q: soru, kapsam, sayfa });
-    if (!r.bolumler.length || (r.bolumler.every(b => !(Array.isArray(b.veri) ? b.veri.length : (b.veri?.satirlar?.length ?? 1))))) {
-      hedef.innerHTML = `<div class="kok-notu">Bu soruya uygun sonuç bulunamadı. <a href="#/ara/${encodeURIComponent(r.kavram || soru)}">“${kacis(r.kavram || soru)}” için düz sözlük araması yapın →</a></div>`;
+    const yorumNotu = yorumdan ? `<div class="kok-notu">✦ “${kacis(yorumdan.asil)}” için doğrudan sonuç çıkmadı; Rehber sorunuzu yapay zekâyla
+      <a href="#/rehber/${encodeURIComponent(soru)}">“${kacis(soru)}”</a> olarak yorumladı${yorumdan.yorum.aciklama ? ` (${kacis(yorumdan.yorum.aciklama)})` : ""}.
+      Gösterilenler yine sözlükten ve kaynaklı metinlerden gelir.</div>` : "";
+    const yorumAc = !yorumdan && kapsam === "hepsi" && sayfa === 1;
+    const dolu = b => Array.isArray(b.veri) ? b.veri.length : (b.veri?.satirlar?.length ?? b.veri?.oneriler?.length ?? 1);
+    if (!r.bolumler.length || r.bolumler.every(b => !dolu(b))) {
+      hedef.innerHTML = yorumNotu + `<div id="rehberYorum"></div><div class="kok-notu">Bu soruya uygun sonuç bulunamadı. <a href="#/ara/${encodeURIComponent(r.kavram || soru)}">“${kacis(r.kavram || soru)}” için düz sözlük araması yapın →</a></div>`;
+      if (yorumAc) rehberYorumla(soru, kapsam, true);
       return;
     }
     const anlayis = `
@@ -1242,7 +1264,8 @@
         : b.tip === "tanik_tema" ? "" : "";
       return `<section class="rehber-bolum"><h3 class="alt-baslik">${kacis(b.baslik)}</h3>${not}${govde}</section>`;
     };
-    hedef.innerHTML = anlayis + r.bolumler.map(bolumHTML).join("") + oneriHTML;
+    hedef.innerHTML = yorumNotu + anlayis + `<div id="rehberYorum"></div>` + r.bolumler.map(bolumHTML).join("") + oneriHTML;
+    if (yorumAc && r.niyet === "ara" && soru.trim().split(/\s+/).length >= 3) rehberYorumla(soru, kapsam, false);
     const dizeKutu = $("#dizeArastirma");
     if (dizeKutu) {
       const basla = () => dizeArastir(dizeKutu.dataset.metin, dizeKutu.dataset.ipucu, dizeKutu);

@@ -1354,3 +1354,61 @@ def _eski_niyetler(db, yanit):
                 yz["metinler"] = yz["metinler"][:12]
                 yanit["bolumler"].append({"tip": "yazar", "baslik": yz.get("gorunen") or yz["ad"], "veri": yz})
     return yanit
+
+
+# ---------------- Yapay zekâyla soru yorumlama (kural tabanlı çözümleyici anlayamadığında) ----------------
+YORUM_SISTEM = (
+    "Sen Bengü adlı Türkçe / Osmanlıca sözlük uygulamasının Rehber'isin. Kullanıcının serbest yazdığı soruyu, uygulamanın "
+    "kesin olarak anladığı soru kalıplarından birine çevireceksin. Uygulama bu kalıplarla yalnız kendi sözlüğünde ve kaynaklı "
+    "metinlerde arama yapar; senin yazdığın soru kullanıcıya bilgi diye gösterilmez, yalnız arama için kullanılır.\n"
+    "Kalıplar:\n"
+    "- <kavram> anlamına gelen kelimeler | <kavram> anlamında Arapça / Farsça / Osmanlıca kelimeler\n"
+    "- <kelime>'nin Osmanlıcası | <kelime> ne demek | <kelime> kelimesinin kökeni\n"
+    "- <kelime> kelimesinin eş anlamlısı | <kelime> kelimesinin zıt anlamlısı | <k1> ile <k2> arasındaki fark\n"
+    "- <konu> ile ilgili atasözleri | <konu> hakkında deyimler | <konu> için uzun / kısa bir atasözü\n"
+    "- <şair> <kelime> geçen beyitler | Divan / Halk / Tekke şiirinde <tema> temalı beyitler | Orhun yazıtlarında <kelime>\n"
+    "- <şair> kimdir | Tanzimat / Servet-i Fünûn / Cumhuriyet yazarları | <konu> anlatan halk ozanı\n"
+    "- <ek> ile biten Farsça kelimeler | <kelime> ile kafiyeli kelimeler | <edebî sanat> sanatı nedir\n"
+    "- çözümle: <metin> | aklımda bir beyit var: <hatırlanan parça>\n"
+    "- Şair ipucuyla bir dize: <Şair Adı>: <dize>\n"
+    "Kurallar: (1) Kullanıcının asıl niyetini bul; yazım ve Türkçe karakter hatalarını düzelt (kacip → kaçıp). "
+    "(2) Kullanıcının kastettiği kelimeyi, şairi, eseri ya da kavramı kendi bilginle tahmin edebilirsin (ör. 'yalnızların "
+    "annesi diyen şiir' → 'Necip Fazıl Kısakürek: Kaldırımlar, çilekeş yalnızların annesi'), ama emin değilsen tahmin etme. "
+    "(3) En çok iki soru yaz; en iyisi önce. (4) Kullanıcının sorusu zaten bir kalıba uyuyorsa onu iyileştir ya da boş liste ver. "
+    "Yalnız şu JSON nesnesini döndür, başka hiçbir metin yazma:\n"
+    '{"sorular":["…"],"aciklama":"soruyu nasıl anladığını bir kısa cümleyle"}'
+)
+
+
+def yorumla(db, soru):
+    """Kural tabanlı çözümleyicinin zayıf kaldığı serbest soruyu yapay zekâyla Rehber'in anladığı kalıplara çevirir.
+    Yapay zekâ yanıt metni üretmez, yalnız arama sorusu önerir; sonuçlar yine sözlükten ve kaynaklı metinlerden gelir.
+    {sorular: [{soru, niyet}], aciklama, saglayici} ya da {hata}."""
+    from . import arastirma, yapay
+    soru = re.sub(r"\s+", " ", soru or "").strip()[:300]
+    if len(soru) < 3:
+        return {"hata": "Soru çok kısa."}
+    anahtar = "yorum:" + normal(soru)
+    eski = arastirma.onbellek_oku(anahtar)
+    if eski:
+        return dict(eski, onbellekten=True)
+    if not yapay.hazir():
+        return {"hata": "Yapay zekâ ayarlanmamış."}
+    y = yapay.sohbet(YORUM_SISTEM, f"Kullanıcının sorusu: {soru}", azami=600)
+    if y.get("hata"):
+        return {"hata": y["hata"]}
+    ham = arastirma._json_ayikla(y["metin"]) or {}
+    out, gorulen = [], {normal(soru)}
+    for s in (ham.get("sorular") or [])[:3]:
+        s = re.sub(r"\s+", " ", str(s or "")).strip().strip('"“”')[:200]
+        if not s or normal(s) in gorulen:
+            continue
+        gorulen.add(normal(s))
+        c = cozumle(db, s)
+        if c["niyet"] == "ara" and not c["kavram"]:
+            continue  # Rehber'in de anlamadığı öneri işe yaramaz
+        out.append({"soru": s, "niyet": c["niyet"]})
+    sonuc = {"sorular": out[:2], "aciklama": str(ham.get("aciklama") or "").strip()[:200], "saglayici": y["saglayici"]}
+    if out:
+        arastirma.onbellek_yaz(anahtar, sonuc)
+    return sonuc
