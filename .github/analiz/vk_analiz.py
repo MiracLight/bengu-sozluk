@@ -41,3 +41,4 @@ json.dump({"yazarlar": yazarlar, "kategori": kat_say.most_common(3000), "yazar_a
            "derlem": {k: {"sayfa": derlem[k], "satir": satir[k], "eser": len(eser[k])} for k in derlem}},
           open("analiz.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print("toplam sayfa", sum(derlem.values()), "satır", sum(satir.values()))
+# tetik

@@ -2,7 +2,9 @@ name: Geçici Vikikaynak çözümlemesi
 on:
   push:
     branches: ["claude/project-thread-hers8m"]
-    paths: [".github/analiz/**", ".github/workflows/gecici-analiz.yml", "araclar/vikikaynak.py"]
+    paths: [".github/analiz/*.py", ".github/workflows/gecici-analiz.yml", "araclar/vikikaynak.py"]
+permissions:
+  contents: write
 jobs:
   analiz:
     runs-on: ubuntu-latest
@@ -15,5 +17,7 @@ jobs:
           curl -sL -o veri/ham/vikikaynak/trwikisource.xml.bz2 https://dumps.wikimedia.org/trwikisource/latest/trwikisource-latest-pages-articles.xml.bz2
           ls -la veri/ham/vikikaynak
       - run: PYTHONUTF8=1 python .github/analiz/vk_analiz.py
-      - uses: actions/upload-artifact@v4
-        with: {name: analiz, path: analiz.json, retention-days: 3}
+      - run: |
+          mkdir -p .github/analiz/cikti && gzip -c analiz.json > .github/analiz/cikti/analiz.json.gz
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/analiz/cikti && git commit -m "Geçici: çözümleme çıktısı" && git push
