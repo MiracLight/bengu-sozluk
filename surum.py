@@ -1,5 +1,5 @@
 """Bengü sürüm bilgisi (kurulum paketi ve arayüz buradan okur)."""
-SURUM = "1.2.0"
+SURUM = "1.3.0"
 SURUM_TARIHI = "2026-12-08"
 UYGULAMA = "Bengü"
 ALT_BASLIK = "Türkçenin Ebedî Sözlüğü"

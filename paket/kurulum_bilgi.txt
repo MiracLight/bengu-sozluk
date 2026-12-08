@@ -1,5 +1,5 @@
 ﻿BENGÜ — TÜRKÇENİN EBEDÎ SÖZLÜĞÜ
-Sürüm 1.2.0
+Sürüm 1.3.0
 
 Bengü; Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınızda, internet olmadan çalışan bir sözlük ve edebiyat aracıdır.
 
