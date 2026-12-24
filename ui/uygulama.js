@@ -154,7 +154,8 @@
       <nav class="donem-seridi">
         ${Object.entries(DONEMLER).map(([k, d]) => `<a href="#/donem/${k}"><b>${d.ad}</b><span>${d.aralik} · ${sayi(ist.donem[k] || 0)} kayıt</span></a>`).join("")}
       </nav>`;
-      rastgeleOsmanlica();
+    rastgeleOsmanlica();
+    window.BenguEk?.anaSayfa();
   }
 
   // Rastgele Osmanlıca kelime: Arap harfli yazılışı, kökeni ve anlamıyla; "Yeni kelime" ile sayfa yenilenmeden değişir.
@@ -385,6 +386,7 @@
     $("#arastirTus").onclick = () => rehberArastir(m.baslik, "#arastirmaSonuc");
     $("#anlamsizArastirTus")?.addEventListener("click", () => rehberArastir(m.baslik, "#arastirmaSonuc"));
     $("#cevrimiciTus")?.addEventListener("click", () => cevrimiciAra(m.baslik));
+    window.BenguEk?.madde(m);
     tanikYukle(m.baslik).catch(e => { $("#tanikIcerik").innerHTML = `<p class="bos">${kacis(e.baglanti ? BAGLANTI_HATASI + " Biraz sonra yeniden deneyin." : e.message)}</p>`; });
   }
 
@@ -572,9 +574,9 @@
       <section class="kart suslu ayar-kutu">
         <h3>Çevrimiçi arama</h3>
         <label class="ayar-satir"><input type="checkbox" id="ayarCevrimici" ${a.cevrimici ? "checked" : ""}>
-          Rehber gerektiğinde internette arayabilir (anlamı olmayan maddede “Rehber'e sor” düğmesine bastığınızda; dışarıya yalnız aranan kelime gönderilir)</label>
+          Rehber internette arayabilir (araştırma düğmeleri; çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler kendiliğinden aranır)</label>
         <h3>Yapay zekâ tahmini (isteğe bağlı)</h3>
-        <p class="yontem-notu">Anlamı olmayan kelimelerde Rehber bir dil modeline sorar: anahtar gerektirmeyen ücretsiz bir servise ya da kendi API anahtarınızla seçtiğiniz sağlayıcıya. Yalnız “Rehber'e sor”a bastığınızda kelime ve sözlükteki ipuçları gönderilir; anahtar yalnız bu bilgisayarda saklanır.</p>
+        <p class="yontem-notu">Anlamı olmayan kelimelerde Rehber bir dil modeline sorar: anahtar gerektirmeyen ücretsiz bir servise ya da kendi API anahtarınızla seçtiğiniz sağlayıcıya. “Rehber'e sor” ve araştırmalarda kelime ve sözlükteki ipuçları, Rehber sorunuzu anlayamazsa sorunun metni gönderilir; anahtar yalnız bu bilgisayarda saklanır.</p>
         <label class="ayar-satir">Sağlayıcı
           <select id="ayarSaglayici">
             <option value="" ${!a.saglayici ? "selected" : ""}>Kullanma</option>
@@ -763,14 +765,6 @@
     $("#donemAra").addEventListener("submit", e => { e.preventDefault(); location.hash = donemBag(tur, e.target.q.value.trim()); });
   }
 
-  function basitListe(baslik, aciklama, basliklar) {
-    icerik.innerHTML = `
-      <h2 class="bolum-baslik">${kacis(baslik)}</h2>
-      ${aciklama ? `<p style="text-align:center;color:var(--murekkep-soluk);font-style:italic">${kacis(aciklama)}</p>` : ""}
-      ${basliklar.length ? `<div class="liste-izgara">${basliklar.map(b => `<a class="sonuc kart" href="${bag(b)}"><h3>${kacis(b)}</h3></a>`).join("")}</div>`
-        : `<p class="bos" style="text-align:center">Henüz bir şey yok. Madde sayfalarındaki “Defterime ekle” düğmesini kullanın.</p>`}`;
-  }
-
   async function donemlerSayfasi() {
     yukleniyor();
     const ist = await api("istatistik");
@@ -781,19 +775,11 @@
           <p>${sayi(ist.donem[k] || 0)} kayıt</p></a>`).join("")}</div>`;
   }
 
-  async function sanatlarSayfasi() {
-    yukleniyor();
-    const r = await api("ara", { q: "sanat", tur: "sanat" });
-    const r2 = await api("donem", { d: "islami", tur: "sanat" });
-    const basliklar = [...new Set([...r.sonuclar.map(g => g.baslik), ...r2.kayitlar.map(k => k.baslik)])];
-    basitListe("Edebî Sanatlar", "", basliklar);
-  }
-
   async function kaynaklarSayfasi() {
     yukleniyor();
     const [ks, ys] = await Promise.all([api("kaynaklar"), api("yazarlar")]);
     icerik.innerHTML = `<h2 class="bolum-baslik">Sözlük Kaynakları</h2>
-      <form class="sayfa-ara" id="kaynakSuz" role="search" onsubmit="return false">
+      <form class="sayfa-ara" id="kaynakSuz" role="search">
         <input type="search" id="kaynakSuzKutu" placeholder="Kaynak, eser ya da yazar adı yazın…" aria-label="Kaynaklarda ve eserlerde süz">
       </form>
       <div class="izgara">${ks.map(k => `
@@ -801,17 +787,19 @@
           <h3>${kacis(k.ad)}</h3><p>${kacis(k.aciklama)}</p>
           <p class="sonuc-alt">${k.eser_sayisi ? `${sayi(k.eser_sayisi)} eser, ${sayi(k.satir_sayisi)} satır` : `${sayi(k.kayit_sayisi)} kayıt`}${k.url ? ` · ${kacis(k.url)}` : ""}</p>
           ${k.kayit_sayisi ? `<form class="kaynakta-ara" data-kaynak="${kacis(k.id)}"><input type="search" name="q" placeholder="Bu kaynakta ara…" aria-label="${kacis(k.ad)} içinde ara"><button class="tus" type="submit">Ara</button></form>` : ""}</div>`).join("")}</div>
-      <h2 class="bolum-baslik">Tanık Eserler</h2>
+      <details class="eserler-kapak" id="eserKapak"><summary>Tanık eserler (${sayi(ys.reduce((t, y) => t + y.eserler.length, 0))}): açmak için tıklayın</summary>
       <div class="izgara">${ys.flatMap(y => y.eserler.map(e => ({ y, e }))).map(({ y, e }) => `
         <div class="kart k-6 suzulur"><div class="etiket">${kacis(e.tur)} · ${kacis(e.tarih)}</div>
           <h3><i>${kacis(e.ad)}</i></h3><p style="margin:0"><a href="#/yazar/${y.id}">${kacis(y.gorunen || y.ad)}</a></p>
-          ${e.notu ? `<p style="font-size:16px">${kacis(e.notu)}</p>` : ""}</div>`).join("")}</div>
+          ${e.notu ? `<p style="font-size:16px">${kacis(e.notu)}</p>` : ""}</div>`).join("")}</div></details>
       <p class="bos" id="kaynakYok" hidden style="text-align:center">Bu adla bir kaynak ya da eser yok. <a id="kaynakYokBag" href="#/">Sözlükte arayın</a>.</p>`;
     const kartlar = [...icerik.querySelectorAll(".suzulur")];
     const katla = t => normalAra(t);
     kartlar.forEach(k => k.dataset.metin = katla(k.textContent));
+    $("#kaynakSuz").addEventListener("submit", e => e.preventDefault());
     $("#kaynakSuzKutu").addEventListener("input", e => {
       const q = katla(e.target.value.trim());
+      $("#eserKapak").open = !!q;  // süzerken eserler de görünsün
       let gorunen = 0;
       kartlar.forEach(k => { const g = !q || k.dataset.metin.includes(q); k.hidden = !g; gorunen += g; });
       $("#kaynakYok").hidden = gorunen > 0;
@@ -1380,7 +1368,9 @@
     document.querySelectorAll(".sekmeler a").forEach(a => a.classList.toggle("aktif",
       a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar" }[yol] ?? yol)));
     let is;
-    if (yol === "ara") {
+    const ekSayfa = window.BenguEk?.sayfalar[yol];
+    if (ekSayfa) is = ekSayfa(a1, a2);
+    else if (yol === "ara") {
       $("#aramaKutusu").value = a1 || "";
       const sec = a2?.startsWith("kaynak=") ? { kaynak: a2.slice(7).split(",") } : {};
       is = sonucSayfasi(a1 || "", sec);
@@ -1393,10 +1383,8 @@
     else if (yol === "donemler") is = donemlerSayfasi();
     else if (yol === "yazarlar") is = yazarlarSayfasi();
     else if (yol === "yazar") is = yazarSayfasi(a1);
-    else if (yol === "sanatlar") is = sanatlarSayfasi();
     else if (yol === "kaynaklar") is = kaynaklarSayfasi();
     else if (yol === "ayarlar") is = ayarlarSayfasi();
-    else if (yol === "defterim") basitListe("Defterim", "Kaydettiğiniz maddeler bu bilgisayarda saklanır.", defter());
     else is = anaSayfa();
     is?.catch(hata);
     window.scrollTo(0, 0);
@@ -1438,7 +1426,7 @@
     panel.innerHTML = navigator.onLine ? `
       <h3>İnternet bağlantısı var</h3>
       <p>Sözlük her zaman bilgisayarınızdaki veriyle çalışır. Anlamı olmayan bir maddede “Rehber'e sor” ya da “Çevrimiçi ara” düğmesine bastığınızda
-        Vikisözlük ve Redhouse 1890 gibi açık kaynaklar da taranır; dışarıya yalnız aranan kelime gönderilir. <a href="#/ayarlar">Ayarlar</a></p>` : `
+        Vikisözlük ve Redhouse 1890 gibi açık kaynaklar da taranır. <a href="#/ayarlar">Ayarlar</a></p>` : `
       <h3>Çevrimdışı çalışıyorsunuz</h3>
       <p>Bengü bilgisayarınızdaki sözlükle tam olarak çalışmaya devam ediyor. Çevrimiçi arama yalnız internet varken kullanılabilir.</p>`;
   }
@@ -1494,5 +1482,6 @@
   setTimeout(guncellemeDenetle, 3000);
   window.addEventListener("online", () => setTimeout(guncellemeDenetle, 2000));
 
+  window.BenguEk?.baslat({ icerik, api, kacis, sayi, bag, bildir, depo, defter, yukleniyor, hata, rozetKoken, yonlendir });
   yonlendir();
 })();

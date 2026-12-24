@@ -431,7 +431,7 @@ def gunun_seckisi(db):
             beyit = {"metin": s["metin"] + " / " + ikinci, "aciklama": None, "yazar": m["yazar"], "yazar_id": m["yazar_id"],
                      "eser": m["eser"], "yuzyil": None, "url": m["url"], "metin_id": s["metin_id"]}
     if not beyit:
-        b = _sec(db, "SELECT o.metin, o.aciklama, o.yazar, o.eser, o.yuzyil, y.id AS yazar_id FROM ornek o LEFT JOIN yazar y ON y.ad=o.yazar WHERE o.metin LIKE '% / %' ORDER BY o.rowid", 5)
+        b = _sec(db, "SELECT o.metin, o.aciklama, o.yazar, o.eser, o.yuzyil, y.id AS yazar_id FROM ornek o LEFT JOIN yazar y ON y.ad=o.yazar WHERE o.metin LIKE '% / %' AND o.yazar IS NOT NULL ORDER BY o.rowid", 5)  # yazarsız biçim örnekleri "günün beyti" olmasın
         beyit = dict(b) if b else None
     sanat = _sec(db, "SELECT baslik, osmanli, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='sanat' ORDER BY id", 6)
     return {"kelime": madde(db, k[0]) if k else None,

@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import anlam, arama, arastirma, ceviri, cevrimici, cikarim, derlem, rehber, yapay
+from cekirdek import anlam, arama, arastirma, calisma, ceviri, cevrimici, cikarim, derlem, rehber, yapay
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -60,6 +60,9 @@ ROTALAR = {
     "/api/rehber": lambda p: rehber.sor(db(), p.get("q", ""), p.get("kapsam", "hepsi"), p.get("yazar", ""), p.get("donem", ""),
                                         p.get("gelenek", ""), _int(p.get("sayfa"))),
     "/api/sanatlar": lambda p: arama.sanatlar(db()),
+    # Çalışma araçları: Defterim özetleri ve Osmanlıca alıştırma soruları (yalnız yerel veri)
+    "/api/ozet": lambda p: calisma.ozet(db(), p.get("b", "")),
+    "/api/alistirma": lambda p: calisma.alistirma(db(), p.get("mod", ""), p.get("seviye", ""), p.get("n", 10), p.get("kelimeler", "")),
     # Yalnız kullanıcı "Çevrimiçi ara" düğmesine bastığında çağrılır; dışarıya yalnız aranan kelime gider
     "/api/cevrimici": lambda p: cevrimici.ara(p.get("q", "")),
     # "Rehber'e sor" (anlamı olmayan madde): 1) kanıta dayalı çıkarım, 2) (izin varsa) çevrimiçi tarama,
@@ -83,7 +86,16 @@ ROTALAR = {
 
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
-KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-rehber-gecmis", "bengu-gec-surum"}
+KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
+                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman"}
+# Arayüz yalnız kendi dosyalarını yükler: dışarıdan betik, çerçeve ya da bağlantı yok
+GUVENLIK_BASLIKLARI = {
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                               "img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; "
+                               "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
 
 
 def nabiz(pencere=""):
@@ -166,7 +178,8 @@ class Isleyici(BaseHTTPRequestHandler):
         self.send_header("Content-Type", tur)
         self.send_header("Content-Length", str(len(govde)))
         self.send_header("Cache-Control", "no-cache")
-        self.send_header("X-Content-Type-Options", "nosniff")
+        for ad, deger in GUVENLIK_BASLIKLARI.items():
+            self.send_header(ad, deger)
         self.end_headers()
         self.wfile.write(govde)
 
@@ -176,6 +189,11 @@ class Isleyici(BaseHTTPRequestHandler):
         izin = {f"127.0.0.1:{port}", f"localhost:{port}"}
         kaynak = self.headers.get("Origin")
         return self.headers.get("Host") in izin and (not kaynak or kaynak.removeprefix("http://") in izin)
+
+    def _baska_siteden(self):
+        """Başka bir web sayfasının <img>, form ya da bağlantıyla API'yi tetiklemesini engeller (Origin göndermeyen
+        istekler de dahil); aksi halde yabancı bir sayfa, kullanıcının anahtarıyla yapay zekâ çağrısı yaptırabilirdi."""
+        return self.headers.get("Sec-Fetch-Site") not in (None, "same-origin", "none")
 
     def do_POST(self):
         yol_ = urlparse(self.path).path
@@ -213,6 +231,8 @@ class Isleyici(BaseHTTPRequestHandler):
             return self._gonder(403, b"", "text/plain")
         u = urlparse(self.path)
         if u.path.startswith("/api/"):
+            if self._baska_siteden():
+                return self._gonder(403, b"{}", "application/json")
             f = ROTALAR.get(u.path)
             if not f:
                 return self._gonder(404, b'{"hata":"yok"}', "application/json")

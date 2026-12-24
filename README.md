@@ -12,6 +12,17 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 <a href="#özellikler">Özellikler</a> · <a href="#kaynaklar-ve-lisanslar">Kaynaklar</a> · <a href="#geliştirme">Geliştirme</a>
 </p>
 
+<table>
+<tr>
+<td><img src="docs/ekran/ana.jpg" alt="Ana sayfa: günün kelimesi, deyimi ve beyti"></td>
+<td><img src="docs/ekran/madde.jpg" alt="Madde sayfası: Arap harfli yazılış, tanımlar ve tanık beyit"></td>
+</tr>
+<tr>
+<td><img src="docs/ekran/rehber.jpg" alt="Rehber: beyit dizesinin kelime kelime çözümlemesi"></td>
+<td><img src="docs/ekran/alistirma.jpg" alt="Alıştırma: Arap harfli kelimeyi okuma sorusu"></td>
+</tr>
+</table>
+
 ---
 
 ## Kurulum
@@ -28,7 +39,7 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 - **230.000'i aşkın madde başı** (Devellioğlu'nun lügatindeki 31.000'i aşkın Osmanlıca kelime ve tamlama başlığı dahil), 6.000'i aşkın deyim ve atasözü; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
 - **Her tanımın kaynağı ayrı gösterilir** — hangi bilginin hangi sözlükten geldiği, lisansıyla birlikte
 - **Osmanlıca ⇄ Türkçe karşılık bulucu** — "savaş" → harp حرب, cenk جنك, cidal جدال …; Latin ya da Arap harfiyle
-- **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 1.509 metin, 64.000'i aşkın satır; dönem ve yazara göre süzme
+- **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 4.500'ü aşkın metin, 140.000'i aşkın satır; dönem ve yazara göre süzme
 - **Rehber** — sorunuzu kendi cümlenizle sorun:
   - *"kibir anlamına gelen kelimeler"*, *"sabırla ilgili atasözleri"*
   - *"Divan şiirinde ayrılık temalı beyitler"* → hicrân, firâk, firkat geçen beyitler
@@ -36,9 +47,15 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
   - *"gül ile kafiyeli kelimeler"*, *"kitabın kökeni nedir"*, *"aşk ile sevda arasındaki fark"*, *"Fuzûlî kimdir"*
   - Sohbet havasında ya da yarım hatırlanan sorular: *"damlaya damlaya bir şey oluyordu ya, neydi"*, *"Kürk Mantolu bir kitap vardı kimindi"*, *"aklımda bir beyit var ama eksik: …"*
   - Kapsam seçimi: Hepsi · Kelime · Osmanlıca karşılık · Deyim / atasözü · Beyit veya cümle ara · Sanat / terim · Yazar / eser
-- **213 yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri; **120 edebî sanat, nazım biçimi ve terim**
+- **360'ı aşkın yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri; **120 edebî sanat, nazım biçimi ve terim**
 - **Anlamı henüz olmayan maddeler için** bugünkü yazılışla eşleştirme (garb → garp, kalb → kalp, ahd → ahit) ve “Rehber'e sor”: kelimenin parçalarından ve sözlükteki akrabalarından kanıta dayalı çıkarım; çevrimiçi arama (Vikisözlük, Redhouse 1890 sayfası) ve yapay zekâ tahmini (anahtarsız ücretsiz servis ya da kullanıcının kendi API anahtarı)
-- **Günün seçkileri**, İSNAD biçiminde atıf kopyalama, Defterim, Osmanlıca klavye
+- **Osmanlıca alıştırma** — yazıyı okuma, doğru yazılışı seçme ve anlam soruları; başlangıç (189 tanıdık kelime),
+  ileri (Kanar lügatinden) ve Defterim düzeyleri; yanlış bilinenleri deftere ekleme; elifba tablosu
+- **Defterim** — kelimelere not, çalışma kartları (bilemedikleriniz daha sık gelir), yazdırma, kopyalama, tablo (CSV) indirme,
+  yedek alma ve geri yükleme
+- **Günün seçkileri**, İSNAD biçiminde atıf kopyalama, madde sayfasını yazdırma ya da PDF yapma, Osmanlıca klavye
+- **Kolay kullanım** — gece görünümü, geri / ileri düğmeleri, son bakılanlar, klavye kısayolları (<kbd>/</kbd> arama,
+  <kbd>1</kbd>–<kbd>4</kbd> alıştırma yanıtı), uygulama içi Yardım sayfası
 
 ### Yapay zekâ hakkında
 
@@ -46,11 +63,18 @@ Rehber'deki anlam modeli ([multilingual-e5-base](https://huggingface.co/intfloat
 bilgisayarınızda çalışır ve internete veri göndermez. **Bu model tanım ya da metin üretmez**: anlamca yakın
 kayıtları bulmaya yardım eder; gösterilen her bilgi kaynağı belli bir sözlük kaydı ya da beyittir.
 
-**Yapay zekâ tahmini** yalnız anlamı sözlükte olmayan bir maddede “Rehber'e sor”a basıldığında yapılır. Varsayılan olarak
+**Yapay zekâ tahmini** anlamı sözlükte olmayan maddeler içindir; Rehber ayrıca araştırma kaynaklarını özetlemek ve
+anlayamadığı bir soruyu yorumlamak için de yapay zekâya başvurabilir. Varsayılan olarak
 anahtar gerektirmeyen ücretsiz, açık servisler (Kilo Code, LLM7.io, OVHcloud AI Endpoints) sırayla denenir; kullanıcı
 Ayarlar'dan kendi API anahtarını (Claude ya da OpenAI uyumlu bir servis) girebilir ya da yapay zekâyı tamamen kapatabilir.
-Dışarıya yalnız kelime ve sözlükte bulunan ipuçları gider. Yanıt “yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir”
-uyarısıyla gösterilir ve sözlüğe kaydedilmez. Çevrimiçi arama da yalnız düğmeye basıldığında yapılır.
+Yanıt “yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir” uyarısıyla gösterilir ve sözlüğe kaydedilmez.
+
+### Gizlilik
+
+Sözlük, çeviri, tanıklar, alıştırma ve Defterim bilgisayarınızda çalışır; hesap istenmez, kullanım verisi toplanmaz.
+İnternet varken ve ilgili ayar açıkken dışarıya şunlar gidebilir: yeni sürüm denetimi; Rehber'in çevrimiçi araştırmasında
+aranan kelime ya da dize (çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler kendiliğinden aranır);
+yapay zekâya kelime, sözlükteki ipuçları ve anlaşılamayan sorunun metni. Çevrimiçi arama ve yapay zekâ Ayarlar'dan kapatılabilir.
 
 ## Kaynaklar ve lisanslar
 
@@ -83,12 +107,15 @@ python araclar/indir.py          # ham kaynaklar ve model (~250 MB)
 python araclar/aktar.py          # veri/bengu.db (~35 sn)
 python araclar/vektor.py         # veri/vektor.npz (~3 dk)
 python testler/rehber_testi.py   # doğruluk testi
+python testler/calisma_testi.py  # alıştırma, Defterim ve sunucu güvenliği (veritabanı gerektirmez)
 python sunucu.py 5174            # http://127.0.0.1:5174
 ```
 
 Kurulum paketi: `powershell -ExecutionPolicy Bypass -File paket\derle.ps1` (Inno Setup 6 gerekir).
 Yeni sürüm: `surum.py` içindeki numarayı artırıp `vX.Y.Z` etiketi gönderilir; [GitHub Actions](.github/workflows/surum.yml)
 paketi derleyip **Releases** sayfasına ekler. Kurulu uygulamalar internet varken yeni sürümü fark edip kullanıcıya bildirir.
+
+Her çekme isteğinde veritabanı gerektirmeyen testler [GitHub Actions](.github/workflows/testler.yml) üzerinde çalışır.
 
 Mimari ve ayrıntılar: [BENIOKU.md](BENIOKU.md).
 
