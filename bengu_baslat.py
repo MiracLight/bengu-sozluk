@@ -141,6 +141,9 @@ def oztest(g):
     from cekirdek import cikarim
     dene("Kanıta dayalı çıkarım: kavâfil → kafile", lambda: any(
         x["baslik"] == "kafile" for a in cikarim.cikar(db, "kavâfil")["aciklamalar"] for x in a.get("akraba", [])))
+    from cekirdek import calisma
+    dene("Alıştırma: başlangıç soruları", lambda: len(calisma.alistirma(db, "yazi", "baslangic", 10)["sorular"]) == 10)
+    dene("Alıştırma: lügatten anlam soruları", lambda: len(calisma.alistirma(db, "anlam", "ileri", 10)["sorular"]) == 10)
     model = anlam.hazir()
     sonuclar.append(f"• Anlamsal model dosyaları: {'var' if model else 'yok (Rehber kural tabanlı çalışır)'}")
     if model:

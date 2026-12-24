@@ -10,6 +10,7 @@ Yerel bilgisayarda çalışan Türkçe – Eski Türkçe – Osmanlı Türkçesi
 | `cekirdek/` | Arama motoru ve metin normalleştirme (Python, yalnız standart kitaplık) |
 | `sunucu.py` | Yerel sunucu: arayüzü ve `/api/*` uçlarını yalnızca 127.0.0.1'e sunar |
 | `araclar/aktar.py` | Ham kaynakları `veri/bengu.db` veritabanına aktarır |
+| `testler/` | Testler; `rehber_testi.py` ve `anlam_testi.py` dışındakiler veritabanı gerektirmez |
 | `veri/derleme/` | Elle hazırlanan maddeler ve yazarlar (JSON) — **düzenlenebilir asıl kaynak** |
 | `veri/ham/` | İndirilen kaynak dosyaları (kaikki.org çıkarımları) |
 
@@ -36,11 +37,26 @@ powershell -ExecutionPolicy Bypass -File paket\derle.ps1 -VeriAtla  # yalnız pa
 | Kurulum | `paket/bengu.iss` | Inno Setup; yönetici izni gerektirmez, `%LOCALAPPDATA%\Programs\Bengu`'ya kurar; Başlat menüsü + isteğe bağlı masaüstü kısayolu; sabit AppId sayesinde yeni sürümler üzerine kurulur |
 | Öz test | `Bengu.exe --oztest` | Veritabanı, arama, Arap harfli arama, çeviri, tanık, çözümleme, Rehber ve modeli sınar; Başlat menüsünde "Bengü öz testi" kısayolu |
 
-Kullanıcı verisi (Defterim, Rehber geçmişi, pencere profili, `gunluk.txt`) `%LOCALAPPDATA%\Bengu` altında durur;
+Kullanıcı verisi (Defterim, notlar, çalışma kartları, alıştırma sayıları, Rehber geçmişi, pencere profili, `gunluk.txt`) `%LOCALAPPDATA%\Bengu` altında durur;
 kaldırma işlemi bunlara dokunmaz. Veritabanı salt okunur ve değişmez (`immutable`) açılır; kurulum klasörüne hiç yazılmaz.
 
 **GitHub notu:** `veri/bengu.db` (127 MB) GitHub'ın 100 MB dosya sınırını aşar; `.gitignore` onu ve diğer üretilen
 dosyaları dışarıda bırakır. Depoya kaynak kod ve derleme betikleri girer; kurulum dosyası "Releases" sayfasına eklenir.
+
+## Çalışma araçları (`cekirdek/calisma.py`, `ui/ek.js`)
+
+`ui/ek.js` Alıştırma, Defterim, Edebî Sanatlar ve Yardım sayfalarını, geri / ileri ve gece görünümü düğmelerini,
+klavye kısayollarını içerir; `ui/uygulama.js`'e küçük bağlantı noktalarıyla eklenir.
+
+- `/api/alistirma` — soru üretir. Yazılış, okunuş ve anlam aynı kayıttan gelir: başlangıç düzeyi
+  `veri/derleme/alistirma.json` (elle seçilmiş), ileri düzey Kanar maddeleri, “defter” düzeyi kullanıcının kelimeleri.
+  Türkçe Vikisözlük'ten eşlenen Arap harfli yazılışlar eş sesli kelimelerde karışabildiği için ileri düzeyde kullanılmaz.
+- `/api/ozet` — Defterim listesi için yazılış ve ilk anlam.
+- Defterim, notlar ve kartlar tarayıcıda tutulur, ayrıca `/api/kullanici` ile `%LOCALAPPDATA%\Bengu\kullanici.json`
+  dosyasına yazılır (bağlantı noktası değişse de kaybolmaz).
+
+Sunucu arayüze `Content-Security-Policy` başlığı gönderir (satır içi betik çalışmaz: `onclick=` gibi öznitelik yerine
+`addEventListener` kullanın) ve başka sitelerden gelen `/api/` isteklerini reddeder.
 
 ## Veri kaynakları ve lisans
 

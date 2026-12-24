@@ -11,6 +11,7 @@ veriler = [
     (str(KOK / "ui"), "ui"),
     (str(KOK / "veri" / "bengu.db"), "veri"),
     (str(KOK / "veri" / "redhouse"), "veri/redhouse"),
+    (str(KOK / "veri" / "derleme" / "alistirma.json"), "veri/derleme"),  # başlangıç alıştırması
 ]
 for ad in ("model_quantized.onnx", "tokenizer.json", "config.json", "LISANS.md"):
     if (KOK / "modeller" / MODEL / ad).exists():
@@ -24,7 +25,7 @@ a = Analysis(
     pathex=[str(KOK)],
     datas=veriler,
     hiddenimports=["sunucu", "surum", "cekirdek.arama", "cekirdek.ceviri", "cekirdek.rehber", "cekirdek.anlam",
-                   "cekirdek.cozumleme", "cekirdek.derlem", "cekirdek.normal", "cekirdek.cevrimici", "cekirdek.cikarim", "cekirdek.yapay", "anthropic"],
+                   "cekirdek.cozumleme", "cekirdek.calisma", "cekirdek.derlem", "cekirdek.normal", "cekirdek.cevrimici", "cekirdek.cikarim", "cekirdek.yapay", "anthropic"],
     excludes=["tkinter", "PIL", "PyInstaller", "pip", "setuptools", "unittest", "pydoc", "test"],
     noarchive=False,
 )
