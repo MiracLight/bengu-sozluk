@@ -42,7 +42,9 @@ KAFIYE_DESEN = [
 KARSILASTIR = [r"(\S+) (?:ile|ve) (\S+?) (?:arasindaki fark|arasinda ne fark|arasindaki ayrim|farki\b|farklari|nasil ayrilir|karsilastir)",
                r"(\S+) (?:ile|ve) (\S+?)(?:yi|yı|i|ı|u|ü)? karsilastir"]
 KOKEN_DESEN = r"(\S+?)(?: kelimesinin| sozcugunun)? (?:kokeni|kokenini|koken nedir|etimoloji|nereden gel|hangi dilden|asli ne|aslı ne)"
-ILGILI_DESEN = r"(\S+?)(?: kelimesinin| sozcugunun)? (es ?anlamli|zit ?anlamli|karsit ?anlamli|karsiti|ziddi|benzer anlamli)"
+ILGILI_DESEN = (r"(\S+?)(?: kelimesinin| sozcugunun| kelimesiyle| sozcuguyle| ile)? "
+                r"(es ?anlamli|zit ?anlamli|karsit ?anlamli|karsiti|ziddi|zitti|benzer anlamli|ayni anlama gelen|ayni anlamli|"
+                r"ayni anlamdaki)")
 YAZAR_SORU = r"\bkimdir\b|\bhayati\b|\bbiyografi|\beserleri\b|\bne yazmis|\bnerede dog|\bkim\b"
 YAZARLAR_SORU = r"\b(sairleri|sairler|yazarlari|yazarlar|ozanlari|ozanlar|edebiyatcilari|temsilcileri)\b"
 ANLAM_SORU = (r"\bne demek|\banlami\b|\banlamini\b|\banlamlari\b|\bmanasi\b|\bnedir\b|\bne anlama gel|gunumuz turkcesi|"
@@ -281,7 +283,12 @@ def cozumle(db, soru):
             return {"niyet": "koken", "kavram": k, "suzgec": suzgec, "anlasilan": anlasilan, "konulu": False, "ek": {}}
         m = re.search(ILGILI_DESEN, q)
         if m and m.group(1) not in DOLGU:
-            k = _sozluk_bicimi(db, _turkce_geri(ham, m.group(1)))
+            kelime = _turkce_geri(ham, m.group(1))
+            # "güzelle eş anlamlı": birliktelik eki ayrılır; "sille eş anlamlısı" gibi iyelikli sorularda kelime bütündür
+            if len(kelime) >= 5 and kelime[-2:] in ("le", "la") and not q[m.end():].startswith("si") and \
+                    db.execute("SELECT 1 FROM kayit WHERE norm=? AND tur!='özel ad' LIMIT 1", (normal(kelime[:-2]),)).fetchone():
+                kelime = kelime[:-2]
+            k = _sozluk_bicimi(db, kelime)
             tip = "zıt anlamlı" if re.match(r"zit|karsit|ziddi", m.group(2)) else "eş anlamlı"
             return {"niyet": "ilgili", "kavram": k, "suzgec": suzgec, "anlasilan": anlasilan + [{"tip": "ilgili", "deger": tip, "etiket": "İlişki: " + tip}],
                     "konulu": False, "ek": {"tip": tip}}
@@ -343,6 +350,9 @@ def cozumle(db, soru):
     else:
         # Kullanıcının asıl yazımını geri kazan (ascii'leştirmeden önceki Türkçe harfler), sonra sözlük biçimine indir
         kavram_tr = " ".join(_sozluk_bicimi(db, k) for k in _turkce_geri(ham, kavram).split())
+        # Sorunun tamamı bir madde başıysa eklerine ayrılmaz: "İstiklal Marşı" → "istiklal marş" olmaz
+        if niyet == "ara" and " " in normal(ham) and db.execute("SELECT 1 FROM kayit WHERE norm=? LIMIT 1", (normal(ham),)).fetchone():
+            kavram_tr = normal(ham)
     if niyet in ("yazar", "yazarlar"):
         kavram_tr = ""
     return {"niyet": niyet, "kavram": kavram_tr, "suzgec": suzgec, "anlasilan": anlasilan,

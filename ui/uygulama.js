@@ -1087,9 +1087,7 @@
             <td>${rozetKoken(k.koken)}</td>
           </tr>`).join("")}</tbody>
       </table>
-      <p class="yontem-notu">${v.kelimeler.some(k => k.baglam)
-        ? "Çok anlamlı kelimelerde, bilgisayarınızdaki anlam modeli metne (bağlama) en yakın sözlük tanımını seçti; öteki tanımlar “Diğer anlamlar”da."
-        : "Her satır sözlükteki bir kaydın ilk gerçek tanımıdır; bağlama göre doğru anlam “Diğer anlamlar” arasında olabilir."}
+      <p class="yontem-notu">Her satır sözlükteki bir kaydın ilk gerçek tanımıdır; bağlama göre doğru anlam “Diğer anlamlar” arasında olabilir.
         Altı çizili “Başka okuma”, ekli okunuşun da mümkün olduğunu gösterir. Sözlükte bulunamayan kelimeleri Rehber açık kaynaklarda araştırır.</p>`;
   }
 
@@ -1362,7 +1360,8 @@
   // ---------- Yönlendirme ----------
   function yonlendir() {
     const h = location.hash.slice(1) || "/";
-    const [, yol, a1, a2, a3] = h.split("/").map(decodeURIComponent);
+    const coz = p => { try { return decodeURIComponent(p); } catch { return p; } };  // bozuk % kodlaması sayfayı durdurmasın
+    const [, yol, a1, a2, a3] = h.split("/").map(coz);
     $("#baglantiPanel").hidden = true;
     $("#ozelHarfler").hidden = true;
     document.querySelectorAll(".sekmeler a").forEach(a => a.classList.toggle("aktif",

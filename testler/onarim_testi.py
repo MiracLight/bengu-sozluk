@@ -2,6 +2,8 @@
 
 Veritabanı ya da internet gerektirmez.  Çalıştırma:  python testler/onarim_testi.py
 """
+import contextlib
+import io
 import json
 import sqlite3
 import sys
@@ -397,6 +399,47 @@ def test_eser_katalogu():
     arama._METIN_ESER.clear()
     r = arama.katalog_bul(db, "elhan-ı şita")
     assert r and r[0]["metin_id"] == 7 and not r[0]["telifli"], r
+
+
+def test_cozumleme_ve_veri_duzeltmeleri():
+    import aktar
+    from cekirdek import cozumleme, rehber
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript(aktar.SEMA)
+    db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", aktar.KAYNAKLAR)
+    y = aktar.Yazici(db)
+
+    def ekle(baslik, *anlamlar, osmanli=None, dil="tr", koken=None):
+        return y.kayit(baslik=baslik, dil=dil, tur="kelime", kaynak="trwikt", osmanli=osmanli, koken=koken,
+                       anlamlar=[(a, None) for a in anlamlar])
+
+    ekle("ben", "(kişi adılı): Teklik birinci kişiyi gösteren söz.")
+    ekle("ben", "Tende bulunan ufak leke.", osmanli="بن")
+    ekle("el", "Arapça harf-i târif olup kelimelerin başında bulunur.", dil="ota")
+    ekle("el", "kolun bilekten parmak uçlarına kadar olan bölümü")
+    ekle("kar", "buz kristallerinden oluşan yağış", osmanli="قعر")
+    ekle("bakar", "öküz")
+    ekle("bakmak", "bakışı bir şeye çevirmek")
+    ekle("art", "arka, geri")
+    ekle("ard", "un")
+    ekle("güzel", "göze hoş gelen")
+    db.executescript(aktar.DIZINLER)
+    with contextlib.redirect_stdout(io.StringIO()):  # küçük veritabanında olmayan kelimeler için uyarı basar
+        aktar.yazilislari_duzelt(db)
+        aktar.ana_anlamlari_sec(db)
+    assert db.execute("SELECT osmanli FROM kayit WHERE baslik='kar'").fetchone()[0] == "قار"
+
+    r = cozumleme.cozumle(db, "ben el ardından bakar")["kelimeler"]
+    assert [k["bicim"] for k in r] == ["ben", "el", "art", "bakmak"], r
+    assert r[0]["anlam"].startswith("(kişi adılı)") and r[1]["anlam"].startswith("kolun"), r
+    assert r[3]["baska"]["bicim"] == "bakar", r[3]
+    assert arama.madde(db, "ben")["kayitlar"][0]["anlamlar"][0]["metin"].startswith("(kişi adılı)")
+    for soru in ("güzel ile eş anlamlı", "güzelle eş anlamlı", "güzel ile aynı anlama gelen kelimeler"):
+        c = rehber.cozumle(db, soru)
+        assert (c["niyet"], c["kavram"]) == ("ilgili", "güzel"), (soru, c["niyet"], c["kavram"])
+    assert arama.tamlama_yazimlari("serv i revan") == ["servi revan"]
+    assert "hüsni talil" in arama.tamlama_yazimlari("hüsnü talil")
 
 
 def main():
