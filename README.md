@@ -64,7 +64,7 @@ uyarısıyla gösterilir ve sözlüğe kaydedilmez. Çevrimiçi arama da yalnız
 | Örnek maddeler, yazar biyografileri, edebî sanatlar | Bengü derlemesi (`veri/derleme/`) | CC BY-SA 4.0 |
 | Osmanlıca kelimelerin İngilizce açıklamaları (seçme) | Redhouse, *A Turkish and English Lexicon* (1890), [Internet Archive](https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890) | Kamu malı |
 | Osmanlıca kelime listesi | Ferit Devellioğlu, *Osmanlıca-Türkçe Ansiklopedik Lûgat* | Yalnız başlık |
-| Başka kaynakta Türkçe anlamı olmayan Osmanlıca maddelerin tanımları | Mehmet Kanar, *Osmanlı Türkçesi Sözlüğü*; Ferit Devellioğlu, *Osmanlıca-Türkçe Ansiklopedik Lûgat* | Telif hakkı eser sahiplerine aittir ([ayrıntı](VERI_LISANSI.md)) |
+| Osmanlıca maddelerin tanımları | Mehmet Kanar, *Osmanlı Türkçesi Sözlüğü*; Ferit Devellioğlu, *Osmanlıca-Türkçe Ansiklopedik Lûgat* | Telif hakkı eser sahiplerine aittir ([ayrıntı](VERI_LISANSI.md)) |
 | Anlam modeli | intfloat/multilingual-e5-base | MIT |
 | Yazı tipleri | EB Garamond, Amiri, Cinzel Decorative, Noto Sans Old Turkic | SIL OFL 1.1 |
 

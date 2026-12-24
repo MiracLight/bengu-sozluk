@@ -58,7 +58,8 @@ dosyaları dışarıda bırakır. Depoya kaynak kod ve derleme betikleri girer; 
 - **Türkçe Vikisöz** — "Türkçe atasözleri/A…Z" listelerinden, başka kaynakta olmayan atasözü ve deyimler (açıklamasız).
 - **Kanar ve Devellioğlu lügatleri** (telifli; proje sahibinin kararıyla) — `python araclar/lugat_derle.py --lugat <liste.txt>
   --kanar <kanar.txt>` ham metinleri temizleyip `veri/derleme/kanar.json` ve `lugat_devellioglu.json` dosyalarına yazar;
-  `aktar.py` → `aktar_lugat` bunlardan yalnız Türkçe anlamı olmayan başlıkları ekler. Ayrıntı: `VERI_LISANSI.md`.
+  `aktar.py` → `aktar_lugat` Türkçe anlamı olmayan başlıkları ve anlamı olup lügatte fazlası bulunanları ekler. Ayrıntı:
+  `VERI_LISANSI.md`.
 
 ### Harf ve kodlama onarımı
 

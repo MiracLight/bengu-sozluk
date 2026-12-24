@@ -112,11 +112,13 @@ KAYNAKLAR = [
      "Lûgat'ın tanımları telif hakkı nedeniyle alınmamıştır; anlam için esere başvurunuz. Başlıklar taranmış metinden "
      "otomatik çıkarıldığından yazım hataları olabilir (uzman denetimi bekliyor).", 8),
     ("kanar", "Mehmet Kanar, Osmanlı Türkçesi Sözlüğü", "Kanar", "Telif hakkı eser sahibine aittir", "",
-     "Başka kaynakta Türkçe anlamı bulunmayan Osmanlıca kelime ve deyimlerin anlamları, Arap harfli yazılışları ve kökenleri. "
+     "Osmanlıca kelime ve deyimlerin anlamları, Arap harfli yazılışları ve kökenleri: anlamı başka kaynakta olmayan "
+     "maddeler ve diğer tanımlara yeni bir şey ekleyenler. "
      "PDF metninden otomatik aktarıldı (araclar/lugat_derle.py); satır kaymasından doğan hatalar olabilir.", 9),
     ("devellioglu-tanim", "Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat — tanımlar", "Devellioğlu",
      "Telif hakkı eser sahibine aittir", "",
-     "Başka kaynakta Türkçe anlamı bulunmayan Osmanlıca kelime ve tamlamaların anlamları. Taranmış metinden otomatik "
+     "Osmanlıca kelime ve tamlamaların anlamları: anlamı başka kaynakta olmayan maddeler ve diğer tanımlara yeni bir "
+     "şey ekleyenler. Taranmış metinden otomatik "
      "aktarıldı (araclar/lugat_derle.py); tarama (OCR) hataları ayıklanmaya çalışıldı, yine de yazım hataları olabilir.", 10),
     ("redhouse1890", "Redhouse, A Turkish and English Lexicon (1890)", "Redhouse 1890", "Kamu malı",
      "https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890",
@@ -418,6 +420,38 @@ def aktar_enwikt_otk(y: Yazici):
     print(f"  İngilizce Vikisözlük (Eski Türkçe): {n} kayıt")
 
 
+def aktar_trwikt_otk(y: Yazici, db):
+    """Türkçe Vikisözlük'ün Eski Türkçe (Göktürk harfli) maddeleri: İngilizce açıklamalı kayıtların Türkçe anlamı.
+
+    Latin harfli başlık, aynı Göktürk yazılışlı İngilizce Vikisözlük kaydından; yoksa maddenin çeviri yazısından alınır."""
+    yol = HAM / "trwiktionary" / "trwiktionary.jsonl.gz"
+    latin = {}
+    for yazi, baslik in db.execute("SELECT eski_yazi, baslik FROM kayit WHERE kaynak_id='enwikt-otk' AND eski_yazi IS NOT NULL"):
+        latin.setdefault(yazi, []).append(baslik)
+    n = 0
+    with gzip.open(yol, "rt", encoding="utf-8") as f:
+        for satir in f:
+            if '"otk"' not in satir:
+                continue
+            d = json.loads(satir)
+            yazi, pt = d.get("word", "").strip(), d.get("pos_title") or ""
+            if d.get("lang_code") != "otk" or pt in ATLA_TUR | {"Son ek", "Ön ek"}:
+                continue
+            anlamlar = [("; ".join(g for g in s.get("glosses", []) if g), None) for s in d.get("senses", []) if s.get("glosses")]
+            adaylar = latin.get(yazi, [])
+            if len({normal(a) for a in adaylar}) == 1:
+                baslik = adaylar[0]
+            else:
+                baslik = next((fm["form"] for fm in d.get("forms", []) if "transliteration" in fm.get("tags", [])
+                               and fm.get("form", "").isalpha()), None)
+            if not baslik or not anlamlar:
+                continue
+            y.kayit(baslik=baslik, dil="otk", tur="özel ad" if pt == "Özel ad" else "kelime", kaynak="trwikt", soz_turu=pt,
+                    koken="T", eski_yazi=yazi, ceviri=baslik, anlamlar=anlamlar, donem=["islam-oncesi"])
+            n += 1
+    print(f"  Türkçe Vikisözlük (Eski Türkçe): {n} kayıt")
+
+
 def aktar_redhouse(y: Yazici, db):
     """Redhouse 1890'dan iki bağımsız okumayla doğrulanmış maddeler (veri/derleme/redhouse1890.json)."""
     yol = KOK / "veri" / "derleme" / "redhouse1890.json"
@@ -437,30 +471,61 @@ def aktar_redhouse(y: Yazici, db):
     print(f"  Redhouse 1890: {n} madde")
 
 
+_DURAK = {"bir", "olan", "ile", "veya", "gibi", "her", "icin", "ait", "eden", "etme", "etmek", "olma", "olmak", "edilen",
+          "edilmis", "olunan", "anlaminda", "mec"}
+
+
+def anlam_kokleri(metin):
+    """Tanımın anlam taşıyan sözcük kökleri (ilk dört harf, düzeltme işaretsiz); "(bkz …)" göndermesi sayılmaz."""
+    metin = re.sub(r"\(\s*bkz[^()]*\)?", " ", metin or "")
+    return {s[:4] for s in re.findall(r"[a-z]+", ascii_(metin)) if len(s) > 2 and s not in _DURAK}
+
+
 def aktar_lugat(y: Yazici, db):
-    """Kullanıcının sağladığı Osmanlıca lügatlerden (veri/derleme/kanar.json, lugat_devellioglu.json) YALNIZ sözlükte
-    Türkçe anlamı bulunmayan başlıklar. Önce Kanar (Arap harfli yazılış ve köken bilgisiyle), sonra Devellioğlu."""
+    """Kullanıcının sağladığı Osmanlıca lügatlerden (veri/derleme/kanar.json, lugat_devellioglu.json) maddeler.
+    Önce Kanar (Arap harfli yazılış ve köken bilgisiyle), sonra Devellioğlu.
+
+    Sözlükte Türkçe anlamı bulunmayan başlığın bütün maddeleri eklenir. Türkçe anlamı zaten olan başlığa lügat maddesi,
+    yalnız eldeki tanımlarda bulunmayan bir şey söylüyorsa ikinci kaynak olarak eklenir ("dilhırâş: yürek parçalayan"
+    tekrarı atlanır; "hâmî: … sahip çıkan, gözeten" eklenir)."""
     # Bu aşamada anlam(kayit_id) dizini henüz yok: ilişkili EXISTS alt sorgusu her kayıt için tabloyu tarar
-    # (Windows'taki SQLite'ta yarım saatte bitmedi). Anlamı olan kimlikler bir kez okunur.
-    anlam_var = {r[0] for r in db.execute("SELECT DISTINCT kayit_id FROM anlam")}
-    anlamli = {norm for kid, norm in db.execute("SELECT id, norm FROM kayit WHERE aciklama_dili='tr'") if kid in anlam_var}
+    # (Windows'taki SQLite'ta yarım saatte bitmedi). Tanımlar bir kez okunur.
+    norm_of = {kid: norm for kid, norm in db.execute("SELECT id, norm FROM kayit WHERE aciklama_dili='tr'")}
+    mevcut = {}  # Türkçe anlamı olan başlık -> tanımlarındaki sözcük kökleri
+    for kid, metin in db.execute("SELECT kayit_id, metin FROM anlam"):
+        if kid in norm_of:
+            mevcut.setdefault(norm_of[kid], set()).update(anlam_kokleri(metin))
+    islami = {norm for norm, in db.execute(
+        "SELECT k.norm FROM kayit_donem d JOIN kayit k ON k.id=d.kayit_id WHERE d.donem='islami'")}
+    anlamli = set(mevcut)  # lügat eklenmeden önce Türkçe anlamı olanlar
     for dosya, kaynak in (("kanar.json", "kanar"), ("lugat_devellioglu.json", "devellioglu-tanim")):
         yol = DERLEME / dosya
         if not yol.exists():
             continue
-        n = 0
+        n = ek = 0
         eklenen = set()
         for m in json.loads(yol.read_text(encoding="utf-8")):
             nb = normal(m["baslik"])
-            if not nb or (nb in anlamli and nb not in eklenen):
-                continue  # Türkçe anlamı zaten var (eş sesli ikinci tanımlar aynı kaynaktan gelebilir)
-            eklenen.add(nb)
+            if not nb:
+                continue
+            kokler = [anlam_kokleri(a) for a in m["anlamlar"]]
+            ikinci = nb in anlamli and nb not in eklenen  # başka kaynakta Türkçe anlamı var
+            if ikinci and not any(k and not k <= mevcut[nb] for k in kokler):
+                continue  # yeni bir şey söylemiyor
+            if ikinci:
+                ek += 1
+            else:
+                eklenen.add(nb)  # eş sesli ikinci tanımlar aynı kaynaktan gelebilir
+                n += 1
+            mevcut.setdefault(nb, set()).update(*kokler)
             y.kayit(baslik=m["baslik"], dil="ota", tur=m.get("tur") or "kelime", kaynak=kaynak, koken=m.get("koken"),
                     koken_ayrinti=m.get("koken_ayrinti"), osmanli=m.get("osmanli"), ceviri=m["baslik"],
-                    anlamlar=[(a, None) for a in m["anlamlar"]], donem=["islami"])
-            n += 1
+                    anlamlar=[(a, None) for a in m["anlamlar"]],
+                    # ikinci kaynak kaydı, başlık dönem listesinde zaten varken listeyi çiftlemesin
+                    donem=[] if nb in islami else ["islami"])
+            islami.add(nb)
         anlamli |= eklenen
-        print(f"  {dosya}: {n} madde (yalnız Türkçe anlamı eksik olan başlıklar)")
+        print(f"  {dosya}: {n} madde anlamsız başlıklar için, {ek} madde mevcut tanımlara ek olarak")
 
 
 def aktar_devellioglu(y: Yazici, db):
@@ -498,12 +563,34 @@ def aktar_karsilik_kayit(y: Yazici, db):
     print(f"  Karşılık derlemesi: {len(yeni)} yeni Osmanlıca kayıt")
 
 
+# form_of işareti konmadan yazılmış çekim açıklamaları: "third-person singular single-possession possessive of kedi"
+CEKIM_ACIKLAMA = re.compile(
+    r"^(?:(?:first|second|third)(?:[-/](?:second|third))?[- ]person\b.*"
+    r"|(?:(?:definite|nominative|accusative|dative|locative|ablative|genitive|instrumental|plural|singular|possessive)[ /])+"
+    r"(?:form )?)\bof ([^,;:()\u201c]+)", re.I)
+
+
+def cekim_kokleri(anlamlar, var):
+    """Açıklamalarının HEPSİ çekim tarifi olan maddenin sözlükte bulunan kök(ler)i; biri bile değilse boş küme."""
+    kokler = set()
+    for a in anlamlar:
+        m = CEKIM_ACIKLAMA.match(a)
+        if not m:
+            return set()
+        sozcuk = m.group(1).rstrip(" .").split()
+        kok = next((" ".join(sozcuk[:n]) for n in range(len(sozcuk), 0, -1) if normal(" ".join(sozcuk[:n])) in var), None)
+        if not kok:
+            return set()  # kökü sözlükte yoksa madde olduğu gibi kalsın: eldeki tek bilgi o
+        kokler.add(kok)
+    return kokler
+
+
 def aktar_enwikt_tr(y: Yazici, db, osm_harita, koken_harita):
     """İngilizce Vikisözlük'ün Türkçe maddeleri: köken, Osmanlıca yazılış, çekimler; Türkçe Vikisözlük'te olmayan kelimeler."""
     yol = HAM / "kaikki-tr" / "tr.jsonl"
     var = {r[0] for r in db.execute("SELECT DISTINCT norm FROM kayit")}
     cek = {tuple(r) for r in db.execute("SELECT norm, lemma FROM cekim")}
-    yeni_cek, ing, n = set(), [], 0
+    yeni_cek, ing, n, bekleyen = set(), [], 0, []
     for satir in open(yol, encoding="utf-8"):
         d = json.loads(satir)
         k, pos = d.get("word", "").strip(), d.get("pos")
@@ -529,8 +616,22 @@ def aktar_enwikt_tr(y: Yazici, db, osm_harita, koken_harita):
             ing.append((nk, ilk))
         if nk not in var:
             tur = {"phrase": "deyim", "proverb": "atasözü"}.get(pos) or ("söz öbeği" if " " in k else "kelime")
-            y.kayit(baslik=k, dil="tr", tur=tur, kaynak="enwikt-tr", soz_turu=pos, koken=kk, koken_ayrinti=ety[:300] or None,
-                    osmanli=m.group(1).strip() if m else None, aciklama_dili="en", anlamlar=anl[:6], donem=donemler("tr", kk, None))
+            kayit = dict(baslik=k, dil="tr", tur=tur, kaynak="enwikt-tr", soz_turu=pos, koken=kk, koken_ayrinti=ety[:300] or None,
+                         osmanli=m.group(1).strip() if m else None, aciklama_dili="en", anlamlar=anl[:6],
+                         donem=donemler("tr", kk, None))
+            if CEKIM_ACIKLAMA.match(anl[0][0]):
+                bekleyen.append(kayit)  # kökü dosyanın sonrasında gelebilir
+                continue
+            y.kayit(**kayit)
+            n += 1
+    # Çekimli biçimler ("kedisi") madde değil, köke bağlantıdır: arandığında kökün Türkçe anlamı açılır
+    kokler_havuzu = {r[0] for r in db.execute("SELECT DISTINCT norm FROM kayit")}
+    for kayit in bekleyen:
+        kokler = cekim_kokleri([a for a, _ in kayit["anlamlar"]], kokler_havuzu)
+        if kokler:
+            yeni_cek |= {(normal(kayit["baslik"]), kok) for kok in kokler} - cek
+        else:
+            y.kayit(**kayit)
             n += 1
     db.executemany("INSERT INTO cekim VALUES (?,?)", yeni_cek)
     db.executemany("INSERT INTO ingilizce VALUES (?,?)", ing)
@@ -804,6 +905,7 @@ def main():
     adim("trwikt", aktar_trwikt, y, db, osm_harita)
     adim("enwikt-ota", aktar_enwikt_ota, y, osm_harita, koken_harita)
     adim("enwikt-otk", aktar_enwikt_otk, y)
+    adim("trwikt eski türkçe", aktar_trwikt_otk, y, db)
     adim("enwikt-tr", aktar_enwikt_tr, y, db, osm_harita, koken_harita)
     adim("zenginleştirme", zenginlestir, db, osm_harita, koken_harita)
     adim("redhouse", aktar_redhouse, y, db)

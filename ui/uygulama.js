@@ -322,7 +322,7 @@
         ${k.koken_ayrinti ? `<p class="koken-ayr">${k.kaynak_id === "devellioglu" || k.kaynak_id === "redhouse1890" ? "Not" : "Köken"}: ${kacis(k.koken_ayrinti)}</p>` : ""}
         ${k.aciklama_dili === "en" && k.anlamlar.length ? `<p class="koken-ayr">Bu kaynaktaki açıklamalar İngilizcedir.</p>` : ""}
         ${!k.anlamlar.length ? anlamsizHTML(m) : ""}
-        <ol class="anlamlar">${k.anlamlar.map(a => `<li>${a.etiket && a.etiket !== "İngilizce açıklama" ? `<span class="anlam-etiket">${kacis(a.etiket)}</span> ` : ""}${kacis(a.metin)}${a.gonderme ? `<div class="gonderme">→ <a href="${bag(a.gonderme.baslik)}"><b>${kacis(a.gonderme.baslik)}</b></a> maddesinde: ${a.gonderme.anlamlar.map(kacis).join("; ")}</div>` : ""}
+        <ol class="anlamlar">${k.anlamlar.map(a => `<li>${a.etiket && a.etiket !== "İngilizce açıklama" ? `<span class="anlam-etiket">${kacis(a.etiket)}</span> ` : ""}${kacis(a.metin)}${a.gonderme ? `<div class="gonderme">→ ${a.gonderme.yol === "yazılış" ? "Aynı Arap harfli yazılışla " : ""}<a href="${bag(a.gonderme.baslik)}"><b>${kacis(a.gonderme.baslik)}</b></a> maddesinde: ${a.gonderme.anlamlar.map(kacis).join("; ")}</div>` : ""}
           ${k.ornekler.filter(o => o.anlam_sira === a.sira).map(o => { tumOrnekler.push([k, o]); const i = tumOrnekler.length - 1; return `
             <div class="tanik">
               <div class="beyit">${beyitHTML(o.metin)}</div>
@@ -356,6 +356,7 @@
         ${m.yazilis?.length && asil.some(k => k.anlamlar.length) ? `<section class="kayit">${yazilisHTML(m.yazilis)}</section>` : ""}
         ${asil.map(kayitHTML).join("")}
         ${eslerHTML(m.esler)}
+        ${benzerHTML(m.benzer)}
         <div id="arastirmaSonuc"></div>
         <section class="kayit tanik-bolum" id="tanikBolum">
           <div class="kayit-ust"><span class="kayit-kaynak">Edebî Metinlerde</span><span class="tanik-say" id="tanikSay"></span></div>
@@ -402,12 +403,19 @@
         : ` <span class="yontem-notu">(anlam kaydı yok)</span>`}</li>`).join("")}</ul>
     </section>`;
 
+  // Anlamı olmayan atasözü / deyime yazımı çok yakın olan söyleyiş (kendi anlamı değil, açıkça "benzer" diye gösterilir)
+  const benzerHTML = benzer => !benzer?.length ? "" : `<section class="kayit esler">
+      <div class="kayit-ust"><span class="kayit-kaynak">Benzer söyleyiş</span></div>
+      <ul class="parca-liste">${benzer.map(b => `<li><a href="${bag(b.baslik)}"><b>${kacis(b.baslik)}</b></a>: ${b.anlamlar.map(kacis).join("; ")}</li>`).join("")}</ul>
+    </section>`;
+
   function anlamsizHTML(m) {
     if (anlamsizCizildi) return "";
     anlamsizCizildi = true;
     return `<div class="anlamsiz-kutu">
       ${m.yazilis?.length ? yazilisHTML(m.yazilis) : m.esler?.some(e => e.anlamlar.length)
         ? `<p>Bu yazılışın anlamı ayrıca kayıtlı değil; aynı kelimenin başka yazılışla kayıtları aşağıdadır.</p>`
+        : m.benzer?.length ? `<p>Bu söyleyişin anlamı ayrıca kayıtlı değil; benzer söyleyiş aşağıdadır.</p>`
         : `<p><b>Bu kelimenin anlamı henüz eklenmedi.</b> </p>`}
       <div class="anlamsiz-tuslar">
         <button class="tus dolu" id="anlamsizArastirTus" type="button">✦ Rehber araştırsın</button>
