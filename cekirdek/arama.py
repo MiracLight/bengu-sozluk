@@ -251,7 +251,29 @@ def ingilizce_gonderme(db, k):
                 a["gonderme"] = {"baslik": r[1], "anlamlar": [x[0] for x in db.execute(
                     "SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira LIMIT 2", (r[0],))]}
                 break
+    if k["anlamlar"] and not any(a.get("gonderme") for a in k["anlamlar"]):
+        _yazilistan_gonderme(db, k)
     return k
+
+
+def _yazilistan_gonderme(db, k):
+    """Aynı Arap harfli yazılışı VE yakın okunuşu olan Türkçe açıklamalı madde (teñri ↔ tanrı, guruş ↔ kuruş).
+
+    Yalnız yazılış yetmez: ünlüler yazılmadığından سر hem "ser" hem "sırr" okunur."""
+    if not k.get("osmanli"):
+        return
+    okunus = lambda x: re.sub(r"[^a-z]", "", ascii_(x).replace("q", "k"))
+    biz = okunus(k["baslik"])
+    adaylar = [(difflib.SequenceMatcher(None, biz, okunus(r[1])).ratio(), -r[0], r[1]) for r in db.execute(
+        """SELECT k.id, k.baslik FROM osmanli_dizin o JOIN kayit k ON k.id=o.kayit_id
+           WHERE o.ar_norm=? AND k.aciklama_dili='tr' AND k.norm<>? AND k.tur NOT IN ('özel ad','kısaltma','ek')
+             AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)""", (arap_normal(k["osmanli"]), k["norm"]))]
+    if not adaylar:
+        return
+    oran, eksi_id, baslik = max(adaylar)
+    if oran >= 0.7:
+        k["anlamlar"][0]["gonderme"] = {"baslik": baslik, "yol": "yazılış", "anlamlar": [x[0] for x in db.execute(
+            "SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira LIMIT 2", (-eksi_id,))]}
 
 
 def benzer_sozler(db, baslik, en_cok=2):

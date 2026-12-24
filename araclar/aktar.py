@@ -420,6 +420,38 @@ def aktar_enwikt_otk(y: Yazici):
     print(f"  İngilizce Vikisözlük (Eski Türkçe): {n} kayıt")
 
 
+def aktar_trwikt_otk(y: Yazici, db):
+    """Türkçe Vikisözlük'ün Eski Türkçe (Göktürk harfli) maddeleri: İngilizce açıklamalı kayıtların Türkçe anlamı.
+
+    Latin harfli başlık, aynı Göktürk yazılışlı İngilizce Vikisözlük kaydından; yoksa maddenin çeviri yazısından alınır."""
+    yol = HAM / "trwiktionary" / "trwiktionary.jsonl.gz"
+    latin = {}
+    for yazi, baslik in db.execute("SELECT eski_yazi, baslik FROM kayit WHERE kaynak_id='enwikt-otk' AND eski_yazi IS NOT NULL"):
+        latin.setdefault(yazi, []).append(baslik)
+    n = 0
+    with gzip.open(yol, "rt", encoding="utf-8") as f:
+        for satir in f:
+            if '"otk"' not in satir:
+                continue
+            d = json.loads(satir)
+            yazi, pt = d.get("word", "").strip(), d.get("pos_title") or ""
+            if d.get("lang_code") != "otk" or pt in ATLA_TUR | {"Son ek", "Ön ek"}:
+                continue
+            anlamlar = [("; ".join(g for g in s.get("glosses", []) if g), None) for s in d.get("senses", []) if s.get("glosses")]
+            adaylar = latin.get(yazi, [])
+            if len({normal(a) for a in adaylar}) == 1:
+                baslik = adaylar[0]
+            else:
+                baslik = next((fm["form"] for fm in d.get("forms", []) if "transliteration" in fm.get("tags", [])
+                               and fm.get("form", "").isalpha()), None)
+            if not baslik or not anlamlar:
+                continue
+            y.kayit(baslik=baslik, dil="otk", tur="özel ad" if pt == "Özel ad" else "kelime", kaynak="trwikt", soz_turu=pt,
+                    koken="T", eski_yazi=yazi, ceviri=baslik, anlamlar=anlamlar, donem=["islam-oncesi"])
+            n += 1
+    print(f"  Türkçe Vikisözlük (Eski Türkçe): {n} kayıt")
+
+
 def aktar_redhouse(y: Yazici, db):
     """Redhouse 1890'dan iki bağımsız okumayla doğrulanmış maddeler (veri/derleme/redhouse1890.json)."""
     yol = KOK / "veri" / "derleme" / "redhouse1890.json"
@@ -873,6 +905,7 @@ def main():
     adim("trwikt", aktar_trwikt, y, db, osm_harita)
     adim("enwikt-ota", aktar_enwikt_ota, y, osm_harita, koken_harita)
     adim("enwikt-otk", aktar_enwikt_otk, y)
+    adim("trwikt eski türkçe", aktar_trwikt_otk, y, db)
     adim("enwikt-tr", aktar_enwikt_tr, y, db, osm_harita, koken_harita)
     adim("zenginleştirme", zenginlestir, db, osm_harita, koken_harita)
     adim("redhouse", aktar_redhouse, y, db)

@@ -14,7 +14,7 @@ sys.path.insert(0, str(KOK / "araclar"))
 sys.stdout.reconfigure(encoding="utf-8")
 
 from cekirdek import arama, yazilis  # noqa: E402
-from cekirdek.normal import ascii_, metin_onar, normal  # noqa: E402
+from cekirdek.normal import arap_normal, ascii_, metin_onar, normal  # noqa: E402
 import eksik_tara  # noqa: E402
 import lugat_derle  # noqa: E402
 import vikikaynak  # noqa: E402
@@ -338,6 +338,20 @@ def test_ingilizce_gonderme_ve_benzer_soz():
     m = arama.madde(db, "Adı çıktı dokuza, inmez sekize.")
     assert [b["baslik"] for b in m["benzer"]] == ["adı çıkmış dokuza, inmez sekize"], m
     assert arama.madde(db, "Damlaya damlaya göl olur.")["benzer"] == []
+
+
+def test_yazilistan_gonderme():
+    """Aynı Arap harfli yazılışta okunuş da yakınsa Türkçe anlam gösterilir; "sırr" için "ser"in anlamı gösterilmez."""
+    aktar, db, y = _bos_db()
+    for i, (b, osm, anlam) in enumerate([("kuruş", "غروش", "para birimi"), ("ser", "سر", "baş")], 1):
+        y.kayit(baslik=b, dil="ota", tur="kelime", kaynak="trwikt", osmanli=osm, anlamlar=[(anlam, None)])
+        db.execute("INSERT INTO osmanli_dizin VALUES (?,?)", (arap_normal(osm), i))
+    for b, osm in (("guruş", "غروش"), ("sırr", "سر")):
+        y.kayit(baslik=b, dil="ota", tur="kelime", kaynak="enwikt-ota", osmanli=osm, aciklama_dili="en",
+                anlamlar=[("English gloss", None)])
+    a = arama.madde(db, "guruş")["kayitlar"][0]["anlamlar"][0]
+    assert a["gonderme"]["baslik"] == "kuruş" and a["gonderme"]["yol"] == "yazılış", a
+    assert "gonderme" not in arama.madde(db, "sırr")["kayitlar"][0]["anlamlar"][0]
 
 
 def test_vikikaynak_anonim_ve_duzyazi():
