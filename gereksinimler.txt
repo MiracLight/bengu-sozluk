@@ -3,6 +3,6 @@
 # Aşağıdakiler isteğe bağlı anlamsal arama içindir (cekirdek/anlam.py):
 numpy>=2.0
 onnxruntime>=1.20
-tokenizers>=0.20
+tokenizers>=0.20,<1  # 1.0: enable_truncation / enable_padding kaldırıldı (cekirdek/anlam.py)
 # İsteğe bağlı yapay zekâ tahmini (kullanıcının kendi Claude API anahtarıyla; cekirdek/yapay.py):
 anthropic>=2.0
