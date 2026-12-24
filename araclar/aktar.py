@@ -308,8 +308,8 @@ def aktar_trwikt(y: Yazici, db, osm_harita):
                 gl = "; ".join(g for g in s.get("glosses", []) if g)
                 if not gl:
                     continue
-                etk = ", ".join(s.get("raw_tags", []) + [c.replace("Türkçede ", "").replace("Türkçe ", "")
-                                                          for c in s.get("categories", [])][:2]) or None
+                etk = ", ".join(dict.fromkeys(s.get("raw_tags", []) + [c.replace("Türkçede ", "").replace("Türkçe ", "")
+                                                                        for c in s.get("categories", [])][:2])) or None
                 anlamlar.append((gl, etk))
                 for e in s.get("examples", [])[:3]:
                     if not e.get("text"):
@@ -659,6 +659,36 @@ def zenginlestir(db, osm_harita, koken_harita):
     print(f"  Zenginleştirme: {s1} kayda Arap harfli yazılış, {s2} kayda köken eklendi")
 
 
+def yazilislari_duzelt(db):
+    """Türkçe Vikisözlük'ün bazı Türkçe maddelerinde Arap harfli yazılış başka bir kelimeye ait (bir: بئر "kuyu").
+    veri/derleme/yazilis_duzeltme.json: [başlık, yanlış, doğru]; doğrusu boşsa yazılış kaldırılır."""
+    n = 0
+    for baslik, yanlis, dogru in json.loads((DERLEME / "yazilis_duzeltme.json").read_text(encoding="utf-8")):
+        n += db.execute("UPDATE kayit SET osmanli=? WHERE norm=? AND baslik=? AND osmanli=? AND dil='tr'",
+                        (dogru, normal(baslik), baslik, yanlis)).rowcount
+    print(f"  Yazılış düzeltmesi: {n} kayıt")
+
+
+def ana_anlamlari_sec(db):
+    """Sık kullanılan bazı kelimelerde kaynağın sırası seyrek bir anlamı öne koyuyor (ben: tendeki leke, on: açık düğme).
+    veri/derleme/ana_anlam.json: {başlık: tanımın başı}. Seçilen tanımın sırası -1 olur: her yerde ilk tanım sayılır ve
+    aynı yazılışlı kayıtlar arasında öne geçer. Dizinler kurulduktan sonra çağrılır."""
+    n = 0
+    for baslik, bas in json.loads((DERLEME / "ana_anlam.json").read_text(encoding="utf-8")).items():
+        adaylar = db.execute("""SELECT a.rowid, a.kayit_id, a.sira, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id
+                                WHERE k.norm=? AND k.baslik=? AND k.aciklama_dili='tr' AND k.tur NOT IN ('özel ad','kısaltma')
+                                ORDER BY k.id, a.sira""", (normal(baslik), baslik)).fetchall()
+        secilen = next((a for a in adaylar if a[3].startswith(bas)), None)
+        if not secilen:
+            print(f"  UYARI: ana anlam bulunamadı: {baslik} ({bas})")
+            continue
+        rowid, kid, sira, _ = secilen
+        db.execute("UPDATE anlam SET sira=-1 WHERE rowid=?", (rowid,))
+        db.execute("UPDATE ornek SET anlam_sira=-1 WHERE kayit_id=? AND anlam_sira=?", (kid, sira))
+        n += 1
+    print(f"  Ana anlam: {n} kelime")
+
+
 def kur_osmanli_dizin(db):
     satirlar = db.execute("SELECT id, osmanli FROM kayit WHERE osmanli IS NOT NULL").fetchall()
     db.executemany("INSERT INTO osmanli_dizin VALUES (?,?)", [(arap_normal(o), i) for i, o in satirlar])
@@ -914,10 +944,12 @@ def main():
     adim("lügatler", aktar_lugat, y, db)
     adim("devellioğlu başlıkları", aktar_devellioglu, y, db)
     adim("tanık taraması", aktar_tanik_maddeleri, y, db)
+    adim("yazılış düzeltmeleri", yazilislari_duzelt, db)
     adim("osmanlı dizini", kur_osmanli_dizin, db)
     adim("vikikaynak", aktar_vikikaynak, db)
     adim("dizinler", db.executescript, DIZINLER)
     adim("karşılık tablosu", kur_karsilik, db)
+    adim("ana anlamlar", ana_anlamlari_sec, db)
     print("  Dizinler tamamlanıyor…")
     db.execute("INSERT INTO kayit_fts(kayit_fts) VALUES ('optimize')")
     db.execute("INSERT INTO bilgi VALUES ('olusturma', ?)", (time.strftime("%Y-%m-%d %H:%M"),))
