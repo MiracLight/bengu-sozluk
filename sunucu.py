@@ -41,7 +41,7 @@ def db():
 
 def _int(s, v=1):
     try:
-        return max(1, int(s))
+        return min(max(1, int(s)), 10**9)  # üst sınır: çok büyük sayı SQLite'ta taşar
     except (TypeError, ValueError):
         return v
 

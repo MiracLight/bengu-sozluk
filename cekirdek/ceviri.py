@@ -172,6 +172,7 @@ def osmanlicadan_turkceye(db, kelime, sinir=20):
     return {"sorgu": kelime, "bulunan": bulunan, "karsiliklar": out[:sinir]}
 
 
+_ISLEV_SOZU = {"bir", "ve", "ile", "de", "da", "bu", "şu", "o"}  # çok kelimeli istekte ayrıca çevrilmez
 _KELIME = re.compile(r"[^\s.,;:!?()\"'“”«»…]+")
 
 
@@ -184,5 +185,6 @@ def cevir(db, metin, yon="tr-ota"):
         return {"yon": yon, "tek": True, "sonuc": f(db, metin)}
     butun = f(db, metin)
     dolu = butun.get("oneriler") or butun.get("bulunan")
+    kelimeler = [k for k in kelimeler if normal(k) not in _ISLEV_SOZU] or kelimeler
     return {"yon": yon, "tek": False, "butun": butun if dolu else None,
             "kelimeler": [f(db, k, sinir=6) for k in kelimeler[:12]]}

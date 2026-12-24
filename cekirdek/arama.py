@@ -54,6 +54,9 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     else:
         ekle(db.execute("SELECT id FROM kayit WHERE norm=?", (q,)), 100)
         ekle(db.execute("SELECT id FROM kayit WHERE ascii=? AND norm!=?", (qa, q)), 95)
+        if not puan:  # tamlama ayrı yazılmış olabilir: "serv i revan", "hüsnü talil"
+            for aday in tamlama_yazimlari(q):
+                ekle(db.execute("SELECT id FROM kayit WHERE norm=?", (aday,)), 95)
 
     # 1b. Düzeltme işaretli sorgu (yârim, kâtibi): işareti koruyan kök, işaretsiz eş yazılıştan önce gelir
     sk = unicodedata.normalize("NFC", sorgu).strip().casefold()
@@ -117,6 +120,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         arg += dl
     satirlar = db.execute(f"""
         SELECT k.id, k.baslik, k.norm, k.dil, k.tur, k.koken, k.osmanli, k.eski_yazi, k.kaynak_id, k.aciklama_dili,
+               EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira<0) AS ana,  -- ana_anlam.json
                (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam,
                (SELECT COALESCE(yazar,'') || '|' || COALESCE(eser,'') || '|' || COALESCE(yuzyil,'')
                   FROM ornek WHERE kayit_id=k.id AND yazar IS NOT NULL LIMIT 1) AS kunye
@@ -141,11 +145,21 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     for g in sirali:
         # Türkçe tanımlı kayıt önce (Dersim: İngilizce kelime kaydı yerine Türkçe "Tunceli ilinin eski adı")
         g["kayitlar"].sort(key=lambda k: (not (k["aciklama_dili"] == "tr" and k["anlam"]), *_oncelik(k, sorgu, kok and kok["madde"]),
-                                          KAYNAK_SIRA.get(k["kaynak_id"], 9)))
+                                          not k["ana"], KAYNAK_SIRA.get(k["kaynak_id"], 9)))
         g["baslik"] = g["kayitlar"][0]["baslik"]
     bas = (max(1, sayfa) - 1) * boyut
     return {"sorgu": sorgu, "toplam": len(sirali), "sonuclar": sirali[bas:bas + boyut], "kok": kok,
             "sayfa": sayfa, "boyut": boyut, "eserler": _eserler(db, sorgu) if sayfa <= 1 else []}
+
+
+def tamlama_yazimlari(q):
+    """Ayrı yazılan Farsça tamlamanın sözlükteki yazımı: "serv i revan" → "servi revan", "hüsnü talil" → "hüsni talil"."""
+    if " " not in q:
+        return []
+    bitisik = re.sub(r" (y?[iıuü])(?= )", r"\1", q)
+    *bas, son = bitisik.split()
+    i_li = " ".join([re.sub(r"[ıuü]$", "i", s) for s in bas] + [son])
+    return [a for a in dict.fromkeys((bitisik, i_li)) if a != q]
 
 
 def _eserler(db, sorgu):
@@ -164,6 +178,9 @@ def _kayit_ayrinti(db, k):
     d = dict(k)
     d["donem"] = [r[0] for r in db.execute("SELECT donem FROM kayit_donem WHERE kayit_id=?", (k["id"],))]
     d["anlamlar"] = [dict(r) for r in db.execute("SELECT sira, metin, etiket FROM anlam WHERE kayit_id=? ORDER BY sira", (k["id"],))]
+    for a in d["anlamlar"]:
+        if a["etiket"]:  # kaynakta yinelenen etiket: "organlar, organlar"
+            a["etiket"] = ", ".join(dict.fromkeys(a["etiket"].split(", ")))
     d["ornekler"] = [dict(r) for r in db.execute(
         "SELECT o.*, y.id AS yazar_id FROM ornek o LEFT JOIN yazar y ON y.ad=o.yazar WHERE o.kayit_id=?", (k["id"],))]
     d["ilgili"] = [{"baslik": r[0], "tip": r[1],
@@ -369,7 +386,8 @@ def madde(db, baslik):
     n = normal(baslik)
     kayitlar = db.execute("""SELECT k.*, s.ad AS kaynak_ad, s.kisa AS kaynak_kisa, s.lisans AS kaynak_lisans, s.url AS kaynak_url
                              FROM kayit k JOIN kaynak s ON s.id=k.kaynak_id WHERE k.norm=?
-                             ORDER BY k.tur='özel ad', s.sira, k.id""", (n,)).fetchall()
+                             ORDER BY k.tur='özel ad', NOT EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira<0),
+                                      s.sira, k.id""", (n,)).fetchall()
     kayitlar = sorted(kayitlar, key=lambda k: _oncelik(k, baslik))
     if not kayitlar:
         return None

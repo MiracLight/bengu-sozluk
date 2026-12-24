@@ -371,6 +371,8 @@ def metinler():
     for baslik, txt in ana:
         if txt.lstrip().lower().startswith("#yönlendi") or "{{anlam ayrımı" in txt.lower():
             continue
+        if re.search(r"Yönetmeli[kğ]|Yönerge|Genelge", baslik):
+            continue  # mevzuat edebî metin değildir
         if baslik.startswith("Orhun Yazıtları ("):
             s = orhun_satirlari(txt)
             if s:
