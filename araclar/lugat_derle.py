@@ -14,7 +14,10 @@
       birleştirilir. Çıktı: veri/derleme/kanar.json
 
 JSON biçimi: [{"baslik", "koken", "koken_ayrinti", "osmanli", "anlamlar": [..], "tur"}]
-Bu maddeler aktarımda (araclar/aktar.py → aktar_lugat) YALNIZ sözlükte Türkçe anlamı bulunmayan başlıklar için eklenir.
+Devellioğlu için veri/derleme/devellioglu_basliklar.json'daki, satırı bozuk ya da başka maddenin içinde kalan başlıkların
+tanımları ayrıca aranır (basliklari_kurtar).
+Aktarımda (araclar/aktar.py → aktar_lugat) Türkçe anlamı bulunmayan başlıkların bütün maddeleri, anlamı olan başlıklarınsa
+yalnız yeni bir şey söyleyen maddeleri eklenir.
 Telif notu: VERI_LISANSI.md.
 
 Kullanım:  python araclar/lugat_derle.py --lugat liste.txt --kanar kanar.txt
@@ -80,7 +83,9 @@ def anlamlara_bol(metin):
 # ---------------------------------------------------------------- 1) Devellioğlu tarama listesi
 OCR_SIMGE = re.compile(r"[•^■£®©$@\\~►♦✓€±°«»_<>{}|#]")
 KUYRUK_COP = re.compile(r"(?:\s+\S*" + OCR_SIMGE.pattern + r"\S*)+\s*$")
-ETIKET = (r"[(<{]?\s*(?:[aftbş]|fr|it|yun|ar|ing|alm|lât|rum|bulg|moğ|mac|rus|ibr|süry)\s*[.;,!]\s*"
+# (?<![^\W\d_]): kısaltma ayrı bir sözcük olmalı. Yoksa "(bkz : adâlet, dâd)" içindeki "t, dâd)" etiket sanılıp
+# göndermenin yarısı siliniyordu ("doğruluk, (bkz. adâle").
+ETIKET = (r"[(<{]?\s*(?<![^\W\d_])(?:[aftbş]|fr|it|yun|ar|ing|alm|lât|rum|bulg|moğ|mac|rus|ibr|süry)\s*[.;,!]\s*"
           r"(?:[a-zçşğıüA-Z]{1,5}\s*[.;,!:]\s*){0,5}(?:[^()]{0,30})\)")
 # Gömülü madde işareti: "BAŞLIK <Arap harfli yazılışın tarama çöpü> (a. i.) : açıklama". Taramada nokta ve açılan
 # ayraç sıkça bozulur: "(a i. külfet'den c. : …) :", "( a - seyyâh'ın c. ) :", "(f- J-) :", "(b„ î.) :", "^a. i.) :",
@@ -178,8 +183,11 @@ def ocr_temizle(s):
     s = KUYRUK_COP.sub("", s)
     s = re.sub(r"(?:^|\s+)\S*" + OCR_SIMGE.pattern + r"\S*", " ", s)  # kalan tekil çöp sözcükler
     s = re.sub(ETIKET + r"\s*:?", "", s)  # kalmış köken / tür etiketi: "(a. i.)", "(f. b. s.):"
+    # göndermedeki anlam numarası ("(bkz : burzag 2 )") numaralı anlam sanılıp tanımı ortadan bölüyordu
+    s = re.sub(r"\(\s*bkz[^()]*\)", lambda m: re.sub(r"\s+\d{1,2}\s*(?=[,)])", "", m.group()), s)
     s = re.sub(r"(?:^|(?<=\s))[a-zA-Zîİ]\.?(?=\s)", "", s)  # tek harflik tarama artığı: "î. aklık", "J Lc"
     s = re.sub(r"\s+\d{1,2}\s*$", "", s)  # sondaki yarım numara: "… sebebolan. 3"
+    s = re.sub(r"(?<=[.)\],;])\s*[^\W\d_]\s*$", "", s)  # sondaki tek harflik sayfa artığı: "erkek adı. v"
     s = re.sub(r"\(\s*\)|\[\s*\]", "", s)
     s = re.sub(r"\s+([,.;:])", r"\1", s)
     s = re.sub(r"([,.;:])\1+", r"\1", s)
@@ -291,10 +299,7 @@ def lugat_oku(yol):
                     if not re.match(r"^[A-ZÂÇĞİŞÖÜ][a-zâîûçğışöü'’]+$", tek):
                         red["başlık"] += 1
                         continue
-                temiz = metin_onar(ocr_temizle(m))
-                temiz = re.sub(r"\(\s*bkz\s*[:.]\s*", "(bkz. ", temiz or "")
-                anlamlar = [re.sub(r"\.\s*\d{1,2}\.?$", "", a) for a in anlamlara_bol(temiz)]  # "… ayırma. 2"
-                anlamlar = [a for a in anlamlar if len(re.sub(r"[^\w]", "", a)) >= 2]
+                anlamlar = _temiz_anlamlar(m)
                 if not anlamlar:
                     red["boş"] += 1
                     continue
@@ -306,6 +311,95 @@ def lugat_oku(yol):
                 out.append({"baslik": tek, "koken": None, "koken_ayrinti": None, "osmanli": None,
                             "anlamlar": anlamlar, "tur": tur})
     return out, red
+
+
+# ---------------------------------------------------------------- 1b) Anlamı kaçan başlıkların kurtarılması
+def _anahtar(b):
+    return re.sub(r"[^a-z]", "", ascii_(b))
+
+
+# alan ve dil kısaltmaları: ardındaki nokta tanımın sonu değildir ("fiz. yansıma eğrisi")
+ALAN = (r"bkz|fr|ar|a|f|t|b|c|i|s|gr|ed|hek|tas|huk|fık|fiz|kim|psik|anat|bot|zool|coğr|astr|mant|fels|sos|mec|tıb|mat|geo|"
+        r"biy|ask|kon|tar|ped|ekon|müz|mim|hz|jeol|meteor|terc|müen|bas|asıl|mol|sosy|man|riy|lıuk|eeğr")
+ALAN_SONU = re.compile(rf"""(?:^|[\s(\["'“])(?:{ALAN}|\d+)$""", re.I)
+
+
+def _tanim_kes(metin):
+    """Alt maddenin tanımı: ilk cümle sonuna, "|" ayracına ya da sonraki "başlık :" işaretine kadar."""
+    son = len(metin)
+    derinlik = 0
+    for m in re.finditer(r"[()\[\]|\n]|\.(?=\s|$)|\s\S+\s*:\s", metin):
+        t = m.group()
+        if t in "([":
+            derinlik += 1
+        elif t in ")]":
+            derinlik = max(0, derinlik - 1)
+        elif t in "|\n":
+            son = m.start()
+            break
+        elif t == ".":
+            if derinlik or ALAN_SONU.search(metin[:m.start()]):
+                continue  # kısaltma ya da numaralı anlam
+            son = m.start()
+            break
+        elif not derinlik:  # sonraki alt madde
+            son = m.start()
+            break
+    return metin[:son]
+
+
+def _temiz_anlamlar(m):
+    temiz = metin_onar(ocr_temizle(m))
+    temiz = re.sub(r"\(\s*bkz\s*[:.]\s*", "(bkz. ", temiz or "")
+    anlamlar = [re.sub(r"\.\s*\d{1,2}\.?$", "", a) for a in anlamlara_bol(temiz)]  # "… ayırma. 2"
+    return [a for a in anlamlar if len(re.sub(r"[^\w]", "", a)) >= 2]
+
+
+def basliklari_kurtar(yol, basliklar, bulunan):
+    """Devellioğlu başlık listesinde olup ayrıştırıcının anlamını alamadığı maddeler. İki yoldan aranır:
+
+      1) kendi satırı var ama başlığı taramada bozulmuş ("âlam-sOz --- cihânı yakan") ya da sıra dışı kalmış;
+      2) başka bir maddenin içinde alt madde olarak geçiyor ("… âkil ül-beşer : insan eti yiyen").
+
+    Başlık temiz listeden, tanım lügat metninden gelir; tanım bulunamazsa madde eklenmez."""
+    metin = nfc(Path(yol).read_text(encoding="utf-8"))
+    aranan = {}
+    for b in basliklar:
+        k = _anahtar(b)
+        if k and k not in bulunan:
+            aranan.setdefault(k, b)
+    tanim = {}
+    for satir in metin.splitlines():
+        if " --- " in satir:
+            bas, aciklama = satir.split(" --- ", 1)
+            for parca in bas.split(","):
+                k = _anahtar(parca)
+                if k in aranan:
+                    # satıra karışmış sonraki maddeler ayrılır: yalnız ilk parça bu başlığındır
+                    ilk = _gomuluyu_ayir(aranan[k], aciklama)
+                    if ilk and ilk[0][0] == aranan[k]:
+                        tanim.setdefault(k, ilk[0][1])
+    tam = {nfc(b).casefold(): k for k, b in aranan.items()}
+    for m in re.finditer(r"\s*:\s+", metin):
+        sol = metin[max(0, m.start() - 60):m.start()].split("\n")[-1].split("|")[-1]
+        sozcuk = sol.split()
+        for n in range(min(5, len(sozcuk)), 0, -1):
+            k = tam.get(" ".join(sozcuk[-n:]).casefold())
+            if k:
+                tanim.setdefault(k, _tanim_kes(metin[m.end():m.end() + 300]))
+                break
+    out = []
+    for k, m in tanim.items():
+        anlamlar = _temiz_anlamlar(m)
+        # tarama çöpü kalan tanım alınmaz: çoğu harf, başı okunur olmalı
+        anlamlar = [a for a in anlamlar if sum(c.isalpha() or c.isspace() for c in a) >= 0.75 * len(a)
+                    and re.match(r"^[\[(\"“']*[^\W\d_]{2}", a) and not re.fullmatch(rf"(?:{ALAN})\.?|\W*\w{{1,3}}\W*", a, re.I)]
+        if not anlamlar:
+            continue
+        b = aranan[k]
+        tur = "tamlama" if re.search(r"-[ıiuüy]{1,2}-|-[ıiuü] |\s", b) else "kelime"
+        out.append({"baslik": b, "koken": None, "koken_ayrinti": None, "osmanli": None, "anlamlar": anlamlar, "tur": tur})
+    return out
 
 
 # ---------------------------------------------------------------- 2) Mehmet Kanar, Osmanlı Türkçesi Sözlüğü
@@ -398,8 +492,13 @@ def yaz(ad, liste):
 def main():
     arg = sys.argv[1:]
     if "--lugat" in arg:
-        liste, red = lugat_oku(arg[arg.index("--lugat") + 1])
+        yol = arg[arg.index("--lugat") + 1]
+        liste, red = lugat_oku(yol)
         print(f"Devellioğlu listesi: elenen {red}")
+        basliklar = json.loads((DERLEME / "devellioglu_basliklar.json").read_text(encoding="utf-8"))
+        kurtulan = basliklari_kurtar(yol, [m["baslik"] for m in basliklar], {_anahtar(m["baslik"]) for m in liste})
+        print(f"  başlık listesinden anlamı kurtarılan: {len(kurtulan)}")
+        liste += kurtulan
         yaz("lugat_devellioglu.json", liste)
     if "--kanar" in arg:
         yaz("kanar.json", kanar_oku(arg[arg.index("--kanar") + 1]))

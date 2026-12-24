@@ -8,6 +8,7 @@ Arama katmanları (puan sırasıyla):
   5. Tam metin: tanımlar ve örnek cümlelerde geçen kelime
 """
 import datetime
+import difflib
 import random
 import re
 import threading
@@ -218,6 +219,70 @@ def gonderme_coz(db, k, en_cok=6):
     return k
 
 
+# "alternative form of قزان (qazān)", "synonym of erkenek": İngilizce açıklamalı kayıt başka bir maddeye gönderiyor
+_ING_BICIM = re.compile(
+    r"^(?:(?:deliberate )?misspelling|alternative (?:spelling|form)|synonym|(?:obsolete|archaic|dated) (?:form|spelling)|"
+    r"syncopic form|pronunciation spelling|abbreviation|clipping|ellipsis|initialism) of (?!the\b)"
+    r"([^,;:(]+?)\s*(?:\(\s*([^,\u201c\u201d)]*)[^)]*\))?(?:[,;:.]|$)", re.I)
+
+
+def ingilizce_gonderme(db, k):
+    """Açıklaması yalnız başka bir biçime gönderen İngilizce kayda, o maddenin Türkçe anlamını ekler (gösterim anında)."""
+    for a in k["anlamlar"]:
+        m = _ING_BICIM.match(a["metin"] or "")
+        if not m:
+            continue
+        hedef, okunus = m.group(1).strip(), (m.group(2) or "").strip()
+        adaylar = [normal(okunus.replace("ʼ", ""))] if okunus and not arap_mi(okunus) else []
+        if arap_mi(hedef):  # okunuş tutmazsa (qazān ↔ kazan): Arap harfli yazılış tek bir kelimeye gidiyorsa o
+            yazi = {r[0] for r in db.execute(
+                "SELECT k.norm FROM osmanli_dizin o JOIN kayit k ON k.id=o.kayit_id WHERE o.ar_norm=? AND k.aciklama_dili='tr'",
+                (arap_normal(hedef),))}
+            adaylar += list(yazi) if len(yazi) == 1 else []
+        else:
+            adaylar.append(normal(hedef))
+        for aday in adaylar:
+            if not aday or aday == k["norm"]:
+                continue
+            r = db.execute("""SELECT k.id, k.baslik FROM kayit k WHERE k.norm=? AND k.aciklama_dili='tr'
+                              AND k.tur NOT IN ('özel ad','kısaltma') AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
+                              ORDER BY (k.dil='tr') DESC, k.id LIMIT 1""", (aday,)).fetchone()
+            if r:
+                a["gonderme"] = {"baslik": r[1], "anlamlar": [x[0] for x in db.execute(
+                    "SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira LIMIT 2", (r[0],))]}
+                break
+    return k
+
+
+def benzer_sozler(db, baslik, en_cok=2):
+    """Anlamı olmayan atasözü / deyime, yazımı çok yakın ve anlamı olan söyleyişler
+    ("Adı çıktı dokuza, inmez sekize" → "adı çıkmış dokuza, inmez sekize")."""
+    anahtar = re.sub(r"[^a-z]", "", ascii_(baslik))
+    if len(anahtar) < 10:
+        return []
+    olcer = difflib.SequenceMatcher(autojunk=False)
+    olcer.set_seq2(anahtar)
+    adaylar = []
+    for kid, aday in db.execute(
+            """SELECT id, baslik FROM kayit WHERE ascii>=? AND ascii<? AND tur IN ('atasözü','deyim','söz öbeği')
+               AND aciklama_dili='tr'""", (anahtar[0], chr(ord(anahtar[0]) + 1))):
+        a = re.sub(r"[^a-z]", "", ascii_(aday))
+        if abs(len(a) - len(anahtar)) > len(anahtar) * 0.15:
+            continue
+        olcer.set_seq1(a)
+        if olcer.quick_ratio() >= 0.9 and olcer.ratio() >= 0.9:
+            adaylar.append((olcer.ratio(), kid, aday))
+    out, gorulen = [], set()
+    for _, kid, aday in sorted(adaylar, key=lambda x: (-x[0], x[1])):
+        anlamlar = [x[0] for x in db.execute("SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira LIMIT 2", (kid,))]
+        if anlamlar and normal(aday) not in gorulen:
+            gorulen.add(normal(aday))
+            out.append({"baslik": aday, "anlamlar": anlamlar})
+        if len(out) >= en_cok:
+            break
+    return out
+
+
 def yazilis_esleri(db, norm_baslik, en_cok=6):
     """Aynı kelimenin boşluk / tire / izafet farkıyla yazılmış başka maddeleri (darbımesel = darb-ı mesel).
 
@@ -240,6 +305,29 @@ def yazilis_esleri(db, norm_baslik, en_cok=6):
                     "kaynak_ad": r[6], "kaynak_lisans": r[7], "anlamlar": anlamlar})
         if len(out) >= en_cok:
             break
+    return out
+
+
+def _lugat_birlestir(kayitlar):
+    """Bir lügatin aynı başlık altındaki eş sesli / alt maddeleri (ser: dört Devellioğlu kaydı) tek kartta gösterilir."""
+    out, ilk = [], {}
+    for k in kayitlar:
+        if k["kaynak_id"] not in ("kanar", "devellioglu-tanim"):
+            out.append(k)
+            continue
+        anahtar = (k["kaynak_id"], k["baslik"])
+        if anahtar not in ilk:
+            ilk[anahtar] = k
+            out.append(k)
+            continue
+        ana = ilk[anahtar]
+        var = {a["metin"] for a in ana["anlamlar"]}
+        for a in k["anlamlar"]:
+            if a["metin"] not in var:
+                var.add(a["metin"])
+                ana["anlamlar"].append({**a, "sira": len(ana["anlamlar"])})
+        for alan in ("osmanli", "koken", "koken_ayrinti"):
+            ana[alan] = ana[alan] or k[alan]
     return out
 
 
@@ -266,16 +354,22 @@ def madde(db, baslik):
     ayrinti = [_kayit_ayrinti(db, k) for k in kayitlar]
     # Aynı türde Türkçe açıklamalı kayıt İngilizce açıklamalıdan önce gelir (sıralama kararlı: diğer öncelikler korunur)
     ayrinti.sort(key=lambda k: (k["tur"] == "özel ad", not (k["aciklama_dili"] == "tr" and k["anlamlar"])))
-    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": _cifti_at(ayrinti)}
+    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": _lugat_birlestir(_cifti_at(ayrinti))}
     for k in sonuc["kayitlar"]:
         if k["aciklama_dili"] == "tr":
             gonderme_coz(db, k)
     sonuc["esler"] = yazilis_esleri(db, n)
-    if not any(k["anlamlar"] and k["aciklama_dili"] == "tr" for k in sonuc["kayitlar"]) and \
-            not any(e["anlamlar"] for e in sonuc["esler"]):
-        # Türkçe anlamı olmayan madde (garb): bugünkü yazılışlı maddenin anlamı varsa doğrudan göster (garp: batı)
-        from . import yazilis
-        sonuc["yazilis"] = yazilis.bul(db, sonuc["baslik"])
+    if not any(k["anlamlar"] and k["aciklama_dili"] == "tr" for k in sonuc["kayitlar"]):
+        for k in sonuc["kayitlar"]:
+            if k["aciklama_dili"] == "en":
+                ingilizce_gonderme(db, k)
+        if not any(e["anlamlar"] for e in sonuc["esler"]) and \
+                not any(a.get("gonderme") for k in sonuc["kayitlar"] for a in k["anlamlar"]):
+            # Türkçe anlamı olmayan madde (garb): bugünkü yazılışlı maddenin anlamı varsa doğrudan göster (garp: batı)
+            from . import yazilis
+            sonuc["yazilis"] = yazilis.bul(db, sonuc["baslik"])
+            if any(k["tur"] in ("atasözü", "deyim") for k in sonuc["kayitlar"]):
+                sonuc["benzer"] = benzer_sozler(db, sonuc["baslik"])
     return sonuc
 
 
@@ -721,8 +815,8 @@ def istatistik(db):
     return {
         "kayit": q("SELECT count(*) FROM kayit"),
         "baslik": q("SELECT count(DISTINCT norm) FROM kayit"),
-        "deyim": q("SELECT count(*) FROM kayit WHERE tur='deyim'"),
-        "atasozu": q("SELECT count(*) FROM kayit WHERE tur='atasözü'"),
+        "deyim": q("SELECT count(DISTINCT norm) FROM kayit WHERE tur='deyim'"),  # iki kaynaktaki deyim bir sayılır
+        "atasozu": q("SELECT count(DISTINCT norm) FROM kayit WHERE tur='atasözü'"),
         "osmanli": q("SELECT count(*) FROM kayit WHERE osmanli IS NOT NULL"),
         "ornek": q("SELECT count(*) FROM ornek"),
         "satir": q("SELECT count(*) FROM satir"),

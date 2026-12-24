@@ -5,6 +5,7 @@ Veritabanı ya da internet gerektirmez.  Çalıştırma:  python testler/onarim_
 import json
 import sqlite3
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
@@ -252,6 +253,92 @@ def test_lugat_gomulu_madde_sinirlari():
     assert basliklar("sünûh", "1. sağlam ve emin olma. 2. adamakıllı bilme. 3. (sinh'in c. ) : diş yuvaları.") == ["sünûh"]
     # baştaki kendi etiketi madde başlatmaz
     assert basliklar("büzürg-meniş", "(f. b. s.) : yaşlı, ulu.") == ["büzürg-meniş"]
+
+def test_lugat_gonderme_ve_kurtarma():
+    """Göndermenin yarısı köken etiketi sanılıp silinmemeli; başka maddenin içinde kalan alt maddenin tanımı alınmalı."""
+    assert lugat_derle.ocr_temizle("doğruluk, (bkz : adâlet, dâd).") == "doğruluk, (bkz: adâlet, dâd)."
+    assert lugat_derle._temiz_anlamlar("etine dolgun delikanlı. (bkz : burzag 2 ).") == ["etine dolgun delikanlı. (bkz. burzag)"]
+    assert lugat_derle.ocr_temizle("erkek adı. v") == "erkek adı."
+    with tempfile.TemporaryDirectory() as d:
+        yol = Path(d) / "lugat.txt"
+        yol.write_text("âkil --- yiyen. âkil ül-beşer : insan eti yiyen [adam] | âkil-ül-hevâm --- haşaratla beslenen.\n"
+                       "âlam-sOz --- cihânı yakan.\n"
+                       "in'ikâs --- yansıma. kavs-i in'ikâs : fiz. yansıma eğrisi. başka söz.\n", encoding="utf-8")
+        r = {m["baslik"]: m["anlamlar"] for m in lugat_derle.basliklari_kurtar(
+            yol, ["âkil ül-beşer", "âlam-soz", "kavs-i in'ikâs", "olmayan madde"], set())}
+    assert r == {"âkil ül-beşer": ["insan eti yiyen [adam]"], "âlam-soz": ["cihânı yakan"],
+                 "kavs-i in'ikâs": ["fiz. yansıma eğrisi"]}, r
+
+
+def _bos_db():
+    import aktar
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript(aktar.SEMA)
+    db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", aktar.KAYNAKLAR)
+    return aktar, db, aktar.Yazici(db)
+
+
+def test_lugat_ikinci_kaynak():
+    """Türkçe anlamı olan başlığa lügat maddesi yalnız yeni bir şey söylüyorsa eklenir; tekrar olan atlanır."""
+    aktar, db, y = _bos_db()
+    y.kayit(baslik="hâmî", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("gözeten, himaye eden.", None)], donem=["islami"])
+    y.kayit(baslik="dilhırâş", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("yürek parçalayan.", None)])
+    madde = lambda b, *a: {"baslik": b, "anlamlar": list(a)}
+    eski = aktar.DERLEME
+    with tempfile.TemporaryDirectory() as d:
+        aktar.DERLEME = Path(d)
+        try:
+            (Path(d) / "kanar.json").write_text(json.dumps([
+                madde("hâmî", "koruyan, koruyucu"), madde("dilhırâş", "yürek parçalayan"), madde("yeni", "taze")]),
+                encoding="utf-8")
+            (Path(d) / "lugat_devellioglu.json").write_text(json.dumps([
+                madde("hâmî", "koruyucu"), madde("hâmî", "hamlık"), madde("yeni", "taze (bkz. tâze)"),
+                madde("dilhırâş", "yürek parçalayan")]), encoding="utf-8")
+            aktar.aktar_lugat(y, db)
+        finally:
+            aktar.DERLEME = eski
+    r = sorted((k, b, m) for k, b, m in db.execute(
+        "SELECT k.kaynak_id, k.baslik, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id WHERE k.kaynak_id<>'trwikt'"))
+    assert r == [("devellioglu-tanim", "hâmî", "hamlık"), ("kanar", "hâmî", "koruyan, koruyucu"), ("kanar", "yeni", "taze")], r
+    # başlık dönem listesinde zaten varsa ikinci kayıt onu çiftlemez
+    assert db.execute("SELECT count(*) FROM kayit_donem d JOIN kayit k ON k.id=d.kayit_id WHERE k.norm='hami'").fetchone()[0] == 1
+
+
+def test_lugat_kartlari_birlesir():
+    aktar, db, y = _bos_db()
+    for anlam in ("baş, kafa", "uç, sınır"):
+        y.kayit(baslik="ser", dil="ota", tur="kelime", kaynak="devellioglu-tanim", anlamlar=[(anlam, None)])
+    k = arama.madde(db, "ser")["kayitlar"]
+    assert len(k) == 1 and [(a["sira"], a["metin"]) for a in k[0]["anlamlar"]] == [(0, "baş, kafa"), (1, "uç, sınır")], k
+
+
+def test_cekim_maddeleri():
+    import aktar
+    var = {"kedi", "yan etki", "hal"}
+    assert aktar.cekim_kokleri(["third-person singular single-possession possessive nominative of kedi"], var) == {"kedi"}
+    assert aktar.cekim_kokleri(["third-person singular possessive of yan etki"], var) == {"yan etki"}
+    assert aktar.cekim_kokleri(["third-person singular (“his”) possessive form of hal in the dative case."], var) == {"hal"}
+    assert not aktar.cekim_kokleri(["third-person singular possessive of enferans"], var)  # kökü yok: madde kalır
+    assert not aktar.cekim_kokleri(["first-person singular possessive of kedi", "a kind of cat"], var)
+
+
+def test_ingilizce_gonderme_ve_benzer_soz():
+    aktar, db, y = _bos_db()
+    y.kayit(baslik="kazan", dil="tr", tur="kelime", kaynak="trwikt", osmanli="قزان", anlamlar=[("büyük kap", None)])
+    db.execute("INSERT INTO osmanli_dizin VALUES ('قزان', 1)")
+    y.kayit(baslik="kazğan", dil="ota", tur="kelime", kaynak="enwikt-ota", aciklama_dili="en",
+            anlamlar=[("alternative form of قزان (qazān)", None)])
+    y.kayit(baslik="adı çıkmış dokuza, inmez sekize", dil="tr", tur="atasözü", kaynak="trwikt",
+            anlamlar=[("kötü ün kolay silinmez", None)])
+    y.kayit(baslik="Adı çıktı dokuza, inmez sekize.", dil="tr", tur="atasözü", kaynak="vikisoz")
+    y.kayit(baslik="Damlaya damlaya göl olur.", dil="tr", tur="atasözü", kaynak="vikisoz")
+    a = arama.madde(db, "kazğan")["kayitlar"][0]["anlamlar"][0]
+    assert a["gonderme"] == {"baslik": "kazan", "anlamlar": ["büyük kap"]}, a
+    m = arama.madde(db, "Adı çıktı dokuza, inmez sekize.")
+    assert [b["baslik"] for b in m["benzer"]] == ["adı çıkmış dokuza, inmez sekize"], m
+    assert arama.madde(db, "Damlaya damlaya göl olur.")["benzer"] == []
+
 
 def test_vikikaynak_anonim_ve_duzyazi():
     """Anonim halk/divan ürünleri kategoriyle alınır; söz yazarı ya da çevirmeni belli olanlar alınmaz; düzyazı bölünür."""

@@ -49,10 +49,11 @@ int8 ONNX dönüşümü: [Xenova/multilingual-e5-base](https://huggingface.co/Xe
 - **Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat** ve **Mehmet Kanar, Osmanlı Türkçesi Sözlüğü** telif koruması
   altındadır; telif hakları eser sahiplerine aittir.
   - Madde başı listesi (`veri/derleme/devellioglu_basliklar.json`): Devellioğlu'ndan yalnız başlık ve köken / sözcük türü etiketi.
-  - **Tanımlar (sürüm 1.1.0'dan itibaren):** proje sahibinin kararıyla, Bengü'de **başka hiçbir kaynakta Türkçe anlamı
-    bulunmayan** başlıklar için bu iki eserin metninden aktarılan tanımlar da eklenmiştir (`veri/derleme/kanar.json`,
-    `veri/derleme/lugat_devellioglu.json`; ayrıştırıcı: `araclar/lugat_derle.py`). Bu tanımlar CC BY-SA lisansı kapsamında
-    **değildir**; uygulamada her madde eserin adıyla ve “Telif hakkı eser sahibine aittir” notuyla gösterilir.
+  - **Tanımlar (sürüm 1.1.0'dan itibaren):** proje sahibinin kararıyla bu iki eserin metninden aktarılan tanımlar da
+    eklenmiştir (`veri/derleme/kanar.json`, `veri/derleme/lugat_devellioglu.json`; ayrıştırıcı: `araclar/lugat_derle.py`).
+    1.1.0 – 1.3.0 sürümlerinde yalnız başka hiçbir kaynakta Türkçe anlamı bulunmayan başlıklar alınıyordu; sonraki
+    sürümden itibaren Türkçe anlamı olan başlıklara da, eldeki tanımlarda bulunmayan bir şey söylediğinde ikinci kaynak
+    olarak eklenir. Bu tanımlar CC BY-SA lisansı kapsamında **değildir**; uygulamada her madde eserin adıyla ve “Telif hakkı eser sahibine aittir” notuyla gösterilir.
     Veritabanını yeniden dağıtacak kişi bu iki kaynağı (`aktar_lugat`) çıkararak tamamen açık lisanslı bir sürüm üretebilir:
     iki JSON dosyası silinirse aktarım onları atlar.
   - Tanımlar taranmış ya da PDF'ten çıkarılmış metinden otomatik ayrıştırıldı; tarama (OCR) hataları ayıklanmaya çalışıldı,
