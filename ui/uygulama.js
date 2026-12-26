@@ -26,7 +26,23 @@
     throw e;
   }
 
-  async function api(yol, p = {}) {
+  // Yanıt beklenirken başka sayfaya geçildiyse eski sayfanın işi burada durur; yoksa geç gelen yanıt yeni sayfanın üstüne yazılırdı
+  let gezinti = 0;  // her sayfa değişiminde artar (yonlendir)
+  const SAYFADAN_BAGIMSIZ = new Set(["kullanici", "durum", "guncelleme"]);
+  async function api(yol, p) {
+    const sayfa = gezinti;
+    const eskidi = () => sayfa !== gezinti && !SAYFADAN_BAGIMSIZ.has(yol);
+    const dur = new Promise(() => {});
+    try {
+      const veri = await iste(yol, p);
+      return eskidi() ? dur : veri;
+    } catch (e) {
+      if (eskidi()) return dur;
+      throw e;
+    }
+  }
+
+  async function iste(yol, p = {}) {
     const qs = new URLSearchParams(Object.entries(p).filter(([, v]) => v !== "" && v != null)).toString();
     const r = await getir(`/api/${yol}${qs ? "?" + qs : ""}`);
     if (r.status === 404) return null;
@@ -1282,6 +1298,7 @@
 
   // ---------- Yönlendirme ----------
   function yonlendir() {
+    gezinti++;
     const h = location.hash.slice(1) || "/";
     const coz = p => { try { return decodeURIComponent(p); } catch { return p; } };  // bozuk % kodlaması sayfayı durdurmasın
     const [, yol, a1, a2, a3] = h.split("/").map(coz);

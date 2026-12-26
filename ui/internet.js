@@ -43,7 +43,7 @@
   }
 
   // ---------- Ortak parçalar ----------
-  const dis = (url, ad) => `<a href="${U.kacis(url)}" target="_blank" rel="noopener">${U.kacis(ad)} ↗</a>`;
+  const dis = (url, ad) => /^https?:\/\//i.test(url) ? `<a href="${U.kacis(url)}" target="_blank" rel="noopener">${U.kacis(ad)} ↗</a>` : U.kacis(ad);
   const baglantiNotu = l => !l?.length ? "" : `<p class="yontem-notu">Telifli sözlüklerde kendiniz bakabilirsiniz: ${l.map(b => dis(b.url, b.ad)).join(" · ")}</p>`;
   const yardimNotu = `<a href="#/ayarlar">Ayarlar</a>`;
 
@@ -80,7 +80,7 @@
       if (!el) {
         el = document.createElement("article");
         el.className = "int-kart" + (k.tur === "web" ? " int-web" : "");
-        el.innerHTML = `<h5><span class="int-no"></span>${k.url ? dis(k.url, k.ad) : U.kacis(k.ad)}
+        el.innerHTML = `<h5><span class="int-no"></span>${dis(k.url, k.ad)}
             <span class="rozet ${k.tur === "web" ? "web-rozet" : "donem"}" title="${U.kacis(k.lisans || "")}">${k.tur === "web" ? "web" : U.kacis(k.lisans || "")}</span>
             ${k.bicim ? `<span class="yontem-notu">“${U.kacis(k.bicim)}” yazılışıyla</span>` : ""}</h5>${govde(k)}`;
         eldeki.set(k.id, el);
