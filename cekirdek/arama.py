@@ -16,6 +16,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
+from . import oneri as oneri_
 from .normal import normal, ascii_, arap_normal, arap_mi, metin_onar
 
 VERITABANI = Path(__file__).resolve().parent.parent / "veri" / "bengu.db"
@@ -28,7 +29,13 @@ def baglan():
     # as_uri(): boşluk / Türkçe harf / # içeren kurulum yollarında da doğru adres; immutable: kurulum klasörüne hiç yazılmaz
     db = sqlite3.connect(VERITABANI.as_uri() + "?mode=ro&immutable=1", uri=True, check_same_thread=False)
     db.row_factory = sqlite3.Row
+    # Dosya belleğe eşlenir (okuma kopyasız), sıralama geçici dosyaları bellekte tutulur, diske hiç yazılmaz
+    for ayar in ("mmap_size=1073741824", "cache_size=-16000", "temp_store=MEMORY", "query_only=1"):
+        db.execute("PRAGMA " + ayar)
     return db
+
+
+SON = "\U0010ffff"  # önek araması: "gön" <= x < "gön" + SON (LIKE 'gön%' dizini kullanamaz, bütün tabloyu tarar)
 
 
 def _liste(s):
@@ -50,7 +57,8 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": None}
     if arap_mi(sorgu):  # Arap harfiyle arama: yazılışı eşleşen bütün kayıtlar
         ekle(db.execute("SELECT kayit_id FROM osmanli_dizin WHERE ar_norm=?", (arap_normal(sorgu),)), 100)
-        ekle(db.execute("SELECT kayit_id FROM osmanli_dizin WHERE ar_norm LIKE ? LIMIT 60", (arap_normal(sorgu) + "%",)), 70)
+        ekle(db.execute("SELECT kayit_id FROM osmanli_dizin WHERE ar_norm>=? AND ar_norm<? ORDER BY length(ar_norm) LIMIT 60",
+                        (arap_normal(sorgu), arap_normal(sorgu) + SON)), 70)
     else:
         ekle(db.execute("SELECT id FROM kayit WHERE norm=?", (q,)), 100)
         ekle(db.execute("SELECT id FROM kayit WHERE ascii=? AND norm!=?", (qa, q)), 95)
@@ -81,18 +89,34 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         if ids:
             ekle(ids, 90)
             kok = kok or {"sorgu": sorgu, "madde": lem, "yol": "çekim"}
-    # 3. Kök bulma (tek kelimelik sorgularda)
+    # 3. Kök bulma (tek kelimelik sorgularda): ekler çözülebiliyorsa kök, çözülemiyorsa yazım yanlışı olabilir
+    # ("muhabet" → muhabbet); o da değilse sorgunun madde olan en uzun baş kısmı
+    duzeltme = []
     if not kok and not puan and " " not in q and not arap_mi(sorgu):
-        for n in range(len(q) - 1, 1, -1):
-            ids = db.execute("SELECT id FROM kayit WHERE norm=? AND tur!='özel ad'", (q[:n],)).fetchall()
+        from . import cozumleme  # (cozumleme arama'yı kullanmaz; yükleme sırası sorun olmasın diye burada)
+        k, govde, yol = cozumleme._bul_ekli(db, q)
+        ids = db.execute("SELECT id FROM kayit WHERE norm=? AND tur!='özel ad'", (govde,)).fetchall() if yol else []
+        if not ids:
+            duzeltme = oneri_.duzelt(db, sorgu)
+            if duzeltme and duzeltme[0]["fark"] == 1:
+                ekle(db.execute("SELECT id FROM kayit WHERE norm=?", (normal(duzeltme[0]["baslik"]),)), 85)
+        for n in range(len(q) - 1, 1, -1) if not ids and not puan else ():
+            cogul = q[n:n + 3] in ("lar", "ler")
+            if n == 2 and len(q) > 5 and not cogul:
+                break  # uzun bir sözün iki harfi kök sayılmaz (teşebüs → te); ev-lerdeki sayılır
+            adaylar = [q[:n]] + [q[:n] + u for u in "ıiuü" if cogul and n > 3]  # gözyaş-larımla → gözyaşı
+            for govde in adaylar:
+                ids = db.execute("SELECT id FROM kayit WHERE norm=? AND tur!='özel ad'", (govde,)).fetchall()
+                if ids:
+                    break
             if ids:
-                ekle(ids, 85)
-                kok = {"sorgu": sorgu, "madde": q[:n], "yol": "kök"}
                 break
+        if ids:
+            ekle(ids, 85)
+            kok = {"sorgu": sorgu, "madde": govde, "yol": "kök"}
     # 4. Baş kısım
     if len(q) >= 2 and not arap_mi(sorgu):
-        ekle(db.execute("SELECT id FROM kayit WHERE norm LIKE ? ESCAPE '\\' ORDER BY length(norm) LIMIT 80",
-                        (q.replace("\\", "").replace("%", "\\%").replace("_", "\\_") + "%",)), 70)
+        ekle(db.execute("SELECT id FROM kayit WHERE norm>=? AND norm<? ORDER BY length(norm) LIMIT 80", (q, q + SON)), 70)
     # 5. Tam metin
     if len(qa) >= 3:
         ifade = '"' + qa.replace('"', "") + '"'
@@ -105,7 +129,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     if tam_var:
         kok = None  # kelime yazıldığı biçimiyle sözlükte var; "sözlük biçimi …" notu yanıltır
     if not puan:
-        return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok, "eserler": _eserler(db, sorgu)}
+        return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok, "eserler": _eserler(db, sorgu), "duzeltme": duzeltme}
 
     # Süzgeçler
     kosul, arg = [f"k.id IN ({','.join('?' * len(puan))})"], list(puan)
@@ -149,7 +173,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         g["baslik"] = g["kayitlar"][0]["baslik"]
     bas = (max(1, sayfa) - 1) * boyut
     return {"sorgu": sorgu, "toplam": len(sirali), "sonuclar": sirali[bas:bas + boyut], "kok": kok,
-            "sayfa": sayfa, "boyut": boyut, "eserler": _eserler(db, sorgu) if sayfa <= 1 else []}
+            "sayfa": sayfa, "boyut": boyut, "eserler": _eserler(db, sorgu) if sayfa <= 1 else [], "duzeltme": duzeltme}
 
 
 def tamlama_yazimlari(q):
@@ -424,24 +448,37 @@ def _sec(db, sql, tuz=0):
     return db.execute(f"{sql} LIMIT 1 OFFSET ?", (((_gun() * 7919) + tuz * 104729) % n,)).fetchone()
 
 
+def _yokla(db, tablo, kosul, tuz, deneme=6000):
+    """Koşula uyan rastgele bir satırın kimliği (gün boyunca aynı). Bütün tabloyu sayıp sıralamak yerine kimlikleri yoklar;
+    tablo büyüse de süresi değişmez. Bulamazsa None."""
+    ust = db.execute(f"SELECT max(id) FROM {tablo}").fetchone()[0]
+    zar = random.Random(_gun() * 7919 + tuz)
+    sorgu = f"SELECT s.id FROM {tablo} s WHERE s.id=? AND {kosul}"
+    for _ in range(deneme if ust else 0):
+        r = db.execute(sorgu, (zar.randint(1, ust),)).fetchone()
+        if r:
+            return r[0]
+    return None
+
+
 def gunun_seckisi(db):
     # Günün kelimesi: tanıklı derleme maddeleri ile örnekli, kökeni belli eski/Arapça/Farsça kökenli kelimeler dönüşümlü
     if _gun() % 3 == 0:
         k = _sec(db, "SELECT k.norm FROM kayit k WHERE k.kaynak_id='bengu' AND k.tur='kelime' AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=k.id)", 1)
     else:
-        k = _sec(db, """SELECT k.norm FROM kayit k WHERE k.kaynak_id='trwikt' AND k.dil='tr' AND k.tur='kelime'
-                        AND k.osmanli IS NOT NULL AND length(k.norm) > 3
-                        AND (k.koken IN ('Ar','Fa') OR EXISTS(SELECT 1 FROM kayit_donem WHERE kayit_id=k.id AND donem='islam-oncesi'))
-                        AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=k.id) ORDER BY k.id""", 2)
+        kid = _yokla(db, "kayit", """s.kaynak_id='trwikt' AND s.dil='tr' AND s.tur='kelime' AND s.osmanli IS NOT NULL AND length(s.norm) > 3
+                        AND (s.koken IN ('Ar','Fa') OR EXISTS(SELECT 1 FROM kayit_donem WHERE kayit_id=s.id AND donem='islam-oncesi'))
+                        AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=s.id)""", 2)
+        k = db.execute("SELECT norm FROM kayit WHERE id=?", (kid,)).fetchone()
     deyim = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='deyim' AND dil='tr' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 3)
     atasozu = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='atasözü' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 4)
     beyit = None
     if _gun() % 4 != 0:  # çoğu gün tanık derleminden (Divan / Tekke / Halk), arada Bengü derlemesinden
-        s = _sec(db, """SELECT s.id, s.metin_id, s.sira, s.kita, s.metin FROM satir s JOIN metin m ON m.id=s.metin_id
-                        WHERE m.gelenek IN ('Divan','Tekke','Halk') AND s.ceviri IS NULL AND s.kita > 0 AND length(s.metin) BETWEEN 25 AND 90
+        sid = _yokla(db, "satir", """s.ceviri IS NULL AND s.kita > 0 AND length(s.metin) BETWEEN 25 AND 90
+                          AND EXISTS(SELECT 1 FROM metin WHERE id=s.metin_id AND gelenek IN ('Divan','Tekke','Halk'))
                           AND EXISTS(SELECT 1 FROM satir x WHERE x.metin_id=s.metin_id AND x.kita=s.kita AND x.sira=s.sira+1 AND length(x.metin) > 20)
-                          AND NOT EXISTS(SELECT 1 FROM satir x WHERE x.metin_id=s.metin_id AND x.kita=s.kita AND x.sira=s.sira-1)
-                        ORDER BY s.id""", 5)
+                          AND NOT EXISTS(SELECT 1 FROM satir x WHERE x.metin_id=s.metin_id AND x.kita=s.kita AND x.sira=s.sira-1)""", 5)
+        s = db.execute("SELECT id, metin_id, sira, kita, metin FROM satir WHERE id=?", (sid,)).fetchone()
         if s:
             ikinci = db.execute("SELECT metin FROM satir WHERE metin_id=? AND sira=?", (s["metin_id"], s["sira"] + 1)).fetchone()[0]
             m = db.execute("SELECT m.eser, m.url, m.yazar_id, COALESCE(y.gorunen, y.ad) AS yazar FROM metin m LEFT JOIN yazar y ON y.id=m.yazar_id WHERE m.id=?",
@@ -621,20 +658,24 @@ def oneri(db, sorgu, n=8):
     if len(q) < 2:
         return []
     return [r[0] for r in db.execute(
-        "SELECT baslik FROM kayit WHERE norm LIKE ? AND tur!='özel ad' GROUP BY norm ORDER BY length(norm), norm LIMIT ?",
-        (q.replace("%", "").replace("_", "") + "%", n))]
+        "SELECT baslik FROM kayit WHERE norm>=? AND norm<? AND tur!='özel ad' GROUP BY norm ORDER BY length(norm), norm LIMIT ?",
+        (q, q + SON, n))]
 
 
-def yazarlar(db):
-    """Bütün yazarlar; sayımlar tek sorguda (yazar sayısı arttıkça yavaşlamasın)."""
-    eser, tanik_ = {}, dict(db.execute("SELECT yazar, count(*) FROM ornek WHERE yazar IS NOT NULL GROUP BY yazar"))
-    for e in db.execute("SELECT yazar_id, ad, tarih, tur, notu FROM eser ORDER BY yazar_id, sira"):
+def yazarlar(db, yid=None):
+    """Bütün yazarlar (yid verilirse yalnız o); sayımlar tek sorguda (yazar sayısı arttıkça yavaşlamasın)."""
+    arg = (yid,) if yid else ()
+    tanik_ = dict(db.execute("SELECT yazar, count(*) FROM ornek WHERE yazar IS NOT NULL GROUP BY yazar" if not yid else
+                             "SELECT yazar, count(*) FROM ornek WHERE yazar=(SELECT ad FROM yazar WHERE id=?) GROUP BY yazar", arg))
+    eser = {}
+    for e in db.execute(f"SELECT yazar_id, ad, tarih, tur, notu FROM eser {'WHERE yazar_id=?' if yid else ''} ORDER BY yazar_id, sira", arg):
         d = dict(e)
         eser.setdefault(d.pop("yazar_id"), []).append(d)
-    metin_ = {r[0]: (r[1], r[2]) for r in db.execute("""SELECT m.yazar_id, count(DISTINCT m.id), count(s.id) FROM metin m
-                                                         JOIN satir s ON s.metin_id=m.id GROUP BY m.yazar_id""")}
+    metin_ = {r[0]: (r[1], r[2]) for r in db.execute(f"""SELECT m.yazar_id, count(DISTINCT m.id), count(s.id) FROM metin m
+                                                         JOIN satir s ON s.metin_id=m.id {'WHERE m.yazar_id=?' if yid else ''}
+                                                         GROUP BY m.yazar_id""", arg)}
     out = []
-    for y in db.execute("SELECT * FROM yazar"):
+    for y in db.execute(f"SELECT * FROM yazar {'WHERE id=?' if yid else ''}", arg):
         d = dict(y)
         d["tur"] = _liste(d["tur"])
         d["eserler"] = eser.get(y["id"], [])
@@ -654,11 +695,11 @@ def sanatlar(db):
                (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam,
                (SELECT group_concat(baslik, ', ') FROM ilgili WHERE kayit_id=k.id AND tip='diğer adı') AS diger,
                (SELECT count(*) FROM ornek WHERE kayit_id=k.id) AS ornek
-           FROM kayit k WHERE k.alt_tur IS NOT NULL ORDER BY k.norm""")]
+           FROM kayit k WHERE k.tur IN ('sanat','terim') AND k.alt_tur IS NOT NULL ORDER BY k.norm""")]
 
 
 def yazar(db, yid):
-    y = next((x for x in yazarlar(db) if x["id"] == yid), None)
+    y = next(iter(yazarlar(db, yid)), None) if yid else None
     if not y:
         return None
     y["taniklar"] = [dict(r) for r in db.execute(
@@ -843,11 +884,12 @@ def tanik(db, baslik, yazar="", donem="", sayfa=1, boyut=20, gelenek=""):
 
 
 def kaynaklar(db):
-    return [dict(r) for r in db.execute(
-        """SELECT s.*, (SELECT count(*) FROM kayit WHERE kaynak_id=s.id) AS kayit_sayisi,
-                  (SELECT count(*) FROM metin WHERE kaynak_id=s.id) AS eser_sayisi,
-                  (SELECT count(*) FROM satir x JOIN metin m ON m.id=x.metin_id WHERE m.kaynak_id=s.id) AS satir_sayisi
-           FROM kaynak s ORDER BY sira""")]
+    kayit = dict(db.execute("SELECT kaynak_id, count(*) FROM kayit GROUP BY kaynak_id"))
+    eser = dict(db.execute("SELECT kaynak_id, count(*) FROM metin GROUP BY kaynak_id"))
+    satir = dict(db.execute("""SELECT m.kaynak_id, sum(x.n) FROM (SELECT metin_id, count(*) AS n FROM satir GROUP BY metin_id) x
+                               JOIN metin m ON m.id=x.metin_id GROUP BY m.kaynak_id"""))
+    return [{**dict(r), "kayit_sayisi": kayit.get(r["id"], 0), "eser_sayisi": eser.get(r["id"], 0), "satir_sayisi": satir.get(r["id"], 0)}
+            for r in db.execute("SELECT * FROM kaynak ORDER BY sira")]
 
 
 def istatistik(db):
