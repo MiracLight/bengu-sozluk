@@ -275,7 +275,7 @@ _IKINCI_KISI = {"n", "In", "nIz", "InIz", "sIn", "sInIz", "DIn", "DInIz"}
 
 def _ek_bedeli(ekler):
     """İkinci kişi ekleri daha seyrektir: yılında = yıl-ı-nda (yıl-ın-da değil), akan = ak-an (aka-n değil)."""
-    return 1.2 * sum(e.ad in _IKINCI_KISI for e, _ in ekler)
+    return 1.6 * sum(e.ad in _IKINCI_KISI for e, _ in ekler)
 
 
 def _ekli(db, k, haric=None):
@@ -416,11 +416,12 @@ def _cekimde(db, k):
     return db.execute("SELECT 1 FROM cekim WHERE norm=? LIMIT 1", (k,)).fetchone() is not None
 
 
-def _okunus_kur(db, kok, ekler, fiil):
+def _okunus_kur(db, kok, ekler, fiil, t_yumusak=True):
     """Kök ve ekleri okunuşa çevirir. Ünsüz yumuşaması ve ünlü uyumu kökten kesin bilinemez (Türk-üm, saat-imiz);
     birden çok olasılık varsa çekim sözlüğünde bulunan biçim yeğlenir."""
     govdeler = [kok]
-    if ekler[0].unlu_basi and kok[-1] in "pçtk":
+    # Fiil kökünde yalnız t yumuşar (git-, et-) ve bu yazıda da د olarak görünür: آقان ağan değil akan
+    if ekler[0].unlu_basi and kok[-1] in ("t" if fiil else "pçtk") and (t_yumusak or not fiil):
         yumusak = kok[:-1] + {"p": "b", "ç": "c", "t": "d", "k": "ğ"}[kok[-1]]
         tek_heceli = sum(c in UNLU for c in kok) == 1
         govdeler = [kok, yumusak] if tek_heceli or fiil or kok[-1] == "t" else [yumusak, kok]
@@ -465,7 +466,7 @@ def _kok_okunuslari(db, ar, sinir=12):
     satirlar += [(b, normal(b), "tr", "kelime", None) for b in _denetli_ters().get(ar, []) if normal(b) not in {x[1] for x in satirlar}]
     out = {}
     for b, n, dil, tur, kid in satirlar:
-        if arap_mi(b) or tur == "özel ad" and any(x[1] == n for x in satirlar if x[3] != "özel ad"):
+        if arap_mi(b) or (" " in b and " " not in ar) or tur == "özel ad" and any(x[1] == n for x in satirlar if x[3] != "özel ad"):
             continue
         a = db.execute("SELECT metin FROM anlam WHERE kayit_id=? ORDER BY sira LIMIT 1", (kid,)).fetchone() if kid else \
             db.execute("""SELECT a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id WHERE k.norm=? AND k.aciklama_dili='tr'
@@ -484,6 +485,15 @@ for _l, _o in KALIP.items():
 def kelime_oku(db, ham, en_cok=4):
     """Arap harfli bir kelimenin olası okunuşları: [{okunus, kok, anlam, yol}]."""
     ar = arap_normal(ham).replace("ڭ", "ک")
+    out = _oku(db, ar, en_cok)
+    if "گ" in ar and (not out or out[0]["puan"] < 100):
+        # Osmanlı imlâsında g çoğunlukla ك ile yazılır (كوكل); گ ile yazılmış metinde bu yazılış da aranır
+        out += [x for x in _oku(db, ar.replace("گ", "ک"), en_cok) if x["okunus"] not in {y["okunus"] for y in out}]
+        out.sort(key=lambda x: -x["puan"])
+    return out[:en_cok]
+
+
+def _oku(db, ar, en_cok):
     out, gorulen = [], set()
 
     def ekle(okunus, kok, anlam, yol, puan, dil="tr"):
@@ -517,7 +527,7 @@ def kelime_oku(db, ham, en_cok=4):
                         c = _ar_ek_dizileri(ek, durum, l[-1])
                         if not c:
                             continue
-                        okunus = _okunus_kur(db, l, c[0], durum == "F")
+                        okunus = _okunus_kur(db, l, c[0], durum == "F", govde[-1] == "د")
                         ekle(okunus, r["baslik"], r["anlam"], "ek", 40 + min(r["siklik"], 50) / 5 + 6 * len(govde) - 8 * len(c[0]), r["dil"])
             if sum(x["yol"] == "ek" for x in out) >= en_cok:
                 break
