@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import anlam, arama, arastirma, calisma, ceviri, cevrimici, cikarim, derlem, rehber, yapay
+from cekirdek import anlam, arama, arastirma, beyit_yorum, calisma, ceviri, cevrimici, cikarim, derlem, rehber, yapay
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -78,6 +78,15 @@ ROTALAR = {
     "/api/nabiz": lambda p: nabiz(p.get("p", "")),
     "/api/tanik": lambda p: arama.tanik(db(), p.get("b", ""), p.get("yazar", ""), p.get("donem", ""), _int(p.get("sayfa"))),
     "/api/metin": lambda p: arama.metin(db(), _int(p.get("id"), 0)),
+    # Beyit sayfası: anında arama, tek beytin açıklaması, açılış ve (düğmeyle) yapay zekâ yorumu
+    "/api/beyit_ara": lambda p: derlem.sayfa_ara(
+        db(), p.get("q", "")[:300], _int(p.get("sayfa")), son=p.get("son", "")[:40],
+        **{k: p.get(k, "") for k in ("yazar", "donem", "gelenek", "tur", "vezin")},
+        sirala=p.get("sirala", "alaka"), kip="anlam" if p.get("kip") == "anlam" else "soz"),
+    "/api/beyit": lambda p: derlem.beyit(db(), _int(p.get("id"), 0)),
+    "/api/beyit_giris": lambda p: derlem.giris(db()),
+    "/api/beyit_rastgele": lambda p: derlem.rastgele(db(), p.get("donem", ""), p.get("gelenek", "")),
+    "/api/beyit_yorum": lambda p: beyit_yorum.yorumla(db(), _int(p.get("id"), 0), p.get("yenile") == "1"),
     "/api/katalog": lambda p: arama.katalog_bul(db(), p.get("q", "")),
     "/api/ceviri": lambda p: ceviri.cevir(db(), p.get("q", ""), "ota-tr" if p.get("yon") == "ota-tr" else "tr-ota"),
     "/api/donem": lambda p: arama.donem_listesi(db(), p.get("d", ""), _int(p.get("sayfa")), tur=p.get("tur", ""), q=p.get("q", "")),
@@ -86,7 +95,7 @@ ROTALAR = {
 
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
-KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
+KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-beyitler", "bengu-son",
                      "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman"}
 # Arayüz yalnız kendi dosyalarını yükler: dışarıdan betik, çerçeve ya da bağlantı yok
 GUVENLIK_BASLIKLARI = {

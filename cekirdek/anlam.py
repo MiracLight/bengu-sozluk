@@ -156,4 +156,20 @@ def benzer(sorgu, hedef="kayit", n=40, aday=None):
     return [(int(ids[i]), float(puan[i])) for i in en]
 
 
+def benzer_kimlik(kimlikler, hedef="satir", n=40):
+    """Dizindeki kayıt / satırlara (kimlikleriyle) en yakın öteki kayıtlar. Model gerekmez: vektörler dizindedir."""
+    import numpy as np
+    v = _yukle_vektor()
+    ids, mat = v[f"{hedef}_id"], v[f"{hedef}_v"]
+    maske = np.isin(ids, np.fromiter(kimlikler, dtype=ids.dtype))
+    if not maske.any():
+        return []
+    q = mat[maske].mean(0)
+    puan = mat @ (q / (np.linalg.norm(q) or 1))
+    puan[maske] = -1
+    k = min(n, len(puan))
+    en = np.argpartition(-puan, k - 1)[:k]
+    return [(int(ids[i]), float(puan[i])) for i in en[np.argsort(-puan[en])]]
+
+
 sec()

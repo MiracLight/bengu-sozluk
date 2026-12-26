@@ -6,13 +6,16 @@ Bir mısra, beyit ya da Osmanlıca ifadeyi kelime kelime sözlükte arar:
     Farsça/Arapça çoğul ekleri)
   - Farsça tamlama (izafet) ekini "-i / -ı / -yi" ve bağlama "ü / u" ayrıca işaretler
   - Çekimli fiiller: fiil eklerini atıp mastarı bulur (yaşatırsak → yaşatmak, yaşar → yaşamak)
+  - Hiçbiri tutmazsa eski ve yöresel biçimler (eski_yazim.py): gız → kız, kılğay → kılmak, bolmaz → olmaz, severem → sevmek
 Metin üretmez: her satırdaki anlam, sözlükteki bir kaydın tanımıdır. İlk gerçek tanım gösterilir ("o: o" gibi kendini
 tekrar eden tanımlar atlanır); öteki tanımlar "Diğer anlamlar"da kalır. Anlam modeliyle bağlama göre seçim denendi: küçük
 model sık kelimelerde çoğunlukla seyrek anlamı seçtiği için (ayak: "uyak", göz: "kaynak") kullanılmaz.
 """
 import re
 
+from .eski_yazim import Cozucu
 from .normal import kucuk, normal
+from .sik_kelime import CEKIM, SIK, fiil_koku
 
 KELIME = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûÊêĀāĪīŪūḤḥḲḳṬṭṢṣẒẓʿʾ’'‘ñŋ]+(?:-[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûĀāĪīŪūʿʾ’'‘]+)*")
 IZAFET = {"i", "ı", "u", "ü", "yi", "yı", "yu", "yü"}
@@ -61,7 +64,8 @@ YAYGIN_CEKIM = dict(c.split(":") for c in """
     benzemez:benzemek bükülür:bükülmek tutar:tutmak okur:okumak gele:gelmek olan:olmak çıkan:çıkmak
     adı:ad günü:gün yeri:yer sözü:söz beni:ben ardı:art ardına:art ardında:art ardından:art
     """.split())
-FIIL_BICIMI_TANIMI = re.compile(r"^(\S+m[ae]k) (?:fiilinin|eyleminin)")  # "doğmak fiilinin görülen geçmiş zaman …"
+YAYGIN_CEKIM.update(CEKIM)
+FIIL_BICIMI_TANIMI = re.compile(r"^(\S+m[ae]k) (?:fiilinin|eyleminin|işi\b)")  # "doğmak fiilinin görülen geçmiş zaman …"
 # Anlam yerine dil bilgisi notu olan tanımlar: başka kayıtta gerçek anlam varsa o gösterilir
 NOT_TANIMI = re.compile(r"(?:sözcüğünün|kavramının|kelimesinin) (?:farklı yazılışı|belirtme çekimi)|fiilinin emir kipi|"
                         r"^Arapça harf-i târif")
@@ -111,8 +115,28 @@ def _gercek_tanim(metin, baslik):
     return bool(m) and m != normal(baslik) and not NOT_TANIMI.search(metin)
 
 
+def _sik(db, bicim):
+    """Sık kelimenin seçilmiş okunuşu (sik_kelime.SIK); sözlükteki aynı yazılışlı kayıtların tanımları "Diğer anlamlar"a kalır."""
+    baslik, anlam = SIK[bicim]
+    k = _kayit(db, normal(baslik), baslik) or {}
+    y = db.execute("SELECT osmanli, koken FROM kayit WHERE baslik=? AND kaynak_id='enwikt-ota' AND osmanli IS NOT NULL ORDER BY id LIMIT 1",
+                   (baslik,)).fetchone()
+    return {"baslik": baslik, "osmanli": y and y["osmanli"], "koken": y and y["koken"], "dil": k.get("dil"), "tur": k.get("tur") or "kelime",
+            "anlam": anlam, "anlamlar": k.get("anlamlar") or []}
+
+
 def _bul(db, kelime):
     """Tek kelime → (kayıt, sözlük biçimi, yol)"""
+    kk = kucuk(kelime).replace("’", "'").strip("'")
+    if kk in SIK:
+        return _sik(db, kk), normal(SIK[kk][0]), "tam"
+    k, b, yol = _bul_sozluk(db, kelime)
+    if k and yol in ("ek", "çekim") and b in SIK and (not re.search("[âîû]", kk) or re.search("[âîû]", SIK[b][0])):  # yarim → yar → yâr
+        return _sik(db, b), normal(SIK[b][0]), yol
+    return k, b, yol
+
+
+def _bul_sozluk(db, kelime):
     n = normal(kelime)
     if len(n) < 2 and n not in TEK_HARF:
         return None, n, None
@@ -121,6 +145,11 @@ def _bul(db, kelime):
         k = _kayit(db, asil)
         if k:
             return k, asil, "fiil" if asil.endswith(("mak", "mek")) else "ek"
+    mastar, kesin = fiil_koku(n)  # uyandı → uyanmak ("uyan": at gemi değil)
+    if kesin:
+        k = _kayit(db, mastar)
+        if k:
+            return k, mastar, "fiil"
     k = _kayit(db, n, kelime)
     if k:
         m = FIIL_BICIMI_TANIMI.match(k["anlam"] or "")
@@ -128,6 +157,9 @@ def _bul(db, kelime):
         if fk:
             return fk, normal(m.group(1)), "fiil"
         return k, n, "tam"
+    k = _kayit(db, mastar) if mastar else None
+    if k:
+        return k, mastar, "fiil"
     k, b, y = _bul_ekli(db, n)
     if k:
         return k, b, y
@@ -301,10 +333,14 @@ def cozumle(db, metin, sinir=60):
             i += 1
             continue
         k, bicim, yol = _bul(db, govde)
-        satir = _satir(govde, k["baslik"] if k else bicim, k, yol)
+        if not k and "-" in govde:  # sözlükte bütünü olmayan bileşik: parçaları ayrı ayrı
+            out.extend(_tek(db, p) for p in govde.split("-") if p)
+            i += 1
+            continue
+        satir = _satir(govde, k["baslik"], k, yol) if k else _eski(db, govde, bicim)
         if k and yol == "tam" and not izafet:
             satir["baska"] = _baska_okuma(db, normal(govde), k["baslik"], govde)
-        elif k and kucuk(govde) in YAYGIN_CEKIM and not izafet:
+        elif k and yol == "fiil" and not izafet or k and kucuk(govde) in YAYGIN_CEKIM and not izafet:
             satir["baska"] = _ayri_madde(db, govde, k["baslik"])
         out.append(satir)
         if izafet:
@@ -316,6 +352,31 @@ def cozumle(db, metin, sinir=60):
     toplam = sum(1 for o in out if not o.get("ek"))
     return {"metin": metin, "kelimeler": out, "bulunan": bulunan, "toplam": toplam,
             "kalip": sum(1 for o in out if o.get("kalip"))}
+
+
+def _tek(db, kelime):
+    eski = ESKI_BICIM.get(kucuk(kelime))
+    if eski:
+        return {"yazilan": kelime, "bicim": eski[0], "anlam": f"{eski[0]} ({eski[1]})", "bulundu": True, "yol": "eski biçim", "koken": "T"}
+    k, bicim, yol = _bul(db, kelime)
+    return _satir(kelime, k["baslik"], k, yol) if k else _eski(db, kelime, bicim)
+
+
+def _eski(db, kelime, bicim):
+    """Bugünkü yazılışıyla bulunamayan kelimenin eski / yöresel biçim çözümü (yol: "eski yazım")."""
+    bellek = {}
+
+    def kayit(n, ozel=False):
+        if (n, ozel) not in bellek:
+            bellek[n, ozel] = _kayit(db, n, n, ozel)
+        return bellek[n, ozel]
+    r = Cozucu(kayit, lambda g: _fiil(db, g)).coz(kelime)
+    if not r:
+        return _satir(kelime, bicim, None, None)
+    k, b, aciklama = r
+    if k:
+        return _satir(kelime, k["baslik"], k, "eski yazım")
+    return {"yazilan": kelime, "bicim": b, "anlam": aciklama, "bulundu": True, "yol": "eski yazım"}
 
 
 def _satir(yazilan, bicim, k, yol):

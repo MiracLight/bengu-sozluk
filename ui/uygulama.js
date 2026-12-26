@@ -710,12 +710,14 @@
   }
 
   // ---------- Eser okuma görünümü ----------
-  async function metinSayfasi(id) {
+  // yer: "sıra-uzunluk" (Beyit sayfasından gelinen dizeler); o dizeler işaretlenir ve görünür yere kaydırılır
+  async function metinSayfasi(id, yer = "") {
     yukleniyor();
     const m = await api("metin", { id });
     if (!m) { icerik.innerHTML = `<p class="bos">Metin bulunamadı.</p>`; return; }
     const kitalar = [];
     m.satirlar.forEach(s => { (kitalar[s.kita] ||= []).push(s); });
+    const [ilk, boy] = /^\d+-\d+$/.test(yer) ? yer.split("-").map(Number) : [-1, 0];
     icerik.innerHTML = `
       <p style="margin:0 0 12px"><a href="#/yazar/${kacis(m.yazar_id)}">← ${kacis(m.yazar || "Yazar")}</a></p>
       <article class="kart suslu okuma">
@@ -723,12 +725,13 @@
         <h1>${kacis(m.sayfa.split("/").pop())}</h1>
         <div class="yazar-yasam" style="font-size:18px">${kacis(m.yazar || "")}${m.eser && m.eser !== m.sayfa ? ` · <i>${kacis(m.eser)}</i>` : ""}</div>
         <div class="okuma-metin">${kitalar.filter(Boolean).map(k => `<div class="kita">${k.map(s => `
-          <div class="okuma-satir">${s.eski_yazi ? `<div class="gokturk">${kacis(s.eski_yazi)}</div>` : ""}
+          <div class="okuma-satir${s.sira >= ilk && s.sira < ilk + boy ? " bulunan" : ""}">${s.eski_yazi ? `<div class="gokturk">${kacis(s.eski_yazi)}</div>` : ""}
             <span>${kelimeBagla(s.metin)}</span>${!s.ceviri ? ` <a class="okuma-coz" href="${cozumleBag(s.metin)}" title="Bu satırı çözümle">✦</a>` : ""}
             ${s.ceviri ? `<div class="aciklama">${kacis(s.ceviri)}</div>` : ""}</div>`).join("")}</div>`).join("")}</div>
         <p class="lisans-notu">Kaynak: Türkçe Vikikaynak (kamu malı / CC BY-SA) · <a href="${kacis(m.url)}" target="_blank" rel="noopener">Vikikaynak'ta aç ↗</a>
           · Kelimelere tıklayarak sözlükte açabilirsiniz.</p>
       </article>`;
+    $(".okuma-satir.bulunan")?.scrollIntoView({ block: "center" });
   }
 
   // Süzmede büyük/küçük harf, şapka ve Türkçe harf farkı gözetilmez (Fuzûlî = fuzuli)
@@ -1076,14 +1079,14 @@
         <tbody>${v.kelimeler.map(k => `
           <tr class="${k.bulundu ? "" : "yok"} ${k.ek ? "ek" : ""}">
             <td>${kacis(k.yazilan)}</td>
-            <td>${k.ek ? `<i>${kacis(k.bicim)}</i>` : k.bulundu ? `<a href="${bag(k.bicim)}">${kacis(k.bicim)}</a>` : `<span class="bos">—</span>`}
+            <td>${k.ek ? `<i>${kacis(k.bicim)}</i>` : k.bulundu ? `${k.yol === "eski yazım" && !k.tur ? kacis(k.bicim) : `<a href="${bag(k.bicim)}">${kacis(k.bicim)}</a>`}` : `<span class="bos">—</span>`}
               ${k.osmanli ? `<span class="arap" style="font-size:20px">${kacis(k.osmanli)}</span>` : ""}
               ${k.kalip ? `<span class="rozet tur">kalıp</span>` : ""}</td>
             <td${!k.bulundu && !k.ek ? ` data-coz-arastir="${kacis(k.yazilan)}"` : ""}>${k.anlam ? kacis(k.anlam) : `<span class="bos">sözlükte bulunamadı</span>`}
               ${k.yol === "fiil" ? `<span class="rozet tur" title="Çekimli fiil; mastarına indirildi">fiil</span>` : ""}
               ${k.diger?.length ? `<details class="coz-diger"><summary>Diğer anlamlar (${k.diger.length})</summary><ol>${k.diger.map(a => `<li>${kacis(a)}</li>`).join("")}</ol></details>` : ""}
               ${k.baska ? `<div class="coz-baska">Başka okuma: <a href="${bag(k.baska.bicim)}">${kacis(k.baska.bicim)}</a> ${kacis(k.baska.ek)}${k.baska.anlam ? " — " + kacis(k.baska.anlam) : ""}</div>` : ""}
-              ${k.yol === "eski biçim" ? `<span class="rozet donem">eski biçim</span>` : ""}</td>
+              ${k.yol === "eski biçim" || k.yol === "eski yazım" ? `<span class="rozet donem">eski / yöresel biçim</span>` : ""}</td>
             <td>${rozetKoken(k.koken)}</td>
           </tr>`).join("")}</tbody>
       </table>
@@ -1324,7 +1327,9 @@
       else if (b.tip === "beyitler") {
         const v = b.veri;
         govde = v.satirlar.length ? v.satirlar.map(beyitKart).join("") +
-          (v.yol === "anlam" ? `<p class="yontem-notu">Birebir eşleşme bulunamadı; anlamca yakın dizeler gösteriliyor.</p>` : "") +
+          (v.yol === "anlam" ? `<p class="yontem-notu">Birebir eşleşme bulunamadı; anlamca yakın dizeler gösteriliyor.</p>`
+            : v.yakin ? `<p class="yontem-notu">Birebir geçmiyor; en yakın söyleyişler gösteriliyor.</p>` : "") +
+          `<p class="beyit-sayfasi-bag"><a href="#/beyit/${encodeURIComponent(v.sorgu)}">${v.toplam > v.satirlar.length ? `${sayi(v.toplam)} sonucun tümünü` : "Bu aramayı"} Beyit sayfasında aç →</a> <span class="yontem-notu">şaire, döneme, vezne göre süzme ve kelime açıklamaları</span></p>` +
           (b.kapsam && kapsam !== "hepsi" && v.sayfa * v.boyut < v.toplam ? `<button class="tus daha-tus" id="rehberDaha" data-sayfa="${v.sayfa + 1}">Daha fazla (${sayi(v.toplam - v.sayfa * v.boyut)})</button>` : "")
           : `<p class="bos">Uygun beyit bulunamadı.</p>`;
       }
@@ -1377,7 +1382,7 @@
     else if (yol === "madde") is = maddeSayfasi(a1);
     else if (yol === "donem" && DONEMLER[a1]) is = donemSayfasi(a1, a2 || "", 1, a3 || "");
     else if (yol === "ceviri") is = ceviriSayfasi(a1 || "tr-ota", a2 || "");
-    else if (yol === "metin") is = metinSayfasi(a1);
+    else if (yol === "metin") is = metinSayfasi(a1, a2);
     else if (yol === "rehber") is = rehberSayfasi(a1 || "", a2 || "hepsi");
     else if (yol === "donemler") is = donemlerSayfasi();
     else if (yol === "yazarlar") is = yazarlarSayfasi();
@@ -1481,6 +1486,7 @@
   setTimeout(guncellemeDenetle, 3000);
   window.addEventListener("online", () => setTimeout(guncellemeDenetle, 2000));
 
-  window.BenguEk?.baslat({ icerik, api, kacis, sayi, bag, bildir, depo, defter, yukleniyor, hata, rozetKoken, yonlendir });
+  window.BenguEk?.baslat({ icerik, api, kacis, sayi, bag, bildir, depo, defter, yukleniyor, hata, rozetKoken, yonlendir,
+    vurgula, yazarBag, cozumlemeArastir, dizeArastir });
   yonlendir();
 })();

@@ -17,7 +17,7 @@ window.BenguEk = (function () {
   // ---------- Kullanıcı verisinin yedeklenmesi ----------
   // Tarayıcı deposu bağlantı noktasına bağlıdır (nokta doluysa Defterim boş görünürdü); bu yüzden veriler
   // sunucu aracılığıyla %LOCALAPPDATA%\Bengu\kullanici.json dosyasına da yazılır. Yeni olan taraf kazanır.
-  const ESLENEN = ["bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
+  const ESLENEN = ["bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-beyitler", "bengu-son",
     "bengu-rehber-gecmis", "bengu-gec-surum"];
   let hamKoy, gonderT;
 

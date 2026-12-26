@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cekirdek.normal import metin_onar  # noqa: E402
+from cekirdek.normal import metin_onar, normal  # noqa: E402
 
 DOKUM = Path(__file__).resolve().parent.parent / "veri" / "ham" / "vikikaynak" / "trwikisource.xml.bz2"
 
@@ -128,12 +128,24 @@ EK_YAZARLAR = {
     "Ömer Bedrettin Uşaklı": ("omer-bedrettin", "gunumuz", "Cumhuriyet", 1946),
     "İbrahim Alâeddin Gövsa": ("govsa", "gunumuz", "Cumhuriyet", 1949), "Zati Arca": ("zati-arca", "gunumuz", "Cumhuriyet", 1943),
     "Osman Cemal Kaygılı": ("osman-cemal", "gunumuz", "Cumhuriyet", 1945),
+    "Enis Behiç Koryürek": ("enis-behic", "gunumuz", "Cumhuriyet", 1949),
+    # Yazar alanında başka yazılışla geçenler ve antolojilerin tek tük şairleri
+    "Orhan Veli": ("orhan-veli", "gunumuz", "Yeni", 1950), "Ayıntaplı Aynî": ("ayni", "islami", "Divan", 1837),
+    "Leylâ Saz": ("leyla-saz", "bati", "Yeni", 1936), "III. Mustafa": ("mustafa3", "islami", "Divan", 1774),
+    "Kul Hüseyin": ("kul-huseyin", "islami", "Tekke", 1700), "Geda Musli": ("geda-musli", "islami", "Halk", 1650),
+    "Kemani Serkis Efendi": ("kemani-serkis", "bati", "Yeni", 1944),
 }
+# Yazarı sayfada belirtilmemiş, bilinen eserler: sayfa başlığı → yazar adı
+SAYFA_YAZARI = {"Vesilet'ün Necat": "Süleyman Çelebi", "Kapıldım Gidiyorum Bahtımın Rüzgârına": "Enis Behiç Koryürek"}
+# Sadettin Nüzhet Ergun'un XIX. yüzyıla kadarki Bektaşî şairleri antolojisi: içindeki her şair telifsizdir
+ERGUN_ANTOLOJISI = re.compile(r"Bekta[şs][iî] Şairleri ve Nefesleri 19 Asıra Kadar", re.I)
+DERLEYEN = re.compile(r"(?i)^sadett?in n[uü]zhet ergun$|^sadeddin n[uü]zhet ergun$")
 YAZARLAR.update({k: v for k, v in EK_YAZARLAR.items() if k not in YAZARLAR})
 
 ANONIM = [  # (başlık deseni, eser adı, yazar kimliği, dönem, gelenek)
     (re.compile(r"^Orhun Yazıtları"), "Orhun Yazıtları", "yollug-tigin", "islam-oncesi", "Yazıt"),
-    (re.compile(r"^(Dede Korkut|Kitâb-ı Dedem Korkut)"), "Dede Korkut Kitabı", "dede-korkut", "islami", "Halk"),
+    (re.compile(r"^(Dede Korkut|Kitâb-ı Dedem Korkut|Hikayet-i Oğuznâme-yi Kazan Beg)"), "Dede Korkut Kitabı", "dede-korkut", "islami", "Halk"),
+    (re.compile(r"^Alp Er Tunga Sagusu"), "Alp Er Tunga Sagusu", "anonim-agit", "gecis", "Halk"),
     (re.compile(r"^Marifetname(/|$)"), "Marifetnâme", "erzurumlu-ibrahim-hakki", "islami", "Tekke"),
 ]
 # Yazarı belli olmayan halk ve divan ürünleri: Vikikaynak kategorisine göre. (kategori deseni, yazar kimliği, dönem, gelenek)
@@ -146,7 +158,7 @@ ANONIM_KATEGORI = [
     (re.compile(r"(?i)^tekerlemeler$|bilmeceler"), "anonim-tekerleme", "islami", "Halk"),
     (re.compile(r"(?i)destanlar$|masallar$|efsaneleri$|efsaneler$|^deyim hikâyeleri$|^atasözü hikâyeleri$"), "anonim-anlati", "islami", "Halk"),
     (re.compile(r"(?i)^nasreddin hoca fıkraları$"), "nasreddin-hoca", "islami", "Halk"),
-    (re.compile(r"(?i)^(koşmalar|karşılamalar|nefesler|semailer|varsağılar|deyişler)$"), "anonim-halk", "islami", "Halk"),
+    (re.compile(r"(?i)^(koşmalar|karşılamalar|nefesler|semailer|varsağılar|deyişler|koçaklamalar|kalenderiler|hoyratlar)$"), "anonim-halk", "islami", "Halk"),
     (re.compile(r"(?i)^islam ilahileri$|^ilahiler$"), "anonim-ilahi", "islami", "Tekke"),
     (re.compile(r"(?i)^(gazeller|kasideler|tâhmis-i kasideler|tarihler \(divan şiiri\)|şarkılar \(divan şiiri\)|tuyuğlar|rubailer|"
                 r"osmanlı kitabeleri|osmanlı çeşme kitabeleri)$|kalıbıyla yazılmış divan şiirleri$"), "anonim-divan", "islami", "Divan"),
@@ -223,23 +235,58 @@ def yazar_kayitlari():
     return out
 
 
+# İçindeki metni koruyan biçim şablonları ({{orta|<poem>…</poem>}}, {{söz|…}}); öteki şablonlar (künye, kaynak, uyarı) atılır
+KAPSAYICI = {"söz", "center", "centre", "orta", "ortala", "ortalı ve hizalı", "ortalı", "sağ", "sol", "sola hizala", "sağa hizala", "şiir",
+             "poem", "block center", "kenar boşluğu", "metin girintisi", "blok", "larger", "smaller", "x-larger", "xx-larger", "xxx-larger",
+             "x-smaller", "büyük", "küçük", "kısa-büyük harfler", "sc", "italik", "kalın", "nowrap", "font", "renk", "color", "gap metin"}
+ORTALI = {"center", "centre", "orta", "ortala", "ortalı"}
+SATIR_KIRAN = {"girinti", "sütun-3", "sütun-2", "sütun-başla", "sütun-son", "nop", "dhr", "rule"}  # {{girinti|2}}: yarım dizeleri ayırır
+SABLON = re.compile(r"\{\{([^{}]*)\}\}")
+SON_BOLUM = re.compile(r"(?im)^=+[ \t]*(?:dış bağlantı|dış link|kaynakça|kaynaklar?\b|dipnot|notlar?\b|ayrıca bak|sözlük|kelimeler|"
+                       r"açıklama|bilgi\b|hikâyesi|hikayesi|referans|bağlantılar)[^=\n]*=+[ \t]*$")
+
+
+def _sablon_ac(m):
+    ic = m.group(1)
+    ad, _, govde = ic.partition("|")
+    ad = ad.strip().lower().replace("i̇", "i")
+    if ad == "'":
+        return "'"
+    if ad in SATIR_KIRAN:
+        return "\n"
+    if re.search(r"(?i)<poem", govde) and not ad.startswith(("eser", "anonim eser")):
+        return govde[re.search(r"(?i)<poem", govde).start():]
+    if ad in KAPSAYICI:
+        ic = re.sub(r"^\s*(?:1|metin|text)\s*=", "", govde.rsplit("|", 1)[-1])
+        return f"\n\n{ic}\n\n" if ad in ORTALI and "\n" not in ic.strip() else ic  # ortalanmış başlık dizeye yapışmasın
+    return ""
+
+
 def temizle(txt):
     """Viki işaretlemesini atıp düz şiir/metin satırları bırakır."""
     t = re.sub(r"<ref[^>]*?/>|<ref.*?</ref>", "", txt, flags=re.S)
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
-    t = re.sub(r"\{\{\s*eser[^{}]*\}\}", "", t, flags=re.S | re.I)
-    # {{söz|...}}, {{center|...}} gibi şablonların içeriğini koru
-    for _ in range(3):
-        t = re.sub(r"\{\{\s*(?:söz|center|ortala|sağ|şiir|poem|block center|kenar boşluğu)[^|{}]*\|([^{}]*)\}\}", r"\1", t, flags=re.I | re.S)
-    t = re.sub(r"\{\{[^{}]*\}\}", "", t, flags=re.S)
     t = re.sub(r"\[\[(?:Kategori|Category|Dosya|File|Resim|Image):[^\]]*\]\]", "", t, flags=re.I)
+    son = SON_BOLUM.search(t)
+    if son and son.start() > len(t) // 4:  # metnin ardındaki "Kaynakça", "Dış bağlantılar", "Sözlük" bölümleri şiir değildir
+        t = t[:son.start()]
+    t = re.sub(r"(?m)^[:*#]+[ \t]*\[\[[^\]]*\]\][ \t]*$", "", t)  # yalnız bağlantıdan oluşan satır: içindekiler listesi
     t = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", t)
     t = re.sub(r"\[https?://\S+\s*([^\]]*)\]", r"\1", t)
-    t = re.sub(r"</?(poem|center|div|span|p|big|small|i|b|sup|sub|br|font|table|tr|td)[^>]*>", "\n", t, flags=re.I)
-    t = re.sub(r"</?(?:section|noinclude|onlyinclude|includeonly|pages|nowiki|references|span|abbr|u|s|em|strong|blockquote|hr)\b[^>]*>",
-               "", t, flags=re.I)  # <section begin="A1"/> gibi bölüm etiketleri satır olarak kalmasın
+    for _ in range(6):  # iç içe şablonlar içten dışa açılır
+        y = SABLON.sub(_sablon_ac, t)
+        if y == t:
+            break
+        t = y
+    # "dize<br>\n" tek satır sonudur; iki satır sonu sayılırsa her dize ayrı kıtaya düşer
+    t = re.sub(r"<br[^>]*>[ \t]*\n?", "\n", t, flags=re.I)
+    t = re.sub(r"</center\s*>", "\n\n", t, flags=re.I)
+    t = re.sub(r"</?(?:poem|center|div|p|table|tr|td)\b[^>]*>", "\n", t, flags=re.I)
+    t = re.sub(r"</?(?:section|noinclude|onlyinclude|includeonly|pages|nowiki|references|span|abbr|u|s|em|strong|blockquote|hr|"
+               r"big|small|i|b|sup|sub|font)\b[^>]*>", "", t, flags=re.I)  # satır içi biçim ve <section begin="A1"/> etiketleri
     t = re.sub(r"'{2,}", "", t)
-    t = re.sub(r"^[=:*#;|!{}].*$", "", t, flags=re.M)  # başlık, tablo, liste işaretleri
+    t = re.sub(r"(?m)^:+[ \t]*", "", t)  # girinti işareti: Vikikaynak'ta pek çok şiirin her dizesi ":" ile başlar
+    t = re.sub(r"^[=*#;|!{}].*$", "", t, flags=re.M)  # başlık, tablo, liste işaretleri
     return t
 
 
@@ -268,12 +315,43 @@ def satirlar(txt):
     for blok in re.split(r"\n\s*\n", temizle(txt)):
         dolu = False
         for s in (p for ham in blok.split("\n") for p in parcala(metin_onar(ham).strip(" \t "))):  # &acirc; → â, yumuşak tire, kalmış etiketler
-            if 3 <= len(s) <= 330 and re.search(r"[A-Za-zÇĞİÖŞÜçğıöşüâîû]{2,}", s) and not s.startswith(("http", "Kaynak", "Not:")):
+            if 3 <= len(s) <= 330 and re.search(r"[A-Za-zÇĞİÖŞÜçğıöşüâîû]{2,}", s) and not s.startswith(("http", "Kaynak", "Not:")) \
+                    and not re.fullmatch(r"[—–\-*]\s*[\w. ]{1,30}\s*[—–\-*]", s):  # "— Murabba —" gibi ara başlıklar
                 out.append((kita, s))
                 dolu = True
         if dolu:
             kita += 1
     return out
+
+
+BEYIT_NO = re.compile(r"^\(?(\d{1,4})(?:\s*[.)\-–]\s*|\s+)(?=[^\d\s])")
+
+
+def numara_at(satirlar_):
+    """Mesnevi yayınlarındaki beyit numaralarını atar ("105 Hâkdan her zerre…"). Yalnız sayfadaki numaralar düzenli
+    artıyorsa: düzyazıdaki "1. madde" gibi satırlara dokunulmaz."""
+    no = [int(m.group(1)) for _, s in satirlar_ if (m := BEYIT_NO.match(s))]
+    artan = sum(b == a + 1 or b == a + 5 for a, b in zip(no, no[1:]))
+    if len(no) < 4 or artan < 0.7 * (len(no) - 1):
+        return satirlar_
+    return [(k, BEYIT_NO.sub("", s)) for k, s in satirlar_]
+
+
+def _hece(s):
+    return len(re.findall(r"[aeıioöuüâîûêô]", s.lower().replace("i̇", "i")))
+
+
+def baslik_at(satirlar_, adlar):
+    """Metnin başında kendi başına duran başlık satırını atar. Pek çok şiirin adı ilk dizesidir ("Halk içinde mu'teber bir
+    nesne yok devlet gibi"): hece sayısı öteki dizelerle aynıysa ya da kıtanın parçasıysa başlık değil dizedir, kalır."""
+    if len(satirlar_) < 3:
+        return satirlar_
+    (k, ilk), sonraki = satirlar_[0], satirlar_[1:]
+    heceler = sorted(_hece(m) for _, m in sonraki)
+    orta = heceler[len(heceler) // 2]
+    if normal(ilk) in {normal(a) for a in adlar if a} and sonraki[0][0] != k and abs(_hece(ilk) - orta) > 1:
+        return sonraki
+    return satirlar_
 
 
 def orhun_satirlari(txt):
@@ -299,10 +377,15 @@ def orhun_satirlari(txt):
     return out
 
 
+KATEGORI_YAZAR = re.compile(r"\[\[\s*(?:Kategori|Category)\s*:")
+
+
 def yazar_bul(baslik, txt):
     m = YAZAR_ALAN.search(txt)
     if m:
         ad = re.sub(r"\[\[|\]\]|Yazar:", "", m.group(1)).strip()
+        if ad and ad not in YAZARLAR and ERGUN_ANTOLOJISI.search(txt) and not DERLEYEN.match(ad) and ad.lower() not in ANONIM_YAZAR:
+            YAZARLAR[ad] = (kimlik(ad), "islami", "Tekke", None)
         if ad in YAZARLAR:
             return ad, (BASLIK_ALAN.search(txt).group(1).strip() if BASLIK_ALAN.search(txt) else baslik.split("/")[0])
     m = PARANTEZ.match(baslik)
@@ -314,9 +397,12 @@ def yazar_bul(baslik, txt):
         if ad not in YAZARLAR:  # antolojideki (XVI–XIX. yy) Bektaşî ve halk şairleri
             YAZARLAR[ad] = (kimlik(ad), "islami", "Tekke", None)
         return ad, m.group(1)
-    for ad in YAZARLAR:
-        if re.search(r"\[\[\s*(?:Kategori|Category)\s*:\s*" + re.escape(ad) + r"(?:\s|\]|\|)", txt):
-            return ad, baslik.split("/")[-1]
+    if baslik in SAYFA_YAZARI:
+        return SAYFA_YAZARI[baslik], baslik
+    if m_ := KATEGORI_YAZAR.search(txt):  # "Kul Himmet'in deyişleri", "Fuzûlî gazelleri"
+        for ad in YAZARLAR:
+            if re.search(r"\[\[\s*(?:Kategori|Category)\s*:\s*" + re.escape(ad) + r"(?:['’]\w+)?(?:\s|\]|\|)", txt[m_.start():]):
+                return ad, baslik.split("/")[-1]
     return None, None
 
 
@@ -328,7 +414,45 @@ def tarih_bul(txt):
     return m.group(1) if m else None
 
 
-SAYFALAR = re.compile(r"<pages\s+index\s*=\s*\"?([^\"/>]+?)\"?\s+from\s*=\s*\"?(\d+)\"?\s+to\s*=\s*\"?(\d+)\"?[^>]*/>", re.I)
+SAYFALAR = re.compile(r"<pages\b([^>]*)>|\{\{\s*#tag:pages\s*\|([^{}]*)\}\}", re.I)
+OZNITELIK = re.compile(r"(\w+)\s*=\s*(?:\"([^\"]*)\"|([^\s\"/|>]+(?:[^\"|>=]*?(?=\s+\w+\s*=|\s*/?$|\|))?))")
+
+
+def _bolum(txt, ad):
+    """Taranmış sayfanın <section begin="ad"/> … <section end="ad"/> arasındaki metni; bölüm yoksa None."""
+    m = re.search(r"<section\s+begin\s*=\s*\"?" + re.escape(ad) + r"\"?\s*/?>(.*?)(?:<section\s+end\s*=\s*\"?" + re.escape(ad)
+                  + r"\"?\s*/?>|$)", txt, flags=re.S | re.I)
+    return m.group(1) if m else None
+
+
+def tarama_metni(txt, tarama):
+    """Sayfaya <pages index=… from=… to=… onlysection=…/> ile aktarılan taranmış kitap sayfalarının metni.
+    Bölüm (section) sınırlarına uyulur: aynı sayfadaki komşu şiirler (başka şairlerin dizeleri) karışmaz."""
+    out = []
+    for m in SAYFALAR.finditer(txt):
+        o = {k.lower(): (a or b).strip() for k, a, b in OZNITELIK.findall(m.group(1) or m.group(2) or "")}
+        dosya, bas, son = o.get("index", ""), o.get("from", ""), o.get("to", o.get("from", ""))
+        if not dosya:
+            continue
+        if not (bas.isdigit() and son.isdigit()):  # tek görsellik belge: index=X.png from=X.png
+            out.append(tarama.get(bas or dosya, ""))
+            continue
+        bas, son = int(bas), int(son)
+        if not 0 <= son - bas <= 400:
+            continue
+        for i in range(bas, son + 1):
+            t = tarama.get(f"{dosya}/{i}", "")
+            if o.get("onlysection"):
+                t = _bolum(t, o["onlysection"]) or ""
+            else:
+                if i == bas and o.get("fromsection"):
+                    b = re.search(r"<section\s+begin\s*=\s*\"?" + re.escape(o["fromsection"]) + r"\"?\s*/?>", t, re.I)
+                    t = t[b.end():] if b else t
+                if i == son and o.get("tosection"):
+                    b = re.search(r"<section\s+end\s*=\s*\"?" + re.escape(o["tosection"]) + r"\"?\s*/?>", t, re.I)
+                    t = t[:b.start()] if b else t
+            out.append(t)
+    return "\n".join(out)
 
 
 def _oku():
@@ -380,10 +504,9 @@ def metinler():
                 yield None, "yollug-tigin" if "Tonyukuk" not in baslik else "tonyukuk", "islam-oncesi", "Yazıt", eser, baslik, s, "732" if "Kül" in eser else "735" if "Bilge" in eser else "720–725?"
             continue
         # Taranmış sayfalardan aktarılan metni ekle
-        for dosya, bas, son in SAYFALAR.findall(txt):
-            bas, son = int(bas), int(son)
-            if son - bas <= 400:
-                txt += "\n\n" + "\n\n".join(tarama.get(f"{dosya.strip()}/{i}", "") for i in range(bas, son + 1))
+        ek = tarama_metni(txt, tarama)
+        if ek:
+            txt += "\n\n" + ek
         ad, eser = yazar_bul(baslik, txt)
         if not ad:
             kok = baslik.split("/")[0]
@@ -400,6 +523,7 @@ def metinler():
                 if not ak:
                     continue
                 ad, eser, (yid, donem, gelenek) = None, baslik.split("/")[0], ak
-        s = satirlar(txt)
+        eser = re.sub(r"\s*:\s*$", "", eser or "")
+        s = baslik_at(numara_at(satirlar(txt)), (eser, baslik, baslik.split("/")[-1], PARANTEZ.sub(r"\1", baslik)))
         if len(s) >= 2:
             yield ad, yid, donem, gelenek, eser, baslik, s, tarih_bul(txt)
