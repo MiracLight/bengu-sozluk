@@ -79,6 +79,8 @@
 
   const rozetKoken = k => k ? `<span class="rozet ${kacis(k)}">${kacis(KOKENLER[k] || k)}</span>` : "";
   const rozetTur = t => `<span class="rozet tur">${kacis(t)}</span>`;
+  // Ansiklopedik kayıtta "özel ad" yerine ne olduğu yazılır: kişi, eser, yapı, yer
+  const turAdi = k => k.tur === "özel ad" && k.sinif ? k.sinif : k.tur;
   const rozetDil = d => d && d !== "tr" ? `<span class="rozet dil">${kacis(DILLER[d])}</span>` : "";
   const rozetDonem = ds => (ds || []).filter(d => DONEMLER[d]).map(d => `<span class="rozet donem">${DONEMLER[d].ad}</span>`).join("");
   const beyitHTML = metin => kacis(metin).split(" / ").map(m => `<span class="misra">${m}</span>`).join("");
@@ -229,7 +231,7 @@
       const ingSonuc = g.kayitlar.every(x => x.aciklama_dili === "en");
       return `<a class="sonuc kart${ingSonuc ? " ing-sonuc" : ""}" href="${bag(g.baslik)}">
         <h3>${kacis(g.baslik)} ${osm ? `<span class="arap">${kacis(osm)}</span>` : ""} ${eski ? `<span class="gokturk">${kacis(eski)}</span>` : ""}
-          <span>${rozetTur(k.tur)}${rozetKoken(k.koken)}${rozetDil(k.dil)}</span></h3>
+          <span>${rozetTur(turAdi(k))}${rozetKoken(k.koken)}${rozetDil(k.dil)}</span></h3>
         <p>${kacis(k.anlam)}${k.aciklama_dili === "en" ? ` <span class="ing">(İng.)</span>` : ""}</p>
         <p class="sonuc-alt">${kn ? `${kacis(yz)}${es ? `, <i>${kacis(es)}</i>` : ""}${yy ? ", " + kacis(yy) : ""} · ` : ""}${kaynakSay} kaynak${g.kayitlar.length > 1 ? `, ${g.kayitlar.length} kayıt` : ""}</p>
       </a>`;
@@ -352,7 +354,7 @@
       <section class="kayit${k.aciklama_dili === "en" && asil.some(trAnlamli) ? " ingilizce" : ""}">
         <div class="kayit-ust">
           <span class="kayit-kaynak" title="${kacis(k.kaynak_lisans)}">${kacis(k.kaynak_ad)}</span>
-          <span>${rozetTur(k.tur)}${rozetDil(k.dil)}${rozetKoken(k.koken)}${rozetDonem(k.donem)}</span>
+          <span>${k.kaynak_sayfa ? `<a class="kaynak-sayfa" href="https://tr.wikipedia.org/wiki/${encodeURIComponent(k.kaynak_sayfa.replace(/ /g, "_"))}" target="_blank" rel="noopener">Vikipedi'de aç ↗</a> ` : ""}${rozetTur(turAdi(k))}${rozetDil(k.dil)}${rozetKoken(k.koken)}${rozetDonem(k.donem)}</span>
         </div>
         ${k.koken_ayrinti ? `<p class="koken-ayr">${k.kaynak_id === "devellioglu" || k.kaynak_id === "redhouse1890" ? "Not" : "Köken"}: ${kacis(k.koken_ayrinti)}</p>` : ""}
         ${k.aciklama_dili === "en" && k.anlamlar.length ? `<p class="koken-ayr">Bu kaynaktaki açıklamalar İngilizcedir.</p>` : ""}
@@ -375,7 +377,7 @@
         <div class="madde-ust">
           <div>
             <h1>${kacis(m.baslik)}</h1>
-            <div style="margin-top:8px">${rozetTur(ilk.tur)}${rozetKoken(ilk.koken)}</div>
+            <div style="margin-top:8px">${rozetTur(turAdi(ilk))}${rozetKoken(ilk.koken)}</div>
           </div>
           <div class="madde-eylemler">
             <button class="tus ${kayitli ? "dolu" : ""}" id="defterTus">${kayitli ? "★ Defterimde" : "☆ Defterime ekle"}</button>

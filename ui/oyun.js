@@ -197,7 +197,7 @@
       const bugun = g.bugun?.no === b.gun ? g.bugun : null, buldu = bugun?.bitti && bugun.tahmin.at(-1).renk.every(r => r === "yer");
       const kart = window.BenguEk.bekleyenKart();
       once.insertAdjacentHTML("beforebegin", `<h2 class="bolum-baslik">Bugün Neler Var?</h2><nav class="bugun-seridi">
-        <a class="kart" href="#/oyun/av"><b>Kelime Avı</b><span>${bugun?.bitti ? buldu ? `Bugünün kelimesini ${bugun.tahmin.length}. denemede buldunuz` : "Bugünkü kelimeyi yarın yeniden deneyin" : bugun ? `${bugun.tahmin.length} deneme yapıldı, sürüyor` : "Günün beş harfli kelimesi hazır"}</span></a>
+        <a class="kart" href="#/oyun/av"><b>Kelime Avı</b><span>${bugun?.bitti ? buldu ? `Bugünün kelimesini ${bugun.tahmin.length}. denemede buldunuz` : "Bugünkü bulunamadı; yarın yeni kelime gelir" : bugun ? `${bugun.tahmin.length} deneme yapıldı, sürüyor` : "Günün beş harfli kelimesi hazır"}</span></a>
         <a class="kart" href="${kart ? "#/defterim/calis" : "#/oyun"}"><b>${kart ? "Kart tekrarı" : "Edebiyat oyunları"}</b><span>${kart ? `${kart} kelime bugün tekrar bekliyor` : "Kimin dizesi, eksik kelime, vezin ve sanat"}</span></a>
         <a class="kart" href="#/atolye"><b>Atölye</b><span>Şiirin veznini bulun, adınızı Osmanlıca yazın, tarih düşürün</span></a></nav>`);
     }).catch(() => {});

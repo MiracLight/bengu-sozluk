@@ -242,7 +242,7 @@
       const dizeler = m.satirlar.filter(s => !s.ceviri && s.kita > 0);
       if (dizeler.length < 2 || dizeler.slice(0, 20).some(s => s.metin.length > 100)) return;
       const metin = dizeler.slice(0, 40).map((s, i, l) => (i && l[i - 1].kita !== s.kita ? "\n" : "") + s.metin).join("\n");
-      $(".okuma .etiket")?.insertAdjacentHTML("afterend", `<button class="tus kucuk at-metin-tus" type="button">Vezin ve kafiyeyi çözümle</button>`);
+      $(".okuma .etiket")?.insertAdjacentHTML("beforebegin", `<button class="tus kucuk at-metin-tus" type="button">Vezin ve kafiyeyi çözümle</button>`);
       const b = $(".at-metin-tus");
       if (b) b.onclick = () => { taslak.siir = metin; location.hash = "#/atolye/siir"; };
     } });

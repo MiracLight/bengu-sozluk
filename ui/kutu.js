@@ -63,6 +63,7 @@
       + grup("Maddeler", r.maddeler.map(m => maddeOge(m, q)).join(""))
       + grup("Yazarlar", r.yazarlar.map(y => oge("#/yazar/" + encodeURIComponent(y.id), `<span class="ok-ad">${B.kacis(y.ad)}</span><span class="ok-anlam">${B.kacis(y.yasam || "")}${y.metin ? `${y.yasam ? " · " : ""}${y.metin} metin` : ""}</span>`)).join(""))
       + grup("Eserler", r.eserler.map(x => oge(x.metin_id ? "#/metin/" + x.metin_id : "#/ara/" + encodeURIComponent(x.ad), `<span class="ok-ad"><i>${B.kacis(x.ad)}</i></span><span class="ok-anlam">${B.kacis(x.yazar || "")}</span>`)).join(""))
+      + grup("Kişiler, eserler, yerler", (r.ansiklopedi || []).map(x => oge(B.bag(x.baslik), `<span class="ok-ad">${vurgula(x.baslik, q)}</span><span class="ok-anlam">${B.kacis([x.sinif, x.anlam].filter(Boolean).join(" · "))}</span>`)).join(""))
       + grup("Sayfalar", sayfa.map(sayfaOge).join(""))
       + `<div class="ok-alt">${oge("#/ara/" + encodeURIComponent(q), `“${B.kacis(q)}” için bütün sonuçlar`, "ok-dugme")}${oge("#/rehber/" + encodeURIComponent(q), "Rehber'e sor ✦", "ok-dugme")}</div>`);
   }

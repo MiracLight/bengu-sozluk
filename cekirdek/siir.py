@@ -472,6 +472,9 @@ def kafiye_duzeni(dizeler, kita, db=None):
                     hedef = next(s for s in siniflar if y in s)
                     if hedef is tek[x]:
                         continue
+                    son = {_sade(kelimeler(dizeler[i])[-1]) for i in hedef}
+                    if len(hedef) > 1 and len(son) == 1 and _sade(kelimeler(dizeler[x])[-1]) not in son:
+                        continue  # ötekiler kelime redifiyle bağlı (… benim); redifsiz dize onlarla kafiyeli sayılmaz
                     hedef.append(x)
                     hedef.sort()
                     siniflar.remove(tek.pop(x))

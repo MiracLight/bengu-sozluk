@@ -104,10 +104,30 @@ def _adla(liste, qa, n, sira):
     return [{k: v for k, v in x.items() if k != "ara"} for x in bulunan[:n]]
 
 
+def _ansiklopedi(db, qa, n=4):
+    """Adının bir kelimesi yazılanla başlayan kişi, eser, yapı ve yerler: [{baslik, sinif, anlam}]; yoksa boş liste."""
+    from .arama import ansiklopedi_siniri
+    sinir = ansiklopedi_siniri(db)
+    if not sinir or len(qa) < 3:
+        return []
+    alan = "k.baslik, k.ascii, k.sinif, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1)"
+    kosul = "k.sinif IN ('kişi','eser','yapı','yer')"
+    bulunan = db.execute(f"SELECT {alan} FROM kayit k WHERE k.ascii>=? AND k.ascii<? AND k.id>=? AND +{kosul} ORDER BY length(k.ascii) LIMIT ?",
+                         (qa, qa + SON, sinir, n)).fetchall()
+    if len(bulunan) < n and len(qa) >= 4 and qa.replace(" ", "").isalnum():  # soyadı ya da adın ortası: "ersoy", "safahat"
+        try:
+            bulunan += [r for r in db.execute(f"""SELECT {alan} FROM kayit_fts f JOIN kayit k ON k.id=f.rowid
+                                                 WHERE kayit_fts MATCH ? AND f.rowid>=? AND {kosul} LIMIT 200""", (f'"{qa}"*', sinir))
+                        if " " + qa in r[1]]
+        except sqlite3.OperationalError:
+            pass
+    return [{"baslik": r[0], "sinif": r[2], "anlam": r[3]} for r in {r[0]: r for r in reversed(bulunan)}.values()][::-1][:n]
+
+
 def hizli(db, sorgu, n=8):
-    """Arama kutusunun açılır listesi: {maddeler, yazarlar, eserler, duzeltme}."""
+    """Arama kutusunun açılır listesi: {maddeler, yazarlar, eserler, ansiklopedi, duzeltme}."""
     sorgu = (sorgu or "").strip()[:80]
-    bos = {"sorgu": sorgu, "maddeler": [], "yazarlar": [], "eserler": [], "duzeltme": []}
+    bos = {"sorgu": sorgu, "maddeler": [], "yazarlar": [], "eserler": [], "ansiklopedi": [], "duzeltme": []}
     if arap_mi(sorgu):
         a = arap_normal(sorgu)
         if not a:
@@ -127,6 +147,7 @@ def hizli(db, sorgu, n=8):
     return {"sorgu": sorgu, "maddeler": maddeler,
             "yazarlar": _adla(b["yazarlar"], qa, 3, lambda x: (-x["metin"], len(x["ad"]))),
             "eserler": _adla(b["eserler"], qa, 3, lambda x: (len(x["ad"]), x["ad"])) if len(qa) >= 3 else [],
+            "ansiklopedi": _ansiklopedi(db, qa),
             "duzeltme": duzelt(db, sorgu, 3) if len(maddeler) < 3 and len(qa) >= 4 else []}
 
 

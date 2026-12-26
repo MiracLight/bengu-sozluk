@@ -217,7 +217,7 @@ def vezni_bul(db, d, zar):
         # Kalıba iki dizesi de tam oturan bir beyit (başlık ya da bozuk dize sorulmasın)
         from .kesif import _dize
         uyum = {s[0]: y["uyum"] or 0 for s, y in zip(r, siir.cozumle("\n".join(s[1] for s in r), db)["dizeler"])}
-        uygun = [i for i in uyum if d.satir_es[i] > i and min(uyum[i], uyum.get(d.satir_es[i], 0)) >= 0.9]
+        uygun = [i for i in uyum if d.satir_es[i] > i and min(uyum[i], uyum.get(d.satir_es[i], 0)) >= 0.7]
         x = _dize(db, d, zar.choice(uygun)) if uygun else None
         if x and len(x["dizeler"]) == 2:
             return {"dizeler": x["dizeler"], "soru": "Bu beyit hangi aruz kalıbıyla yazılmış?",

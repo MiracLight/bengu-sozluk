@@ -99,7 +99,7 @@ html.gece { --kok-T: #4fa56c; --kok-Fa: #6d8fd8; --kok-Ar: #d0675a; --izgara: #4
 .at-takvim-sonuc .kart { padding: 12px 14px; text-align: center; box-shadow: none; }
 .at-takvim-sonuc b { display: block; font-size: 20px; line-height: 1.3; font-weight: 600; }
 .at-takvim-sonuc span { color: var(--murekkep-soluk); font-size: 15px; }
-.at-metin-tus { margin-left: 8px; }
+.at-metin-tus { float: right; margin: 0 0 6px 12px; }
 
 /* ---------- Kelimenin yolculuğu, kelime haritası, söz varlığı ---------- */
 .kesif-aciklama { color: var(--murekkep-soluk); margin: 6px 0 10px; }

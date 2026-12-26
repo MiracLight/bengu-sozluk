@@ -50,9 +50,18 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 - **360'ı aşkın yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri; **120 edebî sanat, nazım biçimi ve terim**
 - **Anlamı henüz olmayan maddeler için** bugünkü yazılışla eşleştirme (garb → garp, kalb → kalp, ahd → ahit) ve kelimenin parçalarından, sözlükteki akrabalarından kanıta dayalı çıkarım
 - **Anında internet araması** — internet varken anlamı olmayan ya da sözlükte bulunmayan kelime Vikisözlük, Vikipedi, Vikiveri, Vikisöz, Vikikaynak, Redhouse 1890 ve gerekirse genel web'de **aynı anda** aranır; her kaynağın yanıtı geldiği anda ekrana düşer, yapay zekâ özeti kaynak numaralarıyla yazıldıkça görünür. Anlamı bilinen kelimelerde ve arama sonuçlarında ansiklopedi ve söz kaynaklarından kısa bilgi gelir. Ayarlar'dan kapatılabilir
+- **Hızlı ve hoşgörülü arama** — yazdıkça açılan öneriler (Arap harfli yazılış ve anlamla), yazım yanlışında doğrusunu önerme
+  ("muhabet" → muhabbet), çekimli biçimden köke gitme
+- **Atölye** — şiirin veznini, takti'ini, kafiye ve redifini, nazım biçimini kurallarla bulma; Latin harfli cümleyi Osmanlı
+  yazısına, Arap harfli metni okunuşuna çevirme; ebced hesabı ve tarih düşürme; Miladî, Hicrî ve Rumî takvim çevirici
+- **Kelimenin yolculuğu ve haritası** — kelimenin yüzyıllara göre kullanım sıklığı, en eski tanığı, onu en çok anan şairler ve
+  aynı beyitte en çok birlikte geçtiği kelimeler; yazar sayfalarında şairin **söz varlığı** (köken dağılımı, ona özgü kelimeler,
+  ölçüleri, dili en yakın şairler)
+- **Oyunlar** — günün Kelime Avı, eksik kelime, kimin dizesi, vezni bul, sanatı bul; sorular sözlükten ve derlemden üretilir
+- **Paylaşım kartı** — beyit ve kelimeleri tezhip çerçeveli bir görsel (PNG) olarak indirme ya da kopyalama
 - **Osmanlıca alıştırma** — yazıyı okuma, doğru yazılışı seçme ve anlam soruları; başlangıç (189 tanıdık kelime),
   ileri (Kanar lügatinden) ve Defterim düzeyleri; yanlış bilinenleri deftere ekleme; elifba tablosu
-- **Defterim** — kelimelere not, çalışma kartları (bilemedikleriniz daha sık gelir), yazdırma, kopyalama, tablo (CSV) indirme,
+- **Defterim** — kelimelere not, aralıklı tekrarla gelen çalışma kartları, yazdırma, kopyalama, tablo (CSV) indirme,
   yedek alma ve geri yükleme
 - **Günün seçkileri**, İSNAD biçiminde atıf kopyalama, madde sayfasını yazdırma ya da PDF yapma, Osmanlıca klavye
 - **Kolay kullanım** — gece görünümü, geri / ileri düğmeleri, son bakılanlar, klavye kısayolları (<kbd>/</kbd> arama,
@@ -111,6 +120,7 @@ python araclar/aktar.py          # veri/bengu.db (~35 sn)
 python araclar/vektor.py         # veri/vektor.npz (~3 dk)
 python testler/rehber_testi.py   # doğruluk testi
 python testler/calisma_testi.py  # alıştırma, Defterim ve sunucu güvenliği (veritabanı gerektirmez)
+python testler/atolye_testi.py   # Atölye, keşif, oyunlar, arama önerisi ve sunucu altyapısı (veritabanı gerektirmez)
 python sunucu.py 5174            # http://127.0.0.1:5174
 ```
 

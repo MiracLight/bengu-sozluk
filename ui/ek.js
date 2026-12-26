@@ -176,8 +176,7 @@ window.BenguEk = (function () {
     const bos = !basliklar.length;
     B.icerik.innerHTML = `
       <h2 class="bolum-baslik">Defterim</h2>
-      <p class="alt-aciklama">${bos ? "Kendi kelime listenizi oluşturun, kartlarla çalışın, çıktı alın." :
-        `${B.sayi(basliklar.length)} madde · ${bekleyenKart() ? `${B.sayi(bekleyenKart())} kart bugün tekrar bekliyor` : "bugünlük tekrar bitti"}${calismaSerisi() > 1 ? ` · ${calismaSerisi()} gündür aralıksız` : ""} · yalnız bu bilgisayarda saklanır`}</p>
+      <p class="alt-aciklama" id="defterOzeti">${bos ? "Kendi kelime listenizi oluşturun, kartlarla çalışın, çıktı alın." : defterOzeti(basliklar.length)}</p>
       <div class="defter-arac">
         ${bos ? "" : `<button class="tus dolu" id="kartBasla" type="button">Kartlarla çalış</button>
         <a class="tus" href="#/alistirma/defter">Defterden alıştırma</a>
@@ -283,8 +282,11 @@ window.BenguEk = (function () {
     kartCiz();
   }
 
+  const defterOzeti = n => `${B.sayi(n)} madde · ${bekleyenKart() ? `${B.sayi(bekleyenKart())} kart bugün tekrar bekliyor` : "bugünlük tekrar bitti"}${calismaSerisi() > 1 ? ` · ${calismaSerisi()} gündür aralıksız` : ""} · yalnız bu bilgisayarda saklanır`;
+
   function kartCiz() {
     const d = kartDurum;
+    $("#defterOzeti").textContent = defterOzeti(B.defter().length);
     let kutu = $("#kartCalisma");
     if (!kutu) {
       $(".defter-liste").hidden = true;
@@ -550,24 +552,32 @@ window.BenguEk = (function () {
       <h2 class="bolum-baslik">Yardım ve Hakkında</h2>
       <div class="izgara">
         <article class="kart suslu k-6"><h3>Neler yapabilirsiniz?</h3><ul class="liste-noktali">
-          ${ozellik("#/", "Arama", "Kelime, deyim, atasözü; çekimli biçimler ve Arap harfleriyle de.")}
+          ${ozellik("#/", "Arama", "Kelime, deyim, atasözü; çekimli biçimler ve Arap harfleriyle de. Yazdıkça öneriler açılır, yazım yanlışında doğrusu önerilir.")}
           ${ozellik("#/rehber", "Rehber", "Sorunuzu kendi cümlenizle sorun; beyit, kafiye, köken, çözümleme.")}
           ${ozellik("#/ceviri", "Çeviri", "Bugünkü Türkçe ⇄ Osmanlıca karşılıklar.")}
+          ${ozellik("#/atolye/siir", "Atölye: şiir çözümleme", "Dizeleri yapıştırın; vezin, takti‘, kafiye, redif ve nazım biçimi bulunur.")}
+          ${ozellik("#/atolye/yazi", "Atölye: Osmanlıca yaz ve oku", "Latin harfli cümleyi Osmanlı yazısına, Arap harfli metni okunuşuna çevirir.")}
+          ${ozellik("#/atolye/ebced", "Atölye: ebced ve takvim", "Tarih düşürme hesabı; Miladî, Hicrî ve Rumî takvim çevirisi.")}
+          ${ozellik("#/madde/gönül", "Kelimenin yolculuğu ve haritası", "Madde sayfasında: kelimenin yüzyıllara göre kullanımı, onu en çok anan şairler, birlikte geçtiği kelimeler.")}
+          ${ozellik("#/oyun", "Oyunlar", "Günün Kelime Avı, eksik kelime, kimin dizesi, vezni bul, sanatı bul.")}
           ${ozellik("#/alistirma", "Alıştırma", "Osmanlıca yazıyı okuma, yazım ve anlam soruları; elifba tablosu.")}
-          ${ozellik("#/defterim", "Defterim", "Kelime listeniz: notlar, çalışma kartları, yazdırma ve yedekleme.")}
+          ${ozellik("#/defterim", "Defterim", "Kelime listeniz: notlar, unutmaya yakın geri gelen çalışma kartları, yazdırma ve yedekleme.")}
           ${ozellik("#/sanatlar", "Edebî Sanatlar", "Sanatlar, nazım biçimleri ve terimler.")}
-          ${ozellik("#/yazarlar", "Yazarlar", "Biyografiler, eserler ve derlemdeki metinler.")}
+          ${ozellik("#/yazarlar", "Yazarlar", "Biyografiler, eserler, derlemdeki metinler ve şairin söz varlığı.")}
         </ul></article>
         <article class="kart suslu k-6"><h3>Klavye kısayolları</h3><table class="kisayol"><tbody>
           ${tus(["/"], "Arama kutusuna git")}
           ${tus(["Ctrl", "K"], "Arama kutusuna git (yazarken de)")}
+          ${tus(["↑", "↓"], "Arama önerileri arasında gez, Enter ile aç")}
           ${tus(["Esc"], "Yazı alanından çık")}
           ${tus(["Alt", "←"], "Geri")}
           ${tus(["Alt", "→"], "İleri")}
           ${tus(["Ctrl", "+"], "Yazıyı büyüt")}
           ${tus(["Ctrl", "P"], "Sayfayı yazdır ya da PDF olarak kaydet")}
-          ${tus(["1 – 4"], "Alıştırmada yanıt seç")}
+          ${tus(["1 – 4"], "Alıştırmada ve oyunlarda yanıt seç")}
           ${tus(["Boşluk"], "Çalışma kartının arkasını göster")}
+          ${tus(["1 – 3"], "Çalışma kartında: tekrar, bildim, çok kolay")}
+          ${tus(["Ctrl", "Enter"], "Atölye'de şiiri çözümle")}
         </tbody></table></article>
         <article class="kart k-6"><h3>Gizlilik</h3>
           <p>Sözlük, çeviri, tanıklar, alıştırma ve Defterim <b>bilgisayarınızda</b> çalışır. Bengü hesap istemez, kullanım verisi toplamaz.</p>

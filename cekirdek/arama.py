@@ -38,6 +38,16 @@ def baglan():
 SON = "\U0010ffff"  # önek araması: "gön" <= x < "gön" + SON (LIKE 'gön%' dizini kullanamaz, bütün tabloyu tarar)
 
 
+def ansiklopedi_siniri(db):
+    """Ansiklopedik kayıtların (kişi, eser, yer… `kayit.sinif`) ilk kimliği. Hepsi sözlük maddelerinden sonra gelir; böylece
+    genel aramalar önce sözlüğe bakar. Bu kayıtları içermeyen veritabanında None."""
+    try:
+        r = db.execute("SELECT deger FROM bilgi WHERE anahtar='ansiklopedi_ilk_id'").fetchone()
+        return int(r[0]) if r and r[0] else None
+    except (sqlite3.OperationalError, ValueError):
+        return None
+
+
 def _liste(s):
     return [x for x in (s or "").split(",") if x]
 
@@ -52,7 +62,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         for r in satirlar:
             puan[r[0]] = max(puan.get(r[0], 0), p)
 
-    kok = None
+    kok, sinir = None, ansiklopedi_siniri(db)
     if arap_mi(sorgu) and not arap_normal(sorgu):
         return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": None}
     if arap_mi(sorgu):  # Arap harfiyle arama: yazılışı eşleşen bütün kayıtlar
@@ -116,13 +126,22 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
             kok = {"sorgu": sorgu, "madde": govde, "yol": "kök"}
     # 4. Baş kısım
     if len(q) >= 2 and not arap_mi(sorgu):
-        ekle(db.execute("SELECT id FROM kayit WHERE norm>=? AND norm<? ORDER BY length(norm) LIMIT 80", (q, q + SON)), 70)
+        bas = "SELECT id FROM kayit WHERE norm>=? AND norm<? {} ORDER BY length(norm) LIMIT {}"
+        if sinir:  # sözlük maddeleri önce; kişi, eser ve yer adları onların yerini almaz
+            ekle(db.execute(bas.format("AND id<?", 80), (q, q + SON, sinir)), 70)
+            ekle(db.execute(bas.format("AND id>=?", 40), (q, q + SON, sinir)), 55)
+        else:
+            ekle(db.execute(bas.format("", 80), (q, q + SON)), 70)
     # 5. Tam metin
     if len(qa) >= 3:
         ifade = '"' + qa.replace('"', "") + '"'
         try:
-            ekle(db.execute("SELECT rowid FROM kayit_fts WHERE kayit_fts MATCH ? ORDER BY bm25(kayit_fts) LIMIT 300",
-                            (ifade,)), 40)
+            tam_metin = "SELECT rowid FROM kayit_fts WHERE kayit_fts MATCH ? {} ORDER BY bm25(kayit_fts) LIMIT {}"
+            if sinir:
+                ekle(db.execute(tam_metin.format("AND rowid<?", 300), (ifade, sinir)), 40)
+                ekle(db.execute(tam_metin.format("AND rowid>=?", 60), (ifade, sinir)), 35)
+            else:
+                ekle(db.execute(tam_metin.format("", 300), (ifade,)), 40)
         except sqlite3.OperationalError:
             pass
 
@@ -144,6 +163,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         arg += dl
     satirlar = db.execute(f"""
         SELECT k.id, k.baslik, k.norm, k.dil, k.tur, k.koken, k.osmanli, k.eski_yazi, k.kaynak_id, k.aciklama_dili,
+               {"k.sinif" if sinir else "NULL"} AS sinif,
                EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira<0) AS ana,  -- ana_anlam.json
                (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam,
                (SELECT COALESCE(yazar,'') || '|' || COALESCE(eser,'') || '|' || COALESCE(yuzyil,'')
@@ -904,7 +924,7 @@ def istatistik(db):
         "satir": q("SELECT count(*) FROM satir"),
         "eser": q("SELECT count(*) FROM metin"),
         "donem": {r[0]: r[1] for r in db.execute("SELECT donem, count(*) FROM kayit_donem GROUP BY donem")},
-        "olusturma": q("SELECT deger FROM bilgi WHERE anahtar='olusturma'"),
+        "olusturma": q("SELECT max(deger) FROM bilgi WHERE anahtar='olusturma'"),
     }
 
 
