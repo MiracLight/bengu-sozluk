@@ -13,11 +13,6 @@ from .normal import normal
 _KELIME = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûÊêÔôÑñŊŋ]+(?:[-'’][A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûÊê]+)*")
 
 
-def _gecis(db, norm):
-    """Kelimenin geçtiği satır kimlikleri (tekrarsız, sıralı)."""
-    return [r[0] for r in db.execute("SELECT DISTINCT satir_id FROM satir_dizin WHERE norm=? ORDER BY satir_id", (norm,))]
-
-
 def _dize(db, d, sid):
     """Satır, varsa beytin öteki dizesi ve künyesi."""
     es = d.satir_es[sid]
@@ -34,7 +29,7 @@ def yolculuk(db, baslik):
     """{toplam, yuzyillar: [{yy, sayi, oran, toplam}], ilk, son, sairler, soyleyisler, tarihsiz}"""
     n = normal(baslik)
     d = derlem(db)
-    ids = _gecis(db, n) if n in d.no and d.no[n] not in d.belirsiz else []
+    ids = d.satirlar(db, n) if n in d.no and d.no[n] not in d.belirsiz else []
     if len(ids) < 3:
         return None
     yazar_say, yuzyil = {}, {}
@@ -73,7 +68,7 @@ def _olum(y):
 def soyleyisler(db, n, ids, en_cok=10):
     """Kelimenin en çok geçtiği ikili söyleyişler ("gönül gözü", "ah etmek"): en az 3 kez ve en az 2 ayrı metinde."""
     d, sayac = derlem(db), {}
-    bicim = {n} | {r[0] for r in db.execute("SELECT norm FROM cekim WHERE lemma=?", (n,))}
+    bicim = {n} | {r[0] for r in db.execute("SELECT norm FROM cekim WHERE lemma=?", (n,))} | {*d.bicim.get(n, ())}
     bosluk = {d.kelime[k] for k in d.durak}
     for i in range(0, min(len(ids), 6000), 500):
         parca = ids[i:i + 500]
@@ -108,7 +103,7 @@ def harita(db, baslik, en_cok=14):
     if not n:
         return None
     d = derlem(db)
-    ids = _gecis(db, n) if n in d.no and d.no[n] not in d.belirsiz else []
+    ids = d.satirlar(db, n) if n in d.no and d.no[n] not in d.belirsiz and d.no[n] not in d.durak else []
     beyitler = _beyitler(d, ids)
     toplam = d.satir_sayisi * 0.55  # beyit sayısının yaklaşık değeri (dizelerin çoğu ikişerli)
     kendi = d.no.get(n)
@@ -133,9 +128,9 @@ def harita(db, baslik, en_cok=14):
         ad = d.kelime[k]
         if len(dugumler) >= en_cok:
             break
-        if not cekimli(db, ad) and not any(_ayni_kok(ad, x["norm"]) for x in dugumler):
+        if not cekimli(db, ad) and not any(_ayni_kok(ad, x["norm"]) for x in dugumler) and _madde_mi(db, ad):
             dugumler.append({"norm": ad, "tip": "birlikte", "sayi": sum(ortak[k].values()), "yakinlik": round(y, 3)})
-    kumeler = [_beyitler(d, _gecis(db, x["norm"])) for x in dugumler]
+    kumeler = [_beyitler(d, d.satirlar(db, x["norm"])) for x in dugumler]
     baglar = []
     for i in range(len(dugumler)):
         for j in range(i + 1, len(dugumler)):
@@ -161,6 +156,11 @@ def harita(db, baslik, en_cok=14):
         oz = o.get(x.pop("norm")) or {}
         x["ad"], x["anlam"], x["osmanli"] = oz.get("baslik"), oz.get("anlam"), oz.get("osmanli")
     return {"merkez": baslik, "dugumler": dugumler, "baglar": sorted(baglar, key=lambda b: -b[2])[:24], "beyit": len(beyitler)}
+
+
+def _madde_mi(db, norm):
+    """Sözlükte özel ad ve ek dışında bir maddesi var mı?"""
+    return bool(db.execute("SELECT 1 FROM kayit WHERE norm=? AND +tur NOT IN ('özel ad','ek','kısaltma') AND baslik NOT LIKE '-%' LIMIT 1", (norm,)).fetchone())
 
 
 def _ayni_kok(a, b):

@@ -91,7 +91,7 @@ def _on_ek(db, b, q, qa, n):
     # Başka maddenin çekimli biçimi (aşkına, gördüm) aynı listede kökü varken gösterilmez; yer başka kelimelere kalır
     cekimli = {x for x in sira if x != q and not x.endswith(("mak", "mek")) and (
         db.execute("SELECT 1 FROM cekim WHERE norm=? AND lemma!=? LIMIT 1", (x, x)).fetchone() or
-        db.execute("""SELECT 1 FROM kayit k JOIN anlam a ON a.kayit_id=k.id WHERE k.norm=? AND a.metin LIKE '%eyleminin%çekimi%' LIMIT 1""", (x,)).fetchone())}
+        db.execute("""SELECT 1 FROM kayit k JOIN anlam a ON a.kayit_id=k.id WHERE k.norm=? AND a.metin LIKE '%n_n %çekimi%' LIMIT 1""", (x,)).fetchone())}
     return ([x for x in sira if x not in cekimli] + [x for x in sira if x in cekimli])[:n]
 
 

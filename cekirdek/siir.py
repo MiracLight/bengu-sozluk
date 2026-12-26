@@ -506,10 +506,10 @@ def _bicim(tur, kalip, hece, kitalar, harfler):
                 return "tuyuğ", "dört dize, aaxa kafiye düzeni ve fâilâtün fâilâtün fâilün kalıbı"
         ciftler = [(duz[i], duz[i + 1]) for i in range(0, n - 1, 2)]
         beyitli = boy <= {2} or (all(b % 2 == 0 for b in boy) and (len(boy) > 1 or max(boy) > 8))
-        if beyitli and n >= 6:
+        if beyitli and (n >= 6 or (n == 4 and boy == {2})):
             ayni = sum(a == b != "x" for a, b in ciftler)
             tekrar = sum(b == duz[1] != "x" for _, b in ciftler)
-            if ciftler[0][0] == ciftler[0][1] != "x" and tekrar >= 0.75 * len(ciftler) and len(ciftler) >= 4:
+            if ciftler[0][0] == ciftler[0][1] != "x" and tekrar >= 0.75 * len(ciftler) and (len(ciftler) >= 4 or boy == {2}):
                 if len(ciftler) > 15:
                     return "kaside", f"{len(ciftler)} beyit, aa xa xa kafiye düzeni (15 beyitten uzun)"
                 if len(ciftler) < 5:

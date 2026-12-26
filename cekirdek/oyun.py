@@ -209,14 +209,17 @@ def vezni_bul(db, d, zar):
     for _ in range(80 if metinler else 0):
         mid = zar.choice(metinler)
         r = db.execute("SELECT id, metin FROM satir WHERE metin_id=? AND kita>0 ORDER BY sira LIMIT 10", (mid,)).fetchall()
-        if len(r) < 4 or any(len(x[1]) > 80 for x in r):
+        if len(r) < 4 or any(len(x[1]) > 80 or re.search(r"\d", x[1]) for x in r):
             continue
         v = siir.siir_vezni([x[1] for x in r])
         if v["tur"] != "aruz" or v["guven"] < 0.8 or v["ad"] not in aruz:
             continue
+        # Kalıba iki dizesi de tam oturan bir beyit (başlık ya da bozuk dize sorulmasın)
         from .kesif import _dize
-        x = _dize(db, d, r[0][0])
-        if len(x["dizeler"]) == 2:
+        uyum = {s[0]: y["uyum"] or 0 for s, y in zip(r, siir.cozumle("\n".join(s[1] for s in r), db)["dizeler"])}
+        uygun = [i for i in uyum if d.satir_es[i] > i and min(uyum[i], uyum.get(d.satir_es[i], 0)) >= 0.9]
+        x = _dize(db, d, zar.choice(uygun)) if uygun else None
+        if x and len(x["dizeler"]) == 2:
             return {"dizeler": x["dizeler"], "soru": "Bu beyit hangi aruz kalıbıyla yazılmış?",
                     **_secenekle(zar, v["ad"], zar.sample([k for k in aruz if k != v["ad"]], 3)), "kunye": x, "atolye": True}
     return None

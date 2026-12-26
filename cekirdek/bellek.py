@@ -94,6 +94,7 @@ class Derlem:
             satir += 1
             self.bas[satir] = len(self.jeton)
         self.satir_sayisi = ust
+        self._cekimleri_birlestir(db)
         self.durak = {self.no[d] for d in DURAK if d in self.no}
         # Eş yazılış karışması: "gül" hem çiçek hem gülmek fiilinin emri, "dağlar" hem çoğul hem dağlamak sayılır. Kökü ayrı bir
         # kelime olan ve ondan belirgin biçimde sık olmayan mastarların sayımı güvenilmez; keşif sayfalarında kullanılmaz.
@@ -105,6 +106,43 @@ class Derlem:
                 if kok >= 0.45 * self.siklik[k]:
                     self.belirsiz.add(k)
         self._yazar_say = None
+
+    def _cekimleri_birlestir(self, db):
+        """Vikisözlük'te çekimli biçimler de ayrı maddedir ("dökerim: dökmek fiilinin … çekimi"). Başka anlamı olmayanlar mastarın
+        sayımına katılır; hangi mastardan geldiği belirsizse (kapar: kapmak, kapamak) yalnız işaretlenir."""
+        kok, self.cekim_madde, self.bicim = {}, set(), {}
+        for norm, metin in db.execute("""SELECT k.norm, a.metin FROM anlam a JOIN kayit k ON k.id=a.kayit_id
+                                         WHERE a.metin LIKE '%n_n %çekimi%' OR a.metin LIKE '% zamirinin % hâli%'"""):
+            m = _CEKIM_TANIMI.match(metin)
+            if not m:
+                if re.search(r"(?:zamir|sözcüğ|kelimes|ad|isim|ism)[iıuü]n[iıuü]n ", metin):
+                    self.cekim_madde.add(norm)
+            elif norm in self.no and not norm.endswith(("mak", "mek")):
+                kok.setdefault(norm, set()).add(normal(m.group(1)))
+        yeni = list(range(len(self.kelime)))
+        for norm, mastarlar in kok.items():
+            if db.execute("""SELECT 1 FROM kayit k JOIN anlam a ON a.kayit_id=k.id WHERE k.norm=? AND k.tur!='özel ad'
+                             AND a.metin NOT LIKE '%n_n %çekimi%' LIMIT 1""", (norm,)).fetchone():
+                continue
+            self.cekim_madde.add(norm)
+            if len(mastarlar) == 1:
+                mastar = next(iter(mastarlar))
+                if mastar not in self.no:
+                    self.no[mastar] = len(self.kelime)
+                    self.kelime.append(mastar)
+                    self.siklik.append(0)
+                k, m = self.no[norm], self.no[mastar]
+                yeni[k] = m
+                self.siklik[m] += self.siklik[k]
+                self.siklik[k] = 0
+                self.bicim.setdefault(mastar, []).append(norm)
+        self.jeton = array("I", [yeni[k] for k in self.jeton])
+
+    def satirlar(self, db, norm):
+        """Kelimenin (çekimli biçimleriyle) geçtiği satır kimlikleri, tekrarsız ve sıralı."""
+        b = [norm, *self.bicim.get(norm, ())]
+        return [r[0] for r in db.execute(
+            f"SELECT DISTINCT satir_id FROM satir_dizin WHERE norm IN ({','.join('?' * len(b))}) ORDER BY satir_id", b)]
 
     def satir_kelimeleri(self, sid):
         return self.jeton[self.bas[sid]:self.bas[sid + 1]] if 0 < sid <= self.satir_sayisi else ()
@@ -134,6 +172,11 @@ class Derlem:
         return out
 
 
+_CEKIM_TANIMI = re.compile(r"\W*(\S+(?: \S+)?) (?:fiilinin|eyleminin) .*çekimi")
+_FIIL_EKI = re.compile(r"(.{2,}?)(?:m[ae]z|y?[ae]r[ae]k|y?[ıiuü]p|y?[ıiuü]nc[ae])$")
+_HAL_EKI = re.compile(r"(.{2,}?)(?:l[ae]r)?(?:[dt][ae]n?)$")
+
+
 def derlem(db):
     a = db.execute("PRAGMA database_list").fetchone()[2] or id(db)
     with _kilit:
@@ -143,6 +186,18 @@ def derlem(db):
 
 
 def cekimli(db, norm):
-    """Kelime başka bir maddenin çekimli biçimi mi (aşkına, gözün)? Mastarlar çekimli sayılmaz."""
-    return not norm.endswith(("mak", "mek")) and any(normal(r[0]) != norm for r in db.execute(
-        "SELECT DISTINCT lemma FROM cekim WHERE norm=?", (norm,)))
+    """Kelime başka bir maddenin çekimli biçimi mi (aşkına, gözün, bağda, solmaz)? Mastarlar çekimli sayılmaz."""
+    if norm.endswith(("mak", "mek")):
+        return False
+    if any(normal(r[0]) != norm for r in db.execute("SELECT DISTINCT lemma FROM cekim WHERE norm=?", (norm,))):
+        return True
+    # Sözlükte ayrı madde olsa da derlemdeki kullanımı büyük olasılıkla ekli biçimdir: kökü çok daha sıktır
+    d = derlem(db)
+    if norm in d.cekim_madde:
+        return True
+    sik = lambda n: d.siklik[d.no[n]] if n in d.no else 0  # noqa: E731
+    f = _FIIL_EKI.match(norm)
+    if f and any(sik(f.group(1) + m) >= sik(norm) for m in ("mak", "mek")):
+        return True
+    m = _HAL_EKI.match(norm)
+    return bool(m) and sik(m.group(1)) >= 4 * sik(norm)

@@ -50,12 +50,13 @@
     const yer = {};
     const dizi = (l, bas, son, r) => l.forEach((d, k) => {
       const a = (bas + (son - bas) * (l.length > 1 ? k / (l.length - 1) : 0.5)) * Math.PI / 180, o = r(d, k);
-      yer[d.i] = { x: cx + Math.cos(a) * o * 1.75, y: cy + Math.sin(a) * o, sol: Math.cos(a) < 0 };
+      yer[d.i] = { x: cx + Math.cos(a) * o * 1.75, y: cy + Math.sin(a) * o, sol: Math.cos(a) < 0, dik: Math.abs(Math.cos(a)) < 0.4 ? Math.sign(Math.sin(a)) : 0 };
     });
     const enY = Math.max(...birlikte.map(d => d.yakinlik), 0.2), azY = Math.min(...birlikte.map(d => d.yakinlik), enY);
     const uzak = (d, k) => 118 + (1 - (d.yakinlik - azY) / (enY - azY || 1)) * 62 + (k % 2 ? 16 : 0);
     if (sozluk.length) { dizi(sirali, 80, 280, uzak); dizi(sozluk, -62, 62, (d, k) => 150 + (k % 2 ? 26 : 0)); }
     else dizi(sirali, -90, 270 - 360 / Math.max(1, sirali.length), uzak);
+    const ust = Math.min(cy - 90, ...Object.values(yer).map(p => p.y - 40)), alt = Math.max(cy + 90, ...Object.values(yer).map(p => p.y + 42));
     const enS = Math.max(...birlikte.map(d => d.sayi), 1);
     const kisa = (t, n) => t && t.length > n ? t.slice(0, n - 1) + "…" : t || "";
     const isaret = (d, p) => d.tip === "birlikte" ? `<circle cx="${p.x}" cy="${p.y}" r="${(5 + 7 * Math.sqrt(d.sayi / enS)).toFixed(1)}" class="hr-birlikte"/>`
@@ -65,8 +66,8 @@
     const dugum = d => {
       const p = yer[d.i], ipucu = [d.tip === "birlikte" ? `${B.sayi(d.sayi)} beyitte birlikte` : d.tip, kisa(d.anlam, 90)].filter(Boolean).join(" · ");
       return `<a href="${B.bag(d.ad)}" class="hr-dugum" data-ipucu="${e_(d.ad)}: ${e_(ipucu)}" aria-label="${e_(d.ad)}, ${e_(ipucu)}">
-        <rect x="${p.sol ? p.x - 120 : p.x - 14}" y="${p.y - 15}" width="134" height="30" fill="transparent"/>${isaret(d, p)}
-        <text x="${p.x + (p.sol ? -16 : 16)}" y="${p.y + 6}" text-anchor="${p.sol ? "end" : "start"}">${e_(kisa(d.ad, 18))}</text></a>`;
+        <rect x="${p.dik ? p.x - 50 : p.sol ? p.x - 120 : p.x - 14}" y="${p.dik < 0 ? p.y - 34 : p.y - 15}" width="${p.dik ? 100 : 134}" height="${p.dik ? 50 : 30}" fill="transparent"/>${isaret(d, p)}
+        <text x="${p.dik ? p.x : p.x + (p.sol ? -16 : 16)}" y="${p.dik ? p.y + (p.dik < 0 ? -17 : 30) : p.y + 6}" text-anchor="${p.dik ? "middle" : p.sol ? "end" : "start"}">${e_(kisa(d.ad, 18))}</text></a>`;
     };
     const tipler = [["birlikte", `<svg width="14" height="14"><circle cx="7" cy="7" r="6" class="hr-birlikte"/></svg> aynı beyitte anılan`],
       ["eş anlamlı", `<svg width="14" height="14"><circle cx="7" cy="7" r="6" class="hr-sozluk"/></svg> eş anlamlı`],
@@ -76,7 +77,7 @@
       <div class="kayit-ust"><span class="kayit-kaynak">Kelime Haritası</span><span class="tanik-say">${B.sayi(h.beyit)} beyitten</span></div>
       <p class="kesif-aciklama">Şairler bu kelimeyi en çok hangi kelimelerle birlikte andı? Merkeze yakın olan daha sıkı bağlıdır; ince çizgiler kendi aralarında da birlikte geçenleri gösterir.</p>
       <div class="hr-lejant">${tipler.map(([, ic]) => `<span>${ic}</span>`).join("")}</div>
-      <svg class="hr-harita" viewBox="0 0 ${G} ${Y}" role="group" aria-label="${e_(h.merkez)} kelimesinin haritası">
+      <svg class="hr-harita" viewBox="0 ${ust} ${G} ${alt - ust}" role="group" aria-label="${e_(h.merkez)} kelimesinin haritası">
         ${h.baglar.filter(([a, b]) => yer[a] && yer[b]).map(([a, b]) => `<line x1="${yer[a].x}" y1="${yer[a].y}" x2="${yer[b].x}" y2="${yer[b].y}" class="hr-ara"/>`).join("")}
         ${h.dugumler.map((d, i) => `<line x1="${cx}" y1="${cy}" x2="${yer[i].x}" y2="${yer[i].y}" class="hr-kol"/>`).join("")}
         <circle cx="${cx}" cy="${cy}" r="${Math.min(74, 34 + h.merkez.length * 3)}" class="hr-merkez"/><text x="${cx}" y="${cy + 8}" text-anchor="middle" class="hr-merkez-ad">${e_(kisa(h.merkez, 14))}</text>
@@ -187,7 +188,7 @@
 
   // İçeriği sığana dek küçülterek dizer; her parça {yazi, font, renk, ara, rtl}
   function kartYerlestir(c, v, t, en, boy) {
-    for (let o = 1.35; o > 0.3; o -= 0.05) {
+    for (let o = 1.6; o > 0.3; o -= 0.05) {
       const p = [];
       const ekle = (metinler, font, px, renk, aralik, rtl) => {
         c.font = font.replace("PX", Math.round(px * o));

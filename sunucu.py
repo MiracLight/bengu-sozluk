@@ -123,6 +123,8 @@ ONBELLEKLI = {"/api/ara", "/api/madde", "/api/gunun", "/api/oneri", "/api/hizli"
               "/api/istatistik", "/api/sanatlar", "/api/ozet", "/api/tanik", "/api/metin", "/api/katalog", "/api/ceviri",
               "/api/donem", "/api/siir", "/api/osmanlica_yaz", "/api/osmanlica_oku", "/api/ebced",
               "/api/yolculuk", "/api/harita", "/api/soz_varligi"}
+# Kelimeye göre boş kalabilen ek bölümler: bulunamaması hata değildir, 200 ve null döner
+BOS_OLABILIR = {"/api/yolculuk", "/api/harita", "/api/soz_varligi"}
 
 
 def _anahtar(yol, p):
@@ -312,7 +314,7 @@ class Isleyici(BaseHTTPRequestHandler):
             basla, etiket = time.perf_counter(), None
             try:
                 sonuc = yanit(u.path, p)
-                kod = 200 if sonuc else 404
+                kod = 200 if sonuc or u.path in BOS_OLABILIR else 404
                 govde, etiket = sonuc or (b"null", None)
             except Exception as e:  # hatayı arayüze ilet ve günlüğe yaz, sunucu çökmesin
                 gunluk.exception("API hatası: %s", self.path)
