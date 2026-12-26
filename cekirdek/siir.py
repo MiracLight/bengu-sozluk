@@ -92,6 +92,10 @@ class _Kalip:
         self.bicimler = [(t, "".join(TEFILE[x] for x in t), b) for t, b in acik]
 
 
+# Ders kitaplarında en çok geçen, birbirinden kolay ayrılan kalıplar (Vezni Bul oyunu)
+SIK_KALIPLAR = ["mefâîlün mefâîlün mefâîlün mefâîlün", "fâilâtün fâilâtün fâilâtün fâilün", "feilâtün feilâtün feilâtün feilün",
+                "mefâîlün mefâîlün feûlün", "fâilâtün fâilâtün fâilün", "feilâtün mefâilün feilün", "mefâilün feilâtün mefâilün feilün",
+                "mef'ûlü mefâîlü mefâîlü feûlün", "mef'ûlü fâilâtü mefâîlü fâilün", "mef'ûlü mefâilün feûlün"]
 KALIPLAR = [_Kalip(a, b) for a, b in _KALIPLAR] + [_Kalip("rubâî kalıpları (ahreb ve ahrem)", "Hezec", _RUBAI)]
 
 # ---------- Heceleme ----------

@@ -20,8 +20,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import (anlam, arama, arastirma, calisma, ceviri, cevrimici, cikarim, derlem, ebced, havuz, oneri, osmanlica,
-                      rehber, siir, yapay)
+from cekirdek import (anlam, arama, arastirma, bellek, calisma, ceviri, cevrimici, cikarim, derlem, ebced, havuz, kesif, oneri,
+                      osmanlica, oyun, rehber, siir, yapay)
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -107,12 +107,22 @@ ROTALAR = {
     "/api/osmanlica_oku": lambda p: osmanlica.oku(db(), p.get("q", "")),
     "/api/ebced": lambda p: ebced.ebced(db(), p.get("q", "")),
     "/api/takvim": lambda p: ebced.cevir(p.get("takvim", "miladi"), p.get("yil", ""), p.get("ay", ""), p.get("gun", "")),
+    # Keşif: kelimenin yüzyıllardaki yolculuğu, birlikte anıldığı kelimeler, şairin söz varlığı
+    "/api/yolculuk": lambda p: kesif.yolculuk(db(), p.get("b", "")),
+    "/api/harita": lambda p: kesif.harita(db(), p.get("b", "")),
+    "/api/soz_varligi": lambda p: kesif.soz_varligi(db(), p.get("id", "")),
+    # Oyunlar
+    "/api/oyun": lambda p: oyun.sorular(db(), p.get("tur", ""), _int(p.get("n"), 5)),
+    "/api/av": lambda p: oyun.av_bilgi(db()),
+    "/api/av_tahmin": lambda p: oyun.av_tahmin(db(), _int(p.get("no")), p.get("t", "")),
+    "/api/av_cevap": lambda p: oyun.av_cevap(db(), _int(p.get("no"))),
 }
 # Yanıtı yalnız salt okunur sözlük verisine bağlı uçlar: aynı istek hep aynı yanıtı verir, bellekte saklanır.
 # Rastgele, ayara, internete ya da anlam modeline bağlı olanlar buraya eklenmez.
 ONBELLEKLI = {"/api/ara", "/api/madde", "/api/gunun", "/api/oneri", "/api/hizli", "/api/yazarlar", "/api/yazar", "/api/kaynaklar",
               "/api/istatistik", "/api/sanatlar", "/api/ozet", "/api/tanik", "/api/metin", "/api/katalog", "/api/ceviri",
-              "/api/donem", "/api/siir", "/api/osmanlica_yaz", "/api/osmanlica_oku", "/api/ebced"}
+              "/api/donem", "/api/siir", "/api/osmanlica_yaz", "/api/osmanlica_oku", "/api/ebced",
+              "/api/yolculuk", "/api/harita", "/api/soz_varligi"}
 
 
 def _anahtar(yol, p):
@@ -136,7 +146,7 @@ def yanit(yol, p):
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
 KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
-                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman"}
+                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman", "bengu-oyun", "bengu-tekrar"}
 # Arayüz yalnız kendi dosyalarını yükler: dışarıdan betik, çerçeve ya da bağlantı yok
 GUVENLIK_BASLIKLARI = {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -420,6 +430,7 @@ def _hazirla():
         oneri.isit(db())
         for yol in ("/api/yazarlar", "/api/sanatlar", "/api/kaynaklar"):
             yanit(yol, {})
+        bellek.derlem(db()).yazar_sayimlari()
     except Exception:  # veritabanı yoksa ya da eski sürümse uçlar hatayı kendileri bildirir
         gunluk.exception("Açılış hazırlığı tamamlanamadı")
     finally:

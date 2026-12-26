@@ -236,6 +236,7 @@
         <section>
           <p class="sonuc-bilgi">“${kacis(sorgu)}” için ${sayi(r.toplam)} madde başı</p>
           ${r.kok ? `<div class="kok-notu">Aradığınız “<b>${kacis(r.kok.sorgu)}</b>” kelimesinin ${r.kok.yol === "çekim" ? "sözlük biçimi" : "kökü"} <a href="${bag(r.kok.madde)}"><b>${kacis(r.kok.madde)}</b></a> olarak bulundu.</div>` : ""}
+          ${duzeltmeHTML(r)}
           ${eserKartlari(r.eserler)}
           <div id="sonucListe">${r.sonuclar.length ? r.sonuclar.map(kart).join("") + dahaTus(r)
             : `<p class="bos">Bu aramaya uygun madde bulunamadı. <a href="#/rehber/${encodeURIComponent(sorgu)}">Rehber'e sorun</a> — yarım ya da yanlış hatırlanan kelimeleri de bulabilir.</p>`}</div>
@@ -250,6 +251,9 @@
     aramaDurum = { sorgu, sec };
   }
   let aramaDurum = null;
+  // Yazım yanlışı: "muhabet" → muhabbet. İlk öneri zaten sonuçlardadır; diğerleri de tek tıkla aranır.
+  const duzeltmeHTML = r => !r.duzeltme?.length ? "" : `<div class="kok-notu duzeltme">“<b>${kacis(r.sorgu)}</b>” sözlükte yok. Bunu mu demek istediniz:
+    ${r.duzeltme.map(d => `<a class="oneri-cip" href="${bag(d.baslik)}" title="${kacis(d.anlam || "")}">${kacis(d.baslik)}</a>`).join(" ")}</div>`;
   // Eser adıyla arama: derlemde tam metni olan eserler okunur; telifli eserlerin yalnız künyesi var, metni Rehber kaynağıyla bulur
   function eserKartlari(eserler) {
     if (!eserler?.length) return "";
@@ -678,6 +682,7 @@
         ${s.ceviri ? `<div class="aciklama">Türkiye Türkçesi: ${kacis(s.ceviri)}</div>` : ""}
         <div class="kaynak-kunye"><span>${yazarBag(s.yazar, s.yazar_id)}, <i>${kacis(s.eser)}</i> <span class="rozet donem">${kacis(DONEMLER[s.donem]?.ad || "")}</span>${s.bicim ? ` <span class="rozet" title="Kelime bu satırda başka bir yazılışla geçiyor">${kacis(s.bicim)}</span>` : ""}</span>
           <span>${!s.ceviri ? `<a class="tus kucuk" href="${cozumleBag([s.once, s.metin, s.sonra].filter(Boolean).join(" / "))}">Çözümle</a>` : ""}
+          <button class="tus kucuk" type="button" data-kart title="Bu beyti paylaşılabilir bir görsele dönüştür">Kart</button>
           <a class="tus kucuk" href="${kacis(s.url)}" target="_blank" rel="noopener" title="Vikikaynak'ta aç (internet gerekir)">Vikikaynak ↗</a></span></div>
       </div>`;
     const daha = r.sayfa * r.boyut < r.toplam ? `<button class="tus daha-tus" id="tanikDaha">Daha fazla tanık (${sayi(r.toplam - r.sayfa * r.boyut)})</button>` : "";
@@ -729,6 +734,7 @@
         <p class="lisans-notu">Kaynak: Türkçe Vikikaynak (kamu malı / CC BY-SA) · <a href="${kacis(m.url)}" target="_blank" rel="noopener">Vikikaynak'ta aç ↗</a>
           · Kelimelere tıklayarak sözlükte açabilirsiniz.</p>
       </article>`;
+    window.BenguEk?.metin(m);
   }
 
   // Süzmede büyük/küçük harf, şapka ve Türkçe harf farkı gözetilmez (Fuzûlî = fuzuli)
@@ -912,6 +918,7 @@
           </div>
         </aside>
       </div>`;
+    window.BenguEk?.yazar(y);
   }
 
   // ---------- Osmanlıca ⇄ Türkçe çeviri ----------
@@ -1365,7 +1372,7 @@
     $("#baglantiPanel").hidden = true;
     $("#ozelHarfler").hidden = true;
     document.querySelectorAll(".sekmeler a").forEach(a => a.classList.toggle("aktif",
-      a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar" }[yol] ?? yol)));
+      a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar", oyun: "alistirma" }[yol] ?? yol)));
     let is;
     const ekSayfa = window.BenguEk?.sayfalar[yol];
     if (ekSayfa) is = ekSayfa(a1, a2);
@@ -1397,17 +1404,8 @@
     if (q) location.hash = (gorunum().yonlendir && SORU_GIBI.test(q) && q.split(/\s+/).length >= 2 ? "#/rehber/" : "#/ara/") + encodeURIComponent(q);
   });
 
-  // Yazarken öneri (otomatik tamamlama)
-  const kutuA = $("#aramaKutusu"), oneriler = $("#oneriler");
-  kutuA.addEventListener("input", () => {
-    clearTimeout(kutuA.t);
-    kutuA.t = setTimeout(async () => {
-      const l = await api("oneri", { q: kutuA.value }).catch(() => []);
-      oneriler.innerHTML = (l || []).map(b => `<option value="${kacis(b)}">`).join("");
-    }, 150);
-  });
-
-  // Özel harf klavyesi
+  // Özel harf klavyesi (yazarken açılan öneri listesi: kutu.js)
+  const kutuA = $("#aramaKutusu");
   const harfler = ["â", "î", "û", "ā", "ī", "ū", "ḥ", "ḫ", "ḳ", "ṭ", "ṣ", "ẓ", "ż", "ñ", "ŋ", "ʿ"];
   const ozel = $("#ozelHarfler");
   ozel.innerHTML = harfler.map(h => `<button type="button">${h}</button>`).join("");
@@ -1417,6 +1415,7 @@
     const p = kutuA.selectionStart ?? kutuA.value.length;
     kutuA.value = kutuA.value.slice(0, p) + e.target.textContent + kutuA.value.slice(kutuA.selectionEnd ?? p);
     kutuA.focus(); kutuA.setSelectionRange(p + 1, p + 1);
+    kutuA.dispatchEvent(new Event("input"));
   });
 
   // ---------- Bağlantı durumu (wi-fi) ----------
@@ -1481,6 +1480,6 @@
   setTimeout(guncellemeDenetle, 3000);
   window.addEventListener("online", () => setTimeout(guncellemeDenetle, 2000));
 
-  window.BenguEk?.baslat({ icerik, api, kacis, sayi, bag, bildir, depo, defter, yukleniyor, hata, rozetKoken, yonlendir });
+  window.BenguEk?.baslat({ icerik, api, kacis, sayi, bag, bildir, beyitHTML, yazarBag, depo, defter, yukleniyor, hata, rozetKoken, yonlendir });
   yonlendir();
 })();
