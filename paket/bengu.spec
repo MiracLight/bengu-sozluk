@@ -25,7 +25,7 @@ a = Analysis(
     pathex=[str(KOK)],
     datas=veriler,
     hiddenimports=["sunucu", "surum", "cekirdek.arama", "cekirdek.ceviri", "cekirdek.rehber", "cekirdek.anlam",
-                   "cekirdek.cozumleme", "cekirdek.calisma", "cekirdek.derlem", "cekirdek.normal", "cekirdek.cevrimici", "cekirdek.cikarim", "cekirdek.yapay", "anthropic"],
+                   "cekirdek.cozumleme", "cekirdek.calisma", "cekirdek.derlem", "cekirdek.beyit_yorum", "cekirdek.mazmun", "cekirdek.normal", "cekirdek.cevrimici", "cekirdek.cikarim", "cekirdek.yapay", "anthropic"],
     excludes=["tkinter", "PIL", "PyInstaller", "pip", "setuptools", "unittest", "pydoc", "test"],
     noarchive=False,
 )

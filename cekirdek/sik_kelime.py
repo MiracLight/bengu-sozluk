@@ -25,7 +25,7 @@ hak hakk hakka hakkâ=Hak=Tanrı; gerçek, doğruluk; pay
 dil=dil=gönül (Farsça dil); konuşma organı ve lisan (Türkçe)
 oy oyy=oy=acıma, özlem ve seslenme ünlemi
 hem=hem=üstelik, ayrıca; hem … hem: ikisi birden
-ah âh=ah=acı, özlem ve pişmanlık ünlemi; iç çekiş
+ah âh=âh=acı, özlem ve pişmanlık ünlemi; iç çekiş
 değil değüldür degül=değil=olumsuzluk sözü
 ya=ya=ey (seslenme); yahut; şaşma ve pekiştirme sözü
 yâ=yâ=ey (Arapça seslenme sözü)
@@ -100,6 +100,7 @@ ela elâ=ela=sarıya çalar kestane renkli (göz)
 mail mâil=mâil=eğilimli, gönül veren
 sen=sen=ikinci tekil kişi zamiri
 siz=siz=ikinci çoğul kişi zamiri
+gibi=gibi=benzerlik bildiren edat: ona benzer biçimde
 bütün=bütün=hepsi, tamamı
 dolu=dolu=dolmuş, boş olmayan; tekke şiirinde içki kadehi
 tek=tek=yalnız, bir; eski dilde gibi
@@ -175,6 +176,8 @@ CEKIM = dict(c.split(":") for c in """
     gir:girmek koy:koymak et:etmek id:etmek iste:istemek geç:geçmek otur:oturmak olmuş:olmak bilmez:bilmek
     aşkın:aşk aşkına:aşk aşkı:aşk aşkından:aşk aşkınla:aşk derdim:dert derdime:dert derdimi:dert derde:dert derdin:dert derdi:dert derdine:dert
     yüzün:yüz yüzüne:yüz yüzünün:yüz yüzünden:yüz yüzünde:yüz yoluna:yol yolunda:yol kanım:kan kanına:kan gözler:göz gözün:göz
+    ahım:ah âhım:ah ahımdan:ah âhımdan:ah ahından:ah âhından:ah ahı:ah âhı:ah şem'i:şem şem’i:şem
+    bağa:bağ bağı:bağ bağın:bağ bağım:bağ bağda:bağ bağdan:bağ
     canı:can canım:can kulun:kul kulum:kul gülün:gül güle:gül balı:bal dalı:dal teni:ten eli:el elin:el elim:el
     bah:bakmak yaşı:yaş özün:öz dile:dil içi:iç içine:iç yanına:yan olmaya:olmak sar:sarmak aşka:aşk elde:el elden:el elimden:el elime:el
     gözlüm:gözlü karşımda:karşı karşımdan:karşı yerine:yer gülü:gül bul:bulmak ucu:uç yatan:yatmak bulamadım:bulmak esmerim:esmer boylum:boylu
@@ -203,6 +206,23 @@ _EKLI = re.compile(
 # Aynı yazılışlı bir ad varsa da şiirde hemen her zaman fiil olan geniş zaman biçimleri (yanar, öter); ötekilerde ad öne geçer (eser, yazar)
 _GENIS = set("yanar gezer tutar solar yeter öter içer dolar güler alır kalır sarar benzer durur ağlar uçar bekler özler gider düşer görünür bulunur yağar".split())
 _KESIN = re.compile(rf"(?:[dt]{_U}(?:m|n|k|n{_U}z|l{_A}r)?|{_U}[pb]|m{_U}ş{_KISI}|{_U}yor{_KISI}|y?{_A}l{_U}m|y?{_A}y{_U}m|m{_A}z{_KISI})$")
+
+
+_FIIL_EKI = re.compile(rf"(?:m{_U}ş{_KISI}|y?{_U}[pb]|{_U}yor{_KISI}|[dt]{_U}(?:m|n|k|n{_U}z|l{_A}r)?|m{_A}z{_KISI})$")
+
+
+_FIIL_DEGIL = set("damak yamak elmek yokmak umumak çimek ekmek çalarmak gedmek".split())  # -mak ile biten ad ya da bu biçimlerin aslı olmayan mastar
+
+
+def fiil_adaylari(n):
+    """Fiile özgü ekle biten biçimin olası (mastar, ad kökü) çiftleri, uzun kökten kısaya: budanmış → budanmak. Ad kökü yalnız
+    -dı/-tı ünlüden sonra geldiğinde doludur ve sözlükte varsa biçim ada aittir: kanadın → kanat, taradım → taramak."""
+    for i in range(len(n) - 1, 1, -1):
+        unlu = [h for h in n[:i] if h in "aeıioöuü"]
+        if unlu and _FIIL_EKI.match(n, i):
+            mastar = n[:i] + ("mak" if unlu[-1] in "aıou" else "mek")
+            if mastar not in _FIIL_DEGIL:
+                yield mastar, n[:i + 1] if n[i] in "dt" and (n[i - 1] in "aeıioöuürln") else None
 
 
 def fiil_koku(n):

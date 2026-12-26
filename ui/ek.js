@@ -511,6 +511,7 @@ window.BenguEk = (function () {
         <article class="kart suslu k-6"><h3>Neler yapabilirsiniz?</h3><ul class="liste-noktali">
           ${ozellik("#/", "Arama", "Kelime, deyim, atasözü; çekimli biçimler ve Arap harfleriyle de.")}
           ${ozellik("#/rehber", "Rehber", "Sorunuzu kendi cümlenizle sorun; beyit, kafiye, köken, çözümleme.")}
+          ${ozellik("#/beyit", "Beyit", "Hatırladığınız dizeyi bulun; beyitleri kelime kelime açıklayın, kafiyeye, şaire ve vezne göre gezin.")}
           ${ozellik("#/ceviri", "Çeviri", "Bugünkü Türkçe ⇄ Osmanlıca karşılıklar.")}
           ${ozellik("#/alistirma", "Alıştırma", "Osmanlıca yazıyı okuma, yazım ve anlam soruları; elifba tablosu.")}
           ${ozellik("#/defterim", "Defterim", "Kelime listeniz: notlar, çalışma kartları, yazdırma ve yedekleme.")}
@@ -534,7 +535,7 @@ window.BenguEk = (function () {
           <ul class="liste-noktali">
             <li>Yeni sürüm denetimi: GitHub'dan yalnız son sürüm numarası sorulur.</li>
             <li>Rehber'in çevrimiçi araştırması: aranan kelime ya da dize. Çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler kendiliğinden aranır.</li>
-            <li>Yapay zekâ: kelime ve sözlükteki ipuçları; Rehber sorunuzu anlayamazsa sorunun metni.</li>
+            <li>Yapay zekâ: kelime ve sözlükteki ipuçları; Rehber sorunuzu anlayamazsa sorunun metni. Beyit sayfasında “Bugünkü Türkçeyle açıkla” düğmesine basarsanız o beyit ve kelime anlamları.</li>
           </ul>
           <p><a href="#/ayarlar">Ayarlar</a>'dan çevrimiçi aramayı ve yapay zekâyı kapatabilirsiniz.</p></article>
         <article class="kart k-6"><h3>Bengü hakkında</h3>

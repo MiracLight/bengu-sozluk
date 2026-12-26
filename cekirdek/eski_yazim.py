@@ -118,7 +118,7 @@ FIIL_EKI = re.compile(
     rf"y?{_U}n(?:{_U}z)?|(?<=m{_A})(?:m|y{_U}z)|(?<=[{UNLU}])[pbk](?:{_A}n)?(?:[dt]{_U}r)?|"
     rf"[gğk]{_U}l|[gğk]{_A}y?(?:m{_A}n|s{_A}n)?|[gğk]{_A}n{_IYE}{_HAL}|{_A}?y(?:m{_A}n)?|{_U}ng(?:{_U}z)?|{_A}?d{_U}r|"  # Çağatay
     rf"{_U}?n[ae]n)?$")
-CAGATAY_EKI = re.compile(rf"(?:n[ıi]|[gğk][ae]|[dt][ıiuü]n|n[ıi]ng|ng|[ıiuü]ng)$")  # adlarda: bedelli okuma
+CAGATAY_EKI = re.compile(r"(?:n[ıi]|[gğk][ae]|[dt][ıiuü]n|n[ıi]ng|ng|[ıiuü]ng)$")  # adlarda: bedelli okuma
 KISA_AD = set("el ev iş öz iç üç ay ok at et il uç ön ün ad aş av ot od an un su us on ağ".split())
 KISA_FIIL = set("ol et ed al öl iç aç at it in ez öp uç es as ak er ur uy de ye aş ek em".split())
 # Bugün başka sesle söylenen eski fiil gövdeleri; kendi yazılışındaki maddeden (bol, bar, kel) önce denenir

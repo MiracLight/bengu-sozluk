@@ -45,6 +45,10 @@ button.rozet.by-vezin:hover { background: rgba(176, 138, 62, .18); }
 .by-ayrinti { border-top: 1px dashed var(--cizgi); margin-top: 12px; padding-top: 4px; }
 .by-ayrinti h4 { margin: 14px 0 6px; color: var(--bordo); font-size: 17px; }
 .by-kelimeler { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin: 0; }
+.by-mazmun { margin: 0; }
+.by-mazmun div { border-left: 3px solid var(--vurgu, currentColor); padding: 2px 0 2px 12px; margin: 0 0 10px; font-size: 16.5px; line-height: 1.45; }
+.by-mazmun dt { font-weight: 600; }
+.by-mazmun dd { margin: 0; }
 .by-kelime { border-bottom: 1px solid var(--cizgi); padding: 6px 0; font-size: 16.5px; line-height: 1.4; }
 .by-kelime dt { font-weight: 600; font-style: italic; }
 .by-kelime dt .arap { font-size: 21px; font-style: normal; font-weight: 400; line-height: 1; margin-left: 4px; }

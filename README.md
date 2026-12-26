@@ -39,7 +39,12 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 - **230.000'i aşkın madde başı** (Devellioğlu'nun lügatindeki 31.000'i aşkın Osmanlıca kelime ve tamlama başlığı dahil), 6.000'i aşkın deyim ve atasözü; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
 - **Her tanımın kaynağı ayrı gösterilir** — hangi bilginin hangi sözlükten geldiği, lisansıyla birlikte
 - **Osmanlıca ⇄ Türkçe karşılık bulucu** — "savaş" → harp حرب, cenk جنك, cidal جدال …; Latin ya da Arap harfiyle
-- **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 4.500'ü aşkın metin, 140.000'i aşkın satır; dönem ve yazara göre süzme
+- **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 5.400'ü aşkın metin, 150.000'i aşkın satır; dönem ve yazara göre süzme
+- **Beyit sayfası** — 45.000'e yakın beyit ve kıtada yazarken arama:
+  - Eksik, yanlış ya da sırası karışık hatırlanan dizeyi bulur; eski yazılışı kendisi eşler (*dedikleri* → *didükleri*)
+  - *Anlamca yakın*: "sevgilinin saçı" yazınca zülf, gîsû, yâr, cânân geçen beyitler
+  - Dize sonuna (kafiye, redif), şaire, döneme, geleneğe ve vezne göre süzme
+  - Her beyitte kelime kelime açıklama, şiir geleneğindeki benzetmeler (gül ile bülbül, Cem'in kadehi), şiirdeki yeri ve benzer söyleyişler
 - **Rehber** — sorunuzu kendi cümlenizle sorun:
   - *"kibir anlamına gelen kelimeler"*, *"sabırla ilgili atasözleri"*
   - *"Divan şiirinde ayrılık temalı beyitler"* → hicrân, firâk, firkat geçen beyitler
@@ -107,6 +112,7 @@ python araclar/indir.py          # ham kaynaklar ve model (~250 MB)
 python araclar/aktar.py          # veri/bengu.db (~35 sn)
 python araclar/vektor.py         # veri/vektor.npz (~3 dk)
 python testler/rehber_testi.py   # doğruluk testi
+python testler/beyit_testi.py    # beyit araması (veritabanı gerektirmez)
 python testler/calisma_testi.py  # alıştırma, Defterim ve sunucu güvenliği (veritabanı gerektirmez)
 python sunucu.py 5174            # http://127.0.0.1:5174
 ```

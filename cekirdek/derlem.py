@@ -17,13 +17,14 @@ import math
 import re
 import threading
 
-from . import anlam, beyit_dizini
+from . import anlam, beyit_dizini, mazmun
 from .beyit_dizini import jetonlar, ses_anahtari
-from .normal import arap_mi, arap_normal, ascii_, normal
+from .normal import arap_mi, arap_normal, ascii_, kucuk, normal
 
 _KELIME = re.compile(r"[^\W\d_]+(?:['’‘ʿʾ\-][^\W\d_]+)*", re.UNICODE)
 _PARCA = re.compile(r"[^\W\d_]+", re.UNICODE)
 DONEM_SIRA = {"islam-oncesi": 0, "gecis": 1, "islami": 2, "bati": 3, "gunumuz": 4}
+_BOS = set("ve ile bir bu şu o da de ki mi için gibi kadar daha çok en her olan ne".split())  # anlamca aramada atlanan kelimeler
 SIRALAR = ("alaka", "eski", "yeni", "sair")
 KIPLER = ("soz", "anlam")
 COK_SIK = 2500        # bundan çok beyitte geçen kelime, yanında daha seyrek bir kelime varsa aday toplamada kullanılmaz
@@ -42,7 +43,7 @@ def yakinlik(a, b):
     başka değişiklikler tam sayılır."""
     if a == b:
         return 1.0
-    onceki = [j * 0.9 for j in range(len(b) + 1)]
+    onceki = onceki2 = [j * 0.9 for j in range(len(b) + 1)]
     for i, x in enumerate(a, 1):
         simdi = [i * 0.9]
         for j, y in enumerate(b, 1):
@@ -456,12 +457,15 @@ def es_anlamlilar(db, metin, sinir=8):
     n = normal(metin)
     if not n or len(n.split()) > 2:
         return []
-    puan = {}
-    for b, p in db.execute("""SELECT k.baslik, max(c.puan + c.bonus) FROM karsilik c JOIN kayit k ON k.id=c.kayit_id WHERE c.tr_norm=?
-                              GROUP BY k.norm ORDER BY 2 DESC LIMIT 40""", (n,)):
-        puan[b] = p
-    for (b,) in db.execute("""SELECT DISTINCT i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id WHERE k.norm=? AND i.tip='eş anlamlı' LIMIT 20""", (n,)):
-        puan.setdefault(b, 2.0)
+    secilmis = mazmun.KARSILIK.get(ascii_(n))
+    puan = {b: 6 - 0.15 * i for i, b in enumerate(secilmis or [])}
+    if not secilmis:
+        for b, p in db.execute("""SELECT k.baslik, max(c.puan + c.bonus) FROM karsilik c JOIN kayit k ON k.id=c.kayit_id WHERE c.tr_norm=?
+                                  GROUP BY k.baslik ORDER BY 2 DESC LIMIT 60""", (n,)):
+            if p >= 3.15:  # zayıf karşılıklar tanımın içinden gelir (göz → oda, kafa)
+                puan[b] = p + 0.01 * bool(re.search("[âîûÂÎÛ]", b))  # aynı kelimenin uzun ünlüsü gösterilen yazılışı (yâr) öne geçer
+        for (b,) in db.execute("""SELECT DISTINCT i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id WHERE k.norm=? AND i.tip='eş anlamlı' LIMIT 20""", (n,)):
+            puan.setdefault(b, 2.0)
     out, gorulen = [], {ascii_(metin)}
     for b, p in sorted(puan.items(), key=lambda x: -x[1]):
         j = jetonlar(b)
@@ -495,9 +499,22 @@ def siir_bul(db, metin, sinir=5):
               "yazar_id": metinler[mid]["yazar_id"]} for _, _, mid in siirler[:sinir]], bulunan[:4])
 
 
+def _eski_soyleyis(metin):
+    """Birkaç kelimelik bugünkü sözün eski şiirdeki kelimeleri: "sevgilinin saçı" → [yâr / cânân / …] + [zülf / gîsû / …].
+    Hiçbir kelimenin karşılığı yoksa boş döner."""
+    out, var = [], False
+    for w in _KELIME.findall(metin):
+        if len(w) < 2 or kucuk(w) in _BOS:
+            continue
+        eski = mazmun.karsilik(w, _ekli_mi)
+        var = var or bool(eski)
+        out.append({"sec": list(dict.fromkeys(jetonlar(w)[:1] + [j for e in eski for j in jetonlar(e)[:1]])), "bas": False})
+    return out if var else []
+
+
 def _anlamca(db, metin, metinler, sinir=60):
-    """Anlamca yakın beyitler: anlam modeli varsa vektörle, ayrıca eş anlamlı eski kelimelerle."""
-    out = {}
+    """Anlamca yakın beyitler: anlam modeli varsa vektörle, ayrıca eş anlamlı eski kelimelerle. → (beyitler, vurgu haritası)"""
+    out, harita = {}, {}
     if anlam.hazir():
         from . import rehber  # döngüsel içe aktarma: yalnız burada gerekir
         for sira, (sid, p) in enumerate(anlam.benzer(rehber.genislet(db, metin), "satir", sinir)):
@@ -506,9 +523,12 @@ def _anlamca(db, metin, metinler, sinir=60):
             if b and b["id"] not in out:
                 out[b["id"]] = {**b, "kapsama": p, "puan": 1 / (20 + sira)}
     esler = es_anlamlilar(db, metin, 6)
-    if esler:
-        coz = {"kelimeler": [{"sec": [jetonlar(e["kelime"])[0] for e in esler], "bas": False}], "haric": [], "tam": []}
-        es = _Sorgu(db, coz, metinler).bul()
+    kelimeler = [{"sec": [jetonlar(e["kelime"])[0] for e in esler], "bas": False}] if esler else _eski_soyleyis(metin)
+    if kelimeler:
+        q = _Sorgu(db, {"kelimeler": kelimeler, "haric": [], "tam": []}, metinler)
+        for i, k in enumerate(kelimeler):  # karşılığın kendisi ve çekimleri: dîde aranırken "didi" (dedi) gelmesin
+            q.bicimler[i] = {b: v for b, v in q.bicimler[i].items() if any(b.startswith(j) for j in k["sec"])}
+        es, harita = q.bul(), {b: p for x in q.bicimler for b, p in x.items()}
         es = [s for s in es if s["metinde"] and s["nazim"]]
         _cesitle(es, metinler, True)
         for sira, s in enumerate(es[:400]):
@@ -516,7 +536,7 @@ def _anlamca(db, metin, metinler, sinir=60):
                 out[s["id"]]["puan"] += 1 / (20 + sira)
             else:
                 out[s["id"]] = {**s, "puan": 1 / (20 + sira), "kapsama": 0.7}
-    return list(out.values()), esler
+    return list(out.values()), harita
 
 
 def ara(db, metin, yazar="", donem="", gelenek="", sayfa=1, boyut=20, anlamsal=True, esnek=False, tur="", vezin="", son="",
@@ -546,6 +566,10 @@ def ara(db, metin, yazar="", donem="", gelenek="", sayfa=1, boyut=20, anlamsal=T
                 s = e
         harita = s.harita
         yanit["yol"] = "metin"
+        n = len(coz["kelimeler"])
+        if any(x["metinde"] >= n for x in sonuclar):  # sözün kendisi bulunduysa yalnız şiir adı uyanlar gürültüdür
+            jet = {j for k in coz["kelimeler"] for j in k["sec"]}
+            sonuclar = [x for x in sonuclar if x["metinde"] or jet <= set(jetonlar(metinler[x["metin_id"]]["yazar"] or ""))]
     elif not coz["kelimeler"] and not son:  # yalnız süzgeç: şairin, veznin ya da dönemin beyitleri
         uygun = [mid for mid, m in metinler.items() if all(
             not v or m[k] in v.split(",") for k, v in (("yazar_id", yazar), ("donem", donem), ("gelenek", gelenek)))
@@ -566,10 +590,10 @@ def ara(db, metin, yazar="", donem="", gelenek="", sayfa=1, boyut=20, anlamsal=T
     sonuclar = _tekillestir(sonuclar, metinler)
     kalan, say = _suz(sonuclar, metinler, secim)
     if coz["kelimeler"] and not son and (kip == "anlam" or (not kalan and anlamsal)):
-        yakinlar, _ = _anlamca(db, metin, metinler)
+        yakinlar, eski = _anlamca(db, metin, metinler)
         if yakinlar:
             kalan, say = _suz(_tekillestir(yakinlar, metinler), metinler, secim)
-            yanit["yol"], harita = "anlam", {}
+            yanit["yol"], harita = "anlam", eski
             if sirala == "alaka":
                 kalan.sort(key=lambda s: -s["puan"])
             else:
@@ -623,6 +647,7 @@ def beyit(db, bid):
     k["once"] = komsu(f"< {int(s['sira'])}", "DESC")[::-1]
     k["sonra"] = komsu(f">= {int(s['sira'] + s['boy'])}", "ASC")
     k["cozumleme"] = cozumleme.cozumle(db, " / ".join(d["metin"] for d in k["dizeler"]))
+    k["mazmunlar"] = mazmun.bul(s["duz"].replace("/", " ").split(), _ekli_mi, metinler[s["metin_id"]]["gelenek"]) if s["nazim"] else []
     k["benzer"] = benzer_beyitler(db, bid)
     return k
 
@@ -649,7 +674,7 @@ def benzer_beyitler(db, bid, n=5):
             coz = {"kelimeler": [{"sec": [j], "bas": False} for j in seyrek], "haric": [], "tam": []}
             q = _Sorgu(db, coz, metinler)
             q.esik = lambda: 0.3
-            bulunan = [x for x in q.bul() if x["metinde"] >= 2]
+            bulunan = [x for x in q.bul() if x["metinde"] >= 2 and x["nazim"] >= s["nazim"]]  # şiire düzyazı benzer diye gösterilmez
     gorulen, out = {s["duz"]}, []
     for x in sorted(bulunan, key=lambda x: -x["puan"]):
         if x["metin_id"] == s["metin_id"] or x["duz"] in gorulen or (metinler[x["metin_id"]]["yazar_id"] == yid and x["puan"] > 0.985):

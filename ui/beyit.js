@@ -102,7 +102,9 @@
     const benzer = b.benzer.length ? `<h4>Benzer söyleyişler</h4>${b.benzer.map(x => `
       <div class="by-benzer"><div class="beyit">${x.dizeler.map(d => `<span class="misra">${e_(d.metin)}</span>`).join("")}</div>
         <div class="by-kunye">${kunye(x)}</div></div>`).join("")}` : "";
-    return `<h4>Kelime kelime</h4><dl class="by-kelimeler">${kelimeler.map(kelimeSatiri).join("")}</dl>
+    const mazmun = b.mazmunlar?.length ? `<h4>Şiir geleneğinde</h4><dl class="by-mazmun">${b.mazmunlar.map(m =>
+      `<div><dt>${e_(m.ad)}</dt><dd>${e_(m.aciklama)}</dd></div>`).join("")}</dl>` : "";
+    return `<h4>Kelime kelime</h4><dl class="by-kelimeler">${kelimeler.map(kelimeSatiri).join("")}</dl>${mazmun}
       <div class="by-yorum"><button type="button" class="tus" data-is="yorum">✦ Bugünkü Türkçeyle açıkla</button>
         <span class="by-soluk">Yapay zekâ kullanır; beyit ve kelime anlamları internetteki servise gönderilir.</span></div>
       ${baglam}${benzer}
@@ -245,6 +247,7 @@
           <details class="by-ipucu"><summary>İpuçları</summary><ul>
             <li><b>"ne hasta bekler"</b> tırnak içindeki sözü olduğu gibi arar.</li>
             <li><b>gül*</b> gül ile başlayan bütün kelimeleri arar; <b>-bülbül</b> o kelimenin geçtiği beyitleri çıkarır.</li>
+            <li><b>Anlamca yakın</b> bugünkü sözün eski şiirdeki karşılıklarını arar: <b>sevgilinin saçı</b> yazınca zülf ve gîsû geçen beyitler gelir.</li>
             <li><b>Dize sonu</b> kafiye ve redif bulur; tek başına ya da aramayla birlikte kullanılır.</li>
             <li>Şair adı da yazabilirsiniz: <b>fuzuli aşk</b>. Osmanlı harfleriyle yazılmış kelime de olur: <b>گل</b>.</li></ul></details>
         </div>

@@ -15,7 +15,7 @@ import re
 
 from .eski_yazim import Cozucu
 from .normal import kucuk, normal
-from .sik_kelime import CEKIM, SIK, fiil_koku
+from .sik_kelime import CEKIM, SIK, fiil_adaylari, fiil_koku
 
 KELIME = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûÊêĀāĪīŪūḤḥḲḳṬṭṢṣẒẓʿʾ’'‘ñŋ]+(?:-[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûĀāĪīŪūʿʾ’'‘]+)*")
 IZAFET = {"i", "ı", "u", "ü", "yi", "yı", "yu", "yü"}
@@ -119,8 +119,8 @@ def _sik(db, bicim):
     """Sık kelimenin seçilmiş okunuşu (sik_kelime.SIK); sözlükteki aynı yazılışlı kayıtların tanımları "Diğer anlamlar"a kalır."""
     baslik, anlam = SIK[bicim]
     k = _kayit(db, normal(baslik), baslik) or {}
-    y = db.execute("SELECT osmanli, koken FROM kayit WHERE baslik=? AND kaynak_id='enwikt-ota' AND osmanli IS NOT NULL ORDER BY id LIMIT 1",
-                   (baslik,)).fetchone()
+    y = db.execute("SELECT osmanli, koken FROM kayit WHERE norm=? AND baslik=? AND kaynak_id='enwikt-ota' AND osmanli GLOB '*[ء-ی]*' ORDER BY id LIMIT 1",
+                   (normal(baslik), baslik)).fetchone()
     return {"baslik": baslik, "osmanli": y and y["osmanli"], "koken": y and y["koken"], "dil": k.get("dil"), "tur": k.get("tur") or "kelime",
             "anlam": anlam, "anlamlar": k.get("anlamlar") or []}
 
@@ -160,6 +160,10 @@ def _bul_sozluk(db, kelime):
     k = _kayit(db, mastar) if mastar else None
     if k:
         return k, mastar, "fiil"
+    for mastar, ad in fiil_adaylari(n) if not re.search("[âîûÂÎÛ]", kelime) else ():  # budanmış → budanmak (bu'dân + -mış değil)
+        k = _kayit(db, mastar)
+        if k and not (ad and (_kayit(db, ad) or _kayit(db, ad[:-1] + "t"))):
+            return k, mastar, "fiil"
     k, b, y = _bul_ekli(db, n)
     if k:
         return k, b, y
@@ -267,7 +271,8 @@ def _baska_okuma(db, n, secilen, yazilan=""):
             return {"bicim": k["baslik"], "ek": "(fiil)", "anlam": k["anlam"]}
     # Fiil okuması: yürü (emir) → yürümek. Düzeltme işaretli biçim (yâr) ve ne / tek emir değildir.
     fk, fm = (None, None) if n in ("ne", "tek") or re.search("[âîûÂÎÛ]", yazilan) else _fiil(db, n)
-    if fk and normal(fm) != normal(secilen):
+    gonderme = fk and re.fullmatch(r"\w+m[ae]k", fk["anlam"] or "") and not _kayit(db, normal(fk["anlam"]))  # yokmak: "yokamak"
+    if fk and normal(fm) != normal(secilen) and not gonderme:
         return {"bicim": fk["baslik"], "ek": "(fiil)", "anlam": fk["anlam"]}
     return None
 
@@ -275,19 +280,22 @@ def _baska_okuma(db, n, secilen, yazilan=""):
 def _ayri_madde(db, kelime, secilen):
     """Yaygın çekim sayılan biçimin kendi maddesi de varsa (gelir: kazanç) başka okuma olarak gösterilir."""
     k = _kayit(db, normal(kelime), kelime)
-    if k and normal(k["baslik"]) != normal(secilen):
+    if k and normal(k["baslik"]) != normal(secilen) and not re.search(r"fiilinin|eyleminin|adılının|zamirinin", k["anlam"] or ""):
         return {"bicim": k["baslik"], "ek": "(ayrı kelime)", "anlam": k["anlam"]}
     return None
 
 
 def cozumle(db, metin, sinir=60):
-    jetonlar = KELIME.findall(metin or "")[:sinir]
+    yerler = list(KELIME.finditer(metin or ""))[:sinir]
+    jetonlar = [m.group(0) for m in yerler]
+    # Kalıp dize sonunu aşmaz: "… devlet gibi / Olmaya devlet …" → "gibi olmak" değildir
+    dize_basi = {i for i in range(1, len(yerler)) if re.search(r"[/\n]", metin[yerler[i - 1].end():yerler[i].start()])}
     out, i = [], 0
     while i < len(jetonlar):
         # 1) Çok kelimeli kalıp: 3 ve 2 kelimelik diziler (son kelime ekli olabilir)
         bulundu = False
         for uzunluk in (3, 2):
-            if i + uzunluk > len(jetonlar):
+            if i + uzunluk > len(jetonlar) or any(x in dize_basi for x in range(i + 1, i + uzunluk)):
                 continue
             dizi = jetonlar[i:i + uzunluk]
             aday_metinler = [" ".join(dizi)]

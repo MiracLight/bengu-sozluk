@@ -15,7 +15,7 @@ Tablolar:
 import functools
 import re
 
-from .normal import ascii_, normal
+from .normal import ascii_
 
 SEMA = """
 CREATE TABLE beyit (id INTEGER PRIMARY KEY, metin_id INTEGER, sira INTEGER, boy INTEGER, nazim INTEGER, duz TEXT, ceviri TEXT);
