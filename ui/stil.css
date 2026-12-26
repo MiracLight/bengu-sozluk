@@ -376,9 +376,8 @@ mark { background: linear-gradient(transparent 55%, rgba(217,185,106,.6) 55%); c
 .anlamsiz-kutu { border: 1px dashed var(--cizgi); border-radius: 8px; padding: 14px 16px; margin: 10px 0; background: rgba(176, 138, 62, .06); }
 .anlamsiz-kutu p { margin: 0 0 10px; }
 .anlamsiz-tuslar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.cikarim, .yapay-tahmin, .cevrimici-sonuc { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--cizgi); }
-.cikarim h4, .yapay-tahmin h4, .cevrimici-sonuc h4 { margin: 0 0 6px; font-size: 17px; }
-.cevrimici-kaynak h5 { margin: 10px 0 4px; font-size: 15px; }
+.cikarim, .yapay-tahmin { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--cizgi); }
+.cikarim h4, .yapay-tahmin h4 { margin: 0 0 6px; font-size: 17px; }
 .parca-liste { margin: 4px 0 8px 18px; padding: 0; }
 .parca-liste li { margin: 2px 0; }
 .uyari-notu { font-size: 14px; font-style: italic; color: #7a2e2a; margin: 8px 0 0; }
