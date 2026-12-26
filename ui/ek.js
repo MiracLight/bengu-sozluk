@@ -574,10 +574,10 @@ window.BenguEk = (function () {
           <p>İnternet varken ve ilgili ayar açıkken dışarıya şunlar gidebilir:</p>
           <ul class="liste-noktali">
             <li>Yeni sürüm denetimi: GitHub'dan yalnız son sürüm numarası sorulur.</li>
-            <li>Rehber'in çevrimiçi araştırması: aranan kelime ya da dize. Çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler kendiliğinden aranır.</li>
-            <li>Yapay zekâ: kelime ve sözlükteki ipuçları; Rehber sorunuzu anlayamazsa sorunun metni.</li>
+            <li>İnternetteki kaynaklar: aradığınız ya da açtığınız kelime Vikipedi, Vikiveri ve Vikisöz'e; sözlükte anlamı yoksa Vikisözlük, Vikikaynak ve genel web aramasına da (Tavily, Firecrawl) kendiliğinden gönderilir. Çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler de aranır.</li>
+            <li>Yapay zekâ: kelime, sözlükteki ipuçları ve bulunan kaynak parçaları; Rehber sorunuzu anlayamazsa sorunun metni. Ücretsiz servisler gönderilenleri kayda alabilir.</li>
           </ul>
-          <p><a href="#/ayarlar">Ayarlar</a>'dan çevrimiçi aramayı ve yapay zekâyı kapatabilirsiniz.</p></article>
+          <p><a href="#/ayarlar">Ayarlar</a>'dan kendiliğinden aramayı, bütün çevrimiçi kaynakları ve yapay zekâyı ayrı ayrı kapatabilirsiniz.</p></article>
         <article class="kart k-6"><h3>Bengü hakkında</h3>
           <p>Sürüm ${e_(d.surum)} (${e_(d.tarih)}) · ${B.sayi(ist.baslik)} madde başı · ${B.sayi(ist.satir)} tanık satırı.</p>
           <p>Uygulama kodu MIT lisanslıdır. Sözlük verilerinin kaynakları ve lisansları her maddede ve <a href="#/kaynaklar">Kaynaklar</a> sayfasında yazılıdır.

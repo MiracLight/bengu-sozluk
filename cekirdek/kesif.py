@@ -16,7 +16,8 @@ _KELIME = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûÊêÔôÑñŊ
 def _dize(db, d, sid):
     """Satır, varsa beytin öteki dizesi ve künyesi."""
     es = d.satir_es[sid]
-    metin = {r[0]: r[1] for r in db.execute("SELECT id, metin FROM satir WHERE id IN (?,?)", (sid, es))}
+    # Bazı yayınlarda beyit numarası dizenin başına yazılmış ("2660 Vasldan çün…")
+    metin = {r[0]: re.sub(r"^\d+[.)]?\s+", "", r[1]) for r in db.execute("SELECT id, metin FROM satir WHERE id IN (?,?)", (sid, es))}
     mid = d.satir_metin[sid]
     eser = db.execute("SELECT eser FROM metin WHERE id=?", (mid,)).fetchone()
     y = d.yazar.get(d.satir_yazar(sid)) or {}

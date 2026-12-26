@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import (anlam, arama, arastirma, bellek, calisma, ceviri, cevrimici, cikarim, derlem, ebced, havuz, kesif, oneri,
+from cekirdek import (anlam, arama, arastirma, bellek, calisma, ceviri, derlem, ebced, havuz, kesif, oneri,
                       osmanlica, oyun, rehber, siir, yapay)
 import surum
 
@@ -81,13 +81,8 @@ ROTALAR = {
     # Çalışma araçları: Defterim özetleri ve Osmanlıca alıştırma soruları (yalnız yerel veri)
     "/api/ozet": lambda p: calisma.ozet(db(), p.get("b", "")),
     "/api/alistirma": lambda p: calisma.alistirma(db(), p.get("mod", ""), p.get("seviye", ""), p.get("n", 10), p.get("kelimeler", "")),
-    # Yalnız kullanıcı "Çevrimiçi ara" düğmesine bastığında çağrılır; dışarıya yalnız aranan kelime gider
-    "/api/cevrimici": lambda p: cevrimici.ara(p.get("q", "")),
-    # "Rehber'e sor" (anlamı olmayan madde): 1) kanıta dayalı çıkarım, 2) (izin varsa) çevrimiçi tarama,
-    # 3) yapay zekâ tahmini. Yalnız düğmeye basıldığında çağrılır.
-    "/api/rehbere_sor": lambda p: rehbere_sor(p.get("q", ""), p.get("asama", "hepsi")),
-    # 4) Rehber araştırması: kaynak toplama + kaynaklı yapay zekâ özeti (sonuç yalnız yerel önbellekte). Düğmeyle çağrılır.
-    "/api/arastir": lambda p: arastirma.arastir(db(), p.get("q", ""), p.get("yenile") == "1"),
+    # Rehber araştırmasının tek parça sonucu (kaynaklı yapay zekâ özeti; yalnız yerel önbellekte). Adım adım: AKISLAR
+    "/api/arastir": lambda p: arastirma.arastir(db(), p.get("q", ""), p.get("yenile") == "1", _baglanti(p)),
     "/api/rehber_yorumla": lambda p: rehber.yorumla(db(), p.get("q", "")),
     "/api/arastir_dize": lambda p: arastirma.dize_arastir(db(), p.get("q", ""), p.get("ipucu", ""), p.get("yenile") == "1"),
     "/api/ayarlar": lambda p: yapay.ozet(),
@@ -145,6 +140,18 @@ def yanit(yol, p):
     return None if govde is None else (govde, None)
 
 
+def _baglanti(p):
+    """İnternet kullanılabilir mi: arayüz çevrimiçi ve (araştırma kendiliğinden başladıysa) buna Ayarlar'da izin var."""
+    return p.get("cevrimdisi") != "1" and (p.get("oto") != "1" or yapay.oku()["otomatik_arastir"])
+
+
+# Akan yanıtlar (satır satır JSON): her kaynak yanıt verdikçe ekrana gider. Dışarıya yalnız aranan kelime / dize gider.
+AKISLAR = {
+    "/api/akis": lambda p: arastirma.akis(db(), p.get("q", ""), p.get("yenile") == "1",
+                                          "hafif" if p.get("mod") == "hafif" else "tam", baglanti=_baglanti(p)),
+    "/api/akis_dize": lambda p: arastirma.dize_akis(db(), p.get("q", ""), p.get("ipucu", ""), p.get("yenile") == "1",
+                                                    baglanti=_baglanti(p)),
+}
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
 KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
@@ -192,34 +199,6 @@ def kullanici_oku():
         return {}
 
 
-def rehbere_sor(kelime, asama="hepsi"):
-    """Anlamı olmayan madde için: 1) kanıta dayalı çıkarım (bugünkü yazılış, parçalar, ek, kök),
-    2) çevrimiçi açık kaynaklar (izin varsa), 3) yapay zekâ tahmini (anahtarsız ücretsiz servis ya da kullanıcının anahtarı).
-    Çevrimiçi kaynaklardan ve sözlükten bulunanlar yapay zekâya ipucu olarak verilir; biri başarısız olsa da diğerleri gösterilir."""
-    kelime = (kelime or "").strip()[:80]
-    sonuc = {"kelime": kelime, "cikarim": cikarim.cikar(db(), kelime), "yapay": None, "cevrimici": None}
-    if asama == "cikarim" or not kelime:
-        return sonuc
-    ayar = yapay.oku()
-    if ayar["cevrimici"]:
-        try:
-            sonuc["cevrimici"] = cevrimici.ara(kelime)
-        except Exception:  # ağ hatası: yapay zekâ adımı yine denensin
-            gunluk.exception("Çevrimiçi arama başarısız: %s", kelime)
-    if yapay.hazir():
-        ipuclari = []
-        for a in sonuc["cikarim"]["aciklamalar"]:
-            ipuclari += [f"{x['baslik']} (bugünkü yazılışı): {'; '.join(x['anlamlar'][:2])}" for x in a.get("esler", [])]
-            ipuclari += [f"{x['baslik']}: {x['anlam']}" for x in a.get("akraba", [])]
-            if isinstance(a.get("kok"), dict):
-                ipuclari.append(f"{a['kok']['baslik']}: {a['kok']['anlam']}")
-            ipuclari += [f"{q['bicim']}: {q['anlam']}" for q in a.get("parcalar", []) if not q["ek"] and q.get("anlam")]
-        for k in (sonuc["cevrimici"] or {}).get("kaynaklar", []):
-            ipuclari += [f"{k['ad']}: {x['anlam']}" for x in k["anlamlar"][:3]]
-        sonuc["yapay"] = yapay.tahmin(kelime, "; ".join(ipuclari)[:900])
-    return sonuc
-
-
 def kullanici_yaz(degisen):
     with _kullanici_kilit:
         veri = kullanici_oku()
@@ -255,6 +234,31 @@ class Isleyici(BaseHTTPRequestHandler):
             self.send_header(ad, deger)
         self.end_headers()
         self.wfile.write(govde)
+
+    def _akis_gonder(self, islev, p):
+        """Olayları oluştukça satır satır JSON olarak gönderir; boy bilinmediği için yanıtın sonunu bağlantının kapanması
+        bildirir. Olay yokken boş satır gider: sayfadan çıkıldıysa yazma hata verir ve araştırma durur."""
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        for ad, deger in GUVENLIK_BASLIKLARI.items():
+            self.send_header(ad, deger)
+        self.end_headers()
+        olaylar = islev(p)
+        try:
+            for olay in olaylar:
+                satir = json.dumps(olay, ensure_ascii=False, default=_json_uyarla) if olay else ""
+                self.wfile.write(satir.encode("utf-8") + b"\n")
+                self.wfile.flush()
+        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+            pass  # sayfadan çıkıldı
+        except Exception as e:
+            gunluk.exception("Araştırma yarıda kaldı: %s", self.path)
+            self.wfile.write(json.dumps({"t": "hata", "hata": str(e)}, ensure_ascii=False).encode("utf-8") + b"\n")
+        finally:
+            olaylar.close()
 
     def _host_uygun(self):
         """Başka sitelerin yerel sunucuya erişmesini (DNS rebinding) engeller."""
@@ -308,6 +312,8 @@ class Isleyici(BaseHTTPRequestHandler):
         if u.path.startswith("/api/"):
             if self._baska_siteden():
                 return self._gonder(403, b"{}", "application/json")
+            if u.path in AKISLAR:
+                return self._akis_gonder(AKISLAR[u.path], {k: v[0] for k, v in parse_qs(u.query).items()})
             if u.path not in ROTALAR:
                 return self._gonder(404, b'{"hata":"yok"}', "application/json")
             p = {k: v[0] for k, v in parse_qs(u.query).items()}

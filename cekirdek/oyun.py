@@ -88,7 +88,7 @@ def av_cevap(db, no):
         return None
     o = oneri._ozetler(db, [hedef]).get(hedef) or {}
     d = derlem(db)
-    ids = kesif._gecis(db, hedef)
+    ids = derlem(db).satirlar(db, hedef)
     zar = random.Random(no)
     for _ in range(40 if ids else 0):
         x = kesif._dize(db, d, zar.choice(ids))

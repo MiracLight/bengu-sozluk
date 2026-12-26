@@ -19,7 +19,8 @@ html.gece { --kok-T: #4fa56c; --kok-Fa: #6d8fd8; --kok-Ar: #d0675a; --izgara: #4
 .ok-kisa .ok-ad { font-size: 16px; }
 .ok-alt { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px dashed var(--cizgi); margin-top: 6px; padding-top: 6px; }
 .ok-oge.ok-dugme { display: block; color: var(--bordo); font-size: 16px; }
-.kok-notu.duzeltme a { font-weight: 600; }
+.kok-notu.duzeltme .oneri-cip { font-weight: 600; margin: 2px 0; }
+.kok-notu.duzeltme .yontem-notu { display: block; margin: 2px 0 0; }
 
 /* ---------- Atölye ---------- */
 .at-giris { max-width: 860px; margin: 0 auto 20px; }
