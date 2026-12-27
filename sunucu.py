@@ -2,7 +2,12 @@
 
 Arayüzü (ui/) ve sözlük API'sini yalnızca bu bilgisayara (127.0.0.1) sunar; dışarıya kapalıdır.
 Yalnızca Python standart kitaplığını kullanır.  Çalıştırma:  python sunucu.py [port]
+
+Hız: bağlantılar açık tutulur (HTTP/1.1), SQLite bağlantıları havuzdan gelir, yalnız sözlük verisine bağlı yanıtlar bellekte
+saklanır (ONBELLEKLI) ve değişmemişse 304 ile yanıtlanır; ana sayfanın verileri açılışta arka planda hazırlanır.
 """
+import datetime
+import hashlib
 import json
 import logging
 import os
@@ -15,7 +20,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import anlam, arama, arastirma, beyit_yorum, calisma, ceviri, cevrimici, cikarim, derlem, rehber, yapay
+from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, ebced, havuz, kesif, oneri,
+                      osmanlica, oyun, rehber, siir, yapay)
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -33,10 +39,22 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 
 
+_havuz = havuz.Havuz(lambda: arama.baglan())
+_onbellek = havuz.Onbellek()
+YAVAS = 1.0  # bundan uzun süren istekler günlüğe yazılır (sn)
+
+
 def db():
-    if not hasattr(_yerel, "db"):
-        _yerel.db = arama.baglan()
+    """Bu iş parçacığının veritabanı bağlantısı; istek bitince db_birak() ile havuza döner."""
+    if getattr(_yerel, "db", None) is None:
+        _yerel.db = _havuz.al()
     return _yerel.db
+
+
+def db_birak():
+    bag, _yerel.db = getattr(_yerel, "db", None), None
+    if bag is not None:
+        _havuz.birak(bag)
 
 
 def _int(s, v=1):
@@ -63,13 +81,8 @@ ROTALAR = {
     # Çalışma araçları: Defterim özetleri ve Osmanlıca alıştırma soruları (yalnız yerel veri)
     "/api/ozet": lambda p: calisma.ozet(db(), p.get("b", "")),
     "/api/alistirma": lambda p: calisma.alistirma(db(), p.get("mod", ""), p.get("seviye", ""), p.get("n", 10), p.get("kelimeler", "")),
-    # Yalnız kullanıcı "Çevrimiçi ara" düğmesine bastığında çağrılır; dışarıya yalnız aranan kelime gider
-    "/api/cevrimici": lambda p: cevrimici.ara(p.get("q", "")),
-    # "Rehber'e sor" (anlamı olmayan madde): 1) kanıta dayalı çıkarım, 2) (izin varsa) çevrimiçi tarama,
-    # 3) yapay zekâ tahmini. Yalnız düğmeye basıldığında çağrılır.
-    "/api/rehbere_sor": lambda p: rehbere_sor(p.get("q", ""), p.get("asama", "hepsi")),
-    # 4) Rehber araştırması: kaynak toplama + kaynaklı yapay zekâ özeti (sonuç yalnız yerel önbellekte). Düğmeyle çağrılır.
-    "/api/arastir": lambda p: arastirma.arastir(db(), p.get("q", ""), p.get("yenile") == "1"),
+    # Rehber araştırmasının tek parça sonucu (kaynaklı yapay zekâ özeti; yalnız yerel önbellekte). Adım adım: AKISLAR
+    "/api/arastir": lambda p: arastirma.arastir(db(), p.get("q", ""), p.get("yenile") == "1", _baglanti(p)),
     "/api/rehber_yorumla": lambda p: rehber.yorumla(db(), p.get("q", "")),
     "/api/arastir_dize": lambda p: arastirma.dize_arastir(db(), p.get("q", ""), p.get("ipucu", ""), p.get("yenile") == "1"),
     "/api/ayarlar": lambda p: yapay.ozet(),
@@ -90,13 +103,68 @@ ROTALAR = {
     "/api/katalog": lambda p: arama.katalog_bul(db(), p.get("q", "")),
     "/api/ceviri": lambda p: ceviri.cevir(db(), p.get("q", ""), "ota-tr" if p.get("yon") == "ota-tr" else "tr-ota"),
     "/api/donem": lambda p: arama.donem_listesi(db(), p.get("d", ""), _int(p.get("sayfa")), tur=p.get("tur", ""), q=p.get("q", "")),
+    # Yazarken açılan zengin öneri listesi: maddeler, yazarlar, eserler, yazım düzeltme
+    "/api/hizli": lambda p: oneri.hizli(db(), p.get("q", "")),
+    # Atölye: şiir çözümleme, Latin ↔ Osmanlı yazısı, ebced ve takvim
+    "/api/siir": lambda p: siir.cozumle(p.get("q", ""), db()),
+    "/api/osmanlica_yaz": lambda p: osmanlica.yaz(db(), p.get("q", "")),
+    "/api/osmanlica_oku": lambda p: osmanlica.oku(db(), p.get("q", "")),
+    "/api/ebced": lambda p: ebced.ebced(db(), p.get("q", "")),
+    "/api/takvim": lambda p: ebced.cevir(p.get("takvim", "miladi"), p.get("yil", ""), p.get("ay", ""), p.get("gun", "")),
+    # Keşif: kelimenin yüzyıllardaki yolculuğu, birlikte anıldığı kelimeler, şairin söz varlığı
+    "/api/yolculuk": lambda p: kesif.yolculuk(db(), p.get("b", "")),
+    "/api/harita": lambda p: kesif.harita(db(), p.get("b", "")),
+    "/api/soz_varligi": lambda p: kesif.soz_varligi(db(), p.get("id", "")),
+    # Oyunlar
+    "/api/oyun": lambda p: oyun.sorular(db(), p.get("tur", ""), _int(p.get("n"), 5)),
+    "/api/av": lambda p: oyun.av_bilgi(db()),
+    "/api/av_tahmin": lambda p: oyun.av_tahmin(db(), _int(p.get("no")), p.get("t", "")),
+    "/api/av_cevap": lambda p: oyun.av_cevap(db(), _int(p.get("no"))),
 }
+# Yanıtı yalnız salt okunur sözlük verisine bağlı uçlar: aynı istek hep aynı yanıtı verir, bellekte saklanır.
+# Rastgele, ayara, internete ya da anlam modeline bağlı olanlar buraya eklenmez.
+ONBELLEKLI = {"/api/ara", "/api/madde", "/api/gunun", "/api/oneri", "/api/hizli", "/api/yazarlar", "/api/yazar", "/api/kaynaklar",
+              "/api/istatistik", "/api/sanatlar", "/api/ozet", "/api/tanik", "/api/metin", "/api/katalog", "/api/ceviri",
+              "/api/donem", "/api/siir", "/api/osmanlica_yaz", "/api/osmanlica_oku", "/api/ebced",
+              "/api/yolculuk", "/api/harita", "/api/soz_varligi"}
+# Kelimeye göre boş kalabilen ek bölümler: bulunamaması hata değildir, 200 ve null döner
+BOS_OLABILIR = {"/api/yolculuk", "/api/harita", "/api/soz_varligi"}
 
 
+def _anahtar(yol, p):
+    # Günün seçkisi gün değişince yenilenir
+    return (yol, tuple(sorted(p.items())), datetime.date.today().toordinal() if yol == "/api/gunun" else 0)
+
+
+def yanit(yol, p):
+    """Uç yanıtı: (JSON gövdesi, etiket). Bulunamadıysa None. Etiket yalnız önbellekli uçlarda doludur."""
+    def uret():
+        veri = ROTALAR[yol](p)
+        # JSON'a çevirme de korunur: çevrilemeyen bir değer bağlantıyı yanıtsız koparıp
+        # arayüzde "Failed to fetch" gösteriyordu
+        return None if veri is None else json.dumps(veri, ensure_ascii=False, default=_json_uyarla).encode("utf-8")
+    if yol in ONBELLEKLI:
+        return _onbellek.al(_anahtar(yol, p), uret)
+    govde = uret()
+    return None if govde is None else (govde, None)
+
+
+def _baglanti(p):
+    """İnternet kullanılabilir mi: arayüz çevrimiçi ve (araştırma kendiliğinden başladıysa) buna Ayarlar'da izin var."""
+    return p.get("cevrimdisi") != "1" and (p.get("oto") != "1" or yapay.oku()["otomatik_arastir"])
+
+
+# Akan yanıtlar (satır satır JSON): her kaynak yanıt verdikçe ekrana gider. Dışarıya yalnız aranan kelime / dize gider.
+AKISLAR = {
+    "/api/akis": lambda p: arastirma.akis(db(), p.get("q", ""), p.get("yenile") == "1",
+                                          "hafif" if p.get("mod") == "hafif" else "tam", baglanti=_baglanti(p)),
+    "/api/akis_dize": lambda p: arastirma.dize_akis(db(), p.get("q", ""), p.get("ipucu", ""), p.get("yenile") == "1",
+                                                    baglanti=_baglanti(p)),
+}
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
-KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-beyitler", "bengu-son",
-                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman"}
+KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
+                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman", "bengu-beyitler", "bengu-oyun", "bengu-tekrar"}
 # Arayüz yalnız kendi dosyalarını yükler: dışarıdan betik, çerçeve ya da bağlantı yok
 GUVENLIK_BASLIKLARI = {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -140,34 +208,6 @@ def kullanici_oku():
         return {}
 
 
-def rehbere_sor(kelime, asama="hepsi"):
-    """Anlamı olmayan madde için: 1) kanıta dayalı çıkarım (bugünkü yazılış, parçalar, ek, kök),
-    2) çevrimiçi açık kaynaklar (izin varsa), 3) yapay zekâ tahmini (anahtarsız ücretsiz servis ya da kullanıcının anahtarı).
-    Çevrimiçi kaynaklardan ve sözlükten bulunanlar yapay zekâya ipucu olarak verilir; biri başarısız olsa da diğerleri gösterilir."""
-    kelime = (kelime or "").strip()[:80]
-    sonuc = {"kelime": kelime, "cikarim": cikarim.cikar(db(), kelime), "yapay": None, "cevrimici": None}
-    if asama == "cikarim" or not kelime:
-        return sonuc
-    ayar = yapay.oku()
-    if ayar["cevrimici"]:
-        try:
-            sonuc["cevrimici"] = cevrimici.ara(kelime)
-        except Exception:  # ağ hatası: yapay zekâ adımı yine denensin
-            gunluk.exception("Çevrimiçi arama başarısız: %s", kelime)
-    if yapay.hazir():
-        ipuclari = []
-        for a in sonuc["cikarim"]["aciklamalar"]:
-            ipuclari += [f"{x['baslik']} (bugünkü yazılışı): {'; '.join(x['anlamlar'][:2])}" for x in a.get("esler", [])]
-            ipuclari += [f"{x['baslik']}: {x['anlam']}" for x in a.get("akraba", [])]
-            if isinstance(a.get("kok"), dict):
-                ipuclari.append(f"{a['kok']['baslik']}: {a['kok']['anlam']}")
-            ipuclari += [f"{q['bicim']}: {q['anlam']}" for q in a.get("parcalar", []) if not q["ek"] and q.get("anlam")]
-        for k in (sonuc["cevrimici"] or {}).get("kaynaklar", []):
-            ipuclari += [f"{k['ad']}: {x['anlam']}" for x in k["anlamlar"][:3]]
-        sonuc["yapay"] = yapay.tahmin(kelime, "; ".join(ipuclari)[:900])
-    return sonuc
-
-
 def kullanici_yaz(degisen):
     with _kullanici_kilit:
         veri = kullanici_oku()
@@ -179,18 +219,55 @@ def kullanici_yaz(degisen):
 
 
 class Isleyici(BaseHTTPRequestHandler):
+    """Uzunluğu önceden bilinmeyen (akışlı) yanıt veren uçlar "Connection: close" başlığı göndermelidir."""
+    protocol_version = "HTTP/1.1"  # bağlantı istekler arasında açık kalır
+    disable_nagle_algorithm = True  # başlık ve gövde ayrı pakette gidince Windows'ta 40-200 ms gecikme olmasın
+    timeout = 60  # bu kadar süre istek gelmeyen bağlantı kapatılır
+
     def log_message(self, *a):
         pass
 
-    def _gonder(self, kod, govde: bytes, tur):
+    def _gonder(self, kod, govde: bytes, tur, etiket=None):
+        if etiket and kod == 200 and self.headers.get("If-None-Match") == etiket:
+            kod, govde = 304, b""  # tarayıcıdaki kopya güncel
         self.send_response(kod)
-        self.send_header("Content-Type", tur)
-        self.send_header("Content-Length", str(len(govde)))
+        if kod != 304:
+            self.send_header("Content-Type", tur)
+            self.send_header("Content-Length", str(len(govde)))
+        if etiket:
+            self.send_header("ETag", etiket)
+        if self.command == "POST" and kod >= 400:  # gövdesi okunmamış olabilir: bağlantı sürdürülemez
+            self.send_header("Connection", "close")
         self.send_header("Cache-Control", "no-cache")
         for ad, deger in GUVENLIK_BASLIKLARI.items():
             self.send_header(ad, deger)
         self.end_headers()
         self.wfile.write(govde)
+
+    def _akis_gonder(self, islev, p):
+        """Olayları oluştukça satır satır JSON olarak gönderir; boy bilinmediği için yanıtın sonunu bağlantının kapanması
+        bildirir. Olay yokken boş satır gider: sayfadan çıkıldıysa yazma hata verir ve araştırma durur."""
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        for ad, deger in GUVENLIK_BASLIKLARI.items():
+            self.send_header(ad, deger)
+        self.end_headers()
+        olaylar = islev(p)
+        try:
+            for olay in olaylar:
+                satir = json.dumps(olay, ensure_ascii=False, default=_json_uyarla) if olay else ""
+                self.wfile.write(satir.encode("utf-8") + b"\n")
+                self.wfile.flush()
+        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+            pass  # sayfadan çıkıldı
+        except Exception as e:
+            gunluk.exception("Araştırma yarıda kaldı: %s", self.path)
+            self.wfile.write(json.dumps({"t": "hata", "hata": str(e)}, ensure_ascii=False).encode("utf-8") + b"\n")
+        finally:
+            olaylar.close()
 
     def _host_uygun(self):
         """Başka sitelerin yerel sunucuya erişmesini (DNS rebinding) engeller."""
@@ -207,8 +284,10 @@ class Isleyici(BaseHTTPRequestHandler):
     def do_POST(self):
         yol_ = urlparse(self.path).path
         if yol_ == "/api/kapat" and self._host_uygun():  # pencere kapanıyor (navigator.sendBeacon)
-            boy = int(self.headers.get("Content-Length") or 0)
             try:
+                boy = int(self.headers.get("Content-Length") or 0)
+                if boy >= 1000:  # okunmayan gövde sonraki isteğe karışmasın
+                    self.close_connection = True
                 veri = json.loads(self.rfile.read(boy)) if 0 < boy < 1000 else {}
             except ValueError:
                 veri = {}
@@ -242,36 +321,43 @@ class Isleyici(BaseHTTPRequestHandler):
         if u.path.startswith("/api/"):
             if self._baska_siteden():
                 return self._gonder(403, b"{}", "application/json")
-            f = ROTALAR.get(u.path)
-            if not f:
+            if u.path in AKISLAR:
+                return self._akis_gonder(AKISLAR[u.path], {k: v[0] for k, v in parse_qs(u.query).items()})
+            if u.path not in ROTALAR:
                 return self._gonder(404, b'{"hata":"yok"}', "application/json")
             p = {k: v[0] for k, v in parse_qs(u.query).items()}
+            basla, etiket = time.perf_counter(), None
             try:
-                veri = f(p)
-                kod = 200 if veri is not None else 404
-                # JSON'a çevirme de korunur: çevrilemeyen bir değer bağlantıyı yanıtsız koparıp
-                # arayüzde "Failed to fetch" gösteriyordu
-                govde = json.dumps(veri, ensure_ascii=False, default=_json_uyarla).encode("utf-8")
+                sonuc = yanit(u.path, p)
+                kod = 200 if sonuc or u.path in BOS_OLABILIR else 404
+                govde, etiket = sonuc or (b"null", None)
             except Exception as e:  # hatayı arayüze ilet ve günlüğe yaz, sunucu çökmesin
                 gunluk.exception("API hatası: %s", self.path)
                 kod, govde = 500, json.dumps({"hata": str(e)}, ensure_ascii=False).encode("utf-8")
-            return self._gonder(kod, govde, "application/json; charset=utf-8")
+            sure = time.perf_counter() - basla
+            if sure > YAVAS:
+                gunluk.info("Yavaş istek: %s %.1f sn", u.path, sure)
+            return self._gonder(kod, govde, "application/json; charset=utf-8", etiket)
         yol = (UI / (u.path.lstrip("/") or "index.html")).resolve()
         if not yol.is_relative_to(UI) or not yol.is_file():
             return self._gonder(404, "Bulunamadı".encode(), "text/plain; charset=utf-8")
         tur = mimetypes.guess_type(yol.name)[0] or "application/octet-stream"
         if tur.startswith("text/") or tur.endswith("javascript"):
             tur += "; charset=utf-8"
-        self._gonder(200, yol.read_bytes(), tur)
+        govde = yol.read_bytes()
+        self._gonder(200, govde, tur, '"' + hashlib.blake2b(govde, digest_size=12).hexdigest() + '"')
 
     def handle_one_request(self):
         try:
             super().handle_one_request()
         except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
-            pass  # pencere kapanırken yarım kalan istekler
+            self.close_connection = True  # pencere kapanırken yarım kalan istekler
         except Exception:  # beklenmeyen hata: sessizce kaybolmasın, günlüğe yazılsın
+            self.close_connection = True
             gunluk.exception("İstek işlenemedi: %s", getattr(self, "path", "?"))
             raise
+        finally:
+            db_birak()
 
 
 def _json_uyarla(o):
@@ -352,9 +438,26 @@ def _isit():
         anlam.devre_disi()
 
 
+def _hazirla():
+    """Ana sayfanın, arama kutusunun ve sık açılan sayfaların verisini arka planda hazırlar (yaklaşık 1 sn)."""
+    try:
+        for yol in ("/api/gunun", "/api/istatistik"):
+            yanit(yol, {})
+        arama._osm_havuz(db())
+        oneri.isit(db())
+        for yol in ("/api/yazarlar", "/api/sanatlar", "/api/kaynaklar"):
+            yanit(yol, {})
+        bellek.derlem(db()).yazar_sayimlari()
+    except Exception:  # veritabanı yoksa ya da eski sürümse uçlar hatayı kendileri bildirir
+        gunluk.exception("Açılış hazırlığı tamamlanamadı")
+    finally:
+        db_birak()
+
+
 def olustur(port=0):
     """Sunucuyu oluşturur (port=0: boş bir bağlantı noktası seçilir). serve_forever() çağıran tarafa kalır."""
     sunucu = Sunucu(("127.0.0.1", port), Isleyici)
+    threading.Thread(target=_hazirla, daemon=True).start()
     if anlam.hazir():  # modeli arka planda ısıt: ilk Rehber sorusu beklemesin
         threading.Thread(target=_isit, daemon=True).start()
     else:

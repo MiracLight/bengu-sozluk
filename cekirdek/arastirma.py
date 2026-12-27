@@ -1,13 +1,17 @@
 """Bengü — Rehber araştırması: sözlükte olmayan ya da anlamı kayıtlı olmayan bir kelimeyi kaynaklı olarak araştırır.
 
-Akış (ucuzdan pahalıya; her adım başarısız olsa da diğerleri sürer):
-  1. Yerel: sözlükteki kayıtlar ve yazılış eşleri, tanık derlemi (Vikikaynak'tan gelen divan / tekke / halk metinleri).
+Bütün kaynaklara AYNI ANDA sorulur; her sonuç geldiği anda ekrana gider (akis / dize_akis olay üretir, arastir /
+dize_arastir aynı akışı sonuna kadar okuyup tek sonuç döndürür):
+  1. Yerel, hemen: sözlükteki kayıtlar, yazılış eşleri, parçalardan çıkarım (cikarim.py), tanık derlemi.
   2. Açık lisanslı çevrimiçi kaynaklar (anahtar gerekmez; dışarıya yalnız kelime gider): Türkçe / İngilizce Vikisözlük ve
-     Redhouse 1890 (cevrimici.py), Vikisöz (atasözü, deyim, söz), Vikikaynak (eserlerde geçtiği yerler), Vikipedi.
-  2b. İsteğe bağlı genel web araması (Ayarlar'da sağlayıcı seçildiyse ve açık kaynaklar yetersizse): sonuçlar ayrı
-     "web" kaynakları olarak, düşük güven uyarısıyla gösterilir; yalnız web kaynağına dayanan bilgi işaretlenir.
+     Redhouse 1890 (cevrimici.py), Vikisöz (atasözü, deyim, söz), Vikikaynak (eserlerde geçtiği yerler), Vikipedi, Vikiveri.
+  2b. Genel web araması (web.py; Ayarlar'dan kapatılabilir), yalnız açık kaynaklar yetersizse: sonuçlar ayrı "web"
+     kaynakları olarak, düşük güven uyarısıyla gösterilir; yalnız web kaynağına dayanan bilgi işaretlenir.
   3. Yapay zekâ sentezi (ayarlardaki sağlayıcı): model YALNIZ bu kaynak pasajlarından yazar; her bilgi [n] numaralı
      kaynağa bağlanır. Kaynaksız madde, geçersiz kaynak numarası ve kaynak metinde birebir geçmeyen alıntı atılır.
+     Denetimi geçen her anlam, yanıtın geri kalanı beklenmeden gösterilir.
+  4. Hiçbir kaynak anlamı vermiyorsa yapay zekâ tahmini (yalnız ekranda; açıkça "kaynağa dayanmıyor" uyarısıyla).
+Yavaş kalan kaynak ötekileri bekletmez: yeterli kaynak gelince özet başlar, geç gelen kaynak listeye sonradan eklenir.
 Sonuç kullanıcının bilgisayarında önbelleğe alınır (%LOCALAPPDATA%\\Bengu\\arastirma.db); sözlük paketine KAYDEDİLMEZ.
 Telifli sözlükler (TDK, Kubbealtı, Nişanyan) taranmaz, yalnız bağlantı verilir.
 """
@@ -19,20 +23,22 @@ import sqlite3
 import threading
 import time
 import urllib.parse
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from . import arama, cevrimici, web, yapay
+from . import ag, arama, cevrimici, cikarim, web, yapay
 from .normal import normal
 
-ZAMAN = 8
 TAZELIK_GUN = 90
+TAHMIN_GUN = 7       # kaynaksız yapay zekâ tahmini daha kısa saklanır: kaynaklar yeniden denensin
+KAYNAK_GUN, BOS_GUN = 30, 1  # tek kaynağın yanıtı / "bulunamadı" yanıtı kaç gün saklanır
 PASAJ = 420          # bir kaynaktan modele giden en uzun metin (karakter)
 TOPLAM = 6000        # modele giden bütün kaynak metinlerinin üst sınırı (≈ 1500–2000 belirteç)
 EN_COK_KAYNAK = 14
-SURUM = 3            # önbellek biçimi değişirse artır
+SURUM = 4            # önbellek biçimi değişirse artır
 SAYFA_OKU = 3        # genel web aramasında içeriği okunan en çok sayfa
 SAYFA_SINIR = 1_500_000  # okunan sayfanın en çok bayt sayısı
+SAYFA_ZAMAN = 5      # web sayfası okuma beklemesi (sn)
+WEB_BEKLE = 1.5      # açık sözlükler bu sürede yanıt vermezse web araması da başlatılır (sn)
 
 LISANS_WIKI = "CC BY-SA 4.0"
 SITELER = {  # ad, api, sayfa kökü, lisans, tür
@@ -41,6 +47,8 @@ SITELER = {  # ad, api, sayfa kökü, lisans, tür
                    "Kamu malı / CC BY-SA 4.0", "metin"),
     "vikipedi": ("Vikipedi", "https://tr.wikipedia.org/w/api.php", "https://tr.wikipedia.org/wiki/", LISANS_WIKI, "ansiklopedi"),
 }
+SOZLUKLER = ("Türkçe Vikisözlük", "İngilizce Vikisözlük", "Vikisöz")  # bunlar bitince web'e gerek var mı belli olur
+WEB_AD = "Genel web"
 
 SISTEM = (
     "Sen Türkçe, Osmanlı Türkçesi, Arapça ve Farsça kökenli kelimeler konusunda uzman, titiz bir sözlükbilimcisin. "
@@ -71,6 +79,7 @@ def _onbellek():
     yol.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(yol)
     db.execute("CREATE TABLE IF NOT EXISTS sonuc (anahtar TEXT PRIMARY KEY, tarih REAL, surum INTEGER, json TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS kaynak (anahtar TEXT PRIMARY KEY, tarih REAL, surum INTEGER, json TEXT)")
     return db
 
 
@@ -84,7 +93,8 @@ def onbellek_oku(anahtar):
             return None
     if not r or r[1] != SURUM or time.time() - r[0] > TAZELIK_GUN * 86400:
         return None
-    return json.loads(r[2])
+    sonuc = json.loads(r[2])
+    return None if sonuc.get("tahmin") and time.time() - r[0] > TAHMIN_GUN * 86400 else sonuc
 
 
 def onbellek_yaz(anahtar, sonuc):
@@ -99,11 +109,36 @@ def onbellek_yaz(anahtar, sonuc):
             pass
 
 
+def _saklanan(ad, kelime, islev, yenile):
+    """Kaynağın bu kelime için son yanıtı saklıysa onu verir; değilse sorar ve saklar (boş yanıt kısa süre). Böylece aynı
+    kelimeye yeniden bakınca ağ beklenmez ve sitelere gereksiz istek gitmez. İş parçacığında çalışır."""
+    anahtar = ad + ":" + normal(kelime)
+    if not yenile:
+        with _kilit:
+            try:
+                db = _onbellek()
+                r = db.execute("SELECT tarih, surum, json FROM kaynak WHERE anahtar=?", (anahtar,)).fetchone()
+                db.close()
+            except sqlite3.Error:
+                r = None
+        if r and r[1] == SURUM and time.time() - r[0] < (KAYNAK_GUN if r[2] != "[]" else BOS_GUN) * 86400:
+            return json.loads(r[2])
+    sonuc = islev()
+    with _kilit:
+        try:
+            db = _onbellek()
+            db.execute("INSERT OR REPLACE INTO kaynak VALUES (?,?,?,?)",
+                       (anahtar, time.time(), SURUM, json.dumps(sonuc, ensure_ascii=False)))
+            db.commit()
+            db.close()
+        except sqlite3.Error:
+            pass
+    return sonuc
+
+
 # ---------------- Kaynak toplama ----------------
 def _getir(url):
-    req = urllib.request.Request(url, headers=cevrimici.UA)
-    with urllib.request.urlopen(req, timeout=ZAMAN) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+    return ag.getir_json(url)
 
 
 def _sade(s):
@@ -166,16 +201,26 @@ def _pasaj(metin, kelime, uzunluk=PASAJ):
     return ("…" if bas > 0 else "") + parca.strip() + ("…" if son < len(cum) - 1 else "")
 
 
-def mw_ara(site, kelime, n=4):
-    """MediaWiki tam metin araması: [{baslik, url, metin}] (metin: eşleşen yerin kısa parçası)."""
+def _tirnakli(kelime):
+    return '"' + kelime.replace('"', " ") + '"'
+
+
+def mw_ara(site, sorgu, n=4, oku=2):
+    """MediaWiki tam metin araması; ilk `oku` sayfanın vikimetni de aynı istekte gelir:
+    [{baslik, url, metin (eşleşen yerin kısa parçası), vikimetin}]"""
     _, api, kok, _, _ = SITELER[site]
-    u = (api + "?action=query&list=search&format=json&formatversion=2&srprop=snippet&srlimit=" + str(n)
-         + "&srsearch=" + urllib.parse.quote(f'"{kelime}"'))
+    q = urllib.parse.quote(sorgu)
+    u = f"{api}?action=query&format=json&formatversion=2&list=search&srprop=snippet&srlimit={n}&srsearch={q}"
+    if oku:
+        u += f"&generator=search&gsrlimit={oku}&gsrsearch={q}&prop=revisions&rvprop=content&rvslots=main"
+    d = _getir(u).get("query", {})
+    sayfa = {s["title"]: cevrimici.vikimetin(s) for s in d.get("pages", [])}
     out = []
-    for r in _getir(u).get("query", {}).get("search", []):
+    for r in d.get("search", []):
         metin = _sade(r.get("snippet"))
-        if metin:
-            out.append({"baslik": r["title"], "url": kok + urllib.parse.quote(r["title"].replace(" ", "_")), "metin": metin})
+        if metin or sayfa.get(r["title"]):
+            out.append({"baslik": r["title"], "url": kok + urllib.parse.quote(r["title"].replace(" ", "_")), "metin": metin,
+                        "vikimetin": sayfa.get(r["title"], "")})
     return out
 
 
@@ -207,22 +252,63 @@ def sayfa_metni(html_metin):
 def sayfa_oku(url):
     """Bir web sayfasının okunur metni (yalnız HTML; boyut ve süre sınırlı). Hata olursa boş döner."""
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": web.UA, "Accept": "text/html,application/xhtml+xml"})
-        with urllib.request.urlopen(req, timeout=ZAMAN) as r:
-            if "html" not in (r.headers.get("Content-Type") or "html"):
-                return ""
-            ham = r.read(SAYFA_SINIR)
-            kod = r.headers.get_content_charset() or "utf-8"
-        return sayfa_metni(ham.decode(kod, "replace"))
+        ham, basliklar = ag.getir(url, basliklar={"Accept": "text/html,application/xhtml+xml"}, zaman=SAYFA_ZAMAN, azami=SAYFA_SINIR)
+        if "html" not in (basliklar.get("Content-Type") or "html"):
+            return ""
+        return sayfa_metni(ham.decode(basliklar.get_content_charset() or "utf-8", "replace"))
     except Exception:  # noqa: BLE001 — okunamayan sayfa: arama parçasıyla yetinilir
         return ""
 
 
-def vikipedi_ozet(baslik):
-    u = ("https://tr.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1"
-         "&format=json&formatversion=2&titles=" + urllib.parse.quote(baslik))
-    sayfalar = _getir(u).get("query", {}).get("pages", [])
-    return (sayfalar[0].get("extract") or "").strip() if sayfalar else ""
+def _vikipedi(kelime):
+    """Vikipedi: arama ve bulunan sayfaların giriş paragrafı tek istekte. Başlığında kelime geçen iki sayfa; yoksa girişinde
+    kelimeyi geçiren ilk sayfa (duyulmamış ad, yer, kavram çoğunlukla başka bir maddenin içinde anlatılır)."""
+    ad, api, _, lisans, tur = SITELER["vikipedi"]
+    d = _getir(f"{api}?action=query&format=json&formatversion=2&generator=search&gsrlimit=5&gsrsearch="
+               + urllib.parse.quote(_tirnakli(kelime))
+               + "&prop=extracts%7Cinfo&exintro=1&explaintext=1&exlimit=max&inprop=url").get("query", {})
+    sayfalar = [s for s in sorted(d.get("pages", []), key=lambda s: s.get("index", 0)) if (s.get("extract") or "").strip()]
+    k = normal(kelime)
+    tam = sorted((s for s in sayfalar if k in normal(s["title"])), key=lambda s: normal(s["title"]) != k)
+    secilen = tam[:2] or [s for s in sayfalar if _gecer_mi(s["extract"], kelime)][:1]
+    return [{"ad": f"{ad}: {s['title']}", "lisans": lisans, "url": s.get("canonicalurl") or s.get("fullurl") or "", "tur": tur,
+             "baslik": s["title"], "metin": s["extract"].strip(), "arama": True} for s in secilen]
+
+
+_VERI_BOS = re.compile(r"anlam ayrım|disambiguation|wikimedia|vikimedya", re.I)
+
+
+def _vikiveri(kelime):
+    """Vikiveri: adı kelimeyle birebir aynı olan kişi, yer, eser, kavram kayıtlarının tek satırlık tanımları."""
+    d = _getir("https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&formatversion=2&type=item&limit=7"
+               "&language=tr&uselang=tr&search=" + urllib.parse.quote(kelime))
+    out = []
+    for r in d.get("search", []):
+        tanim = _sade(r.get("description"))
+        if tanim and normal((r.get("match") or {}).get("text") or r.get("label")) == normal(kelime) and not _VERI_BOS.search(tanim):
+            ad = r.get("label") or kelime
+            out.append({"ad": f"Vikiveri: {ad}", "lisans": "CC0", "url": "https://www.wikidata.org/wiki/" + r["id"],
+                        "tur": "ansiklopedi", "baslik": ad, "metin": f"{ad}: {tanim}"})
+    return out[:3]
+
+
+def _viki_metinleri(site, kelime):
+    """Vikisöz / Vikikaynak: kelimenin geçtiği satırlar (ilk iki sayfada tam satır, ötekilerde arama parçası)."""
+    ad, _, _, lisans, tur = SITELER[site]
+    return [{"ad": f"{ad}: {r['baslik']}", "lisans": lisans, "url": r["url"], "tur": tur, "arama": True, "baslik": r["baslik"],
+             "metin": _sayfa_satirlari(r["vikimetin"], kelime) or r["metin"]} for r in mw_ara(site, _tirnakli(kelime))]
+
+
+def kaynak_isleri(kelime, mod="tam"):
+    """Aynı anda sorulacak çevrimiçi kaynaklar, gösterim sırasıyla: {ad: işlev → kaynak listesi}. İşlevler veritabanına
+    dokunmaz. "hafif": anlamı zaten bilinen kelime için yalnız ansiklopedi ve söz kaynakları."""
+    if mod == "hafif":
+        return {"Vikipedi": lambda: _vikipedi(kelime), "Vikiveri": lambda: _vikiveri(kelime),
+                "Vikisöz": lambda: _viki_metinleri("vikisoz", kelime)}
+    return {"Türkçe Vikisözlük": lambda: cevrimici.trwikt(kelime), "İngilizce Vikisözlük": lambda: cevrimici.enwikt(kelime),
+            "Redhouse 1890": lambda: cevrimici.redhouse(kelime), "Vikisöz": lambda: _viki_metinleri("vikisoz", kelime),
+            "Vikikaynak": lambda: _viki_metinleri("vikikaynak", kelime), "Vikipedi": lambda: _vikipedi(kelime),
+            "Vikiveri": lambda: _vikiveri(kelime)}
 
 
 def yerel_kaynaklar(db, kelime):
@@ -234,7 +320,7 @@ def yerel_kaynaklar(db, kelime):
             anl += [f"({a['gonderme']['baslik']}: {a['gonderme']['anlamlar'][0]})" for a in k["anlamlar"]
                     if isinstance(a, dict) and a.get("gonderme")]
             ek = f" Köken: {k['koken_ayrinti']}." if k.get("koken_ayrinti") else ""
-            if anl or ek:
+            if anl:  # yalnız madde başı olan kayıt ("… Lûgat'ında geçer") anlam kaynağı sayılmaz
                 out.append({"ad": f"Bengü sözlüğü: {k['kaynak_ad']}", "lisans": k["kaynak_lisans"], "url": "",
                             "tur": "sözlük", "baslik": k["baslik"], "metin": f"{k['baslik']}: " + "; ".join(anl[:4]) + ek})
     try:
@@ -248,56 +334,14 @@ def yerel_kaynaklar(db, kelime):
     return out
 
 
-def cevrimici_kaynaklar(kelime, hatalar):
-    out = []
-    try:
-        c = cevrimici.ara(kelime)
-        hatalar += c.get("hatalar", [])
-        for k in c["kaynaklar"]:
-            out.append({"ad": k["ad"], "lisans": k["lisans"], "url": k["url"], "tur": "sözlük", "baslik": k.get("bicim") or kelime,
-                        "metin": "; ".join(a["anlam"] for a in k["anlamlar"][:6])})
-        for r in c["redhouse"][:1]:
-            out.append({"ad": "Redhouse, A Turkish and English Lexicon (1890), s. " + (r["sayfa"] or "?"), "lisans": "Kamu malı",
-                        "url": r["url"], "tur": "sözlük", "baslik": kelime, "metin": "(OCR) " + r["alinti"]})
-    except Exception as e:
-        hatalar.append(f"Vikisözlük: {type(e).__name__}")
-    for site, n in (("vikisoz", 4), ("vikikaynak", 4)):
-        ad, _, _, lisans, tur = SITELER[site]
-        try:
-            for i, r in enumerate(mw_ara(site, kelime, n)):
-                # ilk iki sayfanın kendisi okunur: arama parçası (≈150 harf, kesik) yerine kelimenin geçtiği tam satırlar
-                metin = (_sayfa_satirlari(site, r["baslik"], kelime) if i < 2 else None) or r["metin"]
-                out.append({"ad": f"{ad}: {r['baslik']}", "lisans": lisans, "url": r["url"], "tur": tur, "arama": True,
-                            "baslik": r["baslik"], "metin": metin})
-        except Exception as e:
-            hatalar.append(f"{ad}: {type(e).__name__}")
-    try:
-        bul = mw_ara("vikipedi", kelime, 2)
-        uygun = [r for r in bul if normal(kelime) in normal(r["baslik"])]
-        if uygun:
-            ozet = vikipedi_ozet(uygun[0]["baslik"])
-            if ozet:
-                out.append({"ad": f"Vikipedi: {uygun[0]['baslik']}", "lisans": LISANS_WIKI, "url": uygun[0]["url"],
-                            "tur": "ansiklopedi", "baslik": uygun[0]["baslik"], "metin": ozet, "arama": True})
-    except Exception as e:
-        hatalar.append(f"Vikipedi: {type(e).__name__}")
-    return out
+def _vikimetin_satirlari(vikimetin):
+    return [re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]|'''?|<[^>]+>|\{\{[^}]*\}\}", r"\1", x).strip(" *:#") for x in vikimetin.splitlines()]
 
 
-def _vikimetin_satirlari(site, baslik):
-    _, api, _, _, _ = SITELER[site]
-    u = api + "?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&page=" + urllib.parse.quote(baslik)
-    vm = _getir(u).get("parse", {}).get("wikitext") or ""
-    return [re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]|'''?|<[^>]+>|\{\{[^}]*\}\}", r"\1", x).strip(" *:#") for x in vm.splitlines()]
-
-
-def _sayfa_satirlari(site, baslik, kelime, en_cok=3):
+def _sayfa_satirlari(vikimetin, kelime, en_cok=3):
     """Vikisöz / Vikikaynak sayfasında kelimenin geçtiği satırlar (her biri bir sonraki satırla, beyit bütün kalsın) ve
     bulundukları bölümün başlığı. Bulunamazsa None."""
-    try:
-        satirlar = _vikimetin_satirlari(site, baslik)
-    except Exception:  # noqa: BLE001
-        return None
+    satirlar = _vikimetin_satirlari(vikimetin)
     out, bolum = [], ""
     for i, x in enumerate(satirlar):
         if re.match(r"^=+.*=+$", x):
@@ -313,42 +357,47 @@ def _sayfa_satirlari(site, baslik, kelime, en_cok=3):
 
 def web_sorgulari(kelime):
     """Kelime için birkaç farklı açıdan web sorgusu: anlam, köken ve (eski yazılışlıysa) Osmanlıca kullanım."""
-    q = [f'"{kelime}" ne demek anlamı', f'"{kelime}" kelimesinin kökeni']
+    q = [f'"{kelime}" nedir, ne demek', f'"{kelime}" kelimesinin kökeni']
     if re.search(r"[âîûÂÎÛ]", kelime) or len(kelime.split()) > 1:
         q.append(f'"{kelime}" osmanlıca')
     return q
 
 
 def web_oku(ayar, sorgular, kelime, hatalar, n=6):
-    """Sorguları çalıştırır, sonuçları birleştirir (aynı adres bir kez), ilk sayfaların içeriğini okuyup kelimenin geçtiği
-    yerlerden pasaj çıkarır. Okunamayan sayfada arama parçası kullanılır."""
-    sonuclar, gorulen = [], set()
-    for q in sorgular:
+    """Sorguları aynı anda çalıştırır, sonuçları birleştirir (aynı adres bir kez), ilk sayfaların içeriğini okuyup kelimenin
+    geçtiği yerlerden pasaj çıkarır (arama servisi sayfa metnini verdiyse yeniden indirilmez). Okunamayan sayfada arama
+    parçası kullanılır. Anahtarsız aramada kota IP başına olduğundan yalnız ilk sorgu sorulur."""
+    if ayar["web_saglayici"] == "ucretsiz":
+        sorgular = sorgular[:1]
+
+    def sor(q):
         try:
-            for r in web.ara(ayar, q, n):
+            return web.ara(ayar, q, n)
+        except Exception as e:  # noqa: BLE001
+            return e
+    sonuclar, gorulen = [], set()
+    with ThreadPoolExecutor(max_workers=SAYFA_OKU) as havuz:
+        yanitlar = list(havuz.map(sor, sorgular))
+        for y in yanitlar:
+            for r in y if isinstance(y, list) else []:
                 if r["url"] not in gorulen:
                     gorulen.add(r["url"])
                     sonuclar.append(r)
-        except Exception as e:  # noqa: BLE001
-            hatalar.append(f"Web araması ({web.ADLAR.get(ayar['web_saglayici'], '')}): {type(e).__name__}")
-            break
-    # kelimeyi parçasında geçirenler önce
-    sonuclar.sort(key=lambda r: not _gecer_mi(r["baslik"] + " " + r["metin"], kelime))
-    sonuclar = sonuclar[:n]
-    with ThreadPoolExecutor(max_workers=SAYFA_OKU) as havuz:
-        icerik = list(havuz.map(sayfa_oku, [r["url"] for r in sonuclar[:SAYFA_OKU]]))
+        hata = next((y for y in yanitlar if isinstance(y, Exception)), None)
+        if hata is not None:
+            hatalar.append(f"Web araması ({web.ADLAR.get(ayar['web_saglayici'], '')}): {type(hata).__name__}")
+        # kelimeyi parçasında geçirenler önce
+        sonuclar.sort(key=lambda r: not _gecer_mi(r["baslik"] + " " + r["metin"], kelime))
+        sonuclar = sonuclar[:n]
+        icerik = list(havuz.map(lambda r: r.get("icerik") or sayfa_oku(r["url"]), sonuclar[:SAYFA_OKU]))
     out = []
     for i, r in enumerate(sonuclar):
-        govde = icerik[i] if i < len(icerik) else ""
+        govde = icerik[i] if i < len(icerik) else r.get("icerik") or ""
         metin = _pasaj(govde, kelime, PASAJ) if govde and _gecer_mi(govde, kelime) else r["metin"]
         out.append({"ad": f"Web: {r['alan']}" + (f" — {r['baslik']}" if r["baslik"] else ""), "url": r["url"], "tur": "web",
                     "lisans": "Web sayfası (telif durumu bilinmiyor; kısa alıntı)", "baslik": r["baslik"], "arama": True,
                     "okundu": bool(govde), "metin": metin})
     return out
-
-
-def web_kaynaklari(ayar, kelime, hatalar):
-    return web_oku(ayar, web_sorgulari(kelime), kelime, hatalar)
 
 
 GUVEN_TUR = {"sözlük": 5, "katalog": 5, "söz": 4, "metin": 4, "ansiklopedi": 2, "web": 1}
@@ -389,14 +438,48 @@ def istem(kelime, kaynaklar):
 
 
 def _json_ayikla(metin):
-    metin = re.sub(r"(?s)<think>.*?</think>", "", metin or "")
-    m = re.search(r"(?s)\{.*\}", metin)
+    m = re.search(r"(?s)\{.*\}", re.sub(r"(?s)<think>.*?</think>", "", metin or ""))
     if not m:
         return None
     try:
-        return json.loads(m.group(0))
+        return json.loads(m.group(0), strict=False)
     except ValueError:
         return None
+
+
+_cozucu = json.JSONDecoder(strict=False)
+
+
+def _kismi_json(metin):
+    """Henüz bitmemiş (ya da yarıda kesilmiş) yanıttan TAMAMLANMIŞ parçalar: özet, listelerin biten öğeleri, köken, şair …
+    Yarım kalan son öğe alınmaz. Sonuç yine dogrula / dogrula_dize'den geçirilir."""
+    metin, out = re.sub(r"(?s)<think>.*?(?:</think>|$)", "", metin or ""), {}
+    m = re.search(r'"ozet"\s*:\s*("(?:[^"\\]|\\.)*")', metin)
+    if m:
+        try:
+            out["ozet"] = json.loads(m.group(1), strict=False)
+        except ValueError:
+            pass
+    for alan in ("anlamlar", "gecis", "dizeler"):
+        m = re.search(r'"%s"\s*:\s*\[' % alan, metin)
+        i = m.end() if m else None
+        while i is not None:
+            i = re.compile(r"[\s,]*").match(metin, i).end()
+            if metin[i:i + 1] != "{":
+                break
+            try:
+                oge, i = _cozucu.raw_decode(metin, i)
+            except ValueError:
+                break
+            out.setdefault(alan, []).append(oge)
+    for alan in ("koken", "sair", "siir", "eser"):
+        m = re.search(r'"%s"\s*:\s*(?=\{)' % alan, metin)
+        if m:
+            try:
+                out[alan] = _cozucu.raw_decode(metin, m.end())[0]
+            except ValueError:
+                pass
+    return out
 
 
 def _numaralar(x, gecerli):
@@ -480,54 +563,228 @@ def _dogrudan_gecisler(kaynaklar, kelime):
     return out[:8]
 
 
-def arastir(db, kelime, yenile=False):
-    kelime = (kelime or "").strip()[:80]
-    if not kelime:
-        return {"hata": "Kelime boş."}
-    anahtar = normal(kelime)
-    if not yenile:
-        eski = onbellek_oku(anahtar)
-        if eski:
-            return dict(eski, onbellekten=True)
-    ayar = yapay.oku()
-    hatalar = []
-    toplanan = yerel_kaynaklar(db, kelime)
-    web_durum = None
-    if ayar["cevrimici"]:
-        acik = cevrimici_kaynaklar(kelime, hatalar)
-        toplanan += acik
-        if web.hazir(ayar):
-            # açık kaynaklarda ikiden az sözlük / söz kaydı varsa genel web araması
-            if sum(1 for k in acik if k["tur"] in ("sözlük", "söz") and not k["ad"].startswith("Redhouse")) < 2:
-                w = web_kaynaklari(ayar, kelime, hatalar)
-                toplanan += w
-                web_durum = {"saglayici": web.ADLAR[ayar["web_saglayici"]], "sonuc": len(w)}
+# ---------------- Akış: kaynaklara aynı anda sor, geleni hemen ver ----------------
+class _Akis:
+    """Bir araştırmanın ortak yürütücüsü. Yöntemleri olay (sözlük) üretir; beklerken None üretir ki çağıran, sayfadan
+    çıkılıp çıkılmadığını denetleyebilsin."""
+
+    def __init__(self, konu, yenile, ayar):
+        self.konu, self.yenile, self.ayar = konu, yenile, ayar
+        self.yaris, self.basladi = ag.Yaris(), time.monotonic()
+        self.hatalar, self.gelen, self.sira, self.sayac = [], {}, [], 0
+        self.web = {"saglayici": web.ADLAR[ayar["web_saglayici"]], "sonuc": 0} if web.hazir(ayar) else None
+        self.kaynaklar = []  # numaralı son liste (numarala)
+
+    def baslat(self, isler):
+        for ad, islev in isler.items():
+            self.sira.append(ad)
+            self.yaris.baslat(ad, lambda a=ad, i=islev: _saklanan(a, self.konu, i, self.yenile))
+
+    def web_baslat(self, sorgular):
+        self.sira.append(WEB_AD)
+        hatalar = self.hatalar  # iş parçacığından yalnız ekleme yapılır
+        self.yaris.baslat(WEB_AD, lambda: _web_kaynaklari(self.ayar, sorgular, self.konu, hatalar, self.yenile))
+
+    def ekle(self, ad, kaynaklar):
+        """Yerel ya da çevrimiçi kaynakları kaydeder; her birine ekrandaki kartla eşleşen değişmez bir kimlik verir."""
+        for k in kaynaklar:
+            self.sayac += 1
+            k["id"] = self.sayac
+        self.gelen[ad] = kaynaklar
+
+    def cevrimici(self):
+        return [k for ad in self.sira for k in self.gelen.get(ad, [])]
+
+    def isle(self, olay):
+        """Biten kaynağı ekrana gidecek olaya çevirir. Özet başladıktan sonra gelen kaynak listenin sonuna numara alır."""
+        ad, durum, deger = olay
+        ms = round((time.monotonic() - self.basladi) * 1000)
+        if durum == "hata":
+            self.hatalar.append(f"{ad}: {type(deger).__name__}")
+            return {"t": "kaynak", "ad": ad, "ms": ms, "hata": "yogun" if isinstance(deger, ag.Yogun) else "ulasilamadi", "kaynaklar": []}
+        self.ekle(ad, deger)
+        if ad == WEB_AD:
+            self.web["sonuc"] = len(deger)
+        if self.kaynaklar:
+            yeni = [k for k in kaynaklari_hazirla(deger, self.konu)
+                    if normal(k["metin"])[:120] not in {normal(x["metin"])[:120] for x in self.kaynaklar}]
+            for k in yeni:
+                k["no"], k["gec"] = len(self.kaynaklar) + 1, True
+                self.kaynaklar.append(k)
+        else:
+            yeni = [{a: b for a, b in k.items() if a != "no"} for k in kaynaklari_hazirla(deger, self.konu)]
+        return {"t": "kaynak", "ad": ad, "ms": ms, "kaynaklar": yeni}
+
+    def topla(self, web_sorgu, yeter):
+        """Kaynaklar geldikçe olay üretir; yeter(geçen süre) doğru olunca ya da hepsi bitince durur.
+        web_sorgu(geçen süre): web araması gerekiyorsa sorgular, gerekmiyorsa boş."""
+        while True:
+            gecen = time.monotonic() - self.basladi
+            if self.web and WEB_AD not in self.sira:
+                sorgular = web_sorgu(gecen)
+                if sorgular:
+                    self.web_baslat(sorgular)
+                    yield {"t": "basladi", "ad": WEB_AD}
+            if not self.yaris.bekleyen or yeter(gecen):
+                break
+            olay = self.yaris.al(0.25)
+            yield self.isle(olay) if olay else None
+        if self.web and WEB_AD not in self.sira:
+            self.web["gerekmedi"] = True
+
+    def numarala(self, yerel):
+        self.kaynaklar = kaynaklari_hazirla(yerel + self.cevrimici(), self.konu)
+        return self.kaynaklar
+
+    def sentezle(self, sistem, istem_, azami, denetle, canli):
+        """Kaynakları modele okutur. canli: anlamlar yazıldıkça {"t": "sentez"} olayları. Dönüş: (denetlenmiş sentez, hata)."""
+        haric, hata = (), None
+        for _ in range(2):  # yanıtı okunamayan ücretsiz servis bir kez başkasıyla değiştirilir
+            metin, servis, model = "", None, None
+            if canli:
+                imza = None
+                self.yaris.baslat_akis("yapay", lambda h=haric: yapay.sohbet_akis(sistem, istem_, azami, "medium", h))
+                while "yapay" in self.yaris.bekleyen:
+                    olay = self.yaris.al(0.25)
+                    if not olay:
+                        yield None
+                    elif olay[0] != "yapay":
+                        yield self.isle(olay)
+                    elif olay[1] == "hata":
+                        hata = yapay.hata_metni(olay[2])
+                    elif olay[1] == "parca" and olay[2][0] == "servis":
+                        metin, servis, model = "", olay[2][1], olay[2][2]
+                        yield {"t": "yapay", "saglayici": servis, "model": model}
+                    elif olay[1] == "parca":
+                        metin += olay[2][1]
+                        if '"' in olay[2][1] or "}" in olay[2][1]:
+                            kismi = _kismi_json(metin)
+                            yeni = [len(v) if isinstance(v, list) else 1 for v in kismi.values()]
+                            if yeni != imza:
+                                imza = yeni
+                                yield {"t": "sentez", "sentez": dict(denetle(kismi, self.kaynaklar), saglayici=servis, model=model)}
             else:
-                web_durum = {"saglayici": web.ADLAR[ayar["web_saglayici"]], "sonuc": 0, "gerekmedi": True}
-    kaynaklar = kaynaklari_hazirla(toplanan, kelime)
-    sonuc = {"kelime": kelime, "tarih": datetime.date.today().isoformat(), "kaynaklar": kaynaklar,
-             "baglantilar": cevrimici.baglantilar(kelime), "hatalar": hatalar, "cevrimici": bool(ayar["cevrimici"]),
-             "web": web_durum, "sentez": None, "gecis_dogrudan": _dogrudan_gecisler(kaynaklar, kelime), "yapay_hata": None,
-             "uyari": "Bu özet yapay zekâ ile, yalnız listelenen kaynaklardan derlendi; kaynaklara bakarak doğrulayın. "
-                      "Sözlüğe kaydedilmez, yalnız bu bilgisayarda saklanır."}
-    if not kaynaklar:
-        sonuc["yapay_hata"] = "Hiçbir kaynakta bu kelimeye ait bilgi bulunamadı."
-        return sonuc
-    if not yapay.hazir():
-        sonuc["yapay_hata"] = "Yapay zekâ ayarlanmamış; yalnız kaynaklar gösteriliyor."
-        return sonuc
-    y = yapay.sohbet(SISTEM, istem(kelime, kaynaklar), azami=3000, ozen="medium")
-    if y.get("hata"):
-        sonuc["yapay_hata"] = y["hata"]
-        return sonuc
-    ham = _json_ayikla(y["metin"])
-    if ham is None:
-        sonuc["yapay_hata"] = "Yapay zekânın yanıtı okunamadı."
-        return sonuc
-    sonuc["sentez"] = dict(dogrula(ham, kaynaklar), saglayici=y["saglayici"], model=y["model"])
-    if sonuc["sentez"]["anlamlar"] or sonuc["sentez"]["gecis"]:
-        onbellek_yaz(anahtar, sonuc)
+                y = yapay.sohbet(sistem, istem_, azami=azami, ozen="medium", **({"haric": haric} if haric else {}))
+                hata = y.get("hata")
+                metin, servis, model = y.get("metin") or "", y.get("saglayici"), y.get("model")
+            ham = _json_ayikla(metin) or _kismi_json(metin)  # yarıda kesilen yanıtın biten bölümü yine kullanılır
+            if ham:
+                return dict(denetle(ham, self.kaynaklar), saglayici=servis, model=model), None
+            if hata or self.ayar["saglayici"] != "ucretsiz":
+                break
+            haric = (servis,)
+        return None, hata or "Yapay zekânın yanıtı okunamadı."
+
+
+def _web_kaynaklari(ayar, sorgular, konu, hatalar, yenile):
+    return _saklanan(WEB_AD + "/" + ayar["web_saglayici"], konu, lambda: web_oku(ayar, sorgular, konu, hatalar), yenile)
+
+
+def _sonuna_kadar(olaylar):
+    sonuc = None
+    for o in olaylar:
+        if o and o["t"] == "bitti":
+            sonuc = o["sonuc"]
     return sonuc
+
+
+def _ipuclari(cikarim_, kaynaklar):
+    """Kaynaksız tahmin için modele verilen, sözlükten ve kaynaklardan gelen ipuçları."""
+    out = []
+    for a in (cikarim_ or {}).get("aciklamalar", []):
+        out += [f"{x['baslik']} (bugünkü yazılışı): {'; '.join(x['anlamlar'][:2])}" for x in a.get("esler", [])]
+        out += [f"{x['baslik']}: {x['anlam']}" for x in a.get("akraba", [])]
+        if isinstance(a.get("kok"), dict):
+            out.append(f"{a['kok']['baslik']}: {a['kok']['anlam']}")
+        out += [f"{q['bicim']}: {q['anlam']}" for q in a.get("parcalar", []) if not q["ek"] and q.get("anlam")]
+    out += [f"{k['ad']}: {k['metin'][:160]}" for k in kaynaklar[:4]]
+    return "; ".join(out)[:900]
+
+
+def akis(db, kelime, yenile=False, mod="tam", canli=True, baglanti=True):
+    """Bir kelimenin araştırması, olay olay (her biri {"t": tür, …}; beklerken None):
+      yerel     : hemen — sözlükten çıkarım, telifli sözlük bağlantıları, sorulan kaynaklar; agda: internete soruluyor mu
+      kaynak    : bir kaynak yanıt verdi (ad, ms, kaynaklar ya da hata) ; basladi: sonradan eklenen kaynak
+      numarali  : özete girecek kaynakların numaralı listesi
+      yapay     : yanıt yazan servis ; sentez: o ana kadar denetimi geçen anlamlar
+      tahmin    : kaynaklarda anlam yok, yapay zekâ tahmini isteniyor
+      bitti     : bütün sonuç
+    mod "hafif": anlamı bilinen kelime için yalnız ansiklopedi / söz kaynakları; yapay zekâ yok.
+    baglanti: False ise (çevrimdışı ya da kendiliğinden araştırma kapalı) yalnız yerel bilgi."""
+    kelime = re.sub(r"\s+", " ", kelime or "").strip()[:80]
+    if not kelime:
+        yield {"t": "bitti", "sonuc": {"hata": "Kelime boş."}}
+        return
+    tam = mod == "tam"
+    ayar = yapay.oku()
+    acik = bool(ayar["cevrimici"] and baglanti)
+    anahtar = normal(kelime)
+    eski = onbellek_oku(anahtar) if tam and not yenile else None
+    a = _Akis(kelime, yenile, ayar)
+    try:
+        if not eski:  # önce ağ: yerel işler sürerken yanıtlar yola çıksın. Redhouse'un metni pakettedir, bağlantı istemez.
+            a.baslat({ad: i for ad, i in kaynak_isleri(kelime, mod).items() if acik or ad == "Redhouse 1890"})
+        cikarim_ = cikarim.cikar(db, kelime) if canli and tam else None
+        yield {"t": "yerel", "kelime": kelime, "cikarim": cikarim_, "baglantilar": cevrimici.baglantilar(kelime),
+               "cevrimici": bool(ayar["cevrimici"]), "agda": acik, "bekleyen": list(a.sira)}
+        if eski:
+            yield {"t": "bitti", "sonuc": dict(eski, onbellekten=True)}
+            return
+        yerel = yerel_kaynaklar(db, kelime) if tam else []
+        a.ekle("yerel", yerel)
+
+        def sozluk():
+            return sum(1 for k in a.cevrimici() if k["tur"] in ("sözlük", "söz") and not k["ad"].startswith("Redhouse"))
+
+        def web_sorgu(gecen):
+            hazir = gecen >= WEB_BEKLE or not any(s in a.yaris.bekleyen for s in SOZLUKLER)
+            return web_sorgulari(kelime) if tam and acik and hazir and sozluk() < 2 else []
+
+        def yeter(gecen):
+            if not tam:
+                return gecen > 12
+            return (gecen > 3.5 and sozluk() >= 2) or (gecen > 7 and bool(a.cevrimici())) or gecen > 14
+        yield from a.topla(web_sorgu, yeter)
+        kaynaklar = a.numarala(yerel)
+        sonuc = {"kelime": kelime, "tarih": datetime.date.today().isoformat(), "kaynaklar": kaynaklar,
+                 "baglantilar": cevrimici.baglantilar(kelime), "hatalar": a.hatalar, "cevrimici": bool(ayar["cevrimici"]), "agda": acik,
+                 "web": a.web if tam and acik else None, "sentez": None, "tahmin": None,
+                 "gecis_dogrudan": _dogrudan_gecisler(kaynaklar, kelime), "yapay_hata": None,
+                 "uyari": "Bu özet yapay zekâ ile, yalnız listelenen kaynaklardan derlendi; kaynaklara bakarak doğrulayın. "
+                          "Sözlüğe kaydedilmez, yalnız bu bilgisayarda saklanır."}
+        if not tam:
+            yield {"t": "bitti", "sonuc": sonuc}
+            return
+        yield {"t": "numarali", "kaynaklar": list(kaynaklar)}
+        yz = yapay.hazir() and baglanti
+        if not kaynaklar:
+            sonuc["yapay_hata"] = "Hiçbir kaynakta bu kelimeye ait bilgi bulunamadı."
+        elif not yz:
+            sonuc["yapay_hata"] = "Yapay zekâ ayarlanmamış; yalnız kaynaklar gösteriliyor." if baglanti else None
+        else:
+            sonuc["sentez"], sonuc["yapay_hata"] = yield from a.sentezle(SISTEM, istem(kelime, kaynaklar), 3000, dogrula, canli)
+        s = sonuc["sentez"]
+        if canli and yz and not (s and s["anlamlar"]) and not any(k["tur"] == "sözlük" and not k.get("ocr") for k in kaynaklar):
+            yield {"t": "tahmin"}
+            a.yaris.baslat("tahmin", lambda: yapay.tahmin(kelime, _ipuclari(cikarim_, kaynaklar)))
+            while "tahmin" in a.yaris.bekleyen:
+                olay = a.yaris.al(0.25)
+                if olay and olay[0] == "tahmin":
+                    t = olay[2] if olay[1] == "tamam" else {"hata": yapay.hata_metni(olay[2])}
+                    sonuc["tahmin"] = t if t.get("metin") else None
+                    sonuc["yapay_hata"] = t.get("hata") or sonuc["yapay_hata"]
+                else:
+                    yield a.isle(olay) if olay else None
+        if (s and (s["anlamlar"] or s["gecis"])) or (sonuc["tahmin"] and not a.hatalar):
+            onbellek_yaz(anahtar, sonuc)
+        yield {"t": "bitti", "sonuc": sonuc}
+    finally:
+        a.yaris.kapat()
+
+
+def arastir(db, kelime, yenile=False, baglanti=True):
+    """Araştırmanın tek parça sonucu (çözümleme gibi ara adımları göstermeyen yerler için). Yapay zekâ tahmini içermez."""
+    return _sonuna_kadar(akis(db, kelime, yenile, canli=False, baglanti=baglanti))
 
 
 # ---------------- Şiir dizesi / mısra araştırması ----------------
@@ -559,10 +816,10 @@ def _kapsama(dize, metin):
     return sum(any(k == j or (len(j) >= 5 and k.startswith(j[:-1])) for k in govde) for j in jet) / len(jet)
 
 
-def _sayfa_baglami(site, baslik, dize, satir=3):
+def _sayfa_baglami(vikimetin, dize, satir=3):
     """Vikisöz / Vikikaynak sayfasının vikimetninde dizenin geçtiği yer: öncesi-sonrası birkaç satır ve en yakın başlık
     (çoğunlukla şiirin adı)."""
-    satirlar = _vikimetin_satirlari(site, baslik)
+    satirlar = _vikimetin_satirlari(vikimetin)
     en_iyi, puan = -1, 0.0
     for i, x in enumerate(satirlar):
         p = _kapsama(dize, x + " " + (satirlar[i + 1] if i + 1 < len(satirlar) else ""))
@@ -605,38 +862,38 @@ def _katalog_kaynagi(k):
             "metin": " — ".join(x for x in parca if x) + (". " + k["notu"] if k.get("notu") else "")}
 
 
-def dize_kaynaklari(dize, ipucu, hatalar):
-    """Vikisöz ve Vikikaynak'ta dizeyi (önce tırnaklı tam ifade, bulunamazsa kelimelerle) arar."""
+def _dize_viki(site, dize, ipucu):
+    """Vikisöz / Vikikaynak'ta dizeyi (önce tırnaklı tam ifade, bulunamazsa kelimelerle) arar."""
+    ad, _, _, lisans, tur = SITELER[site]
     sorgu = " ".join(re.findall(r"[^\W_]+", dize))
     out = []
-    for site in ("vikisoz", "vikikaynak"):
-        ad, api, kok, lisans, tur = SITELER[site]
-        try:
-            bul = mw_ara(site, sorgu, 4)
-            if not bul:
-                u = (api + "?action=query&list=search&format=json&formatversion=2&srprop=snippet&srlimit=4&srsearch="
-                     + urllib.parse.quote(sorgu + (" " + ipucu if ipucu else "")))
-                bul = [{"baslik": r["title"], "url": kok + urllib.parse.quote(r["title"].replace(" ", "_")),
-                        "metin": _sade(r.get("snippet"))} for r in _getir(u).get("query", {}).get("search", [])]
-            for i, r in enumerate(bul):
-                baglam = None
-                if i < 2:
-                    try:
-                        baglam = _sayfa_baglami(site, r["baslik"], dize)
-                    except Exception:  # noqa: BLE001 — bağlam alınamazsa arama parçası yeter
-                        baglam = None
-                metin = (f"{baglam['bolum']}: " if baglam and baglam["bolum"] else "") + (baglam["metin"] if baglam else r["metin"])
-                out.append({"ad": f"{ad}: {r['baslik']}", "lisans": lisans, "url": r["url"], "tur": tur, "arama": True,
-                            "baslik": r["baslik"], "bolum": baglam["bolum"] if baglam else "", "metin": metin})
-        except Exception as e:  # noqa: BLE001
-            hatalar.append(f"{ad}: {type(e).__name__}")
-    try:
-        for r in mw_ara("vikipedi", sorgu, 2):
-            out.append({"ad": f"Vikipedi: {r['baslik']}", "lisans": LISANS_WIKI, "url": r["url"], "tur": "ansiklopedi",
-                        "baslik": r["baslik"], "bolum": "", "metin": r["metin"], "arama": True})
-    except Exception as e:  # noqa: BLE001
-        hatalar.append(f"Vikipedi: {type(e).__name__}")
+    for r in mw_ara(site, _tirnakli(sorgu)) or mw_ara(site, sorgu + (" " + ipucu if ipucu else "")):
+        baglam = _sayfa_baglami(r["vikimetin"], dize)
+        metin = (f"{baglam['bolum']}: " if baglam and baglam["bolum"] else "") + (baglam["metin"] if baglam else r["metin"])
+        out.append({"ad": f"{ad}: {r['baslik']}", "lisans": lisans, "url": r["url"], "tur": tur, "arama": True,
+                    "baslik": r["baslik"], "bolum": baglam["bolum"] if baglam else "", "metin": metin})
     return out
+
+
+def _dize_vikipedi(dize):
+    sorgu = " ".join(re.findall(r"[^\W_]+", dize))
+    return [{"ad": f"Vikipedi: {r['baslik']}", "lisans": LISANS_WIKI, "url": r["url"], "tur": "ansiklopedi", "baslik": r["baslik"],
+             "bolum": "", "metin": r["metin"], "arama": True} for r in mw_ara("vikipedi", _tirnakli(sorgu), 2, 0)]
+
+
+def dize_isleri(dize, ipucu, eser=None):
+    """Dize için aynı anda sorulacak kaynaklar. eser (katalogdan): tam metni pakette olmayan telifli şiir; adı ve şairiyle de aranır."""
+    isler = {"Vikisöz": lambda: _dize_viki("vikisoz", dize, ipucu), "Vikikaynak": lambda: _dize_viki("vikikaynak", dize, ipucu),
+             "Vikipedi": lambda: _dize_vikipedi(dize)}
+    if eser:
+        ad = eser["ad"]
+        adla = f"{ad} {eser.get('yazar') or ''}".strip()
+
+        def ilgili(kaynaklar):  # şiirin adını geçiren sayfa ilgilidir, dizeyi içermese de
+            return [dict(k, arama=not _gecer_mi(k["metin"] + " " + k["baslik"], ad)) for k in kaynaklar]
+        isler[f"Vikisöz ({ad})"] = lambda: ilgili(_dize_viki("vikisoz", adla, ""))
+        isler[f"Vikipedi ({ad})"] = lambda: ilgili(_dize_vikipedi(adla))
+    return isler
 
 
 def dogrula_dize(ham, kaynaklar):
@@ -672,76 +929,79 @@ def dogrula_dize(ham, kaynaklar):
     return out
 
 
-def dize_arastir(db, dize, ipucu="", yenile=False):
-    """Bir şiir dizesinin hangi şiirden / şairden olduğunu açık kaynaklarda (ve ayarlıysa genel webde) arar.
-    Yapay zekâ ayarlıysa yalnız bu kaynaklardan şair / şiir adını çıkarır; her bilgi kaynakla doğrulanır."""
+def dize_akis(db, dize, ipucu="", yenile=False, canli=True, baglanti=True):
+    """Bir şiir dizesinin hangi şiirden / şairden olduğunu açık kaynaklarda (ve gerekirse genel webde) arar; olaylar akis() ile
+    aynıdır. Yapay zekâ yalnız bu kaynaklardan şair / şiir adını çıkarır; her bilgi kaynakla doğrulanır."""
     dize = re.sub(r"\s+", " ", (dize or "")).strip(" ;,.…\"“”'")[:200]
     ipucu = (ipucu or "").strip()[:60]
     if len(_dize_jetonlari(dize)) < (1 if ipucu else 2):
-        return {"hata": "Aranacak dize çok kısa."}
+        yield {"t": "bitti", "sonuc": {"hata": "Aranacak dize çok kısa."}}
+        return
     anahtar = "dize:" + normal(dize) + ("|" + normal(ipucu) if ipucu else "")
-    if not yenile:
-        eski = onbellek_oku(anahtar)
-        if eski:
-            return dict(eski, onbellekten=True)
+    eski = None if yenile else onbellek_oku(anahtar)
+    if eski:
+        yield {"t": "bitti", "sonuc": dict(eski, onbellekten=True)}
+        return
     from . import derlem
     ayar = yapay.oku()
-    hatalar, toplanan, web_durum = [], [], None
+    acik = bool(ayar["cevrimici"] and baglanti)
+    yerel = []
     try:
         for s in derlem.ara(db, dize, boyut=3, anlamsal=False)["satirlar"]:
             if s["kapsama"] >= 0.8:
-                toplanan.append({"ad": "Bengü tanık derlemi", "lisans": "Kamu malı / CC BY-SA 4.0", "url": s.get("url") or "",
-                                 "tur": "metin", "baslik": s.get("siir") or s.get("eser") or "", "yazar": s.get("yazar"),
-                                 "bolum": s.get("siir") or "", "metin": " / ".join(d["metin"] for d in s["dizeler"])})
+                yerel.append({"ad": "Bengü tanık derlemi", "lisans": "Kamu malı / CC BY-SA 4.0", "url": s.get("url") or "",
+                              "tur": "metin", "baslik": s.get("siir") or s.get("eser") or "", "yazar": s.get("yazar"),
+                              "bolum": s.get("siir") or "", "metin": " / ".join(d["metin"] for d in s["dizeler"])})
     except Exception:  # noqa: BLE001
         pass
     katalog = katalog_eslesme(db, dize, ipucu)
-    toplanan += [_katalog_kaynagi(k) for k in katalog]
+    yerel += [_katalog_kaynagi(k) for k in katalog]
     if katalog and not ipucu and katalog[0].get("yazar"):
         ipucu = katalog[0]["yazar"]  # katalog şairi biliyor: çevrimiçi arama onunla daraltılır
-    if ayar["cevrimici"]:
-        toplanan += dize_kaynaklari(dize, ipucu, hatalar)
-        if katalog and katalog[0].get("telifli", True):
-            # tam metin pakette yok: şiir adı + şairle de ara (Vikisöz'de şairin sayfası, şiirin Vikipedi maddesi)
-            ek = dize_kaynaklari(katalog[0]["ad"] + " " + (katalog[0].get("yazar") or ""), "", hatalar)
-            for k in ek:  # şiirin adını geçiren sayfa ilgilidir, dizeyi içermese de
-                if _gecer_mi(k["metin"] + " " + k["baslik"], katalog[0]["ad"]):
-                    k["arama"] = False
-            toplanan += ek
-        if web.hazir(ayar) and not any(_kapsama(dize, k["metin"]) >= 0.7 for k in toplanan):
-            sorgular = [f'"{dize}" ' + (ipucu + " " if ipucu else "") + "şiir", f'"{dize}"']
-            sonuclar = web_oku(ayar, sorgular, dize, hatalar)
-            for r in sonuclar:
-                r["bolum"] = ""
-            toplanan += sonuclar
-            web_durum = {"saglayici": web.ADLAR[ayar["web_saglayici"]], "sonuc": len(sonuclar)}
-    kaynaklar = kaynaklari_hazirla(toplanan, dize)
-    eslesme = sorted(({"kaynak": k["no"], "baslik": k.get("baslik") or "", "bolum": k.get("bolum") or "", "yazar": k.get("yazar"),
-                       "metin": k["metin"], "kapsama": round(_kapsama(dize, k["metin"]), 2), "web": k["tur"] == "web"}
-                      for k in kaynaklar if _kapsama(dize, k["metin"]) >= 0.6), key=lambda e: (e["web"], -e["kapsama"]))
-    sonuc = {"dize": dize, "ipucu": ipucu, "tarih": datetime.date.today().isoformat(), "kaynaklar": kaynaklar, "katalog": katalog,
-             "eslesme": eslesme[:6], "hatalar": hatalar, "cevrimici": bool(ayar["cevrimici"]), "web": web_durum,
-             "web_ayarli": web.hazir(ayar), "sentez": None, "yapay_hata": None,
-             "uyari": "Şair ve şiir bilgisi yapay zekâ ile, yalnız listelenen kaynaklardan çıkarıldı; kaynaklara bakarak doğrulayın. "
-                      "Sözlüğe kaydedilmez, yalnız bu bilgisayarda saklanır."}
-    if not kaynaklar:
-        sonuc["yapay_hata"] = "Hiçbir kaynakta bu dize bulunamadı."
-        return sonuc
-    if not yapay.hazir():
-        sonuc["yapay_hata"] = "Yapay zekâ ayarlanmamış; yalnız kaynaklar gösteriliyor."
-        if eslesme:
+    a = _Akis(dize, yenile, ayar)
+    try:
+        if acik:
+            a.baslat(dize_isleri(dize, ipucu, katalog[0] if katalog and katalog[0].get("telifli", True) else None))
+        a.ekle("yerel", yerel)
+        yield {"t": "yerel", "dize": dize, "cevrimici": bool(ayar["cevrimici"]), "bekleyen": list(a.sira),
+               "kaynaklar": [{x: y for x, y in k.items() if x != "no"} for k in kaynaklari_hazirla(yerel, dize)]}
+
+        def bulundu():
+            return any(_kapsama(dize, k["metin"]) >= 0.7 for k in yerel + a.cevrimici())
+
+        def web_sorgu(gecen):
+            if not acik or bulundu() or (a.yaris.bekleyen and gecen < WEB_BEKLE):
+                return []
+            return [f'"{dize}" ' + (ipucu + " " if ipucu else "") + "şiir", f'"{dize}"']
+        yield from a.topla(web_sorgu, lambda gecen: (gecen > 3.5 and bulundu()) or gecen > 14)
+        for k in a.gelen.get(WEB_AD, []):
+            k["bolum"] = ""
+        kaynaklar = a.numarala(yerel)
+        eslesme = sorted(({"kaynak": k["no"], "baslik": k.get("baslik") or "", "bolum": k.get("bolum") or "", "yazar": k.get("yazar"),
+                           "metin": k["metin"], "kapsama": round(_kapsama(dize, k["metin"]), 2), "web": k["tur"] == "web"}
+                          for k in kaynaklar if _kapsama(dize, k["metin"]) >= 0.6), key=lambda e: (e["web"], -e["kapsama"]))
+        sonuc = {"dize": dize, "ipucu": ipucu, "tarih": datetime.date.today().isoformat(), "kaynaklar": kaynaklar,
+                 "katalog": katalog, "eslesme": eslesme[:6], "hatalar": a.hatalar, "cevrimici": bool(ayar["cevrimici"]), "agda": acik,
+                 "web": a.web if WEB_AD in a.sira else None, "web_ayarli": web.hazir(ayar), "sentez": None, "yapay_hata": None,
+                 "uyari": "Şair ve şiir bilgisi yapay zekâ ile, yalnız listelenen kaynaklardan çıkarıldı; kaynaklara bakarak doğrulayın. "
+                          "Sözlüğe kaydedilmez, yalnız bu bilgisayarda saklanır."}
+        yield {"t": "numarali", "kaynaklar": list(kaynaklar)}
+        if not kaynaklar:
+            sonuc["yapay_hata"] = "Hiçbir kaynakta bu dize bulunamadı."
+        elif not (yapay.hazir() and baglanti):
+            sonuc["yapay_hata"] = "Yapay zekâ ayarlanmamış; yalnız kaynaklar gösteriliyor." if baglanti else None
+        else:
+            sonuc["sentez"], sonuc["yapay_hata"] = yield from a.sentezle(
+                DIZE_SISTEM, f"Dize: {dize}" + (f"\nKullanıcının ipucu: {ipucu}" if ipucu else "") + "\n\n"
+                + istem(dize, kaynaklar).split("\n", 1)[1], 2000, dogrula_dize, canli)
+        s = sonuc["sentez"]
+        if acik and (eslesme or (s and (s["sair"] or s["siir"]))):  # yalnız yerel bakılmışsa bağlantı gelince yeniden aranır
             onbellek_yaz(anahtar, sonuc)
-        return sonuc
-    y = yapay.sohbet(DIZE_SISTEM, f"Dize: {dize}" + (f"\nKullanıcının ipucu: {ipucu}" if ipucu else "") + "\n\n"
-                     + istem(dize, kaynaklar).split("\n", 1)[1], azami=2000, ozen="medium")
-    if y.get("hata"):
-        sonuc["yapay_hata"] = y["hata"]
-        return sonuc
-    ham = _json_ayikla(y["metin"])
-    if ham is None:
-        sonuc["yapay_hata"] = "Yapay zekânın yanıtı okunamadı."
-        return sonuc
-    sonuc["sentez"] = dict(dogrula_dize(ham, kaynaklar), saglayici=y["saglayici"], model=y["model"])
-    if sonuc["sentez"]["sair"] or sonuc["sentez"]["siir"] or eslesme:
-        onbellek_yaz(anahtar, sonuc)
-    return sonuc
+        yield {"t": "bitti", "sonuc": sonuc}
+    finally:
+        a.yaris.kapat()
+
+
+def dize_arastir(db, dize, ipucu="", yenile=False):
+    """dize_akis'ın tek parça sonucu."""
+    return _sonuna_kadar(dize_akis(db, dize, ipucu, yenile, canli=False))

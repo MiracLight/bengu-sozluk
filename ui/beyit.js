@@ -1,5 +1,5 @@
 // Bengü — Beyit sayfası (#/beyit): yazarken arama, süzgeçler, dize sonu, kelime kelime açıklama, benzer beyitler, kaydetme.
-// ek.js'ten sonra, uygulama.js'ten önce yüklenir; sayfasını BenguEk.sayfalar'a ekler.
+// ek.js'ten sonra, uygulama.js'ten önce yüklenir; BenguEk.ekle ile kaydolur.
 (function () {
   "use strict";
 
@@ -326,7 +326,5 @@
     if (hedef.sonuc.satirlar !== onceki) hedef.sonuc.satirlar = [...onceki, ...hedef.sonuc.satirlar];  // eski kartların düğmeleri de çalışsın
   }
 
-  const ek = window.BenguEk, asil = ek.baslat;
-  ek.sayfalar.beyit = sayfa;
-  ek.baslat = yardimcilar => { B = yardimcilar; asil(yardimcilar); };
+  window.BenguEk.ekle({ baslat: b => { B = b; }, sayfalar: { beyit: sayfa } });
 })();

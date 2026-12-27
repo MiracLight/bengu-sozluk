@@ -55,6 +55,30 @@ klavye kısayollarını içerir; `ui/uygulama.js`'e küçük bağlantı noktalar
 - Defterim, notlar ve kartlar tarayıcıda tutulur, ayrıca `/api/kullanici` ile `%LOCALAPPDATA%\Bengu\kullanici.json`
   dosyasına yazılır (bağlantı noktası değişse de kaybolmaz).
 
+## Atölye, keşif ve oyunlar
+
+| Modül | Görevi |
+|---|---|
+| `cekirdek/siir.py` | Vezin (aruz kalıbı, hece ve durak), takti‘, kafiye / redif, nazım biçimi; yalnız kurallarla |
+| `cekirdek/osmanlica.py` | Latin → Osmanlı yazısı ve Osmanlı → Latin okuma; önce sözlük, sonra kök + ek, en son kural (“tahmin” diye işaretlenir) |
+| `cekirdek/ebced.py` | Ebced hesabı, tarih düşürme, Miladî / Hicrî / Rumî takvim |
+| `cekirdek/bellek.py` | Tanık derleminin bellek dizini (açılışta arka planda ~1 sn): satır, şair, yüzyıl, beyit eşi, kelime sıklığı |
+| `cekirdek/kesif.py` | Kelimenin yolculuğu, kelime haritası, şairin söz varlığı; hepsi derlemden sayılır |
+| `cekirdek/oyun.py` | Kelime Avı ve dört seçenekli oyunlar |
+| `cekirdek/oneri.py` | Yazdıkça öneri ve yazım düzeltme |
+| `cekirdek/havuz.py` | Veritabanı bağlantı havuzu ve yanıt önbelleği |
+
+Arayüzde her bölüm kendi dosyasındadır (`ui/kutu.js` arama kutusu, `atolye.js`, `kesif.js`, `oyun.js`) ve
+`BenguEk.ekle({ baslat, sayfalar, madde, yazar, metin, anaSayfa })` ile eklenir; `uygulama.js`'e dokunmak gerekmez.
+
+**Sunucu altyapısı.** Yanıtı yalnız veritabanına bağlı uçlar `sunucu.py` içindeki `ONBELLEKLI` kümesindedir: yanıt bellekte
+tutulur (32 MB, en eski atılır), aynı anda gelen eş istekler bir kez hesaplanır, tarayıcıya `ETag` ile 304 döner. Rastgele,
+ayara, internete ya da anlam modeline bağlı uçlar bu kümeye **eklenmez**. 1 saniyeyi aşan istekler `gunluk.txt` dosyasına yazılır.
+Önek aramalarında `LIKE 'x%'` yerine `norm >= x AND norm < x + SON` kullanın; `LIKE` dizini kullanamaz.
+
+**Ansiklopedik kayıtlar.** `bilgi` tablosunda `ansiklopedi_ilk_id` varsa o kimlikten sonraki kayıtlar (kişi, eser, yapı, yer;
+`kayit.sinif`) aramada sözlük maddelerinden sonra gelir ve öneri listesinde ayrı bir başlıkta gösterilir.
+
 Sunucu arayüze `Content-Security-Policy` başlığı gönderir (satır içi betik çalışmaz: `onclick=` gibi öznitelik yerine
 `addEventListener` kullanın) ve başka sitelerden gelen `/api/` isteklerini reddeder.
 
@@ -134,13 +158,16 @@ yapay zekâya gönderir; yanıt uyarısıyla gösterilir, yalnız o bilgisayarda
 kaynaklı kayıttır. İki istisna vardır: anlamı olmayan maddedeki isteğe bağlı “yapay zekâ tahmini” (`cekirdek/yapay.py`)
 ve Beyit sayfasındaki “Bugünkü Türkçeyle açıkla”. İkisi de uyarıyla gösterilir, sözlüğe yazılmaz.
 
-**Anlamı olmayan maddeler** (`cekirdek/yazilis.py`, `cekirdek/cikarim.py`, `sunucu.py → rehbere_sor`):
+**Anlamı olmayan maddeler** (`cekirdek/yazilis.py`, `cekirdek/cikarim.py`, `cekirdek/arastirma.py → akis`; arayüzü `ui/internet.js`):
 1. Bugünkü yazılış köprüsü: lügatin aslına yakın yazdığı kelimenin (garb, kalb, ahd, hakk, sabr) bugünkü yazılışlı
    maddesi (garp, kalp, ahit, hak, sabır) bulunur; Arap harfli yazılışlar karşılaştırılarak doğrulanır. Madde sayfasında
    düğmeye basmadan gösterilir.
 2. Kanıta dayalı çıkarım: tamlama / bileşik kelimenin parçaları, ekler, Arapça kalıp ve kök.
-3. Çevrimiçi açık kaynaklar (Vikisözlük; bugünkü yazılış adaylarıyla da aranır) ve Redhouse 1890 sayfası.
-4. Yapay zekâ tahmini: anahtarsız ücretsiz servis ya da kullanıcının anahtarı; 1–3'te bulunanlar ipucu olarak verilir.
+3. Redhouse 1890 sayfası (yerel metin) ve çevrimiçi açık kaynaklar (Vikisözlük, Vikipedi, Vikiveri, Vikisöz, Vikikaynak):
+   hepsine aynı anda sorulur (`cekirdek/ag.py → Yaris`), her yanıt geldiği anda `/api/akis`'ten satır satır JSON olarak
+   gönderilir. Yetersiz kalırlarsa genel web araması da yarışa katılır (`cekirdek/web.py`).
+4. Yapay zekâ bulunan kaynakları numaralı atıfla özetler; `dogrula` kaynağı tutmayan bilgiyi atar. Hiç kaynak yoksa uyarılı
+   tahmin verir: anahtarsız ücretsiz servis ya da kullanıcının anahtarı; 1–3'te bulunanlar ipucu olur.
 
 1. **Kural tabanlı çözümleyici** (modelsiz, her bilgisayarda): sorudan niyet (karşılık / anlam / kavram / tanık),
    kavram ve süzgeçleri (köken, tür, yazar, dönem, gelenek) çıkarır; kelimeyi çekim sözlüğüyle sözlük biçimine indirir.

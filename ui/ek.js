@@ -5,6 +5,12 @@ window.BenguEk = (function () {
   "use strict";
 
   let B;  // uygulama.js'in ortak yardımcıları
+  // Sonradan yüklenen bölümler (kutu.js, atolye.js, kesif.js, oyun.js) kendilerini ekle() ile bildirir:
+  // { baslat(B), sayfalar: { ad: işlev }, madde(m), yazar(y), metin(m), anaSayfa() }
+  const eklentiler = [];
+  const duyur = (olay, veri) => eklentiler.forEach(x => {
+    try { x[olay]?.(veri); } catch (e) { console.error(e); }  // bir bölümün hatası sayfanın kalanını bozmasın
+  });
   const $ = (s, k = document) => k.querySelector(s);
   const $$ = (s, k = document) => [...k.querySelectorAll(s)];
   const e_ = s => B.kacis(s);
@@ -17,8 +23,8 @@ window.BenguEk = (function () {
   // ---------- Kullanıcı verisinin yedeklenmesi ----------
   // Tarayıcı deposu bağlantı noktasına bağlıdır (nokta doluysa Defterim boş görünürdü); bu yüzden veriler
   // sunucu aracılığıyla %LOCALAPPDATA%\Bengu\kullanici.json dosyasına da yazılır. Yeni olan taraf kazanır.
-  const ESLENEN = ["bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-beyitler", "bengu-son",
-    "bengu-rehber-gecmis", "bengu-gec-surum"];
+  const ESLENEN = ["bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
+    "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-beyitler", "bengu-oyun", "bengu-tekrar"];
   let hamKoy, gonderT;
 
   function gonder() {
@@ -122,6 +128,7 @@ window.BenguEk = (function () {
     if (!eylem) return;
     eylem.insertAdjacentHTML("beforeend", `<button class="tus" id="yazdirTus" type="button" title="Maddeyi yazdır ya da PDF olarak kaydet">Yazdır</button>`);
     $("#yazdirTus").onclick = () => window.print();
+    duyur("madde", m);
     if (!B.defter().includes(m.baslik)) return;
     $(".madde-yazilis")?.insertAdjacentHTML("afterend", `<label class="madde-not"><span>Notunuz</span>
       <textarea id="maddeNot" rows="2" placeholder="Bu kelimeyle ilgili kendi notunuz… (yalnız sizde saklanır)">${e_(notlar()[m.baslik] || "")}</textarea></label>`);
@@ -129,6 +136,7 @@ window.BenguEk = (function () {
   }
 
   function anaSayfa() {
+    duyur("anaSayfa");
     const son = B.depo.al("bengu-son", []);
     if (!son.length) return;
     $(".karsilama")?.insertAdjacentHTML("afterend", `<div class="son-bakilan"><span>Son baktıklarınız:</span>
@@ -138,7 +146,28 @@ window.BenguEk = (function () {
   // ---------- Defterim ----------
   let kartDurum = null;
 
-  async function defterim() {
+  // Aralıklı tekrar: bilinen kart giderek seyrekleşen aralıklarla (1, 3, 7 … 120 gün) yeniden sorulur.
+  // Kutu numarası "bengu-kartlar"da, bir sonraki tekrar günü ve günlük sayım "bengu-tekrar"da durur.
+  const ARALIK = [0, 1, 3, 7, 14, 30, 60, 120];
+  const gunYaz = (fark = 0) => { const t = new Date(); t.setDate(t.getDate() + fark); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  const tekrarlar = () => ({ tarih: {}, gun: {}, ...B.depo.al("bengu-tekrar", {}) });
+  const bekliyor = (b, t = tekrarlar()) => (t.tarih[b] || "") <= gunYaz();
+  const bekleyenKart = () => { const t = tekrarlar(); return B.defter().filter(b => bekliyor(b, t)).length; };
+  function tekrarYaz(baslik, kutuNo) {
+    const t = tekrarlar();
+    t.tarih[baslik] = gunYaz(ARALIK[kutuNo]);
+    t.gun[gunYaz()] = (t.gun[gunYaz()] || 0) + 1;
+    const gunler = Object.keys(t.gun).sort().slice(-400);  // bir yıldan eski sayımlar tutulmaz
+    B.depo.koy("bengu-tekrar", { ...t, gun: Object.fromEntries(gunler.map(g => [g, t.gun[g]])) });
+  }
+  function calismaSerisi() {
+    const g = tekrarlar().gun;
+    let n = 0;
+    for (let i = g[gunYaz()] ? 0 : -1; g[gunYaz(i)]; i--) n += 1;
+    return n;
+  }
+
+  async function defterim(eylem) {
     B.yukleniyor();
     kartDurum = null;
     const basliklar = B.defter();
@@ -147,8 +176,7 @@ window.BenguEk = (function () {
     const bos = !basliklar.length;
     B.icerik.innerHTML = `
       <h2 class="bolum-baslik">Defterim</h2>
-      <p class="alt-aciklama">${bos ? "Kendi kelime listenizi oluşturun, kartlarla çalışın, çıktı alın." :
-        `${B.sayi(basliklar.length)} madde · yalnız bu bilgisayarda saklanır`}</p>
+      <p class="alt-aciklama" id="defterOzeti">${bos ? "Kendi kelime listenizi oluşturun, kartlarla çalışın, çıktı alın." : defterOzeti(basliklar.length)}</p>
       <div class="defter-arac">
         ${bos ? "" : `<button class="tus dolu" id="kartBasla" type="button">Kartlarla çalış</button>
         <a class="tus" href="#/alistirma/defter">Defterden alıştırma</a>
@@ -198,13 +226,14 @@ window.BenguEk = (function () {
       return ozet.filter(o => !o.yok).map(o => [o.baslik, o.osmanli || "", o.anlam || "", g[o.baslik] || ""]);
     };
     $("#kartBasla").onclick = () => kartBaslat(ozet.filter(o => !o.yok && o.anlam));
+    if (eylem === "calis") $("#kartBasla").click();
     $("#defterYazdir").onclick = () => window.print();
     $("#defterKopya").onclick = () => panoya(satirlar().map(([b, os, a, not]) => `${b}${os ? ` (${os})` : ""}: ${a}${not ? ` — ${not}` : ""}`).join("\n"),
       "Liste panoya kopyalandı.");
     $("#defterCsv").onclick = () => indir("bengu-defterim.csv", "﻿" + [["Kelime", "Osmanlıca", "Anlam", "Not"], ...satirlar()]
       .map(r => r.map(csvHucre).join(";")).join("\r\n"), "text/csv;charset=utf-8");
     $("#defterYedek").onclick = () => indir("bengu-defter-yedegi.json", JSON.stringify({ uygulama: "bengu", defter: B.defter(), notlar: notlar(),
-      kartlar: B.depo.al("bengu-kartlar", {}) }, null, 1), "application/json");
+      kartlar: B.depo.al("bengu-kartlar", {}), tekrar: tekrarlar().tarih }, null, 1), "application/json");
   }
 
   const sade = t => (t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ'’]/g, "").replace(/ı/g, "i").trim();
@@ -236,21 +265,28 @@ window.BenguEk = (function () {
     const yalniz = (x, tip) => Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([, v]) => typeof v === tip));
     B.depo.koy("bengu-notlar", { ...yalniz(y.notlar, "string"), ...notlar() });
     B.depo.koy("bengu-kartlar", { ...yalniz(y.kartlar, "number"), ...B.depo.al("bengu-kartlar", {}) });
+    const t = tekrarlar();
+    B.depo.koy("bengu-tekrar", { ...t, tarih: { ...yalniz(y.tekrar, "string"), ...t.tarih } });
     B.bildir(`${B.defter().length - onceki.length} yeni madde eklendi.`);
     defterim().catch(B.hata);
   }
 
-  // Kartlarla çalışma: az bilinen kartlar önce gelir (kutu 0–4); "Tekrar" denen kart tur sonunda yine sorulur
+  // Kartlarla çalışma: günü gelen kartlar, az bilinenler önce (en çok 30); "Tekrar" denen kart tur sonunda yine sorulur.
+  // Günü gelen kart yoksa bütün defter çalışılabilir.
   function kartBaslat(ozet) {
     if (!ozet.length) return B.bildir("Çalışılacak anlamlı bir madde yok.");
-    const k = B.depo.al("bengu-kartlar", {});
-    const sirali = karistir([...ozet]).sort((a, b) => (k[a.baslik] || 0) - (k[b.baslik] || 0));
+    const k = B.depo.al("bengu-kartlar", {}), t = tekrarlar(), gelen = ozet.filter(o => bekliyor(o.baslik, t));
+    if (!gelen.length) B.bildir("Bugün günü gelen kart yok; bütün defteri çalışıyorsunuz.");
+    const sirali = karistir([...(gelen.length ? gelen : ozet)]).sort((a, b) => (k[a.baslik] || 0) - (k[b.baslik] || 0)).slice(0, 30);
     kartDurum = { kuyruk: sirali, i: 0, ilk: sirali.length, bilinen: 0, tekrar: 0, acik: false, arapOn: B.depo.al("bengu-kart-on", false) };
     kartCiz();
   }
 
+  const defterOzeti = n => `${B.sayi(n)} madde · ${bekleyenKart() ? `${B.sayi(bekleyenKart())} kart bugün tekrar bekliyor` : "bugünlük tekrar bitti"}${calismaSerisi() > 1 ? ` · ${calismaSerisi()} gündür aralıksız` : ""} · yalnız bu bilgisayarda saklanır`;
+
   function kartCiz() {
     const d = kartDurum;
+    $("#defterOzeti").textContent = defterOzeti(B.defter().length);
     let kutu = $("#kartCalisma");
     if (!kutu) {
       $(".defter-liste").hidden = true;
@@ -261,7 +297,9 @@ window.BenguEk = (function () {
     }
     const o = d.kuyruk[d.i];
     if (!o) {
+      const kalan = bekleyenKart();
       kutu.innerHTML = `<h3>Tur bitti</h3><p>${d.ilk} karttan ${d.bilinen} tanesini ilk seferde bildiniz${d.tekrar ? `, ${d.tekrar} kez tekrar ettiniz` : ""}.</p>
+        <p class="yontem-notu">${kalan ? `${kalan} kart daha bugün tekrar bekliyor.` : "Bugünlük tekrar tamam. Bildiğiniz kartlar giderek seyrekleşen aralıklarla yeniden sorulacak."}</p>
         <div class="calisma-tuslar"><button class="tus dolu" id="kartYine" type="button">Yeniden çalış</button>
         <button class="tus" id="kartKapat" type="button">Deftere dön</button></div>`;
       $("#kartYine").onclick = () => defterim().then(() => $("#kartBasla")?.click()).catch(B.hata);
@@ -280,26 +318,31 @@ window.BenguEk = (function () {
           <p>${e_(o.anlam)}</p>${not ? `<p class="yontem-notu">Notunuz: ${e_(not)}</p>` : ""}
           <a class="devam" href="${B.bag(o.baslik)}">Maddeye git →</a></div>
         <div class="calisma-tuslar"><button class="tus" id="kartTekrar" type="button">↻ Tekrar (1)</button>
-          <button class="tus dolu" id="kartBildim" type="button">✓ Bildim (2)</button></div>`
+          <button class="tus dolu" id="kartBildim" type="button">✓ Bildim (2)</button>
+          <button class="tus" id="kartKolay" type="button" title="Daha uzun ara verilir">Çok kolay (3)</button></div>`
         : `<div class="calisma-tuslar"><button class="tus dolu" id="kartGoster" type="button">Göster (boşluk)</button></div>`}`;
     $("#kartKapat").onclick = () => defterim().catch(B.hata);
     $("#kartArap").onchange = olay => { d.arapOn = olay.target.checked; B.depo.koy("bengu-kart-on", d.arapOn); kartCiz(); };
     $("#kartGoster")?.addEventListener("click", () => { d.acik = true; kartCiz(); });
     $("#kartBildim")?.addEventListener("click", () => kartYanit(true));
+    $("#kartKolay")?.addEventListener("click", () => kartYanit(true, 2));
     $("#kartTekrar")?.addEventListener("click", () => kartYanit(false));
   }
 
-  function kartYanit(bildi) {
+  function kartYanit(bildi, adim = 1) {
     const d = kartDurum, o = d.kuyruk[d.i], k = B.depo.al("bengu-kartlar", {});
     const ilkKez = d.i < d.ilk;
     if (bildi) {
-      if (ilkKez) { d.bilinen += 1; k[o.baslik] = Math.min((k[o.baslik] || 0) + 1, 4); }
+      if (ilkKez) d.bilinen += 1;
+      // Bu turda bilinemeyen kart en başa döner; sonradan bilinse de yarın yeniden sorulur
+      k[o.baslik] = ilkKez ? Math.min((k[o.baslik] || 0) + adim, ARALIK.length - 1) : 1;
     } else {
       k[o.baslik] = 0;
       d.tekrar += 1;
       d.kuyruk.push(o);
     }
     B.depo.koy("bengu-kartlar", k);
+    tekrarYaz(o.baslik, k[o.baslik]);
     d.i += 1;
     d.acik = false;
     kartCiz();
@@ -312,7 +355,7 @@ window.BenguEk = (function () {
       if (olay.target.closest?.("button, a")) return;  // odaktaki düğme kendi işini yapsın
       olay.preventDefault();
       if (!d.acik) { d.acik = true; kartCiz(); }
-    } else if (d.acik && (olay.key === "1" || olay.key === "2")) kartYanit(olay.key === "2");
+    } else if (d.acik && /^[123]$/.test(olay.key)) kartYanit(olay.key !== "1", olay.key === "3" ? 2 : 1);
   }
 
   // ---------- Alıştırma ----------
@@ -360,7 +403,7 @@ window.BenguEk = (function () {
     const cip = (tip, deger, x) => `<button type="button" class="al-secenek ${secim[tip] === deger ? "secili" : ""}" data-tip="${tip}" data-deger="${deger}"
         aria-pressed="${secim[tip] === deger}"><b>${x.ad}</b><small>${x.aciklama}</small></button>`;
     B.icerik.innerHTML = `
-      <h2 class="bolum-baslik">Osmanlıca Alıştırma</h2>
+      ${window.BenguOyun.ustSerit("alistirma")}
       <section class="kart suslu al-ayar">
         <div class="al-grup" role="group" aria-label="Alıştırma türü">${Object.entries(MODLAR).map(([k, x]) => cip("mod", k, x)).join("")}</div>
         <div class="al-grup" role="group" aria-label="Kelime düzeyi">${Object.entries(SEVIYELER).map(([k, x]) => cip("seviye", k, x)).join("")}</div>
@@ -509,35 +552,43 @@ window.BenguEk = (function () {
       <h2 class="bolum-baslik">Yardım ve Hakkında</h2>
       <div class="izgara">
         <article class="kart suslu k-6"><h3>Neler yapabilirsiniz?</h3><ul class="liste-noktali">
-          ${ozellik("#/", "Arama", "Kelime, deyim, atasözü; çekimli biçimler ve Arap harfleriyle de.")}
+          ${ozellik("#/", "Arama", "Kelime, deyim, atasözü; çekimli biçimler ve Arap harfleriyle de. Yazdıkça öneriler açılır, yazım yanlışında doğrusu önerilir.")}
           ${ozellik("#/rehber", "Rehber", "Sorunuzu kendi cümlenizle sorun; beyit, kafiye, köken, çözümleme.")}
           ${ozellik("#/beyit", "Beyit", "Hatırladığınız dizeyi bulun; beyitleri kelime kelime açıklayın, kafiyeye, şaire ve vezne göre gezin.")}
           ${ozellik("#/ceviri", "Çeviri", "Bugünkü Türkçe ⇄ Osmanlıca karşılıklar.")}
+          ${ozellik("#/atolye/siir", "Atölye: şiir çözümleme", "Dizeleri yapıştırın; vezin, takti‘, kafiye, redif ve nazım biçimi bulunur.")}
+          ${ozellik("#/atolye/yazi", "Atölye: Osmanlıca yaz ve oku", "Latin harfli cümleyi Osmanlı yazısına, Arap harfli metni okunuşuna çevirir.")}
+          ${ozellik("#/atolye/ebced", "Atölye: ebced ve takvim", "Tarih düşürme hesabı; Miladî, Hicrî ve Rumî takvim çevirisi.")}
+          ${ozellik("#/madde/gönül", "Kelimenin yolculuğu ve haritası", "Madde sayfasında: kelimenin yüzyıllara göre kullanımı, onu en çok anan şairler, birlikte geçtiği kelimeler.")}
+          ${ozellik("#/oyun", "Oyunlar", "Günün Kelime Avı, eksik kelime, kimin dizesi, vezni bul, sanatı bul.")}
           ${ozellik("#/alistirma", "Alıştırma", "Osmanlıca yazıyı okuma, yazım ve anlam soruları; elifba tablosu.")}
-          ${ozellik("#/defterim", "Defterim", "Kelime listeniz: notlar, çalışma kartları, yazdırma ve yedekleme.")}
+          ${ozellik("#/defterim", "Defterim", "Kelime listeniz: notlar, unutmaya yakın geri gelen çalışma kartları, yazdırma ve yedekleme.")}
           ${ozellik("#/sanatlar", "Edebî Sanatlar", "Sanatlar, nazım biçimleri ve terimler.")}
-          ${ozellik("#/yazarlar", "Yazarlar", "Biyografiler, eserler ve derlemdeki metinler.")}
+          ${ozellik("#/yazarlar", "Yazarlar", "Biyografiler, eserler, derlemdeki metinler ve şairin söz varlığı.")}
         </ul></article>
         <article class="kart suslu k-6"><h3>Klavye kısayolları</h3><table class="kisayol"><tbody>
           ${tus(["/"], "Arama kutusuna git")}
           ${tus(["Ctrl", "K"], "Arama kutusuna git (yazarken de)")}
+          ${tus(["↑", "↓"], "Arama önerileri arasında gez, Enter ile aç")}
           ${tus(["Esc"], "Yazı alanından çık")}
           ${tus(["Alt", "←"], "Geri")}
           ${tus(["Alt", "→"], "İleri")}
           ${tus(["Ctrl", "+"], "Yazıyı büyüt")}
           ${tus(["Ctrl", "P"], "Sayfayı yazdır ya da PDF olarak kaydet")}
-          ${tus(["1 – 4"], "Alıştırmada yanıt seç")}
+          ${tus(["1 – 4"], "Alıştırmada ve oyunlarda yanıt seç")}
           ${tus(["Boşluk"], "Çalışma kartının arkasını göster")}
+          ${tus(["1 – 3"], "Çalışma kartında: tekrar, bildim, çok kolay")}
+          ${tus(["Ctrl", "Enter"], "Atölye'de şiiri çözümle")}
         </tbody></table></article>
         <article class="kart k-6"><h3>Gizlilik</h3>
           <p>Sözlük, çeviri, tanıklar, alıştırma ve Defterim <b>bilgisayarınızda</b> çalışır. Bengü hesap istemez, kullanım verisi toplamaz.</p>
           <p>İnternet varken ve ilgili ayar açıkken dışarıya şunlar gidebilir:</p>
           <ul class="liste-noktali">
             <li>Yeni sürüm denetimi: GitHub'dan yalnız son sürüm numarası sorulur.</li>
-            <li>Rehber'in çevrimiçi araştırması: aranan kelime ya da dize. Çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler kendiliğinden aranır.</li>
-            <li>Yapay zekâ: kelime ve sözlükteki ipuçları; Rehber sorunuzu anlayamazsa sorunun metni. Beyit sayfasında “Bugünkü Türkçeyle açıkla” düğmesine basarsanız o beyit ve kelime anlamları.</li>
+            <li>İnternetteki kaynaklar: aradığınız ya da açtığınız kelime Vikipedi, Vikiveri ve Vikisöz'e; sözlükte anlamı yoksa Vikisözlük, Vikikaynak ve genel web aramasına da (Tavily, Firecrawl) kendiliğinden gönderilir. Çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler de aranır.</li>
+            <li>Yapay zekâ: kelime, sözlükteki ipuçları ve bulunan kaynak parçaları; Rehber sorunuzu anlayamazsa sorunun metni. Beyit sayfasında “Bugünkü Türkçeyle açıkla” düğmesine basarsanız o beyit ve kelime anlamları. Ücretsiz servisler gönderilenleri kayda alabilir.</li>
           </ul>
-          <p><a href="#/ayarlar">Ayarlar</a>'dan çevrimiçi aramayı ve yapay zekâyı kapatabilirsiniz.</p></article>
+          <p><a href="#/ayarlar">Ayarlar</a>'dan kendiliğinden aramayı, bütün çevrimiçi kaynakları ve yapay zekâyı ayrı ayrı kapatabilirsiniz.</p></article>
         <article class="kart k-6"><h3>Bengü hakkında</h3>
           <p>Sürüm ${e_(d.surum)} (${e_(d.tarih)}) · ${B.sayi(ist.baslik)} madde başı · ${B.sayi(ist.satir)} tanık satırı.</p>
           <p>Uygulama kodu MIT lisanslıdır. Sözlük verilerinin kaynakları ve lisansları her maddede ve <a href="#/kaynaklar">Kaynaklar</a> sayfasında yazılıdır.
@@ -554,11 +605,18 @@ window.BenguEk = (function () {
       hamKoy(k, v);
       if (ESLENEN.includes(k)) { hamKoy("bengu-zaman", Date.now()); gonder(); }
     };
+    Object.assign(B, { kopyala: panoya, indir, defterEkle, sade, karistir });
     cubukKur();
+    duyur("baslat", B);
     temaUygula();
     document.addEventListener("keydown", kisayollar);
     esitle().then(degisti => { if (degisti) B.yonlendir(); });
   }
 
-  return { baslat, madde, anaSayfa, sayfalar: { defterim, alistirma, sanatlar, yardim } };
+  const sayfalar = { defterim, alistirma, sanatlar, yardim };
+  function ekle(bolum) {
+    eklentiler.push(bolum);
+    Object.assign(sayfalar, bolum.sayfalar || {});
+  }
+  return { baslat, madde, anaSayfa, yazar: y => duyur("yazar", y), metin: m => duyur("metin", m), ekle, bekleyenKart, sayfalar };
 })();

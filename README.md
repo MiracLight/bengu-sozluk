@@ -53,10 +53,20 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
   - Sohbet havasında ya da yarım hatırlanan sorular: *"damlaya damlaya bir şey oluyordu ya, neydi"*, *"Kürk Mantolu bir kitap vardı kimindi"*, *"aklımda bir beyit var ama eksik: …"*
   - Kapsam seçimi: Hepsi · Kelime · Osmanlıca karşılık · Deyim / atasözü · Beyit veya cümle ara · Sanat / terim · Yazar / eser
 - **360'ı aşkın yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri; **120 edebî sanat, nazım biçimi ve terim**
-- **Anlamı henüz olmayan maddeler için** bugünkü yazılışla eşleştirme (garb → garp, kalb → kalp, ahd → ahit) ve “Rehber'e sor”: kelimenin parçalarından ve sözlükteki akrabalarından kanıta dayalı çıkarım; çevrimiçi arama (Vikisözlük, Redhouse 1890 sayfası) ve yapay zekâ tahmini (anahtarsız ücretsiz servis ya da kullanıcının kendi API anahtarı)
+- **Anlamı henüz olmayan maddeler için** bugünkü yazılışla eşleştirme (garb → garp, kalb → kalp, ahd → ahit) ve kelimenin parçalarından, sözlükteki akrabalarından kanıta dayalı çıkarım
+- **Anında internet araması** — internet varken anlamı olmayan ya da sözlükte bulunmayan kelime Vikisözlük, Vikipedi, Vikiveri, Vikisöz, Vikikaynak, Redhouse 1890 ve gerekirse genel web'de **aynı anda** aranır; her kaynağın yanıtı geldiği anda ekrana düşer, yapay zekâ özeti kaynak numaralarıyla yazıldıkça görünür. Anlamı bilinen kelimelerde ve arama sonuçlarında ansiklopedi ve söz kaynaklarından kısa bilgi gelir. Ayarlar'dan kapatılabilir
+- **Hızlı ve hoşgörülü arama** — yazdıkça açılan öneriler (Arap harfli yazılış ve anlamla), yazım yanlışında doğrusunu önerme
+  ("muhabet" → muhabbet), çekimli biçimden köke gitme
+- **Atölye** — şiirin veznini, takti'ini, kafiye ve redifini, nazım biçimini kurallarla bulma; Latin harfli cümleyi Osmanlı
+  yazısına, Arap harfli metni okunuşuna çevirme; ebced hesabı ve tarih düşürme; Miladî, Hicrî ve Rumî takvim çevirici
+- **Kelimenin yolculuğu ve haritası** — kelimenin yüzyıllara göre kullanım sıklığı, en eski tanığı, onu en çok anan şairler ve
+  aynı beyitte en çok birlikte geçtiği kelimeler; yazar sayfalarında şairin **söz varlığı** (köken dağılımı, ona özgü kelimeler,
+  ölçüleri, dili en yakın şairler)
+- **Oyunlar** — günün Kelime Avı, eksik kelime, kimin dizesi, vezni bul, sanatı bul; sorular sözlükten ve derlemden üretilir
+- **Paylaşım kartı** — beyit ve kelimeleri tezhip çerçeveli bir görsel (PNG) olarak indirme ya da kopyalama
 - **Osmanlıca alıştırma** — yazıyı okuma, doğru yazılışı seçme ve anlam soruları; başlangıç (189 tanıdık kelime),
   ileri (Kanar lügatinden) ve Defterim düzeyleri; yanlış bilinenleri deftere ekleme; elifba tablosu
-- **Defterim** — kelimelere not, çalışma kartları (bilemedikleriniz daha sık gelir), yazdırma, kopyalama, tablo (CSV) indirme,
+- **Defterim** — kelimelere not, aralıklı tekrarla gelen çalışma kartları, yazdırma, kopyalama, tablo (CSV) indirme,
   yedek alma ve geri yükleme
 - **Günün seçkileri**, İSNAD biçiminde atıf kopyalama, madde sayfasını yazdırma ya da PDF yapma, Osmanlıca klavye
 - **Kolay kullanım** — gece görünümü, geri / ileri düğmeleri, son bakılanlar, klavye kısayolları (<kbd>/</kbd> arama,
@@ -78,8 +88,10 @@ Yanıt “yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir” uyarısıy
 
 Sözlük, çeviri, tanıklar, alıştırma ve Defterim bilgisayarınızda çalışır; hesap istenmez, kullanım verisi toplanmaz.
 İnternet varken ve ilgili ayar açıkken dışarıya şunlar gidebilir: yeni sürüm denetimi; Rehber'in çevrimiçi araştırmasında
-aranan kelime ya da dize (çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler kendiliğinden aranır);
-yapay zekâya kelime, sözlükteki ipuçları ve anlaşılamayan sorunun metni. Çevrimiçi arama ve yapay zekâ Ayarlar'dan kapatılabilir.
+aranan ya da açılan kelime veya dize (Vikimedya siteleri; sözlükte anlamı yoksa genel web araması da: varsayılanı anahtarsız
+Tavily, yedeği Firecrawl); yapay zekâya kelime, sözlükteki ipuçları, bulunan kaynak parçaları ve anlaşılamayan sorunun
+metni. Ücretsiz servisler gönderilenleri kayda alabilir. Kendiliğinden arama, bütün çevrimiçi kaynaklar ve yapay zekâ Ayarlar'dan
+ayrı ayrı kapatılabilir.
 
 ## Kaynaklar ve lisanslar
 
@@ -114,6 +126,7 @@ python araclar/vektor.py         # veri/vektor.npz (~3 dk)
 python testler/rehber_testi.py   # doğruluk testi
 python testler/beyit_testi.py    # beyit araması (veritabanı gerektirmez)
 python testler/calisma_testi.py  # alıştırma, Defterim ve sunucu güvenliği (veritabanı gerektirmez)
+python testler/atolye_testi.py   # Atölye, keşif, oyunlar, arama önerisi ve sunucu altyapısı (veritabanı gerektirmez)
 python sunucu.py 5174            # http://127.0.0.1:5174
 ```
 
