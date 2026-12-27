@@ -13,7 +13,7 @@ model sık kelimelerde çoğunlukla seyrek anlamı seçtiği için (ayak: "uyak"
 """
 import re
 
-from .eski_yazim import Cozucu
+from .eski_yazim import SOZLER, Cozucu, eski_fiil, ne_fiili
 from .normal import kucuk, normal
 from .sik_kelime import CEKIM, SIK, fiil_adaylari, fiil_koku
 
@@ -47,6 +47,7 @@ FIIL_EKLER = sorted(set("""
     ydı ydi ydu ydü ydım ydim ydum ydüm ydın ydin ydun ydün ydık ydik yduk ydük ydınız ydiniz ydılar ydiler
     ymış ymiş ymuş ymüş ysa yse ysam ysem ysan ysen ysak ysek
     """.split()), key=len, reverse=True)
+SIK_DEGIL = {"yare", "halim", "leyli", "kanı", "mail"}  # yâre-m: yara; Halime; kanı-ng: kan. Sık okunuşları yalnız eksiz biçimdedir
 TEK_HARF = {"o"}  # tek harfli gerçek kelimeler
 # Aynı yazılışlı bir maddesi olsa da metinde hemen her zaman çekimli biçim olan sık kelimeler
 # (bakar: "öküz" değil bakmak; adı: "ahmak" değil ad). Öteki okuma "Başka okuma"da gösterilir.
@@ -67,7 +68,7 @@ YAYGIN_CEKIM = dict(c.split(":") for c in """
 YAYGIN_CEKIM.update(CEKIM)
 FIIL_BICIMI_TANIMI = re.compile(r"^(\S+m[ae]k) (?:fiilinin|eyleminin|işi\b)")  # "doğmak fiilinin görülen geçmiş zaman …"
 # Anlam yerine dil bilgisi notu olan tanımlar: başka kayıtta gerçek anlam varsa o gösterilir
-NOT_TANIMI = re.compile(r"(?:sözcüğünün|kavramının|kelimesinin) (?:farklı yazılışı|belirtme çekimi)|fiilinin emir kipi|"
+NOT_TANIMI = re.compile(r"(?:sözcüğünün|kavramının|kelimesinin) (?:farklı yazılışı|yanlış (?:kullanımı|yazılışı|yazımı)|belirtme çekimi)|fiilinin emir kipi|"
                         r"^Arapça harf-i târif")
 KISA_EKLER = ["ye", "ya", "e", "a", "yi", "yı", "i", "ı", "de", "da", "den", "dan", "in", "ın", "ım", "im", "um", "üm", "un", "ün"]
 
@@ -173,6 +174,10 @@ def _bul_sozluk(db, kelime):
         k = _kayit(db, mastar)
         if k and not (ad and (_kayit(db, ad) or _kayit(db, ad[:-1] + "t"))):
             return k, mastar, "fiil"
+    mastar = None if re.search("[âîûÂÎÛ]", kelime) else eski_fiil(n, lambda m: _kayit(db, m), lambda a: (_kayit(db, a) or {}).get("koken") in ("Ar", "Fa"))
+    k = _kayit(db, mastar) if mastar else None
+    if k:  # boluban → olmak ("bol" değil), sormayasın → sormak
+        return k, mastar, "fiil"
     k, b, y = _bul_ekli(db, n)
     if k:
         eski = y == "ek" and _kayit(db, n, kelime, kosul=ESKI_KELIME)
@@ -181,13 +186,13 @@ def _bul_sozluk(db, kelime):
     return (k, n, "özel ad") if k else (None, n, None)
 
 
-def _fiil(db, aday):
+def _fiil(db, aday, kosul=f"NOT {SONRADAN}"):
     """Fiil kökü → mastar kaydı (gid → gitmek, bahşed → bahşetmek). Anlamı yalnız başka bir mastar olan kayıt
     ("gidmek: gitmek") bulunursa yumuşamasız biçim yeğlenir."""
     bulunan = []
     for kok in dict.fromkeys((aday, aday[:-1] + YUMUSAMA.get(aday[-1], aday[-1]))):
         for mastar in (kok + "mek", kok + "mak"):
-            k = _kayit(db, mastar)
+            k = _kayit(db, mastar, kosul=kosul)
             if k:
                 if len((k["anlam"] or "").split()) > 1:
                     return k, mastar
@@ -344,7 +349,7 @@ def cozumle(db, metin, sinir=60):
             out.append({"yazilan": j, "bicim": "ü / u", "anlam": "Farsça bağlaç: ve (kîl ü kāl: dedikodu ve söz)", "bulundu": True, "ek": True})
             i += 1
             continue
-        eski = ESKI_BICIM.get(kucuk(govde))
+        eski = ESKI_BICIM.get(kucuk(govde)) or _ne_fiili(db, govde)
         if eski:
             out.append({"yazilan": govde, "bicim": eski[0], "anlam": f"Eski Anadolu Türkçesi biçimi: {eski[0]} ({eski[1]})",
                         "bulundu": True, "yol": "eski biçim", "koken": "T"})
@@ -372,8 +377,17 @@ def cozumle(db, metin, sinir=60):
             "kalip": sum(1 for o in out if o.get("kalip"))}
 
 
+def _ne_fiili(db, kelime):
+    """n'eylesin, neylemişem: "ney" değil, ne + eylemek. Kendi maddesi ya da özel karşılığı olan biçime dokunmaz."""
+    kk, n = kucuk(kelime).replace("’", "'"), normal(kelime)
+    if kk[:1] != "n" or kk in SIK or _kayit(db, n):
+        return None
+    r = ne_fiili(kelime)
+    return r and (SOZLER.get(kk) or SOZLER.get(n) or r)
+
+
 def _tek(db, kelime):
-    eski = ESKI_BICIM.get(kucuk(kelime))
+    eski = ESKI_BICIM.get(kucuk(kelime)) or _ne_fiili(db, kelime)
     if eski:
         return {"yazilan": kelime, "bicim": eski[0], "anlam": f"{eski[0]} ({eski[1]})", "bulundu": True, "yol": "eski biçim", "koken": "T"}
     k, bicim, yol = _bul(db, kelime)
@@ -382,18 +396,28 @@ def _tek(db, kelime):
 
 def _eski(db, kelime, bicim):
     """Bugünkü yazılışıyla bulunamayan kelimenin eski / yöresel biçim çözümü (yol: "eski yazım")."""
-    bellek = {}
+    def cozucu(kosul):
+        bellek = {}
 
-    def kayit(n, ozel=False):
-        if (n, ozel) not in bellek:
-            bellek[n, ozel] = _kayit(db, n, n, ozel)
-        return bellek[n, ozel]
-    r = Cozucu(kayit, lambda g: _fiil(db, g)).coz(kelime)
+        def kayit(n, ozel=False):
+            if (n, ozel) not in bellek:
+                bellek[n, ozel] = _kayit(db, n, n, ozel, kosul)
+            return bellek[n, ozel]
+        return Cozucu(kayit, lambda g: _fiil(db, g, kosul))
+    c, n = cozucu(f"NOT {SONRADAN}"), normal(kelime)
+    # Yalnız eski metinlerde yaşayan fiillerin çekimi, ses değişmesi aranmadan önce: döyer → döymek (tüymek değil)
+    r = None if c.yalin(n) or n in SOZLER else cozucu(SONRADAN).eski_mastar(n)
+    r = (*r, None) if r else c.coz(kelime)
     if not r:
-        k = _kayit(db, normal(kelime), kelime, ozel=True, kosul=SONRADAN)
+        k = _kayit(db, n, kelime, ozel=True, kosul=SONRADAN)
         if k:
             return _satir(kelime, k["baslik"], k, "tam")
+        r = len(n) > 2 and cozucu(SONRADAN).yalin(n)
+        r = (*r, None) if r else c.son_care(kelime)
+    if not r:
         return _satir(kelime, bicim, None, None)
+    if r[0] and r[1] in SIK and r[1] not in SIK_DEGIL:  # Hakk'dın → Hak, başıyçin → baş (kırağı değil)
+        r = (_sik(db, r[1]), *r[1:])
     k, b, aciklama = r
     if k:
         return _satir(kelime, k["baslik"], k, "eski yazım")

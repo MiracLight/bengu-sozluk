@@ -52,6 +52,11 @@ yazılmamış, başlık çıkarılmıştır (açıklaması `null` olan satırlar
 (“… kelimesinin eş anlamlısı”, “bkz. …”) yaklaşık 12.200 başlığın Türkçe açıklamasını içerir. Aynı etiketi taşır ve uzman
 denetimi bekler. Açıklamalar İngilizce Vikisözlük'teki karşılıklara, eski yazılışlarda ve eş biçimlerde Türkçe Vikisözlük'teki
 tanıma dayanır (CC BY-SA 4.0); kaynağın İngilizce karşılığı maddede ayrıca gösterilir.
+`veri/derleme/lehce_aciklamalar.json` (142 Çağatayca madde) aynı koşullardadır.
+
+`veri/derleme/okunus_ekle.json`, Türkçe Vikisözlük'te Latin harfli okunuşu yazılmamış yaklaşık 400 Osmanlıca yazılışın okunuşunu verir.
+Okunuşlar yapay zekâ yardımıyla yazılmıştır ve uzman denetimi bekler; tanımlar kaynağındır (CC BY-SA 4.0), yalnız açıkça yanlış
+olan birkaçı düzeltilmiştir.
 
 ## Anlam modeli — MIT
 

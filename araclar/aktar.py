@@ -289,8 +289,27 @@ def aktar_derleme(y: Yazici, db):
     print(f"  Bengü derlemesi: {len(maddeler)} madde")
 
 
+def okunuslar():
+    """Türkçe Vikisözlük'te okunuşu yazılmamış ("alfabe çevirisi gerekiyor") Osmanlıca maddeler: veri/derleme/okunus_ekle.json,
+    [kaynaktaki yazılış, söz türü, okunuş, (düzeltme …)]. Okunuşu boş satır alınmaz (kaynağın hatası). Düzeltme Arap harfliyse
+    doğru yazılış, değilse doğru tanımdır. → {(yazılış, söz türü): (okunuş, doğru yazılış, doğru tanım)}"""
+    out = {}
+    for yazi, tur, okunus, *duzeltme in json.loads((DERLEME / "okunus_ekle.json").read_text(encoding="utf-8")):
+        out[yazi, tur] = (okunus, next((d for d in duzeltme if ARAP.search(d)), None), next((d for d in duzeltme if not ARAP.search(d)), None))
+    return out
+
+
+def tanim_duzelt(parcalar):
+    """Vikisözlük tanım parçaları → tek metin. "Çoğul ad çekimi." şablon notu kısaltılır: (çoğul) perdeler"""
+    parcalar = [p for p in parcalar if p]
+    if len(parcalar) > 1 and parcalar[0] == "Çoğul ad çekimi.":
+        return "(çoğul) " + "; ".join(parcalar[1:])
+    return "; ".join(parcalar)
+
+
 def aktar_trwikt(y: Yazici, db, osm_harita):
     yol = HAM / "trwiktionary" / "trwiktionary.jsonl.gz"
+    okunus, okunussuz = okunuslar(), 0
     n = cekim = ota = 0
     cekimler, ingilizce = [], []
     with gzip.open(yol, "rt", encoding="utf-8") as f:
@@ -320,8 +339,8 @@ def aktar_trwikt(y: Yazici, db, osm_harita):
                 continue
             anlamlar, ornekler = [], []
             for i, s in enumerate(anlamlar_ham):
-                gl = "; ".join(g for g in s.get("glosses", []) if g)
-                if not gl:
+                gl = tanim_duzelt(s.get("glosses", []))
+                if not gl or not s.get("examples") and any(gl == a for a, _ in anlamlar):  # kaynakta yinelenen tanım
                     continue
                 etk = ", ".join(dict.fromkeys(s.get("raw_tags", []) + [c.replace("Türkçede ", "").replace("Türkçe ", "")
                                                                         for c in s.get("categories", [])][:2])) or None
@@ -354,6 +373,13 @@ def aktar_trwikt(y: Yazici, db, osm_harita):
                 arap = kelime if ARAP.search(kelime) else next(
                     (fm["form"] for fm in d.get("forms", []) if ARAP.search(fm.get("form", ""))), None)
                 baslik = cev or (kelime if not ARAP.search(kelime) else None)
+                if baslik and BOZUK.search(baslik):
+                    baslik, dogru_yazi, dogru_tanim = okunus.get((arap, pt)) or (None, None, None)
+                    okunussuz += baslik is None  # kaynağa yeni eklenmiş, okunuşu daha yazılmamış madde
+                    arap = dogru_yazi or arap
+                    if dogru_tanim:
+                        anlamlar, ornekler = [(dogru_tanim, None)], []
+                    tur = "özel ad" if pt == "Özel ad" else "tamlama" if IZAFET.search((baslik or "") + " ") else tur
                 if not baslik:
                     continue
                 if arap:
@@ -373,6 +399,8 @@ def aktar_trwikt(y: Yazici, db, osm_harita):
     db.executemany("INSERT INTO cekim VALUES (?,?)", cekimler)
     db.executemany("INSERT INTO ingilizce VALUES (?,?)", ingilizce)
     print(f"  Türkçe Vikisözlük: {n} Türkçe, {ota} Osmanlıca kayıt; {len(cekimler)} çekimli biçim")
+    if okunussuz:
+        print(f"  UYARI: okunuşu bilinmeyen {okunussuz} Osmanlıca madde alınmadı (veri/derleme/okunus_ekle.json)")
 
 
 def aktar_enwikt_ota(y: Yazici, osm_harita, koken_harita):
@@ -648,7 +676,9 @@ def aktar_enwikt_tr(y: Yazici, db, osm_harita, koken_harita):
         else:
             y.kayit(**kayit)
             n += 1
-    db.executemany("INSERT INTO cekim VALUES (?,?)", yeni_cek)
+    # İki köke gidebilen biçimde (işler: iş / işlemek, onlarda: o / on) çözümleme ilk satırdaki kökü alır: kısa kök önce yazılır.
+    # Küme sırası her derlemede değiştiği için sıralanmazsa sonuç rastgele olur
+    db.executemany("INSERT INTO cekim VALUES (?,?)", sorted(yeni_cek, key=lambda c: (c[0], len(c[1]), c[1])))
     db.executemany("INSERT INTO ingilizce VALUES (?,?)", ing)
     print(f"  İngilizce Vikisözlük (Türkçe): {n} yeni kayıt, {len(yeni_cek)} yeni çekim, {len(ing)} karşılık")
 

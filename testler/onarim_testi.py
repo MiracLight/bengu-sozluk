@@ -423,6 +423,54 @@ def test_sonradan_aciklanan_baslik_koku_golgelemez():
     assert r == {"önünde": "ön", "kendü": "kendü", "webinar": "webinar"}, r
 
 
+def _cozumleme_db(tr, sonradan=()):
+    db = _madde_db()
+    db.execute("CREATE TABLE cekim (norm TEXT, lemma TEXT)")
+    db.execute("CREATE TABLE satir_dizin (norm TEXT, satir_id INTEGER)")
+    satirlar = [(b, "trwikt", None) for b in tr] + [(b, "enwikt-ota", "Bengü açıklaması") for b in sonradan]
+    for i, (b, kaynak, etiket) in enumerate(satirlar, 200):
+        db.execute("INSERT INTO kayit (id, baslik, norm, ascii, dil, tur, kaynak_id, aciklama_dili) VALUES (?,?,?,?,'tr','kelime',?,'tr')",
+                   (i, b, normal(b), ascii_(b), kaynak))
+        db.execute("INSERT INTO anlam VALUES (?,0,?,?)", (i, f"tanım: {b} sözü", etiket))
+    return db
+
+
+# Dizede geçen biçim → sözlük biçimi
+ESKI_CEKIMLER = {
+    "döymeyem": "döymek", "döymez": "döymek", "döyer": "döymek",  # açıklaması sonradan yazılmış eski fiil (Bâkî)
+    "boluban": "olmak", "kalkubanı": "kalkmak", "varalum": "varmak", "sormayasın": "sormak", "bilesiz": "bilmek", "virmeyeler": "vermek",
+    "olısar": "olmak", "bilmeyiserem": "bilmek", "umaram": "ummak", "başaram": "başarmak", "diyüben": "demek", "idesin": "etmek",
+    "irişüben": "erişmek", "söyliyen": "söylemek", "etmiyen": "etmek", "sarılcam": "sarılmak", "olmur": "olmak",
+    "kulmen": "kul", "bilirmisiz": "bilmek", "mestoldu": "mest + olmak", "zulmeyleyen": "zulüm + eylemek", "kutl'olsun": "kutlu + olmak",
+    "n'eylesin": "ne yapar, ne yapsın", "neylemişem": "ne + eylemek", "onbeşinde": "on beş", "ikibuçuk": "iki buçuk", "nerkis": "nergis",
+    "hatçam": "Hatice",
+    # Fiil sanılmaması gereken adlar
+    "cemâlüm": "cemal", "mâhitâb": None,
+}
+
+
+def test_eski_cekimli_bicimler():
+    from cekirdek import cozumleme, eski_yazim
+    db = _cozumleme_db("""olmak kalkmak varmak sormak bilmek vermek ummak umar başarmak başmak demek diymek etmek etmemek ermek erişmek söylemek
+                          sarılmak kul mest zulüm kutlu nergis cemal ne ney bol var sana ide bile mah kalık sorma""".split(), ["döymek"])
+    db.execute("UPDATE kayit SET koken='Ar' WHERE baslik='cemal'")
+    yanlis = {}
+    for yazilan, beklenen in ESKI_CEKIMLER.items():
+        k = cozumleme.cozumle(db, yazilan)["kelimeler"][0]
+        bulunan = k["bicim"] if k["bulundu"] else None
+        if bulunan != beklenen:
+            yanlis[yazilan] = (bulunan, beklenen)
+    assert not yanlis, yanlis
+    assert eski_yazim.ne_fiili("neler") is None and eski_yazim.ne_fiili("nice") is None
+
+
+def test_kendini_tekrar_eden_tanim_sonda():
+    db = _cozumleme_db(["cevr", "cevr"])
+    db.execute("UPDATE anlam SET metin='cevr' WHERE kayit_id=200")
+    db.execute("UPDATE anlam SET metin='haksızlık, zulüm' WHERE kayit_id=201")
+    assert [k["anlamlar"][0]["metin"] for k in arama.madde(db, "cevr")["kayitlar"]] == ["haksızlık, zulüm", "cevr"]
+
+
 def test_cozumleme_ve_veri_duzeltmeleri():
     import aktar
     from cekirdek import cozumleme, rehber
