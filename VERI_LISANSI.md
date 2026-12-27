@@ -48,6 +48,11 @@ başlıkları, tanık taraması kelimeleri) kısa açıklamalarını içerir. Bu
 **“Bengü açıklaması”** etiketiyle gösterilir ve uzman denetimi bekler. Okunuşu ya da anlamı kesinleşmeyen başlıklara anlam
 yazılmamış, başlık çıkarılmıştır (açıklaması `null` olan satırlar). Dosya silinirse aktarım bu adımı atlar.
 
+`veri/derleme/turkce_aciklamalar.json`, kaynağında yalnız İngilizce açıklaması olan ya da yalnız başka bir kelimeye gönderen
+(“… kelimesinin eş anlamlısı”, “bkz. …”) yaklaşık 12.200 başlığın Türkçe açıklamasını içerir. Aynı etiketi taşır ve uzman
+denetimi bekler. Açıklamalar İngilizce Vikisözlük'teki karşılıklara, eski yazılışlarda ve eş biçimlerde Türkçe Vikisözlük'teki
+tanıma dayanır (CC BY-SA 4.0); kaynağın İngilizce karşılığı maddede ayrıca gösterilir.
+
 ## Anlam modeli — MIT
 
 [intfloat/multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base) (Wang ve ark., Microsoft),

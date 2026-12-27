@@ -85,13 +85,22 @@ ESKI_BICIM = {
 }
 
 
-def _kayit(db, n, yazilan=None, ozel=False):
+# İngilizce Vikisözlük'ten gelip Türkçe açıklaması sonradan yazılan başlıklar (araclar/aktar_ek.aktar_turkce_aciklamalar). Çoğu
+# çekimli biçim (önünde, bırak), söz öbeği ya da eski yazım (oġul) olduğundan çözümlemede kelimenin kökü ve bugünkü biçimi önce gelir.
+SONRADAN = """(k.kaynak_id IN ('enwikt-tr','enwikt-ceviri','enwikt-ota','enwikt-otk')
+               AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira=0 AND etiket='Bengü açıklaması'))"""
+# Ek atılarak bulunan köke yeğlenen eski kelimeler (kendü "ken-dü" değildir): çekimli biçim ve ek olmayanlar
+ESKI_KELIME = f"""{SONRADAN} AND k.kaynak_id IN ('enwikt-ota','enwikt-otk') AND k.tur!='ek' AND k.baslik NOT LIKE '%-%'
+                  AND k.norm NOT LIKE '%dan' AND k.norm NOT LIKE '%den' AND NOT EXISTS(SELECT 1 FROM cekim WHERE norm=k.norm)"""
+
+
+def _kayit(db, n, yazilan=None, ozel=False, kosul=f"NOT {SONRADAN}"):
     """Bir biçim için en uygun kayıt: Türkçe açıklamalı; birebir yazılışı tutan, sonra Osmanlıca/Ar/Fa öncelikli.
     Anlamı yalnız kelimenin kendisi olan kayıt ("o: o", "bir: bir") ve böyle tanımlar atlanır: ilk gerçek tanım seçilir."""
     adaylar = db.execute(f"""
         SELECT k.id, k.baslik, k.osmanli, k.koken, k.dil, k.tur
         FROM kayit k WHERE k.norm=? AND k.tur NOT IN ({"'kısaltma'" if ozel else "'özel ad','kısaltma'"}) AND k.aciklama_dili='tr' AND k.dil!='lhc'
-          AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
+          AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) AND {kosul}
         ORDER BY k.kaynak_id='bengu' DESC, (lower(k.baslik)=lower(?)) DESC,
                  EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira<0) DESC,  -- seçilmiş ana anlamı olan (ana_anlam.json)
                  (k.baslik NOT LIKE '%’%' AND k.baslik NOT LIKE '%''%') DESC,
@@ -166,7 +175,8 @@ def _bul_sozluk(db, kelime):
             return k, mastar, "fiil"
     k, b, y = _bul_ekli(db, n)
     if k:
-        return k, b, y
+        eski = y == "ek" and _kayit(db, n, kelime, kosul=ESKI_KELIME)
+        return (eski, n, "tam") if eski else (k, b, y)
     k = _kayit(db, n, kelime, ozel=True)  # son çare: özel ad (Sa'dâbâd …)
     return (k, n, "özel ad") if k else (None, n, None)
 
@@ -380,6 +390,9 @@ def _eski(db, kelime, bicim):
         return bellek[n, ozel]
     r = Cozucu(kayit, lambda g: _fiil(db, g)).coz(kelime)
     if not r:
+        k = _kayit(db, normal(kelime), kelime, ozel=True, kosul=SONRADAN)
+        if k:
+            return _satir(kelime, k["baslik"], k, "tam")
         return _satir(kelime, bicim, None, None)
     k, b, aciklama = r
     if k:

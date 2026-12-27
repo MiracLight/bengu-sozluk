@@ -976,6 +976,7 @@ def main():
     adim("dizinler", db.executescript, DIZINLER)
     adim("beyit dizini", beyit_dizini.kur, db)
     adim("karşılık tablosu", kur_karsilik, db)
+    adim("türkçe açıklamalar", aktar_ek.aktar_turkce_aciklamalar, db)
     adim("ana anlamlar", ana_anlamlari_sec, db)
     print("  Dizinler tamamlanıyor…")
     db.execute("INSERT INTO kayit_fts(kayit_fts) VALUES ('optimize')")

@@ -490,8 +490,8 @@ def gunun_seckisi(db):
                         AND (s.koken IN ('Ar','Fa') OR EXISTS(SELECT 1 FROM kayit_donem WHERE kayit_id=s.id AND donem='islam-oncesi'))
                         AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=s.id)""", 2)
         k = db.execute("SELECT norm FROM kayit WHERE id=?", (kid,)).fetchone()
-    deyim = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='deyim' AND dil='tr' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 3)
-    atasozu = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='atasözü' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 4)
+    deyim = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='deyim' AND dil='tr' AND kaynak_id NOT LIKE 'enwikt%' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 3)
+    atasozu = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='atasözü' AND kaynak_id NOT LIKE 'enwikt%' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 4)
     beyit = None
     if _gun() % 4 != 0:  # çoğu gün tanık derleminden (Divan / Tekke / Halk), arada Bengü derlemesinden
         sid = _yokla(db, "satir", """s.ceviri IS NULL AND s.kita > 0 AND length(s.metin) BETWEEN 25 AND 90

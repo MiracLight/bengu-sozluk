@@ -116,8 +116,8 @@ ayrı ayrı kapatılabilir.
 Ayrıntılar: [VERI_LISANSI.md](VERI_LISANSI.md). Tanık derlemine yalnız ölümünün üzerinden 70 yıl geçmiş yazarların
 eserleri alınmıştır.
 
-**Bilinen sınırlar:** Madde sayısının yaklaşık 80.000'i Vikisözlük'teki çekimli biçimlerdir (“… fiilinin … çekimi”); 21.000'i aşkın
-maddenin açıklaması yalnız İngilizcedir. “Bengü açıklaması” etiketli 1.370 kısa açıklama uzman denetimi beklemektedir. Vikisözlük kayıtlarındaki dönem bilgisi kelimenin kökenine göre otomatik atanır; bazı köken ve
+**Bilinen sınırlar:** Madde sayısının yaklaşık 80.000'i Vikisözlük'teki çekimli biçimlerdir (“… fiilinin … çekimi”).
+Yapay zekâ yardımıyla yazılan ve “Bengü açıklaması” etiketi taşıyan yaklaşık 13.500 kısa açıklama uzman denetimi beklemektedir. Vikisözlük kayıtlarındaki dönem bilgisi kelimenin kökenine göre otomatik atanır; bazı köken ve
 Arap harfli yazılış eşleştirmeleri hatalı olabilir. Kāmûs-ı Türkî ve Redhouse sözlüklerinin mevcut makine okumaları
 akademik kullanıma yetecek doğrulukta olmadığından henüz eklenmemiştir.
 

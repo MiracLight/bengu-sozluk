@@ -206,6 +206,45 @@ def test_aciklama_dosyasi():
     assert len({(s[0], s[1]) for s in satirlar}) == len(satirlar)
 
 
+def test_turkce_aciklama_aktarimi():
+    db = bos_db()
+    y = aktar.Yazici(db)
+    y.kayit(baslik="nuşin", dil="ota", tur="kelime", kaynak="enwikt-ota", aciklama_dili="en", anlamlar=[("sweet", "İngilizce açıklama")])
+    y.kayit(baslik="göz", dil="ota", tur="kelime", kaynak="enwikt-ota", aciklama_dili="en", anlamlar=[("eye", None)])
+    y.kayit(baslik="göz", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("Görme organı.", None)])
+    y.kayit(baslik="libas", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("giysi kelimesinin eş anlamlısı", None)],
+            ornekler=[(0, "Libasını giydi.", None, None, None, None, None, None)])
+    y.kayit(baslik="olmayan söz", dil="tr", tur="kelime", kaynak="enwikt-ceviri", aciklama_dili="en", anlamlar=[("x", None)])
+    y.kayit(baslik="silâh-dâr", dil="ota", tur="kelime", kaynak="devellioglu-tanim", anlamlar=[("silâh taşıyan, (bkz. tîğ-dâr)", None)])
+    y.kayit(baslik="silih-dâr", dil="ota", tur="kelime", kaynak="devellioglu-tanim", anlamlar=[("(bkz. si- lâh-dâr)", None)])
+    y.kayit(baslik="karşılıksız", dil="ota", tur="kelime", kaynak="devellioglu-tanim", anlamlar=[("(bkz. bulunmaz)", None)])
+    with derleme_klasoru(turkce_aciklamalar=[["enwikt-ota", "nuşin", "Tatlı, hoş."], ["enwikt-ota", "göz", "Yazılmamalı."],
+                                             ["trwikt", "libas", "Giyilen şey; giysi."], ["enwikt-ceviri", "olmayan söz", ""]]):
+        aktar_ek.aktar_turkce_aciklamalar(db)
+
+    def anlamlar(b):
+        return db.execute("""SELECT k.aciklama_dili, a.metin, a.etiket FROM kayit k JOIN anlam a ON a.kayit_id=k.id
+                             WHERE k.baslik=? ORDER BY k.id, a.sira""", (b,)).fetchall()
+    assert anlamlar("nuşin") == [("tr", "Tatlı, hoş.", aktar_ek.BENGU_ACIKLAMA), ("tr", "sweet", "İngilizce karşılığı")], anlamlar("nuşin")
+    assert anlamlar("göz") == [("en", "eye", None), ("tr", "Görme organı.", None)], anlamlar("göz")  # Türkçe tanımı olan başlığa dokunulmaz
+    assert [m for _, m, _ in anlamlar("libas")] == ["Giyilen şey; giysi.", "giysi kelimesinin eş anlamlısı"]
+    assert db.execute("SELECT anlam_sira FROM ornek").fetchall() == [(1,)]  # örnek kendi anlamında kalır
+    assert not db.execute("SELECT 1 FROM kayit WHERE baslik='olmayan söz'").fetchone()
+    assert anlamlar("silih-dâr")[0][1:] == ("silâh-dâr: silâh taşıyan", None), anlamlar("silih-dâr")
+    assert len(anlamlar("karşılıksız")) == 1  # hedefi bulunmayan göndermeye anlam uydurulmaz
+    assert db.execute("SELECT count(*) FROM kayit_fts WHERE kayit_fts MATCH 'tatli'").fetchone()[0] == 1
+
+
+def test_turkce_aciklama_dosyasi():
+    satirlar = json.loads((DERLEME / "turkce_aciklamalar.json").read_text(encoding="utf-8"))
+    assert len(satirlar) > 12000 and len({(k, b) for k, b, _ in satirlar}) == len(satirlar)
+    kaynaklar = {k[0] for k in aktar.KAYNAKLAR}
+    for kaynak, baslik, aciklama in satirlar:
+        assert kaynak in kaynaklar and baslik, (kaynak, baslik)
+        assert not aciklama or (len(aciklama) > 3 and aciklama[-1] in ".!?)”\"…"), (baslik, aciklama)
+        assert not re.search(r"eş ?anlamlısı\W*$|^\W*bkz", aciklama), (baslik, aciklama)
+
+
 def test_sanatlar_dosyasi():
     liste = json.loads((DERLEME / "sanatlar.json").read_text(encoding="utf-8"))
     kimlik = {s["id"] for s in liste}

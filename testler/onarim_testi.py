@@ -404,6 +404,25 @@ def test_eser_katalogu():
     assert r and r[0]["metin_id"] == 7 and not r[0]["telifli"], r
 
 
+def test_sonradan_aciklanan_baslik_koku_golgelemez():
+    from cekirdek import cozumleme
+    db = _madde_db()
+    db.execute("CREATE TABLE cekim (norm TEXT, lemma TEXT)")
+    db.execute("CREATE TABLE satir_dizin (norm TEXT, satir_id INTEGER)")
+    for i, (b, dil, kaynak, anlam, etiket) in enumerate([
+            ("ön", "tr", "trwikt", "Bir şeyin esas tutulan yüzü", None),
+            ("ken", "tr", "trwikt", "Japonya'da kılıç", None),
+            ("önünde", "tr", "enwikt-tr", "Bir şeyin ön yanında.", "Bengü açıklaması"),
+            ("kendü", "ota", "enwikt-ota", "Kişinin kendisi.", "Bengü açıklaması"),
+            ("webinar", "tr", "enwikt-tr", "İnternet üzerinden yapılan seminer.", "Bengü açıklaması")], 100):
+        db.execute("INSERT INTO kayit (id, baslik, norm, ascii, dil, tur, kaynak_id, aciklama_dili) VALUES (?,?,?,?,?,'kelime',?,'tr')",
+                   (i, b, normal(b), ascii_(b), dil, kaynak))
+        db.execute("INSERT INTO anlam VALUES (?,0,?,?)", (i, anlam, etiket))
+    db.execute("INSERT INTO cekim VALUES ('önünde','ön')")
+    r = {k["yazilan"]: k["bicim"] for k in cozumleme.cozumle(db, "önünde kendü webinar")["kelimeler"]}
+    assert r == {"önünde": "ön", "kendü": "kendü", "webinar": "webinar"}, r
+
+
 def test_cozumleme_ve_veri_duzeltmeleri():
     import aktar
     from cekirdek import cozumleme, rehber
