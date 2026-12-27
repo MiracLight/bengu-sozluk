@@ -411,7 +411,7 @@ mark { background: linear-gradient(transparent 55%, rgba(217,185,106,.6) 55%); c
 .ayar-secim small { display: block; font-size: 15px; color: var(--murekkep-soluk); line-height: 1.4; }
 html.yazi-buyuk body { zoom: 1.12; }
 html.yazi-cokbuyuk body { zoom: 1.25; }
-html.arap-gizli .arap:not(.ceviri-kutu .arap, #ceviriSonuc .arap, .rastgele-osm .arap) { display: none !important; }
+html.arap-gizli .arap:not(.ceviri-kutu .arap, #ceviriSonuc .arap, .rastgele-osm .arap, #atolyeGovde .arap) { display: none !important; }
 html.gokturk-gizli .gokturk { display: none !important; }
 html.ing-gizli .sonuc.ing-sonuc { display: none; }
 .gonderme { margin-top: 4px; font-size: 15px; color: var(--murekkep-soluk); }

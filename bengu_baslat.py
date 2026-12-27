@@ -141,6 +141,15 @@ def oztest(g):
     from cekirdek import cikarim
     dene("Kanıta dayalı çıkarım: kavâfil → kafile", lambda: any(
         x["baslik"] == "kafile" for a in cikarim.cikar(db, "kavâfil")["aciklamalar"] for x in a.get("akraba", [])))
+    from cekirdek import ebced, kesif, oneri, osmanlica, oyun, siir
+    dene("Yazım düzeltme: muhabet → muhabbet", lambda: oneri.duzelt(db, "muhabet")[0]["baslik"] == "muhabbet")
+    dene("Vezin: mefâîlün ×4", lambda: siir.cozumle(
+        "Beni candan usandırdı cefâdan yâr usanmaz mı\nFelekler yandı âhımdan murâdım şem’i yanmaz mı", db)["vezin"]["ad"] == "mefâîlün mefâîlün mefâîlün mefâîlün")
+    dene("Osmanlıca yaz ve oku: gönül", lambda: osmanlica.oku(db, osmanlica.yaz(db, "gönül")["osmanli"])["okunus"] == "gönül")
+    dene("Ebced: Besmele = 786", lambda: ebced.ebced(db, "بسم الله الرحمن الرحیم")["toplam"] == 786)
+    dene("Kelimenin yolculuğu ve haritası: gül", lambda: kesif.yolculuk(db, "gül")["toplam"] > 100 and
+         "bülbül" in [x["ad"] for x in kesif.harita(db, "gül")["dugumler"]])
+    dene("Oyunlar", lambda: all(oyun.sorular(db, t, 2)["sorular"] for t in oyun.OYUNLAR) and oyun.av_bilgi(db)["kelime"] > 100)
     from cekirdek import calisma
     dene("Alıştırma: başlangıç soruları", lambda: len(calisma.alistirma(db, "yazi", "baslangic", 10)["sorular"]) == 10)
     dene("Alıştırma: lügatten anlam soruları", lambda: len(calisma.alistirma(db, "anlam", "ileri", 10)["sorular"]) == 10)

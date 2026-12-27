@@ -55,6 +55,30 @@ klavye kısayollarını içerir; `ui/uygulama.js`'e küçük bağlantı noktalar
 - Defterim, notlar ve kartlar tarayıcıda tutulur, ayrıca `/api/kullanici` ile `%LOCALAPPDATA%\Bengu\kullanici.json`
   dosyasına yazılır (bağlantı noktası değişse de kaybolmaz).
 
+## Atölye, keşif ve oyunlar
+
+| Modül | Görevi |
+|---|---|
+| `cekirdek/siir.py` | Vezin (aruz kalıbı, hece ve durak), takti‘, kafiye / redif, nazım biçimi; yalnız kurallarla |
+| `cekirdek/osmanlica.py` | Latin → Osmanlı yazısı ve Osmanlı → Latin okuma; önce sözlük, sonra kök + ek, en son kural (“tahmin” diye işaretlenir) |
+| `cekirdek/ebced.py` | Ebced hesabı, tarih düşürme, Miladî / Hicrî / Rumî takvim |
+| `cekirdek/bellek.py` | Tanık derleminin bellek dizini (açılışta arka planda ~1 sn): satır, şair, yüzyıl, beyit eşi, kelime sıklığı |
+| `cekirdek/kesif.py` | Kelimenin yolculuğu, kelime haritası, şairin söz varlığı; hepsi derlemden sayılır |
+| `cekirdek/oyun.py` | Kelime Avı ve dört seçenekli oyunlar |
+| `cekirdek/oneri.py` | Yazdıkça öneri ve yazım düzeltme |
+| `cekirdek/havuz.py` | Veritabanı bağlantı havuzu ve yanıt önbelleği |
+
+Arayüzde her bölüm kendi dosyasındadır (`ui/kutu.js` arama kutusu, `atolye.js`, `kesif.js`, `oyun.js`) ve
+`BenguEk.ekle({ baslat, sayfalar, madde, yazar, metin, anaSayfa })` ile eklenir; `uygulama.js`'e dokunmak gerekmez.
+
+**Sunucu altyapısı.** Yanıtı yalnız veritabanına bağlı uçlar `sunucu.py` içindeki `ONBELLEKLI` kümesindedir: yanıt bellekte
+tutulur (32 MB, en eski atılır), aynı anda gelen eş istekler bir kez hesaplanır, tarayıcıya `ETag` ile 304 döner. Rastgele,
+ayara, internete ya da anlam modeline bağlı uçlar bu kümeye **eklenmez**. 1 saniyeyi aşan istekler `gunluk.txt` dosyasına yazılır.
+Önek aramalarında `LIKE 'x%'` yerine `norm >= x AND norm < x + SON` kullanın; `LIKE` dizini kullanamaz.
+
+**Ansiklopedik kayıtlar.** `bilgi` tablosunda `ansiklopedi_ilk_id` varsa o kimlikten sonraki kayıtlar (kişi, eser, yapı, yer;
+`kayit.sinif`) aramada sözlük maddelerinden sonra gelir ve öneri listesinde ayrı bir başlıkta gösterilir.
+
 Sunucu arayüze `Content-Security-Policy` başlığı gönderir (satır içi betik çalışmaz: `onclick=` gibi öznitelik yerine
 `addEventListener` kullanın) ve başka sitelerden gelen `/api/` isteklerini reddeder.
 
