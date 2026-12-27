@@ -246,8 +246,6 @@ def test_ansiklopedi():
     yol = GECICI / "ansiklopedi.db"
     yol.write_bytes((GECICI / "bengu.db").read_bytes())
     db = sqlite3.connect(yol)
-    db.execute("ALTER TABLE kayit ADD COLUMN sinif TEXT")
-    db.execute("ALTER TABLE kayit ADD COLUMN kaynak_sayfa TEXT")
     ilk = db.execute("SELECT max(id) FROM kayit").fetchone()[0] + 1
     db.execute("INSERT INTO bilgi VALUES ('ansiklopedi_ilk_id', ?)", (str(ilk),))
     for i, (ad, sinif, anlam) in enumerate([("Gönül Yazar", "kişi", "Türk şarkıcı."), ("Gönül Dağı", "eser", "Neşet Ertaş türküsü, gönül üstüne."),
