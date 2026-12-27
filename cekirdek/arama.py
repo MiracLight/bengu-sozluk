@@ -437,7 +437,9 @@ def madde(db, baslik):
         return None
     ayrinti = [_kayit_ayrinti(db, k) for k in kayitlar]
     # Aynı türde Türkçe açıklamalı kayıt İngilizce açıklamalıdan önce gelir (sıralama kararlı: diğer öncelikler korunur)
-    ayrinti.sort(key=lambda k: (k["tur"] == "özel ad", not (k["aciklama_dili"] == "tr" and k["anlamlar"])))
+    # Tanımı yalnız kelimenin kendisi olan kayıt ("cevr: cevr") gerçek tanımların ardından gelir
+    ayrinti.sort(key=lambda k: (k["tur"] == "özel ad", not (k["aciklama_dili"] == "tr" and k["anlamlar"]),
+                                all(normal(a["metin"]) == n for a in k["anlamlar"])))
     sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": _lugat_birlestir(_cifti_at(ayrinti))}
     for k in sonuc["kayitlar"]:
         if k["aciklama_dili"] == "tr":

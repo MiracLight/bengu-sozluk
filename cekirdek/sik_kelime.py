@@ -100,6 +100,7 @@ ela elâ=ela=sarıya çalar kestane renkli (göz)
 mail mâil=mâil=eğilimli, gönül veren
 sen=sen=ikinci tekil kişi zamiri
 siz=siz=ikinci çoğul kişi zamiri
+mihriban mihribân mehriban mehribân=mihriban=şefkatli, sevecen; kadın adı
 gibi=gibi=benzerlik bildiren edat: ona benzer biçimde
 bütün=bütün=hepsi, tamamı
 dolu=dolu=dolmuş, boş olmayan; tekke şiirinde içki kadehi
@@ -183,7 +184,7 @@ CEKIM = dict(c.split(":") for c in """
     gözlüm:gözlü karşımda:karşı karşımdan:karşı yerine:yer gülü:gül bul:bulmak ucu:uç yatan:yatmak bulamadım:bulmak esmerim:esmer boylum:boylu
     doya:doymak akan:akmak ede:etmek hayatı:hayat çek:çekmek evin:ev ayın:ay sözün:söz sözüne:söz sözünü:söz başını:baş salan:salmak anan:ana
     kapusu:kapı kapusun:kapı kapusunda:kapı kapısı:kapı kendini:kendi kendine:kendi kana:kan
-    dilim:dil dünyada:dünya sürmelim:sürmeli yarin:yar yârin:yâr
+    elidir:el herkesin:herkes sevmeye:sevmek nesin:ne dügün:düğün dügüne:düğün dilim:dil dünyada:dünya sürmelim:sürmeli yarin:yar yârin:yâr
     """.split())
 
 FIIL_KOK = {k: k for k in """

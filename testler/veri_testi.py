@@ -235,6 +235,52 @@ def test_turkce_aciklama_aktarimi():
     assert db.execute("SELECT count(*) FROM kayit_fts WHERE kayit_fts MATCH 'tatli'").fetchone()[0] == 1
 
 
+def test_lehce_aciklamasi():
+    db = bos_db()
+    y = aktar.Yazici(db)
+    y.kayit(baslik="arpa", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("Bir tahıl.", None)])
+    y.kayit(baslik="arpa", dil="lhc", tur="kelime", kaynak="enwikt-ota", soz_turu="noun", aciklama_dili="en", anlamlar=[("barley", "İngilizce açıklama")])
+    with derleme_klasoru(turkce_aciklamalar=[], lehce_aciklamalar=[["arpa", "noun", "Arpa."], ["yok", "noun", "Yok."]]):
+        aktar_ek.aktar_turkce_aciklamalar(db)
+    r = db.execute("""SELECT k.dil, k.aciklama_dili, a.metin, a.etiket FROM kayit k JOIN anlam a ON a.kayit_id=k.id ORDER BY k.id, a.sira""").fetchall()
+    # Türkiye Türkçesinde aynı yazılışlı madde olsa da lehçe maddesi Türkçe açıklanır; özgün İngilizce karşılık altında kalır
+    assert r == [("tr", "tr", "Bir tahıl.", None), ("lhc", "tr", "Arpa.", aktar_ek.BENGU_ACIKLAMA), ("lhc", "tr", "barley", "İngilizce karşılığı")], r
+    satirlar = json.loads((DERLEME / "lehce_aciklamalar.json").read_text(encoding="utf-8"))
+    assert len({(b, t) for b, t, _ in satirlar}) == len(satirlar) == 142 and all(a[-1] in ".)" for _, _, a in satirlar)
+
+
+def test_okunusu_eksik_osmanlica_maddeler():
+    satirlar = json.loads((DERLEME / "okunus_ekle.json").read_text(encoding="utf-8"))
+    assert len({(s[0], s[1]) for s in satirlar}) == len(satirlar) > 400
+    assert all(re.search("[\u0600-\u06ff]", s[0]) and not re.search("[\u0600-\u06ff]|gerekiyor", s[2]) for s in satirlar)
+    eksik = "alfabe çevirisi gerekiyor"
+
+    def madde(yazi, tur, *tanimlar):
+        return {"word": yazi, "lang_code": "ota", "pos_title": tur, "senses": [{"glosses": t} for t in tanimlar],
+                "forms": [{"form": eksik, "tags": ["transliteration"]}, {"form": yazi}]}
+    maddeler = [madde("بس", "Ad", ["yeter"]), madde("ارضا", "Belirteç", ["enine"]), madde("وهاب", "Özel ad", ["yanlış tanım"]),
+                madde("ابالت", "Ad", ["abalet"]), madde("ككك", "Ad", ["okunuşu listede olmayan"]),
+                madde("اغنام", "Ad", ["Çoğul ad çekimi.", "koyunlar"], ["Çoğul ad çekimi.", "koyunlar"])]
+    db, eski, eski_derleme = bos_db(), aktar.HAM, aktar.DERLEME
+    with tempfile.TemporaryDirectory() as k:
+        (Path(k) / "trwiktionary").mkdir()
+        with gzip.open(Path(k) / "trwiktionary" / "trwiktionary.jsonl.gz", "wt", encoding="utf-8") as f:
+            f.writelines(json.dumps(m, ensure_ascii=False) + "\n" for m in maddeler)
+        (Path(k) / "okunus_ekle.json").write_text(json.dumps([
+            ["بس", "Ad", "bes"], ["ارضا", "Belirteç", "arzan", "عرضا"], ["وهاب", "Özel ad", "Vehhâb", "Karşılıksız veren."],
+            ["ابالت", "Ad", ""], ["اغنام", "Ad", "ağnâm"]], ensure_ascii=False), encoding="utf-8")
+        cikti = io.StringIO()
+        try:
+            aktar.HAM = aktar.DERLEME = Path(k)
+            with contextlib.redirect_stdout(cikti):
+                aktar.aktar_trwikt(aktar.Yazici(db), db, {})
+        finally:
+            aktar.HAM, aktar.DERLEME = eski, eski_derleme
+    r = db.execute("SELECT k.baslik, k.osmanli, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id ORDER BY k.id").fetchall()
+    assert r == [("bes", "بس", "yeter"), ("arzan", "عرضا", "enine"), ("Vehhâb", "وهاب", "Karşılıksız veren."), ("ağnâm", "اغنام", "(çoğul) koyunlar")], r
+    assert "bilinmeyen 1 Osmanlıca" in cikti.getvalue(), cikti.getvalue()
+
+
 def test_turkce_aciklama_dosyasi():
     satirlar = json.loads((DERLEME / "turkce_aciklamalar.json").read_text(encoding="utf-8"))
     assert len(satirlar) > 12000 and len({(k, b) for k, b, _ in satirlar}) == len(satirlar)

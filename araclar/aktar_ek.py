@@ -252,11 +252,21 @@ def _basa_anlam_ekle(db, kid, metin, etiket):
     db.execute("UPDATE kayit_fts SET icerik=icerik || ' ' || ? WHERE rowid=?", (ascii_(metin), kid))
 
 
+def _turkcesini_yaz(db, kid, dili, aciklama):
+    """Bengü'nün Türkçe açıklaması ilk anlam olur; kaynağın İngilizce açıklaması karşılık olarak altında kalır."""
+    if dili == "en":
+        db.execute("UPDATE kayit SET aciklama_dili='tr' WHERE id=?", (kid,))
+        db.execute("UPDATE anlam SET etiket='İngilizce karşılığı' WHERE kayit_id=? AND coalesce(etiket, 'İngilizce açıklama')='İngilizce açıklama'", (kid,))
+    _basa_anlam_ekle(db, kid, aciklama, BENGU_ACIKLAMA)
+
+
 def aktar_turkce_aciklamalar(db):
     """Açıklaması yalnız İngilizce olan ya da yalnız başka bir kelimeye gönderen başlıklara Türkçe açıklama.
     1) veri/derleme/turkce_aciklamalar.json: [kaynak, başlık, açıklama]; Bengü'nün yazdığı metindir, etiketiyle görünür. Kaynağın
        İngilizce açıklaması altında kalır. Açıklaması boş satır sözlük maddesi olmayan başlıktır (kaynağın hatası), çıkarılır.
-    2) Kalan "(bkz. hacâmet)" maddelerinde gösterilen maddenin kendi tanımı yazılır.
+    2) veri/derleme/lehce_aciklamalar.json: [başlık, söz türü, açıklama]; açıklaması İngilizce kalan Çağatayca maddeler. Türkiye
+       Türkçesinde aynı yazılışlı kelime olsa da (arpa, bal) yazılır, çünkü lehçe maddesi ondan ayrı gösterilir.
+    3) Kalan "(bkz. hacâmet)" maddelerinde gösterilen maddenin kendi tanımı yazılır.
     Karşılık tablosundan sonra çağrılır: açıklama cümlelerindeki kelimeler Osmanlıca karşılık sayılmasın."""
     anlamli, n = _gercek_anlamlar(db), Counter()
     yol = DERLEME / "turkce_aciklamalar.json"
@@ -273,12 +283,17 @@ def aktar_turkce_aciklamalar(db):
                 _kayit_sil(db, kid)
             n["çıkarılan"] += 1
             continue
-        kid, dili = bulunan[0]
-        if dili == "en":
-            db.execute("UPDATE kayit SET aciklama_dili='tr' WHERE id=?", (kid,))
-            db.execute("UPDATE anlam SET etiket='İngilizce karşılığı' WHERE kayit_id=? AND coalesce(etiket, 'İngilizce açıklama')='İngilizce açıklama'", (kid,))
-        _basa_anlam_ekle(db, kid, aciklama, BENGU_ACIKLAMA)
+        _turkcesini_yaz(db, *bulunan[0], aciklama)
         n["açıklanan"] += 1
+    yol = DERLEME / "lehce_aciklamalar.json"
+    lehce = {(b, t): kid for kid, b, t in db.execute("SELECT id, baslik, soz_turu FROM kayit WHERE dil='lhc' AND aciklama_dili='en'")}
+    for baslik, soz_turu, aciklama in json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else ():
+        kid = lehce.pop((baslik, soz_turu), None)
+        if kid:
+            _turkcesini_yaz(db, kid, "en", aciklama)
+            n["lehçe"] += 1
+    if lehce:
+        n["İngilizce kalan lehçe"] = len(lehce)
 
     anlamli = _gercek_anlamlar(db)
     sesli = {}
