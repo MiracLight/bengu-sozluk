@@ -122,12 +122,12 @@ KAYNAKLAR = [
     ("kanar", "Mehmet Kanar, Osmanlı Türkçesi Sözlüğü", "Kanar", "Telif hakkı eser sahibine aittir", "",
      "Osmanlıca kelime ve deyimlerin anlamları, Arap harfli yazılışları ve kökenleri: anlamı başka kaynakta olmayan "
      "maddeler ve diğer tanımlara yeni bir şey ekleyenler. "
-     "PDF metninden otomatik aktarıldı (araclar/lugat_derle.py); satır kaymasından doğan hatalar olabilir.", 9),
+     "PDF metninden otomatik aktarıldı (araclar/lugat_derle.py); satır kaymaları ve yazım hataları sonradan düzeltildi.", 9),
     ("devellioglu-tanim", "Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat — tanımlar", "Devellioğlu",
      "Telif hakkı eser sahibine aittir", "",
      "Osmanlıca kelime ve tamlamaların anlamları: anlamı başka kaynakta olmayan maddeler ve diğer tanımlara yeni bir "
      "şey ekleyenler. Taranmış metinden otomatik "
-     "aktarıldı (araclar/lugat_derle.py); tarama (OCR) hataları ayıklanmaya çalışıldı, yine de yazım hataları olabilir.", 10),
+     "aktarıldı (araclar/lugat_derle.py), tarama (OCR) hataları sonradan düzeltildi; tek tük yazım hatası kalmış olabilir.", 10),
     ("redhouse1890", "Redhouse, A Turkish and English Lexicon (1890)", "Redhouse 1890", "Kamu malı",
      "https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890",
      "Diğer kaynaklarda bulunmayan, edebî metinlerde geçen Osmanlıca kelimeler. Taranmış sayfalardan iki bağımsız okumayla "

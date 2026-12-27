@@ -44,6 +44,9 @@ METIN = [
     ("güzel , hoş", "güzel, hoş"),
     ("x < y ve 3 > 2", "x < y ve 3 > 2"),  # gerçek küçüktür / büyüktür işaretlerine dokunulmaz
     ("san'at", "san'at"),
+    ("Hoca\u201fyı da yemiş", "Hoca’yı da yemiş"),  # yazı tiplerinde olmayan simgeler
+    ("i\u0307çi\u0307nde", "içinde"),
+    ("Pető\ufb01", "Petőfi"),
 ]
 
 

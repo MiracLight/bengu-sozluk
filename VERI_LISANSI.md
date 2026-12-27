@@ -68,8 +68,8 @@ int8 ONNX dönüşümü: [Xenova/multilingual-e5-base](https://huggingface.co/Xe
     olarak eklenir. Bu tanımlar CC BY-SA lisansı kapsamında **değildir**; uygulamada her madde eserin adıyla ve “Telif hakkı eser sahibine aittir” notuyla gösterilir.
     Veritabanını yeniden dağıtacak kişi bu iki kaynağı (`aktar_lugat`) çıkararak tamamen açık lisanslı bir sürüm üretebilir:
     iki JSON dosyası silinirse aktarım onları atlar.
-  - Tanımlar taranmış ya da PDF'ten çıkarılmış metinden otomatik ayrıştırıldı; tarama (OCR) hataları ayıklanmaya çalışıldı,
-    yine de yazım hataları kalmış olabilir.
+  - Tanımlar taranmış ya da PDF'ten çıkarılmış metinden otomatik ayrıştırıldı; tarama (OCR) hataları
+    sonradan düzeltildi ve “olmıyan”, “me'mur” gibi eski yazımlar bugünkü yazıma çevrildi; tek tük yazım hatası kalmış olabilir.
 
 ## Yazı tipleri — SIL Open Font License 1.1
 

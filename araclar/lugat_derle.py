@@ -20,7 +20,11 @@ Aktarımda (araclar/aktar.py → aktar_lugat) Türkçe anlamı bulunmayan başl�
 yalnız yeni bir şey söyleyen maddeleri eklenir.
 Telif notu: VERI_LISANSI.md.
 
-Kullanım:  python araclar/lugat_derle.py --lugat liste.txt --kanar kanar.txt
+DİKKAT: Depodaki kanar.json ve lugat_devellioglu.json bu ayrıştırıcının çıktısı üzerinde sonradan düzeltildi (tarama
+hataları, bölünmüş kelimeler, kaymış simgeler, eski yazımlar). Yeniden üretmek o düzeltmeleri siler; bu yüzden var olan
+dosyanın üzerine ancak --uzerine-yaz verilirse yazılır. Tek tek düzeltmeler doğrudan JSON dosyalarında yapılır.
+
+Kullanım:  python araclar/lugat_derle.py --lugat liste.txt --kanar kanar.txt [--uzerine-yaz]
 """
 import json
 import re
@@ -491,6 +495,12 @@ def yaz(ad, liste):
 
 def main():
     arg = sys.argv[1:]
+    if "--uzerine-yaz" not in arg:
+        korunan = [ad for secenek, ad in (("--lugat", "lugat_devellioglu.json"), ("--kanar", "kanar.json"))
+                   if secenek in arg and (DERLEME / ad).exists()]
+        if korunan:
+            sys.exit(f"{', '.join(korunan)} elle düzeltilmiş hâlde duruyor; üzerine yazılırsa düzeltmeler silinir. "
+                     "Yine de yeniden üretmek için --uzerine-yaz ekleyin.")
     if "--lugat" in arg:
         yol = arg[arg.index("--lugat") + 1]
         liste, red = lugat_oku(yol)

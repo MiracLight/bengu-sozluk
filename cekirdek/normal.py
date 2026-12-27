@@ -81,6 +81,9 @@ _CP1252 = str.maketrans({"\x82": "‚", "\x84": "„", "\x85": "…", "\x8b": "�
 _DENETIM = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 _NOWIKI = re.compile(r"<nowiki\s*>(.*?)</nowiki\s*>|<nowiki\s*/>", re.I | re.S)
 _DIPNOT = re.compile(r"<ref\b[^>]*/>|<ref\b[^>]*>.*?(?:</ref\s*>|$)", re.I | re.S)  # dipnot metni satıra karışmasın
+# Yazı tiplerinde bulunmayan ya da kaymış görünen simgelerin düzgün karşılığı
+_SIMGE = str.maketrans({"\u201f": "’", "\u201b": "‘", "\u2010": "-", "\u2015": "—", "\ufb01": "fi", "\ufb02": "fl"})
+_CIFT_NOKTA = re.compile("(?<=[iİ])\u0307")  # "İ".lower() artığı: i̇çin → için
 _BOS_ETIKET = re.compile(r"</?(?:section|noinclude|onlyinclude|includeonly|pages|references|nowiki)\b[^>]*>", re.I)
 _VIKI_BAG = re.compile(r"\[\[(?:[^\[\]|{}]*\|)?([^\[\]|{}]*)\]\]")
 _VIKI_BOZUK = re.compile(r"\[\[?([^\[\]|{}]*)(?:\||\]|\}\})([^\[\]{}]*?)(?:\]\]|\}\})")
@@ -108,7 +111,7 @@ def metin_onar(s, tek_satir=True):
             break
         s = y
     s = _DENETIM.sub(" ", _GORUNMEZ.sub("", s.translate(_CP1252)))
-    s = unicodedata.normalize("NFC", s)
+    s = _CIFT_NOKTA.sub("", unicodedata.normalize("NFC", s).translate(_SIMGE))
     if "<" in s:
         s = _NOWIKI.sub(lambda m: m.group(1) or "", s)  # Pir Sultan<nowiki>'</nowiki>ım → Pir Sultan'ım
         s = _DIPNOT.sub("", s)
