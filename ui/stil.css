@@ -11,7 +11,9 @@
   --lacivert: #24365c;
   --cizgi: #cdb48a;
   --golge: 0 2px 10px rgba(74, 48, 18, .15);
-  --serif: "EB Garamond", Georgia, "Times New Roman", serif;
+  /* Tanımların içindeki Arap harfli ve Göktürkçe parçalar da gömülü yazı tipleriyle gösterilir; ₂, →, ♠ gibi simgeler
+     ve başka alfabeler için Windows'un kendi yazı tipleri sıradadır (kutucuk çıkmasın) */
+  --serif: "EB Garamond", "Amiri", "Noto Sans Old Turkic", Georgia, "Times New Roman", "Sylfaen", "Segoe UI Symbol", "Segoe UI Historic", serif;
   --arap: "Amiri", "Traditional Arabic", serif;
 }
 

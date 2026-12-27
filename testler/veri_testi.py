@@ -190,6 +190,70 @@ def test_sanatlar_dosyasi():
         assert not s["osmanli"] or re.search(r"[\u0600-\u06ff]", s["osmanli"]), s["id"]
 
 
+# Taranmış lügatlerde düzeltilen maddeler: başlık -> anlamında geçmesi gereken, geçmemesi gereken
+LUGAT_DUZELTMELERI = [
+    ("ser-tarîk", "tâbirlerindendir", "tâbirlerindendirl"),
+    ("şeyh-i fâni", "kadir olmayan", "olmıyan"),
+    ("hıyâr-ı şart", "huk. akitte", "meçe"),
+    ("anka", "olmayan bir kuş", "bir kus,"),
+    ("tenâfür", "bir arada bulunması", "a, rada"),
+]
+
+
+def _lugatler():
+    for dosya in ("lugat_devellioglu.json", "kanar.json"):
+        for m in json.loads((DERLEME / dosya).read_text(encoding="utf-8")):
+            yield dosya, m
+
+
+def test_lugat_yazimi():
+    """Tarama artıkları, kaymış simgeler ve eski yazımlar lügat tanımlarına geri dönmesin."""
+    cop = re.compile(r"[•^■£®©$@\\~►♦✓€±°«»_<>{}|#*�]")
+    harf_ici = re.compile(r"[a-zçğıöşüâîû][A-ZÇĞİÖŞÜÂÎÛ]")
+    eski = re.compile(r"(?:mıyan|miyen)\b")
+    etiket = re.compile(r"(?:mec|huk|tas|ed|bot|zool|mat|fiz|kim|müz|gr|hek|ask|astr|fels)\.")
+    gorulen = set()
+    for dosya, m in _lugatler():
+        kimlik = (dosya, m["baslik"], m.get("osmanli"), tuple(m["anlamlar"]))
+        assert kimlik not in gorulen, kimlik
+        gorulen.add(kimlik)
+        assert dosya == "kanar.json" or not re.search(r"-(?:ı|i|ül|ün|ür|üs|üş)$", m["baslik"]), kimlik  # yarım kalmış başlık: "şeyh-ül"
+        assert m["anlamlar"] and all(a.strip() == a and a for a in m["anlamlar"]), kimlik
+        for a in m["anlamlar"]:
+            assert not cop.search(a) and "\u0307" not in a, kimlik
+            assert not harf_ici.search(a) and not eski.search(a), kimlik
+            assert not etiket.fullmatch(a), kimlik  # yalnız "mec." yazan boş anlam
+            assert not re.search(r"(?:^|[\s:;,.])(?:mec|huk|bot|zool|gr|hek|astr|fiz|kim|mat|fr|lât)$|[:;,(\-=]$", a), kimlik  # yarım kalmış anlam
+            assert a.count("(") == a.count(")") and a.count("[") == a.count("]") and a.count('"') % 2 == 0, kimlik
+            assert "  " not in a and not re.search(r"\s[,;](?:\s|$)", a), kimlik
+
+
+def test_lugat_duzeltmeleri():
+    anlam = {}
+    for _, m in _lugatler():
+        anlam.setdefault(m["baslik"], []).extend(m["anlamlar"])
+    for baslik, var, yok in LUGAT_DUZELTMELERI:
+        metin = " ".join(anlam.get(baslik, []))
+        assert metin and var in metin and yok not in metin, (baslik, metin)
+
+
+def test_lugat_korunur():
+    """Ayrıştırıcı, elle düzeltilmiş lügat dosyasının üzerine açıkça istenmeden yazmaz."""
+    import lugat_derle
+    once, eski = (DERLEME / "kanar.json").read_bytes(), sys.argv
+    try:
+        sys.argv = ["lugat_derle.py", "--kanar", "olmayan.txt"]
+        try:
+            lugat_derle.main()
+        except SystemExit as e:
+            assert "--uzerine-yaz" in str(e.code)
+        else:
+            raise AssertionError("uyarı verilmedi")
+    finally:
+        sys.argv = eski
+    assert (DERLEME / "kanar.json").read_bytes() == once
+
+
 def main():
     hata = 0
     for ad, islev in list(globals().items()):
