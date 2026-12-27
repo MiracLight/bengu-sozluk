@@ -31,6 +31,8 @@ try {
     & $Py -m PyInstaller paket\bengu.spec --noconfirm --clean --distpath "$Gecici\dist" --workpath "$Gecici\work"
     if ($LASTEXITCODE) { throw "PyInstaller başarısız" }
 
+    & $Py araclar\paket_denetimi.py "$Gecici\dist\Bengu"; if ($LASTEXITCODE) { throw "Pakette kökeni açıklanamayan dosya var" }
+
     $oz = Start-Process "$Gecici\dist\Bengu\Bengu.exe" -ArgumentList "--oztest", "--sessiz" -Wait -PassThru
     if ($oz.ExitCode) { throw "Derlenmiş uygulamanın öz testi başarısız: $env:LOCALAPPDATA\Bengu\oztest.txt" }
 

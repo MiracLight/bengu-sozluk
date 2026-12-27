@@ -4,8 +4,9 @@
                          yoksa varsayılan tarayıcı). Pencere kapanınca sunucu da kapanır.
   Bengu.exe --oztest     Veritabanını, aramayı, çeviriyi, tanıkları, Rehber'i ve modeli sınar; rapor yazar.
   Bengu.exe --tarayici   Pencere yerine varsayılan tarayıcıda açar.
+  Bengu.exe --kapat      Açık Bengü'ye kapanmasını söyler ve kapanmasını bekler (kaldırma işlemi kullanır).
 
-Kullanıcıya ait dosyalar: %LOCALAPPDATA%\\Bengu\\ (günlük, pencere profili = defter ve geçmiş, kilit dosyası)
+Kullanıcıya ait dosyalar: %LOCALAPPDATA%\\Bengu\\ (günlük, defter ve geçmiş, ayarlar, kilit dosyası)
 """
 import json
 import logging
@@ -26,10 +27,9 @@ SABIT_PORT = 47821              # sabit bağlantı noktası: pencere tercihleri 
 # zamanlayıcıları dakikada bire kadar yavaşlatır, uyuyan sekmeler hiç göndermez. Pencereler kapanırken bunu ayrıca
 # bildirdiği için (/api/kapat) sinyal kesintisine uzun bir süre tanınabilir.
 NABIZ_ZAMAN_ASIMI = 900         # sn: hiç sinyal gelmeyen pencere kapanmış sayılır
-EDGE_KAPANDI_PAYI = 90          # sn: kendi Edge penceremiz kapandıysa başka pencereler için kısa süre (yavaşlatılmış zamanlayıcı dakikada bir)
 ILK_NABIZ_BEKLEME = 120         # sn: açılışta ve uykudan dönüşte sayfanın sinyal göndermesi için tanınan süre
 YENIDEN_YUKLEME_PAYI = 15       # sn: bir pencere kapandığını bildirdikten sonra (yenileme olabilir) beklenen süre
-EDGE_DEVIR_SURESI = 20          # sn: Edge bundan önce çıkarsa pencereyi zaten açık bir Edge sürecine devretmiştir
+KAPANMA_BEKLEME = 10            # sn: --kapat, açık Bengü'nün kapanmasını en çok bu kadar bekler
 
 
 def gunluk_kur():
@@ -86,19 +86,32 @@ def edge_bul():
 
 
 def pencere_ac(adres, g, tarayici=False):
-    """Edge uygulama kipinde ayrı pencere; olmazsa varsayılan tarayıcı. Edge sürecini döndürür (yoksa None)."""
+    """Edge uygulama kipinde ayrı pencere; olmazsa varsayılan tarayıcı.
+
+    Edge kullanıcının kendi profiliyle, sıradan bir uygulama penceresi gibi açılır. Ayrı bir profil klasörü, Edge
+    özelliklerini kapatan anahtarlar ya da gizli başlatma KULLANILMAZ: imzasız bir programın tarayıcıyı böyle açması
+    zararlı yazılım davranışına benziyor (Kaspersky Sistem İzleyici 1.5.0'ı bu yüzden durdurmuş olabilir)."""
     edge = None if tarayici else edge_bul()
     if edge:
-        profil = KULLANICI / "pencere"
         try:
-            return subprocess.Popen([edge, f"--app={adres}/", f"--user-data-dir={profil}", "--no-first-run",
-                                     "--no-default-browser-check", "--disable-features=Translate,msEdgeSidebarV2",
-                                     "--window-size=1320,900", "--lang=tr"],
-                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            subprocess.Popen([edge, f"--app={adres}/", "--window-size=1320,900", "--no-first-run"])
+            return
         except OSError:
             g.exception("Edge başlatılamadı; varsayılan tarayıcı kullanılacak")
     webbrowser.open(f"{adres}/")
-    return None
+
+
+def kapat():
+    """Açık Bengü'ye kapanmasını söyler. Anahtar yalnız bu kullanıcının okuyabildiği kilit dosyasındadır."""
+    try:
+        k = json.loads(KILIT.read_text(encoding="utf-8"))
+        istek = urllib.request.Request(f"{k['adres']}/api/cik", data=b"", headers={"X-Bengu-Anahtar": k["anahtar"]})
+        urllib.request.urlopen(istek, timeout=5).close()
+    except (OSError, ValueError, KeyError):
+        return  # açık Bengü yok
+    son = time.time() + KAPANMA_BEKLEME
+    while KILIT.exists() and time.time() < son:
+        time.sleep(0.2)
 
 
 def oztest(g):
@@ -172,6 +185,9 @@ def oztest(g):
 def main():
     g = gunluk_kur()
     args = set(sys.argv[1:])
+    if "--kapat" in args:
+        kapat()
+        return
     import surum
     g.info("Bengü %s başlıyor (%s)", surum.SURUM, sys.executable)
 
@@ -205,36 +221,27 @@ def main():
         sys.exit(1)
     adres = f"http://127.0.0.1:{srv.server_address[1]}"
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    KILIT.write_text(json.dumps({"adres": adres, "pid": os.getpid()}), encoding="utf-8")
+    KILIT.write_text(json.dumps({"adres": adres, "pid": os.getpid(), "anahtar": sunucu.CIK_ANAHTARI}), encoding="utf-8")
     g.info("Sunucu hazır: %s", adres)
 
     try:
-        surec = pencere_ac(adres, g, "--tarayici" in args)
-        baslangic = onceki = muhlet = time.time()
-        edge_kapandi = None  # kendi Edge penceremizin kapandığı an
-        # Pencere açık olduğu sürece bekle: Edge süreci yaşıyorsa ya da açık bir pencereden sinyal geliyorsa
+        pencere_ac(adres, g, "--tarayici" in args)
+        onceki = muhlet = time.time()
+        # Açık bir pencereden sinyal geldiği sürece bekle. Edge sürecine bakılmaz: pencereyi açık bir Edge'e devredebilir
+        # ya da pencere kapandıktan sonra arka planda yaşayabilir
         while True:
             time.sleep(2)
+            if sunucu.cik_istendi.is_set():
+                g.info("Kapanma istendi")
+                break
             simdi = time.time()
             if simdi - onceki > 30:  # bilgisayar uyku/hazırda bekletmeden döndü: sayfalara yeniden süre tanı
                 g.info("Uykudan dönüldü (%.0f sn); pencerelere yeniden süre tanınıyor", simdi - onceki)
                 muhlet = simdi
             onceki = simdi
-            if surec is not None and surec.poll() is not None:
-                if simdi - baslangic < EDGE_DEVIR_SURESI:
-                    # Edge pencereyi zaten çalışan bir Edge sürecine devretti (ör. arka planda açık kalmış Edge);
-                    # süreç bizim pencerenin ömrünü göstermiyor, yalnız arayüz sinyallerine bakılır.
-                    g.info("Edge pencereyi açık bir Edge sürecine devretti; pencere sinyalleri izlenecek")
-                else:
-                    g.info("Bengü penceresi (Edge) kapandı")
-                    edge_kapandi = simdi
-                surec = None
-            if surec is not None:
+            if sunucu.acik_pencere(simdi - NABIZ_ZAMAN_ASIMI):
                 continue
-            sure = EDGE_KAPANDI_PAYI if edge_kapandi else NABIZ_ZAMAN_ASIMI
-            if sunucu.acik_pencere(simdi - sure):
-                continue
-            if not edge_kapandi and simdi - muhlet < ILK_NABIZ_BEKLEME:
+            if simdi - muhlet < ILK_NABIZ_BEKLEME and sunucu.son_kapanis() < muhlet:  # kapandığını bildirdiyse bekleme
                 continue
             if simdi - sunucu.son_kapanis() < YENIDEN_YUKLEME_PAYI:
                 continue

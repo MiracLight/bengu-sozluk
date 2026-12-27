@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import mimetypes
+import secrets
 import socket
 import sys
 import threading
@@ -33,6 +34,8 @@ _son_nabiz = [time.time()]  # arayüzün son "buradayım" sinyali (pencere kapan
 _pencereler = {}
 _son_kapanis = [0.0]
 _pencere_kilit = threading.Lock()
+CIK_ANAHTARI = secrets.token_hex(16)  # "Bengu.exe --kapat" bunu kilit dosyasından okur; başka site ya da program kapatamaz
+cik_istendi = threading.Event()
 gunluk = logging.getLogger("bengu")
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("text/javascript", ".js")
@@ -292,6 +295,10 @@ class Isleyici(BaseHTTPRequestHandler):
             except ValueError:
                 veri = {}
             pencere_kapandi(str(veri.get("p", "")) if isinstance(veri, dict) else "")
+            return self._gonder(200, b'{"tamam":true}', "application/json")
+        if yol_ == "/api/cik" and self._host_uygun() and \
+                secrets.compare_digest(self.headers.get("X-Bengu-Anahtar", "").encode(), CIK_ANAHTARI.encode()):
+            cik_istendi.set()
             return self._gonder(200, b'{"tamam":true}', "application/json")
         if not self._host_uygun() or yol_ not in ("/api/kullanici", "/api/ayarlar") or \
                 not (self.headers.get("Content-Type") or "").startswith("application/json"):
