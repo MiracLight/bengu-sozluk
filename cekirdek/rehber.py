@@ -1294,6 +1294,8 @@ def _ozet(y):
         if t == "yazarlar":
             return f"{len(v)} yazar."
         if t == "beyitler":
+            if v["toplam"] and v.get("yakin"):
+                return "Söz birebir geçmiyor; kelimeleri ve yazılışı en yakın beyitler gösteriliyor."
             return (f"{v['toplam']} beyit / cümle bulundu." if v["yol"] == "metin" else "Birebir geçen dize yok; anlamca yakın dizeler gösteriliyor.") if v["toplam"] else "Derlemde bulunamadı."
         if t == "dize_arastir":
             return "Bu dize Bengü'nün yerel derleminde yok; Rehber açık kaynaklarda ve (ayarlıysa) internette arıyor."

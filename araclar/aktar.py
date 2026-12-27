@@ -22,6 +22,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar  # noqa: E402
+import beyit_dizini  # noqa: E402 — araclar/beyit_dizini.py
 
 sys.stdout.reconfigure(encoding="utf-8")
 HAM = KOK / "veri" / "ham"
@@ -948,6 +949,7 @@ def main():
     adim("osmanlı dizini", kur_osmanli_dizin, db)
     adim("vikikaynak", aktar_vikikaynak, db)
     adim("dizinler", db.executescript, DIZINLER)
+    adim("beyit dizini", beyit_dizini.kur, db)
     adim("karşılık tablosu", kur_karsilik, db)
     adim("ana anlamlar", ana_anlamlari_sec, db)
     print("  Dizinler tamamlanıyor…")

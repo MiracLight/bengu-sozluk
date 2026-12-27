@@ -33,8 +33,9 @@ fıkraları, şairi belirtilmemiş gazel/kaside/tarih manzumeleri) Vikikaynak ka
 
 ## Bengü derlemesi — CC BY-SA 4.0
 
-`veri/derleme/` altındaki örnek maddeler, yazar biyografileri ve `cekirdek/cozumleme.py` içindeki eski biçimler
-listesi Bengü katkıcılarınca hazırlanmıştır; uzman denetimi sürmektedir.
+`veri/derleme/` altındaki örnek maddeler, yazar biyografileri ve `cekirdek/` içindeki kelime listeleri
+(`cozumleme.py` eski biçimler, `eski_yazim.py`, `sik_kelime.py`, `mazmun.py`) Bengü katkıcılarınca hazırlanmıştır;
+uzman denetimi sürmektedir.
 
 ## Anlam modeli — MIT
 

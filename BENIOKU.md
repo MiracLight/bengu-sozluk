@@ -133,11 +133,30 @@ Yapay zekâ kullanmaz; aktarım sırasında kurulan `karsilik` tablosundaki belg
 Ters yön (Osmanlıca → Türkçe) Latin ya da Arap harfiyle çalışır; Arap harfleri harekesiz ve ي/ی, ك/ک farkı gözetilmeden eşleştirilir.
 Birden çok kelime yazılırsa her kelime için ayrı öneri listesi döner.
 
+## Beyit araması (`cekirdek/derlem.py`, `cekirdek/beyit_dizini.py`)
+
+Derlem, veritabanı kurulurken aranacak birimlere (beyit, dörtlük, bent, düzyazı parçası) bölünür; kelimeleri iki dizeye
+dağılmış söz de bulunur. Yalnız dizini yeniden kurmak için: `python araclar/beyit_dizini.py` (~30 sn).
+
+1. **Kelime açılımı**: aranan kelimenin derlemde gerçekten geçen çekimli (gönül → gönlümü) ve eski yazımlı (oğlu → oglı)
+   biçimleri `beyit_kelime`, `beyit_kok` ve ses anahtarıyla bulunur. Sonuç zayıfsa harf üçlüleriyle yanlış hatırlanan
+   kelimeler de denenir.
+2. **Sıralama**: aranan kelimelerin beyitte bulunma oranı (seyrek kelime ağır basar), yan yana ve aynı sırada oluşları;
+   eşit değerdeki beyitlerde önce farklı şairler. Şiir adı ve şair adı da aranır ("su kasidesi").
+3. **Anlamca yakın**: `cekirdek/mazmun.py → KARSILIK` bugünkü kelimenin eski şiirdeki karşılıklarını verir (saç → zülf, gîsû);
+   anlam modeli varsa dizelerin vektörleri de kullanılır.
+4. **Açıklama** (`cekirdek/cozumleme.py`): sık kelimelerin seçilmiş okunuşu `sik_kelime.py`, eski ve ağız biçimleri
+   `eski_yazim.py`, kalıplaşmış benzetmeler `mazmun.py → MAZMUN`. Üçü de elle düzenlenebilir listelerdir.
+5. **Vezin**: `cekirdek/siir.py` varsa şiirin ilk 20 dizesinden belirlenir; güveni düşük olan yazılmaz.
+
+"Bugünkü Türkçeyle açıkla" düğmesi (`cekirdek/beyit_yorum.py`) isteğe bağlıdır: beyti ve sözlükteki kelime anlamlarını
+yapay zekâya gönderir; yanıt uyarısıyla gösterilir, yalnız o bilgisayardaki önbellekte kalır.
+
 ## Rehber ve yapay zekâ (`cekirdek/rehber.py`, `cekirdek/anlam.py`)
 
 İlke: **yapay zekâ bulur, üretmez.** Rehber'in soru yanıtları hiçbir zaman tanım ya da metin uydurmaz; gösterdiği her şey
-kaynaklı kayıttır. Tek istisna anlamı olmayan maddedeki isteğe bağlı “yapay zekâ tahmini”dir (`cekirdek/yapay.py`):
-uyarıyla gösterilir, sözlüğe yazılmaz.
+kaynaklı kayıttır. İki istisna vardır: anlamı olmayan maddedeki isteğe bağlı “yapay zekâ tahmini” (`cekirdek/yapay.py`)
+ve Beyit sayfasındaki “Bugünkü Türkçeyle açıkla”. İkisi de uyarıyla gösterilir, sözlüğe yazılmaz.
 
 **Anlamı olmayan maddeler** (`cekirdek/yazilis.py`, `cekirdek/cikarim.py`, `cekirdek/arastirma.py → akis`; arayüzü `ui/internet.js`):
 1. Bugünkü yazılış köprüsü: lügatin aslına yakın yazdığı kelimenin (garb, kalb, ahd, hakk, sabr) bugünkü yazılışlı

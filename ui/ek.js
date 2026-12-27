@@ -24,7 +24,7 @@ window.BenguEk = (function () {
   // Tarayıcı deposu bağlantı noktasına bağlıdır (nokta doluysa Defterim boş görünürdü); bu yüzden veriler
   // sunucu aracılığıyla %LOCALAPPDATA%\Bengu\kullanici.json dosyasına da yazılır. Yeni olan taraf kazanır.
   const ESLENEN = ["bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
-    "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-oyun", "bengu-tekrar"];
+    "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-beyitler", "bengu-oyun", "bengu-tekrar"];
   let hamKoy, gonderT;
 
   function gonder() {
@@ -554,6 +554,7 @@ window.BenguEk = (function () {
         <article class="kart suslu k-6"><h3>Neler yapabilirsiniz?</h3><ul class="liste-noktali">
           ${ozellik("#/", "Arama", "Kelime, deyim, atasözü; çekimli biçimler ve Arap harfleriyle de. Yazdıkça öneriler açılır, yazım yanlışında doğrusu önerilir.")}
           ${ozellik("#/rehber", "Rehber", "Sorunuzu kendi cümlenizle sorun; beyit, kafiye, köken, çözümleme.")}
+          ${ozellik("#/beyit", "Beyit", "Hatırladığınız dizeyi bulun; beyitleri kelime kelime açıklayın, kafiyeye, şaire ve vezne göre gezin.")}
           ${ozellik("#/ceviri", "Çeviri", "Bugünkü Türkçe ⇄ Osmanlıca karşılıklar.")}
           ${ozellik("#/atolye/siir", "Atölye: şiir çözümleme", "Dizeleri yapıştırın; vezin, takti‘, kafiye, redif ve nazım biçimi bulunur.")}
           ${ozellik("#/atolye/yazi", "Atölye: Osmanlıca yaz ve oku", "Latin harfli cümleyi Osmanlı yazısına, Arap harfli metni okunuşuna çevirir.")}
@@ -585,7 +586,7 @@ window.BenguEk = (function () {
           <ul class="liste-noktali">
             <li>Yeni sürüm denetimi: GitHub'dan yalnız son sürüm numarası sorulur.</li>
             <li>İnternetteki kaynaklar: aradığınız ya da açtığınız kelime Vikipedi, Vikiveri ve Vikisöz'e; sözlükte anlamı yoksa Vikisözlük, Vikikaynak ve genel web aramasına da (Tavily, Firecrawl) kendiliğinden gönderilir. Çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler de aranır.</li>
-            <li>Yapay zekâ: kelime, sözlükteki ipuçları ve bulunan kaynak parçaları; Rehber sorunuzu anlayamazsa sorunun metni. Ücretsiz servisler gönderilenleri kayda alabilir.</li>
+            <li>Yapay zekâ: kelime, sözlükteki ipuçları ve bulunan kaynak parçaları; Rehber sorunuzu anlayamazsa sorunun metni. Beyit sayfasında “Bugünkü Türkçeyle açıkla” düğmesine basarsanız o beyit ve kelime anlamları. Ücretsiz servisler gönderilenleri kayda alabilir.</li>
           </ul>
           <p><a href="#/ayarlar">Ayarlar</a>'dan kendiliğinden aramayı, bütün çevrimiçi kaynakları ve yapay zekâyı ayrı ayrı kapatabilirsiniz.</p></article>
         <article class="kart k-6"><h3>Bengü hakkında</h3>

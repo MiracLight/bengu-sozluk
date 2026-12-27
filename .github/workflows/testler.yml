@@ -25,7 +25,7 @@ jobs:
 
       - name: Birim testleri
         run: |
-          for t in onarim arastirma kapanma calisma atolye; do
+          for t in onarim arastirma kapanma calisma atolye beyit; do
             python "testler/${t}_testi.py"
           done
 
