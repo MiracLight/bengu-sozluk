@@ -25,6 +25,7 @@ sys.path.insert(0, str(KOK))
 sys.path.insert(0, str(KOK / "araclar"))
 import aktar_ek  # noqa: E402
 from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar  # noqa: E402
+import beyit_dizini  # noqa: E402 — araclar/beyit_dizini.py
 
 sys.stdout.reconfigure(encoding="utf-8")
 HAM = KOK / "veri" / "ham"
@@ -973,6 +974,7 @@ def main():
     adim("eser maddeleri", aktar_ek.aktar_eserler, y, db)
     adim("vikipedi başka adlar", aktar_ek.bagla_baska_adlar, db, baska_adlar)
     adim("dizinler", db.executescript, DIZINLER)
+    adim("beyit dizini", beyit_dizini.kur, db)
     adim("karşılık tablosu", kur_karsilik, db)
     adim("ana anlamlar", ana_anlamlari_sec, db)
     print("  Dizinler tamamlanıyor…")
