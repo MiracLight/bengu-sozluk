@@ -33,6 +33,9 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 
 > Kurulum dosyası kod imzası taşımadığı için Windows SmartScreen ilk açılışta uyarı gösterebilir:
 > **Ek bilgi → Yine de çalıştır** deyin.
+>
+> Virüsten koruma programınız dosyayı engellerse programı kapatmayın. Dosyanın SHA-256 özetini sürüm sayfasındakiyle
+> karşılaştırın; aynıysa yanlış algılama olarak üreticiye bildirin (Kaspersky: [opentip.kaspersky.com](https://opentip.kaspersky.com)).
 
 ## Özellikler
 

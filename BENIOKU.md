@@ -32,12 +32,13 @@ powershell -ExecutionPolicy Bypass -File paket\derle.ps1 -VeriAtla  # yalnız pa
 
 | Parça | Dosya | Görevi |
 |---|---|---|
-| Başlatıcı | `bengu_baslat.py` → `Bengu.exe` | Yerel sunucuyu boş bir bağlantı noktasında açar, Bengü'yü Edge uygulama kipinde ayrı pencerede gösterir (Edge yoksa varsayılan tarayıcı); pencere kapanınca (arayüzden 25 sn sinyal gelmezse) kapanır; ikinci açılışta yeni sunucu başlatmaz |
+| Başlatıcı | `bengu_baslat.py` → `Bengu.exe` | Yerel sunucuyu boş bir bağlantı noktasında açar, Bengü'yü Edge uygulama kipinde ayrı pencerede gösterir (Edge yoksa varsayılan tarayıcı); pencere kapandığını bildirince ya da 15 dk sinyal gelmezse kapanır; `--kapat` açık olanı kapatır; ikinci açılışta yeni sunucu başlatmaz |
 | Paketleyici | `paket/bengu.spec` | PyInstaller, klasör kipi (hızlı açılış); veritabanı, vektör dizini, model, arayüz ve gömülü yazı tipleri dahil |
+| Köken denetimi | `araclar/paket_denetimi.py` | Paketteki her programın PyPI, Python ya da Microsoft'tan değişmeden geldiğini, Python kodunun kaynağıyla aynı olduğunu kanıtlar; açıklanamayan dosya varsa derleme durur. Paket sürümleri `paket/kilit.txt`'de özetleriyle sabittir |
 | Kurulum | `paket/bengu.iss` | Inno Setup; yönetici izni gerektirmez, `%LOCALAPPDATA%\Programs\Bengu`'ya kurar; Başlat menüsü + isteğe bağlı masaüstü kısayolu; sabit AppId sayesinde yeni sürümler üzerine kurulur |
 | Öz test | `Bengu.exe --oztest` | Veritabanı, arama, Arap harfli arama, çeviri, tanık, çözümleme, Rehber ve modeli sınar; Başlat menüsünde "Bengü öz testi" kısayolu |
 
-Kullanıcı verisi (Defterim, notlar, çalışma kartları, alıştırma sayıları, Rehber geçmişi, pencere profili, `gunluk.txt`) `%LOCALAPPDATA%\Bengu` altında durur;
+Kullanıcı verisi (Defterim, notlar, çalışma kartları, alıştırma sayıları, Rehber geçmişi, `gunluk.txt`) `%LOCALAPPDATA%\Bengu` altında durur;
 kaldırma işlemi bunlara dokunmaz. Veritabanı salt okunur ve değişmez (`immutable`) açılır; kurulum klasörüne hiç yazılmaz.
 
 **GitHub notu:** `veri/bengu.db` (~340 MB) GitHub'ın 100 MB dosya sınırını aşar; `.gitignore` onu ve diğer üretilen

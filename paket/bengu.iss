@@ -70,9 +70,8 @@ Name: "{group}\Bengü öz testi"; Filename: "{app}\Bengu.exe"; Parameters: "--oz
 Name: "{group}\Bengü'yü kaldır"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#Uygulama}"; Filename: "{app}\Bengu.exe"; Tasks: masaustu; Comment: "Türkçenin Ebedî Sözlüğü"
 
-[Run]
-Filename: "{app}\Bengu.exe"; Description: "Bengü'yü şimdi başlat"; Flags: nowait postinstall skipifsilent
+; [Run] bölümü bilerek yok: kurulum yalnız dosya kopyalar, program çalıştırmaz. Bengü'yü kullanıcı kısayoldan açar.
 
 [UninstallRun]
-; Açık kalmış Bengü sürecini kapat
-Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM Bengu.exe"; Flags: runhidden; RunOnceId: "BenguKapat"
+; Açık kalmış Bengü'ye kapanmasını söyle (süreç zorla sonlandırılmaz)
+Filename: "{app}\Bengu.exe"; Parameters: "--kapat"; RunOnceId: "BenguKapat"

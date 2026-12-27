@@ -33,7 +33,8 @@ jobs:
           python-version: "3.13"
 
       - name: Python paketleri
-        run: python -m pip install --disable-pip-version-check -r gereksinimler.txt pyinstaller
+        # Sürümler ve dosya özetleri paket/kilit.txt'de sabittir: listede olmayan ya da değişmiş bir dosya kurulmaz
+        run: "python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r paket/kilit.txt"
 
       - name: Etiket ile sürüm numarası uyumlu mu
         if: startsWith(github.ref, 'refs/tags/v')
@@ -57,6 +58,9 @@ jobs:
       - name: Bengu.exe derle
         run: python -m PyInstaller paket/bengu.spec --noconfirm --clean --distpath dist --workpath build
 
+      - name: Paketteki her programın kökenini denetle
+        run: python araclar/paket_denetimi.py dist/Bengu
+
       - name: Derlenmiş uygulamanın öz testi
         shell: pwsh
         run: |
@@ -75,6 +79,17 @@ jobs:
           if ($LASTEXITCODE) { throw "Inno Setup başarısız" }
           Pop-Location
           Get-ChildItem dagitim
+          Get-FileHash dagitim\*.exe | Format-List
+
+      - name: Kurulum dosyasını Microsoft Defender ile tara
+        shell: pwsh
+        run: |
+          $m = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
+          & $m -SignatureUpdate | Select-Object -Last 1
+          foreach ($y in (Get-ChildItem dagitim\*.exe).FullName, "$pwd\dist\Bengu") {
+            & $m -Scan -ScanType 3 -File $y -DisableRemediation
+            if ($LASTEXITCODE) { throw "Defender: $y temiz değil ya da taranamadı (kod $LASTEXITCODE)" }
+          }
 
       - uses: actions/upload-artifact@v4
         with:
