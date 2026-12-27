@@ -1,9 +1,9 @@
-"""Bengü — isteğe bağlı çevrimiçi arama ("Çevrimiçi ara" düğmesi).
+"""Bengü — açık lisanslı çevrimiçi sözlükler ve Redhouse 1890 (Rehber araştırmasının sözlük kaynakları).
 
-Yalnız kullanıcı düğmeye bastığında ve yalnız aranan KELİME gönderilerek çalışır; başka hiçbir bilgi gönderilmez.
-Sonuçlar ekranda kaynağıyla gösterilir, Bengü'nün veritabanına kaydedilmez.
+Dışarıya yalnız aranan KELİME gider; sonuçlar kaynağıyla gösterilir, Bengü'nün veritabanına kaydedilmez.
 
-  1. Açık lisanslı kaynaklar (doğrudan gösterilir): Türkçe Vikisözlük, İngilizce Vikisözlük (Türkçe / Osmanlı Türkçesi).
+  1. Açık lisanslı kaynaklar: Türkçe Vikisözlük, İngilizce Vikisözlük (Türkçe / Osmanlı Türkçesi bölümleri).
+     Kelimenin yazılış eşleri (garb / garp, büyük / küçük harf …) tek istekte birlikte sorulur.
   2. Redhouse 1890 (kamu malı): kelimenin taranmış sözlükteki sayfası; sayfa resmi Internet Archive'da açılır.
      Sayfa, uygulamayla gelen tarama metninde (veri/redhouse) aranarak bulunur — bunun için internet gerekmez.
   3. Telifli sözlükler (yalnız bağlantı): TDK Güncel Türkçe Sözlük, Kubbealtı Lugatı, Nişanyan Sözlük.
@@ -12,34 +12,65 @@ import gzip
 import html
 import json
 import re
+import threading
 import unicodedata
+import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
+
+from . import ag
+from .yazilis import adaylar as yazilis_adaylari
 
 KOK = Path(__file__).resolve().parent.parent
 REDHOUSE_DIZIN = KOK / "veri" / "redhouse"
 REDHOUSE_KIMLIK = "redhouse-a-turkish-and-english-lexicon-1890"
-UA = {"User-Agent": "Bengu-sozluk/1.1 (acik kaynakli egitim sozlugu; https://github.com/MiracLight/bengu-sozluk)"}
-ZAMAN = 8
-
-
-def _getir(url):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=ZAMAN) as r:
-        return r.read().decode("utf-8", "replace")
+LISANS = "CC BY-SA 4.0"
+TRWIKT = "https://tr.wiktionary.org/"
+ENWIKT = "https://en.wiktionary.org/"
 
 
 def _sade(s):
     return re.sub(r"<[^>]+>", "", html.unescape(s or "")).strip()
 
 
-def _trwikt(kelime):
-    """Türkçe Vikisözlük: Türkçe ve Osmanlıca bölümlerindeki '#' ile başlayan tanım satırları."""
-    u = ("https://tr.wiktionary.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&page="
-         + urllib.parse.quote(kelime))
-    d = json.loads(_getir(u))
-    metin = d.get("parse", {}).get("wikitext", "")
+def _kucuk(s):
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+# Çeviri yazı işaretleri kaldırılır; Türkçenin kendi harfleri (ş, ç, ğ, ı, ö, ü) DEĞİŞMEZ: "şık" başka bir kelimeye dönüşmesin
+_YALIN = str.maketrans({**dict(zip("âîûêôāīūēōḥḫḳṭṣẓżẕñŋ", "aiueoaiueohhktszzznn")), "ʿ": "", "ʾ": "", "'": "", "’": "", "‘": ""})
+
+
+def bicimler(kelime):
+    """Kelimenin sorulacak yazılışları, en olasıdan başlayarak (müsâvî → müsavi; garb → garp: Vikisözlük bugünkü yazılışla tutar)."""
+    k = _kucuk(kelime)
+    return list(dict.fromkeys([kelime, k, k.translate(_YALIN)] + [a for a, _ in yazilis_adaylari(kelime)]))[:20]
+
+
+def _sayfalar(kok, basliklar, ozellik):
+    """MediaWiki'den birden çok sayfayı tek istekte ister: [(istenen başlık, sayfa)] istenen sırayla (yönlendirmeler izlenir)."""
+    d = ag.getir_json(kok + "w/api.php?action=query&redirects=1&format=json&formatversion=2&" + ozellik
+                      + "&titles=" + urllib.parse.quote("|".join(basliklar))).get("query", {})
+    hedef = {x["from"]: x["to"] for x in d.get("normalized", []) + d.get("redirects", [])}
+    sayfa = {s["title"]: s for s in d.get("pages", []) if not s.get("missing") and not s.get("invalid")}
+    out = []
+    for b in basliklar:
+        t = b
+        for _ in range(3):
+            t = hedef.get(t, t)
+        if t in sayfa:
+            out.append((b, sayfa.pop(t)))
+    return out
+
+
+def vikimetin(sayfa):
+    """prop=revisions yanıtındaki sayfanın vikimetni."""
+    s = (sayfa.get("revisions") or [{}])[0]
+    return s.get("slots", {}).get("main", {}).get("content") or s.get("content") or ""
+
+
+def _trwikt_anlamlari(metin):
+    """Türkçe Vikisözlük vikimetni: Türkçe ve Osmanlıca bölümlerindeki '#' ile başlayan tanım satırları."""
     out = []
     parcalar = re.split(r"(?m)^==([^=][^\n]*?)==\s*$", metin)
     for i in range(1, len(parcalar) - 1, 2):
@@ -57,12 +88,28 @@ def _trwikt(kelime):
     return out
 
 
-def _enwikt(kelime):
-    u = "https://en.wiktionary.org/api/rest_v1/page/definition/" + urllib.parse.quote(kelime)
+def _kaynak(ad, kok, kelime, bicim, anlamlar, dil):
+    return [{"ad": ad, "lisans": LISANS, "url": kok + "wiki/" + urllib.parse.quote(bicim.replace(" ", "_")), "tur": "sözlük",
+             "baslik": bicim, "bicim": bicim if bicim != kelime else None, "aciklama_dili": dil, "anlamlar": anlamlar[:8],
+             "metin": "; ".join(a["anlam"] for a in anlamlar[:6])}]
+
+
+def trwikt(kelime):
+    """Türkçe Vikisözlük: kelime ve yazılış eşleri tek istekte; anlamı olan ilk yazılış."""
+    for _, s in _sayfalar(TRWIKT, bicimler(kelime), "prop=revisions&rvprop=content&rvslots=main"):
+        anlamlar = _trwikt_anlamlari(vikimetin(s))
+        if anlamlar:
+            return _kaynak("Türkçe Vikisözlük", TRWIKT, kelime, s["title"], anlamlar, "tr")
+    return []
+
+
+def _enwikt_anlamlari(bicim):
     try:
-        d = json.loads(_getir(u))
-    except Exception:
-        return []
+        d = ag.getir_json(ENWIKT + "api/rest_v1/page/definition/" + urllib.parse.quote(bicim.replace(" ", "_"), safe=""))
+    except urllib.error.HTTPError as e:
+        if e.code == 404:  # sayfa yok: hata değil, boş sonuç
+            return []
+        raise
     out = []
     for kod, ad in (("ota", "Osmanlı Türkçesi"), ("tr", "Türkçe")):
         for g in d.get(kod, []):
@@ -73,8 +120,23 @@ def _enwikt(kelime):
     return out
 
 
+def enwikt(kelime):
+    """İngilizce Vikisözlük: önce kelimenin kendisi; yoksa yazılış eşlerinden sayfası olanlar."""
+    anlamlar = _enwikt_anlamlari(kelime)
+    if anlamlar:
+        return _kaynak("İngilizce Vikisözlük", ENWIKT, kelime, kelime, anlamlar, "en")
+    digerleri = [b for b in bicimler(kelime) if b != kelime]
+    if digerleri:
+        for _, s in _sayfalar(ENWIKT, digerleri, "prop=info")[:2]:
+            anlamlar = _enwikt_anlamlari(s["title"])
+            if anlamlar:
+                return _kaynak("İngilizce Vikisözlük", ENWIKT, kelime, s["title"], anlamlar, "en")
+    return []
+
+
 # ---------------- Redhouse 1890: yerel tarama metninde sayfa bulma ----------------
 _rh = None
+_rh_kilit = threading.Lock()
 
 
 def _katla(s):
@@ -91,22 +153,27 @@ def _desen(w):
 
 
 def _rh_yukle():
+    """[(bölüm, yaprak, sayfa no, aranan sade metin, ham metin)] — ilk kullanımda bir kez okunur."""
     global _rh
-    if _rh is None:
-        _rh = []
-        for p in (1, 2):
-            t = REDHOUSE_DIZIN / f"p{p}_search.txt.gz"
-            i = REDHOUSE_DIZIN / f"p{p}_pageindex.json.gz"
-            n = REDHOUSE_DIZIN / f"p{p}_page_numbers.json"
-            if not (t.exists() and i.exists()):
-                continue
-            metin = gzip.open(t, "rt", encoding="utf-8").read()
-            dizin = json.load(gzip.open(i, "rt"))
-            numara = {s["leafNum"]: s.get("pageNumber") or "" for s in json.loads(n.read_text(encoding="utf-8"))["pages"]} \
-                if n.exists() else {}
-            for yaprak, (a, b, *_) in enumerate(dizin):
-                _rh.append((p, yaprak, numara.get(yaprak, ""), _katla(metin[a:b]), metin[a:b]))
-    return _rh
+    with _rh_kilit:
+        if _rh is None:
+            sayfalar = []
+            for p in (1, 2):
+                t = REDHOUSE_DIZIN / f"p{p}_search.txt.gz"
+                i = REDHOUSE_DIZIN / f"p{p}_pageindex.json.gz"
+                n = REDHOUSE_DIZIN / f"p{p}_page_numbers.json"
+                if not (t.exists() and i.exists()):
+                    continue
+                with gzip.open(t, "rt", encoding="utf-8") as f:
+                    metin = f.read()
+                with gzip.open(i, "rt") as f:
+                    dizin = json.load(f)
+                numara = {s["leafNum"]: s.get("pageNumber") or "" for s in json.loads(n.read_text(encoding="utf-8"))["pages"]} \
+                    if n.exists() else {}
+                for yaprak, (a, b, *_) in enumerate(dizin):
+                    sayfalar.append((p, yaprak, numara.get(yaprak, ""), _katla(metin[a:b]), metin[a:b]))
+            _rh = sayfalar
+        return _rh
 
 
 def redhouse_sayfa(kelime, en_cok=3):
@@ -115,11 +182,14 @@ def redhouse_sayfa(kelime, en_cok=3):
     if not sayfalar or len(kelime) < 2:
         return []
     d = _desen(kelime)
+    # önce kelimenin virgül / nokta ile geçtiği sayfalar elenir; pahalı madde başı desenleri yalnız onlarda aranır (≈500 → 10 ms)
+    on_eleme = re.compile(d + r"\s*[,.]")
+    aday = [s for s in sayfalar if on_eleme.search(s[3])]
     kesin = re.compile(r"(?:^|\n|\s)(?:a|p|t|f|it|gr|fr)\.\s+(?:\S{1,15}\s+){0,3}?" + d + r"\s*[,.]", re.M)
     gevsek = re.compile(r"(?:^|[\s|!(])" + d + r"\s*,\s*(?:s|a|8|5|adv|v|n|prop|pl|conj|int)\s*[.,]", re.M)
     out = []
     for rx in (kesin, gevsek):
-        for p, yaprak, numara, katli, ham in sayfalar:
+        for p, yaprak, numara, katli, ham in aday:
             m = rx.search(katli)
             if m:
                 dosya = urllib.parse.quote(f"Redhouse, A Turkish and English Lexicon (1890) - Part {p}")
@@ -133,6 +203,12 @@ def redhouse_sayfa(kelime, en_cok=3):
     return out
 
 
+def redhouse(kelime):
+    return [{"ad": "Redhouse, A Turkish and English Lexicon (1890), s. " + (r["sayfa"] or "?"), "lisans": "Kamu malı",
+             "url": r["url"], "tur": "sözlük", "baslik": kelime, "aciklama_dili": "en", "ocr": True,
+             "metin": "(OCR) " + r["alinti"]} for r in redhouse_sayfa(kelime, 1)]
+
+
 def baglantilar(kelime):
     q = urllib.parse.quote(kelime)
     sade = urllib.parse.quote(_katla(kelime).replace("'", ""))
@@ -142,29 +218,3 @@ def baglantilar(kelime):
         {"ad": "Nişanyan Sözlük", "url": f"https://www.nisanyansozluk.com/kelime/{sade}"},
         {"ad": "Vikisözlük", "url": f"https://tr.wiktionary.org/wiki/{q}"},
     ]
-
-
-def ara(kelime):
-    """Düğmeye basıldığında: açık kaynaklar (internet), Redhouse sayfası (yerel dizin + bağlantı), telifli sözlüklere bağlantı."""
-    kelime = (kelime or "").strip()[:60]
-    sonuc = {"kelime": kelime, "kaynaklar": [], "redhouse": [], "baglantilar": baglantilar(kelime), "hatalar": []}
-    if not kelime:
-        return sonuc
-    from .yazilis import adaylar as yazilis_adaylari
-    # garb → garp, kalb → kalp: Vikisözlük kelimeyi bugünkü yazılışıyla tutar
-    adaylar = list(dict.fromkeys([kelime, _katla(kelime).replace("'", "")] + [a for a, _ in yazilis_adaylari(kelime)]))
-    for ad, islev, url in (("Türkçe Vikisözlük", _trwikt, "https://tr.wiktionary.org/wiki/"),
-                           ("İngilizce Vikisözlük", _enwikt, "https://en.wiktionary.org/wiki/")):
-        for a in adaylar:
-            try:
-                anlamlar = islev(a)
-            except Exception as e:  # bağlantı yok / zaman aşımı: diğer kaynaklarla devam
-                sonuc["hatalar"].append(f"{ad}: {type(e).__name__}")
-                break
-            if anlamlar:
-                sonuc["kaynaklar"].append({"ad": ad, "lisans": "CC BY-SA 4.0", "url": url + urllib.parse.quote(a),
-                                           "aciklama_dili": "en" if ad.startswith("İngilizce") else "tr", "anlamlar": anlamlar[:8],
-                                           "bicim": a if a != kelime else None})
-                break
-    sonuc["redhouse"] = redhouse_sayfa(kelime)
-    return sonuc
