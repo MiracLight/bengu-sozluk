@@ -20,6 +20,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 from cekirdek.normal import normal  # noqa: E402
 import aktar  # noqa: E402
 import aktar_ek  # noqa: E402
+from cekirdek import beyit_dizini, rehber  # noqa: E402
 import vikimetin  # noqa: E402
 import vikipedi  # noqa: E402
 import vikisozluk_ek  # noqa: E402
@@ -150,6 +151,31 @@ def test_vikipedi_aktarimi():
     assert baslik_anlam(db)["Değirmen"][2].startswith("Sabahattin Ali'nin "), baslik_anlam(db)["Değirmen"]
     assert [b for a, b in baska if a == normal("Ali Sabahattin")] == ["Sabahattin Ali"], baska
     assert not db.execute("SELECT 1 FROM kayit WHERE id NOT IN (SELECT kayit_id FROM anlam)").fetchone()
+
+
+def test_rehber_anlami_en_uste_koyar():
+    """Yalnız kelime yazılınca da anlam gelir; aynı adlı şiir (Vuslat) onun önüne geçmez."""
+    db = bos_db()
+    db.row_factory = sqlite3.Row
+    y = aktar.Yazici(db)
+    db.execute("INSERT INTO kaynak VALUES ('trwikt','Türkçe Vikisözlük','','','','',1)")
+    for b, tur, anlam in (("vuslat", "kelime", "Sevgiliye kavuşma."), ("suç işleyen kimse", "söz öbeği", "Suçlu."),
+                          ("damlaya damlaya göl olur", "atasözü", "Küçük birikimler zamanla büyür.")):
+        y.kayit(baslik=b, dil="tr", tur=tur, kaynak="trwikt", anlamlar=[(anlam, None)])
+    y.kayit(baslik="Ankara", dil="tr", tur="kelime", kaynak="trwikt", aciklama_dili="en", anlamlar=[("a city", None)])
+    y.kayit(baslik="Ankara", dil="tr", tur="özel ad", kaynak="trwikt", anlamlar=[("Türkiye'nin başkenti.", None)])
+    db.execute("INSERT INTO katalog VALUES (1,'yahya-kemal','Vuslat','vuslat','vuslat','şiir','1961','Kendi Gökkubbemiz',NULL)")
+    db.execute("INSERT INTO yazar (id, ad) VALUES ('yahya-kemal','Yahya Kemal Beyatlı')")
+    db.executescript(aktar.DIZINLER)
+    beyit_dizini.kur(db, lambda d: None)
+    for soru, beklenen in (("vuslat", "Sevgiliye kavuşma."), ("Vuslat ne demek?", "Sevgiliye kavuşma."), ("vuslat kelimesinin anlamı nedir", "Sevgiliye kavuşma."),
+                           ("suç işleyen kimse ne demek", "Suçlu."), ("damlaya damlaya göl olur", "Küçük birikimler zamanla büyür."),
+                           ("Ankara", "Türkiye'nin başkenti.")):
+        r = rehber.sor(db, soru)
+        ilk = r["bolumler"][0]
+        assert ilk["tip"] == "madde" and ilk["veri"]["bulunan"][0]["anlamlar"][0]["metin"] == beklenen, (soru, ilk)
+        assert beklenen in r["ozet"], r["ozet"]
+        assert not any(b["tip"] == "dize_arastir" and b["veri"]["otomatik"] for b in r["bolumler"]), soru
 
 
 def test_aciklama_aktarimi():

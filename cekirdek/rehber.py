@@ -658,7 +658,15 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
             if ek_b:
                 var_b = {b["baslik"] for b in yanit["bolumler"]}
                 yanit["bolumler"] = [b for b in ek_b if b["baslik"] not in var_b] + yanit["bolumler"]
-        yanit["bolumler"] = _katalog_bolumu(db, soru, c) + _tekillestir(yanit["bolumler"])
+        madde, katalog = _madde_bolumu(db, soru, c), _katalog_bolumu(db, soru, c)
+        if madde:
+            # Anlam varken ayrı "anlam" bölümünün yalnız Türkçe karşılıkları yenidir; aynı adlı eser en sonda, istenirse aranır
+            yanit["bolumler"] = [b for b in yanit["bolumler"] if b["tip"] != "anlam" or b["veri"]["karsiliklar"]]
+            if not madde[0]["veri"]["ozel"]:
+                for k in katalog:
+                    k["veri"]["otomatik"] = False
+        ozel = madde and madde[0]["veri"]["ozel"]
+        yanit["bolumler"] = madde + (katalog if not madde or ozel else []) + _tekillestir(yanit["bolumler"])
         if c["niyet"] not in ("cozumle", "kafiye", "yazar", "yazarlar", "karsilastir", "beyit_tamamla", "hatirla", "dize") and anahtar:
             var = {b["tip"] for b in yanit["bolumler"]}
             turler = ("kelime", "karsilik", "deyim") if kip == "hizli" else ("kelime", "karsilik", "deyim", "sanat", "yazar", "beyit")
@@ -667,9 +675,55 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
                         or c["niyet"] == "soz_bul" and tur in ("deyim", "sanat") or c["niyet"] == "yazar_bul" and tur == "yazar":
                     continue
                 _kapsam_bolumu(db, yanit, tur, anahtar, 1, 10 if kip == "tam" else 6, ozet=True)
+        if madde and not ozel:
+            yanit["bolumler"] += katalog
     yanit["ozet"] = _ozet(yanit)
     yanit["oneriler"] = _soru_onerileri(db, yanit)
     return yanit
+
+
+_ANLAM_KALIBI = re.compile(r"""(?ix)^\s*[“"']?(.+?)[”"']?\s*
+    (?:(?:kelimesi|sözcüğü|deyimi|atasözü|sözü|tamlaması|terimi)(?:nin|nün)?\s*)?
+    (?:ne\s+demek(?:tir|ti)?|ne\s+anlama\s+gel\w*|(?:anlamı|manası|mânâsı)(?:nı)?(?:\s+(?:ne|nedir))?|nedir)?\s*[?.!]*\s*$""")
+
+
+def _madde_bolumu(db, soru, c):
+    """Yazılan söz sözlükte madde başıysa anlamı her zaman en üstte: "vuslat", "vuslat ne demek", "suç işleyen kimse nedir".
+    Sorunun tamamı aranır; bulunmazsa tek kelimelik kavram (vuslatın → vuslat) denenir."""
+    if arap_mi(soru) or c["niyet"] in ("yazar", "yazarlar", "beyit_tamamla", "cozumle"):
+        return []
+    adaylar = [soru.strip(), _ANLAM_KALIBI.sub(r"\1", soru.strip())]
+    if c["niyet"] in ("ara", "anlam") and c["kavram"] and (" " not in c["kavram"] or c["niyet"] == "anlam"):
+        adaylar.append(c["kavram"])
+    for aday in dict.fromkeys(a for a in adaylar if a and len(a) <= 120):
+        m = arama.madde(db, aday)
+        kayitlar = [k for k in (m or {}).get("kayitlar", ()) if k["anlamlar"]]
+        genel = [k for k in kayitlar if k["tur"] != "özel ad" and k["dil"] != "lhc"]
+        if not kayitlar:
+            continue
+        if genel and all(k["aciklama_dili"] == "en" for k in genel) and any(k["aciklama_dili"] == "tr" for k in kayitlar):
+            genel = []  # Ankara: Türkçe açıklaması yalnız özel ad kaydında
+            kayitlar.sort(key=lambda k: k["aciklama_dili"] != "tr")
+        # Bengü kaydı tek sözcükse (kavuşma) daha açık bir tanım varsa o öne geçer (Sevgiliye kavuşma)
+        (genel or kayitlar).sort(key=lambda k: k["kaynak_id"] == "bengu" and all(" " not in a["metin"].strip() for a in k["anlamlar"]))
+        tek_kaynak = sum(k["aciklama_dili"] == "tr" for k in genel or kayitlar) < 2
+        bulunan = [{"baslik": k["baslik"], "osmanli": k["osmanli"], "koken": k["koken"], "dil": k["dil"], "tur": k["tur"],
+                    "sinif": k.get("sinif"), "kaynak": k["kaynak_ad"], "ingilizce": k["aciklama_dili"] == "en",
+                    "anlamlar": [{"metin": a["metin"], "etiket": a["etiket"], "gonderme": tek_kaynak and a.get("gonderme") or None} for a in k["anlamlar"][:6]]}
+                   for k in (genel or kayitlar)[:6]]
+        yz = m.get("yazilis") if all(b["ingilizce"] for b in bulunan) else None
+        return [{"tip": "madde", "baslik": f"“{bulunan[0]['baslik']}” ne demek?",
+                 "veri": {"sorgu": aday, "bulunan": bulunan, "ozel": not genel,
+                          "yazilis": yz if yz and yz.get("anlamlar") else None}}]
+    # Madde başı olmayan eski ya da çekimli biçim (diyü, birlen, mısın): çözümleyicinin bildiği okunuş
+    tek = adaylar[1].split()
+    if len(tek) == 1 and c["niyet"] in ("ara", "anlam"):
+        k = next(iter(cozumleme.cozumle(db, tek[0])["kelimeler"]), None)
+        if k and k["bulundu"] and k["anlam"]:
+            return [{"tip": "madde", "baslik": f"“{tek[0]}” ne demek?", "veri": {"sorgu": tek[0], "ozel": False, "yazilis": None, "bulunan": [
+                {"baslik": k["bicim"], "osmanli": k.get("osmanli"), "koken": k.get("koken"), "dil": k.get("dil"), "tur": k.get("tur"), "sinif": None,
+                 "kaynak": "Bengü çözümleyicisi", "ingilizce": False, "anlamlar": [{"metin": k["anlam"], "etiket": None, "gonderme": None}]}]}}]
+    return []
 
 
 def _katalog_bolumu(db, soru, c):
@@ -1266,6 +1320,9 @@ def _ozet(y):
     kok_adi = {"Ar": "Arapça", "Fa": "Farsça", "T": "Türkçe", "Bt": "Batı dillerinden geçmiş"}
     for b in y["bolumler"]:
         v, t = b["veri"], b["tip"]
+        if t == "madde":
+            b0 = next((x for x in v["bulunan"] if not x["ingilizce"]), v["bulunan"][0])
+            return f"{b0['baslik']}: {b0['anlamlar'][0]['metin']}"
         if t in ("kelimeler", "kafiye") and isinstance(v, list) and v:
             say = {}
             for x in v:

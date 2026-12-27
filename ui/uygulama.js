@@ -968,6 +968,24 @@
       </div>`;
   }
 
+  // Rehber'de sorulan kelimenin anlamı: kaynak kaynak, madde sayfasındaki sırayla
+  function maddeOzetHTML(r) {
+    const osm = [...new Set(r.bulunan.map(b => b.osmanli).filter(Boolean))].slice(0, 2);
+    const y = r.yazilis;
+    return `
+      <article class="kart suslu rehber-madde">
+        <h2 style="margin:4px 0">${kacis(r.bulunan[0].baslik)} ${osm.map(o => `<span class="arap">${kacis(o)}</span>`).join(" ")}</h2>
+        ${y ? `<p>Bugünkü yazılışı <a href="${bag(y.baslik)}"><b>${kacis(y.baslik)}</b></a>: ${kacis(y.anlamlar.map(a => a.metin || a).join("; "))}</p>` : ""}
+        ${r.bulunan.map(b => `
+          <div class="kayit" style="margin-top:12px;padding-top:10px">
+            <div class="kayit-ust"><span class="kayit-kaynak">${kacis(b.kaynak)}</span><span>${rozetKoken(b.koken)}${rozetDil(b.dil)}</span></div>
+            <ol class="anlamlar">${b.anlamlar.map(a => `<li>${a.etiket ? `<i>${kacis(a.etiket)}</i> ` : ""}${kacis(a.metin)}${b.ingilizce ? ` <span class="ing">(İng.)</span>` : ""}${
+              a.gonderme ? `<br><a href="${bag(a.gonderme.baslik)}">${kacis(a.gonderme.baslik)}</a>: ${kacis(a.gonderme.anlamlar.join("; "))}` : ""}</li>`).join("")}</ol>
+          </div>`).join("")}
+        <a class="devam" href="${bag(r.bulunan[0].baslik)}">Maddenin tamamı →</a>
+      </article>`;
+  }
+
   async function ceviriSonuc(yon, metin) {
     const hedef = $("#ceviriSonuc");
     hedef.innerHTML = `<p class="bos" style="text-align:center">Aranıyor…</p>`;
@@ -1269,6 +1287,7 @@
     const bolumHTML = b => {
       let govde = "";
       if (b.tip === "karsilik") govde = trOtaHTML(b.veri, false);
+      else if (b.tip === "madde") govde = maddeOzetHTML(b.veri);
       else if (b.tip === "anlam") govde = otaTrHTML(b.veri);
       else if (b.tip === "kelimeler") govde = b.veri.length ? `<div class="liste-izgara">${b.veri.map(kelimeKart).join("")}</div>` : `<p class="bos">Uygun kayıt bulunamadı.</p>`;
       else if (b.tip === "tanik") govde = b.veri.satirlar.map(satirKart).join("");
