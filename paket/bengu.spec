@@ -24,8 +24,11 @@ a = Analysis(
     [str(KOK / "bengu_baslat.py")],
     pathex=[str(KOK)],
     datas=veriler,
-    hiddenimports=["sunucu", "surum", "cekirdek.arama", "cekirdek.ceviri", "cekirdek.rehber", "cekirdek.anlam",
-                   "cekirdek.cozumleme", "cekirdek.calisma", "cekirdek.derlem", "cekirdek.normal", "cekirdek.cevrimici", "cekirdek.cikarim", "cekirdek.yapay", "anthropic"],
+    hiddenimports=["sunucu", "surum", "cekirdek.ag", "cekirdek.anlam", "cekirdek.arama", "cekirdek.arastirma",
+                   "cekirdek.bellek", "cekirdek.calisma", "cekirdek.ceviri", "cekirdek.cevrimici", "cekirdek.cikarim",
+                   "cekirdek.cozumleme", "cekirdek.derlem", "cekirdek.ebced", "cekirdek.havuz", "cekirdek.kesif",
+                   "cekirdek.normal", "cekirdek.oneri", "cekirdek.osmanlica", "cekirdek.oyun", "cekirdek.rehber",
+                   "cekirdek.siir", "cekirdek.web", "cekirdek.yapay", "cekirdek.yazilis", "anthropic"],
     excludes=["tkinter", "PIL", "PyInstaller", "pip", "setuptools", "unittest", "pydoc", "test"],
     noarchive=False,
 )

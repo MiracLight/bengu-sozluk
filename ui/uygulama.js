@@ -28,7 +28,7 @@
 
   // Yanıt beklenirken başka sayfaya geçildiyse eski sayfanın işi burada durur; yoksa geç gelen yanıt yeni sayfanın üstüne yazılırdı
   let gezinti = 0;  // her sayfa değişiminde artar (yonlendir)
-  const SAYFADAN_BAGIMSIZ = new Set(["kullanici", "durum", "guncelleme"]);
+  const SAYFADAN_BAGIMSIZ = new Set(["kullanici", "durum", "guncelleme", "hizli"]);
   async function api(yol, p) {
     const sayfa = gezinti;
     const eskidi = () => sayfa !== gezinti && !SAYFADAN_BAGIMSIZ.has(yol);
@@ -79,6 +79,8 @@
 
   const rozetKoken = k => k ? `<span class="rozet ${kacis(k)}">${kacis(KOKENLER[k] || k)}</span>` : "";
   const rozetTur = t => `<span class="rozet tur">${kacis(t)}</span>`;
+  // Ansiklopedik kayıtta "özel ad" yerine ne olduğu yazılır: kişi, eser, yapı, yer
+  const turAdi = k => k.tur === "özel ad" && k.sinif ? k.sinif : k.tur;
   const rozetDil = d => d && d !== "tr" ? `<span class="rozet dil">${kacis(DILLER[d])}</span>` : "";
   const rozetDonem = ds => (ds || []).filter(d => DONEMLER[d]).map(d => `<span class="rozet donem">${DONEMLER[d].ad}</span>`).join("");
   const beyitHTML = metin => kacis(metin).split(" / ").map(m => `<span class="misra">${m}</span>`).join("");
@@ -229,7 +231,7 @@
       const ingSonuc = g.kayitlar.every(x => x.aciklama_dili === "en");
       return `<a class="sonuc kart${ingSonuc ? " ing-sonuc" : ""}" href="${bag(g.baslik)}">
         <h3>${kacis(g.baslik)} ${osm ? `<span class="arap">${kacis(osm)}</span>` : ""} ${eski ? `<span class="gokturk">${kacis(eski)}</span>` : ""}
-          <span>${rozetTur(k.tur)}${rozetKoken(k.koken)}${rozetDil(k.dil)}</span></h3>
+          <span>${rozetTur(turAdi(k))}${rozetKoken(k.koken)}${rozetDil(k.dil)}</span></h3>
         <p>${kacis(k.anlam)}${k.aciklama_dili === "en" ? ` <span class="ing">(İng.)</span>` : ""}</p>
         <p class="sonuc-alt">${kn ? `${kacis(yz)}${es ? `, <i>${kacis(es)}</i>` : ""}${yy ? ", " + kacis(yy) : ""} · ` : ""}${kaynakSay} kaynak${g.kayitlar.length > 1 ? `, ${g.kayitlar.length} kayıt` : ""}</p>
       </a>`;
@@ -253,9 +255,10 @@
         <section>
           <p class="sonuc-bilgi">“${kacis(sorgu)}” için ${sayi(r.toplam)} madde başı</p>
           ${r.kok ? `<div class="kok-notu">Aradığınız “<b>${kacis(r.kok.sorgu)}</b>” kelimesinin ${r.kok.yol === "çekim" ? "sözlük biçimi" : "kökü"} <a href="${bag(r.kok.madde)}"><b>${kacis(r.kok.madde)}</b></a> olarak bulundu.</div>` : ""}
+          ${duzeltmeHTML(r)}
           ${eserKartlari(r.eserler)}
           <div id="internetSerit"></div>
-          ${r.sonuclar.length && sorgu.trim().split(/\s+/).length <= 4 && !r.sonuclar.some(s => sadeYaz(s.baslik) === sadeYaz(sorgu))
+          ${r.sonuclar.length && !r.duzeltme?.length && sorgu.trim().split(/\s+/).length <= 4 && !r.sonuclar.some(s => sadeYaz(s.baslik) === sadeYaz(sorgu))
             ? `<p class="yontem-notu">“${kacis(sorgu)}” bu yazılışla madde başı değil. <a href="${bag(sorgu)}">Bu kelimeyi internette araştır</a></p>` : ""}
           <div id="sonucListe">${r.sonuclar.length ? r.sonuclar.map(kart).join("") + dahaTus(r)
             : `<p class="bos">Bu aramaya uygun madde bulunamadı. <a href="#/rehber/${encodeURIComponent(sorgu)}">Rehber'e sorun</a> — yarım ya da yanlış hatırlanan kelimeleri de bulabilir.</p>`}</div>
@@ -272,13 +275,17 @@
     // İnternetteki kaynaklar: sonuç varsa üstte tek satır; hiç sonuç yoksa (süzgeçten değilse) kelime ya da dize araştırılır
     const kelimeSayisi = sorgu.trim().split(/\s+/).length;
     if (r.sonuclar.length) {
-      if (kelimeSayisi <= 4) window.BenguInternet.serit($("#internetSerit"), r.kok?.madde || sorgu);
+      if (kelimeSayisi <= 4) window.BenguInternet.serit($("#internetSerit"), r.kok?.madde || r.duzeltme?.[0]?.baslik || sorgu);
     } else if (!Object.values(sec).some(v => v.length)) {
       if (kelimeSayisi >= 5 || sorgu.includes("/")) dizeArastir(sorgu, "", $("#internetSonuc"), false, true);
       else window.BenguInternet.arastir($("#internetSonuc"), sorgu, { oto: true });
     }
   }
   let aramaDurum = null;
+  // Yazım yanlışı: "muhabet" → muhabbet. İlk öneri zaten sonuçlardadır; diğerleri de tek tıkla aranır.
+  const duzeltmeHTML = r => !r.duzeltme?.length ? "" : `<div class="kok-notu duzeltme">“<b>${kacis(r.sorgu)}</b>” sözlükte yok. Bunu mu demek istediniz:
+    ${r.duzeltme.map(d => `<a class="oneri-cip" href="${bag(d.baslik)}" title="${kacis(d.anlam || "")}">${kacis(d.baslik)}</a>`).join(" ")}
+    <span class="yontem-notu">Yazılış doğruysa <a href="${bag(r.sorgu)}">bu kelimeyi internette araştırın</a>.</span></div>`;
   // Eser adıyla arama: derlemde tam metni olan eserler okunur; telifli eserlerin yalnız künyesi var, metni Rehber kaynağıyla bulur
   function eserKartlari(eserler) {
     if (!eserler?.length) return "";
@@ -347,7 +354,7 @@
       <section class="kayit${k.aciklama_dili === "en" && asil.some(trAnlamli) ? " ingilizce" : ""}">
         <div class="kayit-ust">
           <span class="kayit-kaynak" title="${kacis(k.kaynak_lisans)}">${kacis(k.kaynak_ad)}</span>
-          <span>${rozetTur(k.tur)}${rozetDil(k.dil)}${rozetKoken(k.koken)}${rozetDonem(k.donem)}</span>
+          <span>${k.kaynak_sayfa ? `<a class="kaynak-sayfa" href="https://tr.wikipedia.org/wiki/${encodeURIComponent(k.kaynak_sayfa.replace(/ /g, "_"))}" target="_blank" rel="noopener">Vikipedi'de aç ↗</a> ` : ""}${rozetTur(turAdi(k))}${rozetDil(k.dil)}${rozetKoken(k.koken)}${rozetDonem(k.donem)}</span>
         </div>
         ${k.koken_ayrinti ? `<p class="koken-ayr">${k.kaynak_id === "devellioglu" || k.kaynak_id === "redhouse1890" ? "Not" : "Köken"}: ${kacis(k.koken_ayrinti)}</p>` : ""}
         ${k.aciklama_dili === "en" && k.anlamlar.length ? `<p class="koken-ayr">Bu kaynaktaki açıklamalar İngilizcedir.</p>` : ""}
@@ -370,7 +377,7 @@
         <div class="madde-ust">
           <div>
             <h1>${kacis(m.baslik)}</h1>
-            <div style="margin-top:8px">${rozetTur(ilk.tur)}${rozetKoken(ilk.koken)}</div>
+            <div style="margin-top:8px">${rozetTur(turAdi(ilk))}${rozetKoken(ilk.koken)}</div>
           </div>
           <div class="madde-eylemler">
             <button class="tus ${kayitli ? "dolu" : ""}" id="defterTus">${kayitli ? "★ Defterimde" : "☆ Defterime ekle"}</button>
@@ -618,6 +625,7 @@
         ${s.ceviri ? `<div class="aciklama">Türkiye Türkçesi: ${kacis(s.ceviri)}</div>` : ""}
         <div class="kaynak-kunye"><span>${yazarBag(s.yazar, s.yazar_id)}, <i>${kacis(s.eser)}</i> <span class="rozet donem">${kacis(DONEMLER[s.donem]?.ad || "")}</span>${s.bicim ? ` <span class="rozet" title="Kelime bu satırda başka bir yazılışla geçiyor">${kacis(s.bicim)}</span>` : ""}</span>
           <span>${!s.ceviri ? `<a class="tus kucuk" href="${cozumleBag([s.once, s.metin, s.sonra].filter(Boolean).join(" / "))}">Çözümle</a>` : ""}
+          <button class="tus kucuk" type="button" data-kart title="Bu beyti paylaşılabilir bir görsele dönüştür">Kart</button>
           <a class="tus kucuk" href="${kacis(s.url)}" target="_blank" rel="noopener" title="Vikikaynak'ta aç (internet gerekir)">Vikikaynak ↗</a></span></div>
       </div>`;
     const daha = r.sayfa * r.boyut < r.toplam ? `<button class="tus daha-tus" id="tanikDaha">Daha fazla tanık (${sayi(r.toplam - r.sayfa * r.boyut)})</button>` : "";
@@ -669,6 +677,7 @@
         <p class="lisans-notu">Kaynak: Türkçe Vikikaynak (kamu malı / CC BY-SA) · <a href="${kacis(m.url)}" target="_blank" rel="noopener">Vikikaynak'ta aç ↗</a>
           · Kelimelere tıklayarak sözlükte açabilirsiniz.</p>
       </article>`;
+    window.BenguEk?.metin(m);
   }
 
   // Süzmede büyük/küçük harf, şapka ve Türkçe harf farkı gözetilmez (Fuzûlî = fuzuli)
@@ -852,6 +861,7 @@
           </div>
         </aside>
       </div>`;
+    window.BenguEk?.yazar(y);
   }
 
   // ---------- Osmanlıca ⇄ Türkçe çeviri ----------
@@ -1305,7 +1315,7 @@
     $("#baglantiPanel").hidden = true;
     $("#ozelHarfler").hidden = true;
     document.querySelectorAll(".sekmeler a").forEach(a => a.classList.toggle("aktif",
-      a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar" }[yol] ?? yol)));
+      a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar", oyun: "alistirma" }[yol] ?? yol)));
     let is;
     const ekSayfa = window.BenguEk?.sayfalar[yol];
     if (ekSayfa) is = ekSayfa(a1, a2);
@@ -1337,17 +1347,8 @@
     if (q) location.hash = (gorunum().yonlendir && SORU_GIBI.test(q) && q.split(/\s+/).length >= 2 ? "#/rehber/" : "#/ara/") + encodeURIComponent(q);
   });
 
-  // Yazarken öneri (otomatik tamamlama)
-  const kutuA = $("#aramaKutusu"), oneriler = $("#oneriler");
-  kutuA.addEventListener("input", () => {
-    clearTimeout(kutuA.t);
-    kutuA.t = setTimeout(async () => {
-      const l = await api("oneri", { q: kutuA.value }).catch(() => []);
-      oneriler.innerHTML = (l || []).map(b => `<option value="${kacis(b)}">`).join("");
-    }, 150);
-  });
-
-  // Özel harf klavyesi
+  // Özel harf klavyesi (yazarken açılan öneri listesi: kutu.js)
+  const kutuA = $("#aramaKutusu");
   const harfler = ["â", "î", "û", "ā", "ī", "ū", "ḥ", "ḫ", "ḳ", "ṭ", "ṣ", "ẓ", "ż", "ñ", "ŋ", "ʿ"];
   const ozel = $("#ozelHarfler");
   ozel.innerHTML = harfler.map(h => `<button type="button">${h}</button>`).join("");
@@ -1357,6 +1358,7 @@
     const p = kutuA.selectionStart ?? kutuA.value.length;
     kutuA.value = kutuA.value.slice(0, p) + e.target.textContent + kutuA.value.slice(kutuA.selectionEnd ?? p);
     kutuA.focus(); kutuA.setSelectionRange(p + 1, p + 1);
+    kutuA.dispatchEvent(new Event("input"));
   });
 
   // ---------- Bağlantı durumu (wi-fi) ----------
@@ -1422,6 +1424,6 @@
   window.addEventListener("online", () => setTimeout(guncellemeDenetle, 2000));
 
   window.BenguInternet.baslat({ kacis, getir, beyitHTML, atifNo, webRozet, cikarimHTML });
-  window.BenguEk?.baslat({ icerik, api, kacis, sayi, bag, bildir, depo, defter, yukleniyor, hata, rozetKoken, yonlendir });
+  window.BenguEk?.baslat({ icerik, api, kacis, sayi, bag, bildir, beyitHTML, yazarBag, depo, defter, yukleniyor, hata, rozetKoken, yonlendir });
   yonlendir();
 })();
