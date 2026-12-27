@@ -188,6 +188,13 @@ ESER_ADI = {"Şiir kitabı": "şiir kitabı", "Şiir": "şiiri", "Çocuk kitabı
             "Resim": "resmi", "Heykel": "heykeli", "Mizah": "mizah kitabı"}
 
 
+def _kayit_sil(db, kid):
+    for tablo in ("anlam", "kayit_donem", "ornek", "ilgili", "osmanli_dizin", "karsilik"):
+        db.execute(f"DELETE FROM {tablo} WHERE kayit_id=?", (kid,))
+    db.execute("DELETE FROM kayit_fts WHERE rowid=?", (kid,))
+    db.execute("DELETE FROM kayit WHERE id=?", (kid,))
+
+
 def aktar_aciklamalar(db):
     """Anlamı hiçbir açık kaynakta bulunmayan başlıkların kısa açıklamaları (veri/derleme/bengu_aciklamalar.json, uzman denetimi bekliyor).
     Satır: [kaynak, başlık, açıklama, düzeltilmiş başlık, tür]. Açıklaması boş satır, okunuşu ya da anlamı kesinleşmeyen (çoğu tarama
@@ -201,18 +208,12 @@ def aktar_aciklamalar(db):
         bos.setdefault((kaynak, baslik), []).append(kid)
     anlamli, n = turkce_anlamli(db), Counter()
 
-    def sil(kid):
-        for tablo in ("kayit_donem", "ornek", "ilgili"):
-            db.execute(f"DELETE FROM {tablo} WHERE kayit_id=?", (kid,))
-        db.execute("DELETE FROM kayit_fts WHERE rowid=?", (kid,))
-        db.execute("DELETE FROM kayit WHERE id=?", (kid,))
-
     for kaynak, baslik, aciklama, *duzeltme in json.loads(yol.read_text(encoding="utf-8")):
         yeni, tur = (duzeltme + [None, None])[:2]
         yeni = yeni or baslik
         for kid in bos.pop((kaynak, baslik), ()):
             if not aciklama or normal(yeni) in anlamli:  # düzeltilen başlık (leff ü neşr) sözlükte zaten açıklanmış olabilir
-                sil(kid)
+                _kayit_sil(db, kid)
                 n["çıkarılan" if not aciklama else "birleşen"] += 1
                 continue
             db.execute("UPDATE kayit SET baslik=?, norm=?, ascii=?, tur=coalesce(?, tur) WHERE id=?",
@@ -222,6 +223,89 @@ def aktar_aciklamalar(db):
             anlamli[normal(yeni)] = aciklama
             n["açıklanan"] += 1
     print(f"  Bengü açıklamaları: {dict(n)}; açıklamasız kalan {sum(map(len, bos.values()))}")
+
+
+GONDERME = re.compile(r"^\W*(?:(?:bkzr?|bk|krş)\b\.?|bakınız\b)[\s:]*|^→\s*", re.I)
+ES_ANLAM = re.compile(r"(?:kelimesinin|sözcüğünün|kavramının) eş ?anlamlısı\W*$", re.I)
+
+
+def _harf(s):
+    return re.sub(r"[^a-z]", "", ascii_(s))
+
+
+def _gercek_anlamlar(db):
+    """Türkçe açıklamalı kayıtların okura bir şey söyleyen tanımları: norm → [(kaynak, metin)]. "(bkz. …)" ve
+    "… kelimesinin eş anlamlısı" açıklama sayılmaz."""
+    out = {}
+    for norm, kaynak, metin in db.execute("""SELECT k.norm, k.kaynak_id, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id
+                                             WHERE k.aciklama_dili='tr' AND k.dil!='lhc' ORDER BY k.id, a.sira"""):
+        if metin and len(metin) > 2 and not GONDERME.match(metin) and not ES_ANLAM.search(metin):
+            out.setdefault(norm, []).append((kaynak, metin))
+    return out
+
+
+def _basa_anlam_ekle(db, kid, metin, etiket):
+    """Tanımı kaydın ilk anlamı yapar; örnek cümleler kendi anlamında kalır."""
+    db.execute("UPDATE anlam SET sira=sira+1 WHERE kayit_id=?", (kid,))
+    db.execute("UPDATE ornek SET anlam_sira=anlam_sira+1 WHERE kayit_id=? AND anlam_sira>=0", (kid,))
+    db.execute("INSERT INTO anlam VALUES (?,0,?,?)", (kid, metin, etiket))
+    db.execute("UPDATE kayit_fts SET icerik=icerik || ' ' || ? WHERE rowid=?", (ascii_(metin), kid))
+
+
+def aktar_turkce_aciklamalar(db):
+    """Açıklaması yalnız İngilizce olan ya da yalnız başka bir kelimeye gönderen başlıklara Türkçe açıklama.
+    1) veri/derleme/turkce_aciklamalar.json: [kaynak, başlık, açıklama]; Bengü'nün yazdığı metindir, etiketiyle görünür. Kaynağın
+       İngilizce açıklaması altında kalır. Açıklaması boş satır sözlük maddesi olmayan başlıktır (kaynağın hatası), çıkarılır.
+    2) Kalan "(bkz. hacâmet)" maddelerinde gösterilen maddenin kendi tanımı yazılır.
+    Karşılık tablosundan sonra çağrılır: açıklama cümlelerindeki kelimeler Osmanlıca karşılık sayılmasın."""
+    anlamli, n = _gercek_anlamlar(db), Counter()
+    yol = DERLEME / "turkce_aciklamalar.json"
+    kayitlar = {}
+    for kid, kaynak, baslik, dili in db.execute("SELECT id, kaynak_id, baslik, aciklama_dili FROM kayit ORDER BY id"):
+        kayitlar.setdefault((kaynak, baslik), []).append((kid, dili))
+    for kaynak, baslik, aciklama in json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else ():
+        bulunan = kayitlar.get((kaynak, baslik))
+        if not bulunan or normal(baslik) in anlamli:  # başka bir kaynak bu arada açıklamış olabilir
+            n["gereksiz"] += 1
+            continue
+        if not aciklama:
+            for kid, _ in bulunan:
+                _kayit_sil(db, kid)
+            n["çıkarılan"] += 1
+            continue
+        kid, dili = bulunan[0]
+        if dili == "en":
+            db.execute("UPDATE kayit SET aciklama_dili='tr' WHERE id=?", (kid,))
+            db.execute("UPDATE anlam SET etiket='İngilizce karşılığı' WHERE kayit_id=? AND coalesce(etiket, 'İngilizce açıklama')='İngilizce açıklama'", (kid,))
+        _basa_anlam_ekle(db, kid, aciklama, BENGU_ACIKLAMA)
+        n["açıklanan"] += 1
+
+    anlamli = _gercek_anlamlar(db)
+    sesli = {}
+    for norm in anlamli:
+        sesli.setdefault(_harf(norm), []).append(norm)
+    gonderen = {}
+    for kid, norm, kaynak, metin in db.execute("""SELECT k.id, k.norm, k.kaynak_id, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id
+                                                  WHERE k.aciklama_dili='tr' AND k.dil!='lhc' ORDER BY k.id, a.sira""").fetchall():
+        if norm not in anlamli and GONDERME.match(metin):
+            gonderen.setdefault(kid, (norm, kaynak, metin))
+    for kid, (norm, kaynak, metin) in gonderen.items():
+        hedefler = re.sub(r"\s*-\s+-?|-$", lambda e: "" if e.group().strip() == "-" else "-", GONDERME.sub("", metin))  # "şi- lâh-dâr"
+        for h in re.split(r"[,;.()\[\]]| ve ", hedefler):
+            h = h.strip(" \"'“”:→")
+            aday = next((x for x in [normal(h), *sesli.get(_harf(h), ())] if x in anlamli and x != norm), None) if _harf(h) else None
+            if aday:
+                ayni = [m for k, m in anlamli[aday] if k == kaynak] or [m for _, m in anlamli[aday]]
+                tanim = "; ".join(dict.fromkeys(re.sub(r"\s*\(bkz\b[^)]*\)?", "", m).strip(" ,;.") for m in ayni[:3]))
+                if len(tanim) > 400:
+                    tanim = tanim[:400].rsplit(";", 1)[0]
+                if tanim:
+                    _basa_anlam_ekle(db, kid, f"{h}: {tanim}", None)
+                    n["göndermesi açılan"] += 1
+                    break
+        else:
+            n["göndermesi açılamayan"] += 1
+    print(f"  Türkçe açıklamalar: {dict(n)}")
 
 
 def iyelik(ad):
