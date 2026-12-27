@@ -1,6 +1,6 @@
 """Bengü sürüm bilgisi (kurulum paketi ve arayüz buradan okur)."""
-SURUM = "1.4.0"
-SURUM_TARIHI = "2026-12-24"
+SURUM = "1.5.0"
+SURUM_TARIHI = "2026-12-27"
 UYGULAMA = "Bengü"
 ALT_BASLIK = "Türkçenin Ebedî Sözlüğü"
 # Güncelleme denetimi: bu depodaki en son "Release" sürümüyle karşılaştırılır (yalnız internet varken)

@@ -1,19 +1,18 @@
 ﻿BENGÜ — TÜRKÇENİN EBEDÎ SÖZLÜĞÜ
-Sürüm 1.4.0
+Sürüm 1.5.0
 
 Bengü; Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınızda, internet olmadan çalışan bir sözlük ve edebiyat aracıdır.
 
 İÇİNDEKİLER
- • 230.000'i aşkın madde başı, 6.000'i aşkın deyim ve atasözü
+ • 500.000'i aşkın madde (450.000'i aşkın ayrı başlık), 7.700'ü aşkın deyim ve atasözü
  • Arap harfli (Osmanlıca) yazılışlar ve Göktürk harfli Eski Türkçe kayıtlar
  • Osmanlıca ⇄ Türkçe karşılık bulucu
- • Orhun Yazıtları'ndan Tanzimat sonrasına 1.509 edebî metin, 64.000'i aşkın tanık satırı
- • 213 yazar, 120 edebî sanat ve terim
+ • Orhun Yazıtları'ndan Tanzimat sonrasına 5.400'ü aşkın edebî metin, 150.000'i aşkın tanık satırı
+ • 360'ı aşkın yazar, 203 edebî sanat ve terim
  • Rehber: sorularınızı kendi cümlenizle sorabilirsiniz; beyit çözümleme, kafiye, köken, eş/zıt anlam
- • 42 yazarın kısa biyografisi ve önemli eserleri
 
 YAPAY ZEKÂ HAKKINDA
-Rehber'deki anlam modeli (multilingual-e5-small) tamamen bilgisayarınızda çalışır, internete veri göndermez. Model hiçbir zaman tanım ya da metin üretmez; gösterilen her bilgi kaynağı belli bir sözlük kaydı ya da beyittir.
+Rehber'deki anlam modeli (multilingual-e5-base) tamamen bilgisayarınızda çalışır, internete veri göndermez. Model hiçbir zaman tanım ya da metin üretmez; gösterilen her bilgi kaynağı belli bir sözlük kaydı ya da beyittir.
 
 KURULUM
  • Yönetici izni gerekmez; Bengü yalnızca sizin kullanıcı hesabınıza kurulur.
@@ -21,10 +20,11 @@ KURULUM
  • Notlarınız (Defterim) ve Rehber geçmişiniz %LOCALAPPDATA%\Bengu klasöründe saklanır; kaldırma işlemi bunları silmez.
 
 VERİ KAYNAKLARI VE LİSANSLAR
- • Türkçe Vikisözlük, İngilizce Vikisözlük, Türkçe Vikikaynak, Türkçe Vikisöz — CC BY-SA 4.0 / kamu malı
+ • Türkçe Vikisözlük, İngilizce Vikisözlük, Türkçe Vikikaynak, Türkçe Vikisöz, Türkçe Vikipedi — CC BY-SA 4.0 / kamu malı
    (Wikimedia Vakfı projeleri; kaikki.org / wiktextract çıkarımları)
- • Bengü derlemesi (örnek maddeler, yazar biyografileri) — uzman denetimi sürüyor
- • Anlam modeli: multilingual-e5-small, Microsoft / intfloat — MIT lisansı
+ • Bengü derlemesi (örnek maddeler, yazar biyografileri, sanat ve terimler, "Bengü açıklaması" etiketli kısa açıklamalar) — uzman denetimi sürüyor
+ • Mehmet Kanar ve Ferit Devellioğlu lügatlerinden tanımlar — telif hakkı eser sahiplerine aittir
+ • Anlam modeli: multilingual-e5-base, Microsoft / intfloat — MIT lisansı
  • Yazı tipleri: EB Garamond, Amiri, Cinzel Decorative, Noto Sans Old Turkic — SIL Open Font License
 
 ÖNEMLİ NOT
