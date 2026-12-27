@@ -1,0 +1,37 @@
+/* Bengü — internet araştırması: kaynak durumları, geldikçe eklenen kaynak kartları, arama üstü satır */
+.internet .kayit-ust { margin-top: 6px; }
+.int-ust { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; }
+.int-ust .yontem-notu { margin: 0; }
+.internet h4 { margin: 14px 0 6px; font-size: 17px; }
+.int-yerel .cikarim { margin: 0 0 18px; padding: 0; border: 0; }
+.int-sentez { min-height: 2.4em; }
+.int-yaziyor { margin: 4px 0 0; font-size: 15px; }
+
+.int-durum { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0; padding: 0; font-size: 14px; color: var(--murekkep-soluk); }
+.int-durum li { display: inline-flex; align-items: center; gap: 6px; }
+.int-durum li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
+.int-durum .int-bekliyor::before { border-color: var(--altin); background: var(--altin); animation: int-bekle 1.1s ease-in-out infinite; }
+.int-durum .int-var { color: var(--murekkep); }
+.int-durum .int-var::before { border-color: #3f7d4c; background: #3f7d4c; }
+.int-durum .int-yok { opacity: .75; }
+.int-durum :is(.int-ulasilamadi, .int-yogun)::before { border-color: var(--bordo); background: linear-gradient(135deg, transparent 42%, var(--bordo) 42% 58%, transparent 58%); }
+@keyframes int-bekle { 50% { opacity: .25; } }
+
+.int-kart { padding: 10px 0; border-top: 1px dashed var(--cizgi); overflow-wrap: anywhere; }
+.int-kart h5 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.int-kart p { margin: 2px 0; }
+.int-kart .anlamlar { margin: 2px 0; }
+.int-no { color: var(--lacivert); font-variant-numeric: tabular-nums; }
+.int-secili { background: rgba(176, 138, 62, .16); }
+.int-alt { border-top: 1px dashed var(--cizgi); padding-top: 4px; }
+.int-alt:empty { display: none; }
+
+.int-serit { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 3.1em; margin: 0 0 12px; padding: 0 0 0 2px; font-size: 16px; line-height: 1.55; }
+.int-serit b { color: var(--bordo); font-weight: 600; margin-right: 4px; }
+
+.gizli-metin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.int-durum li { position: relative; }
+
+html.gece .int-durum .int-var::before { border-color: #7fc08e; background: #7fc08e; }
+@media (prefers-reduced-motion: reduce) { .int-durum .int-bekliyor::before { animation: none; } }
+@media print { .int-durum, .int-ust, .int-serit { display: none; } }

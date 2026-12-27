@@ -115,13 +115,16 @@ Birden çok kelime yazılırsa her kelime için ayrı öneri listesi döner.
 kaynaklı kayıttır. Tek istisna anlamı olmayan maddedeki isteğe bağlı “yapay zekâ tahmini”dir (`cekirdek/yapay.py`):
 uyarıyla gösterilir, sözlüğe yazılmaz.
 
-**Anlamı olmayan maddeler** (`cekirdek/yazilis.py`, `cekirdek/cikarim.py`, `sunucu.py → rehbere_sor`):
+**Anlamı olmayan maddeler** (`cekirdek/yazilis.py`, `cekirdek/cikarim.py`, `cekirdek/arastirma.py → akis`; arayüzü `ui/internet.js`):
 1. Bugünkü yazılış köprüsü: lügatin aslına yakın yazdığı kelimenin (garb, kalb, ahd, hakk, sabr) bugünkü yazılışlı
    maddesi (garp, kalp, ahit, hak, sabır) bulunur; Arap harfli yazılışlar karşılaştırılarak doğrulanır. Madde sayfasında
    düğmeye basmadan gösterilir.
 2. Kanıta dayalı çıkarım: tamlama / bileşik kelimenin parçaları, ekler, Arapça kalıp ve kök.
-3. Çevrimiçi açık kaynaklar (Vikisözlük; bugünkü yazılış adaylarıyla da aranır) ve Redhouse 1890 sayfası.
-4. Yapay zekâ tahmini: anahtarsız ücretsiz servis ya da kullanıcının anahtarı; 1–3'te bulunanlar ipucu olarak verilir.
+3. Redhouse 1890 sayfası (yerel metin) ve çevrimiçi açık kaynaklar (Vikisözlük, Vikipedi, Vikiveri, Vikisöz, Vikikaynak):
+   hepsine aynı anda sorulur (`cekirdek/ag.py → Yaris`), her yanıt geldiği anda `/api/akis`'ten satır satır JSON olarak
+   gönderilir. Yetersiz kalırlarsa genel web araması da yarışa katılır (`cekirdek/web.py`).
+4. Yapay zekâ bulunan kaynakları numaralı atıfla özetler; `dogrula` kaynağı tutmayan bilgiyi atar. Hiç kaynak yoksa uyarılı
+   tahmin verir: anahtarsız ücretsiz servis ya da kullanıcının anahtarı; 1–3'te bulunanlar ipucu olur.
 
 1. **Kural tabanlı çözümleyici** (modelsiz, her bilgisayarda): sorudan niyet (karşılık / anlam / kavram / tanık),
    kavram ve süzgeçleri (köken, tür, yazar, dönem, gelenek) çıkarır; kelimeyi çekim sözlüğüyle sözlük biçimine indirir.
