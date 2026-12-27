@@ -69,6 +69,42 @@ def tanim_parcalari(metin: str):
     return out
 
 
+# ---------- Okura bir şey söylemeyen ve kısmen söyleyen tanımlar ----------
+_ZAYIF = re.compile(r"(?:kelimesinin|sözcüğünün|sözünün|kavramının) (?:(?:eş|zıt|karşıt) ?anlamlısı\W*$|çekimi|"
+                    r"(?:yanlış|hatalı|farklı|başka|eski|diğer|bozuk) (?:bir )?(?:kullanım|yazılış|yazım|söyleniş|biçim|şekl))"
+                    r"|^\W*(?:bkzr?|bk|bakınız)\b|^→", re.I)
+_AD_TANIMI = re.compile(r"^bir (?:erkek|kadın|kız|kız ve erkek|erkek ve kız) (?:adı|ismi)|\bsoyad[ıi]\b|\bköy(?:ü|lerinden)?\b|\bbağlı\b", re.I)
+
+
+def zayif_anlam(metin, baslik=""):
+    """Tanım başka bir maddeye gönderiyor ("uçurum kelimesinin eş anlamlısı", "hayal sözcüğünün çekimi") ya da başlığı
+    yineliyorsa True. Böyle bir tanım kaydın ve aramanın ilk anlamı olmasın."""
+    return not metin or bool(_ZAYIF.search(metin)) or (bool(baslik) and normal(metin) == normal(baslik))
+
+
+def ad_tanimi(metin):
+    """Yalnız kişi, soyadı ya da köy adı olduğunu söyleyen tanım ("Bir erkek adı.")."""
+    return bool(_AD_TANIMI.search(metin or ""))
+
+
+def karsilik_mi(metin, kelime):
+    """Kelime, tanımda kendi başına bir karşılık mı ("öğretici, öğretmen") yoksa bir sayımın ya da tamlamanın parçası mı
+    ("kitap, mecmua, makale başlığı"; "at, araba gibi taşıtlar")?"""
+    for bolum in _PARANTEZ.sub(" ", metin or "").split(";"):
+        parcalar = [p for p in (normal(x) for x in bolum.split(",")) if p]
+        if kelime not in parcalar:
+            continue
+        son = parcalar[-1].split()
+        if len(parcalar) > 5 or len(son) > 3 or re.search(r"\b(?:gibi|vb|vs|ve|veya|ya|ile|vesaire)\b", parcalar[-1]):
+            continue
+        if any(" " in p and p[-1] in "ıiuü" for p in parcalar[parcalar.index(kelime) + 1:]):
+            continue  # "… makale başlığı": önceki parçalar da tamlamaya bağlıdır
+        if len(parcalar) > 3 and len(parcalar[0].split()) > 2:
+            continue  # "dört unsur ateş, hava, su, toprak"
+        return True
+    return False
+
+
 # ---------- Kaynak metinlerdeki yazım / kodlama artıkları ----------
 _DUZELTME = {"a": "â", "i": "î", "u": "û", "e": "ê", "o": "ô", "A": "Â", "I": "Î", "U": "Û", "E": "Ê", "O": "Ô"}
 _BOZUK_CIRC = re.compile(r"&([aeiouAEIOU])[a-z]{0,3}?(?:circ|irc|rc);")  # tell&arirc;la → tellâla (yazım hatalı varlık adı)

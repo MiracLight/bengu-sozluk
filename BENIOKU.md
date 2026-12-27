@@ -100,6 +100,7 @@ Sunucu arayüze `Content-Security-Policy` başlığı gönderir (satır içi bet
   | (elle) | `turkce_aciklamalar.json` | Kaynağında yalnız İngilizce açıklaması ya da göndermesi olan başlıkların Türkçe açıklamaları, uzman denetimi bekliyor |
   | (elle) | `lehce_aciklamalar.json` | Açıklaması İngilizce kalan Çağatayca maddelerin Türkçesi (başlık, söz türü, açıklama) |
   | (elle) | `okunus_ekle.json` | Türkçe Vikisözlük'te okunuşu yazılmamış Osmanlıca maddelerin okunuşu, gerekiyorsa doğru yazılışı ya da tanımı; okunuşu boş satır (ek almış biçim ya da kaynağın hatası) alınmaz. Kaynağa yeni eklenen okunuşsuz maddeler atlanır ve derlemede UYARI yazılır |
+  | (elle) | `ad_yazilis.json` | 492 kişi adının Osmanlıca yazılışı: ad, yazılış, dayanak. `vikisözlük` ve `derlem` satırları kaynaktan alındı; `genel` yazan 72 satır yaygın yazılıştır, uzman denetimi bekliyor |
 
   `kayit.sinif` (kavram, eser, kişi, yapı, yer, canlı, lehçe) ansiklopedik kayıtları ayırır; bu kayıtlar en sonda eklenir,
   ilk kimlikleri `bilgi.ansiklopedi_ilk_id` içindedir. `kayit.kaynak_sayfa` Vikipedi maddesinin adıdır. Türk lehçelerinden

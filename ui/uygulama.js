@@ -256,6 +256,7 @@
           <p class="sonuc-bilgi">“${kacis(sorgu)}” için ${sayi(r.toplam)} madde başı</p>
           ${r.kok ? `<div class="kok-notu">Aradığınız “<b>${kacis(r.kok.sorgu)}</b>” kelimesinin ${r.kok.yol === "çekim" ? "sözlük biçimi" : "kökü"} <a href="${bag(r.kok.madde)}"><b>${kacis(r.kok.madde)}</b></a> olarak bulundu.</div>` : ""}
           ${duzeltmeHTML(r)}
+          ${kisiKartlari(r.yazarlar)}
           ${eserKartlari(r.eserler)}
           <div id="internetSerit"></div>
           ${r.sonuclar.length && !r.duzeltme?.length && sorgu.trim().split(/\s+/).length <= 4 && !r.sonuclar.some(s => sadeYaz(s.baslik) === sadeYaz(sorgu))
@@ -282,6 +283,9 @@
     }
   }
   let aramaDurum = null;
+  // Şair ya da yazar adı arandığında kişinin sayfası en üstte çıkar
+  const kisiKartlari = l => (l || []).map(y => `<a class="kart yazar-kart" href="#/yazar/${y.id}"><div class="yazar-harf">${kacis(y.ad[0])}</div>
+    <div><h3>${kacis(y.ad)}</h3><span class="ozellik">${kacis(y.yasam || "")}</span><p>${kacis((y.biyografi || "").length > 220 ? y.biyografi.slice(0, 220).replace(/\s+\S*$/, "") + "…" : y.biyografi || "")}</p></div></a>`).join("");
   // Yazım yanlışı: "muhabet" → muhabbet. İlk öneri zaten sonuçlardadır; diğerleri de tek tıkla aranır.
   const duzeltmeHTML = r => !r.duzeltme?.length ? "" : `<div class="kok-notu duzeltme">“<b>${kacis(r.sorgu)}</b>” sözlükte yok. Bunu mu demek istediniz:
     ${r.duzeltme.map(d => `<a class="oneri-cip" href="${bag(d.baslik)}" title="${kacis(d.anlam || "")}">${kacis(d.baslik)}</a>`).join(" ")}
@@ -296,8 +300,8 @@
         <h4>${e.metin_id ? `<a href="#/metin/${e.metin_id}">${kacis(e.ad)}</a>` : kacis(e.ad)}
           <span class="eser-yazar">${e.yazar_id ? `<a href="#/yazar/${kacis(e.yazar_id)}">${kacis(e.yazar || e.yazar_id)}</a>` : kacis(e.yazar || "")}</span></h4>
         ${kunye ? `<p class="sonuc-alt">${kunye}</p>` : ""}${e.notu ? `<p>${kacis(e.notu)}</p>` : ""}
-        <p class="sonuc-alt">${e.metin_id ? `Tam metni derlemde: <a href="#/metin/${e.metin_id}">oku</a>`
-          : `Telifli eser; tam metni pakette yok. <a href="#/rehber/${encodeURIComponent(istek)}">Rehber internette kaynağıyla bulsun</a>`}</p>
+        ${e.telifli === null ? "" : `<p class="sonuc-alt">${e.metin_id ? `Tam metni derlemde: <a href="#/metin/${e.metin_id}">oku</a>`
+          : `Telifli eser; tam metni pakette yok. <a href="#/rehber/${encodeURIComponent(istek)}">Rehber internette kaynağıyla bulsun</a>`}</p>`}
       </div>`;
     }).join("")}</div>`;
   }
@@ -898,9 +902,9 @@
         </div>
         <div class="ornek-kelimeler">Örnekler: ${ORNEKLER[yon].map(o => `<a href="#/ceviri/${yon}/${encodeURIComponent(o)}">${kacis(o)}</a>`).join("")}</div>
         <p class="yontem-notu">
-          ${guvenRozet("tam karşılık")} kelime, Osmanlıca kaydın tanımında doğrudan geçiyor ·
+          ${guvenRozet("tam karşılık")} kelime, Osmanlıca kaydın tanımında tek başına karşılık olarak yazılı ·
           ${guvenRozet("eş anlamlı")} eş anlamlı bağlantısı var ·
-          ${guvenRozet("yakın anlam")} İngilizce karşılıklar üzerinden bulundu, anlam farkı olabilir.</p>
+          ${guvenRozet("yakın anlam")} kelime uzun bir tanımın içinde geçiyor ya da İngilizce karşılık üzerinden bulundu; anlam farkı olabilir.</p>
       </section>
       <div id="ceviriSonuc"></div>`;
 
@@ -1185,7 +1189,7 @@
   const NIYET_ADI = { karsilik: "Osmanlıca karşılık arıyorsunuz", anlam: "Bir kelimenin anlamını soruyorsunuz",
     kavram: "Anlamı / konusu verilen kelimeleri arıyorsunuz", tanik: "Edebî metinlerde tanık arıyorsunuz", ara: "Sözlük araması",
     cozumle: "Metni kelime kelime çözümlüyorsunuz", kafiye: "Kafiye / uyak arıyorsunuz", koken: "Kelimenin kökenini soruyorsunuz",
-    ilgili: "Eş / zıt anlamlı arıyorsunuz", karsilastir: "İki kelimeyi karşılaştırıyorsunuz", yazar: "Bir yazarı soruyorsunuz",
+    ilgili: "Eş / zıt anlamlı arıyorsunuz", karsilastir: "İki kelimeyi karşılaştırıyorsunuz", yazar: "Bir yazarı soruyorsunuz", eser: "Bir eserin yazarını soruyorsunuz",
     yazarlar: "Bir dönemin / geleneğin yazarlarını soruyorsunuz", soz_bul: "Konusu anlatılan söz / terim arıyorsunuz",
     yazar_bul: "Anlattığınız yazarı arıyorsunuz", hatirla: "Yarım hatırladığınız bir şeyi arıyorsunuz",
     beyit_tamamla: "Eksik hatırladığınız beyti arıyorsunuz", dize: "Bir şiir dizesinin (mısranın) kaynağını arıyorsunuz" };
@@ -1207,6 +1211,7 @@
 
   function rehberSayfasi(soru = "", kapsam = "hepsi") {
     if (!KAPSAM_ADI[kapsam]) kapsam = "hepsi";
+    fetch("/api/isit").catch(() => {});  // anlam modeli soru yazılırken yüklensin
     const hedefBag = (s, k) => "#/rehber/" + encodeURIComponent(s) + (k && k !== "hepsi" ? "/" + k : "");
     icerik.innerHTML = `
       <h2 class="bolum-baslik">Rehber ✦</h2>
@@ -1308,6 +1313,7 @@
       else if (b.tip === "kafiye") govde = kafiyeHTML(b.veri);
       else if (b.tip === "koken") govde = kokenHTML(b.veri);
       else if (b.tip === "karsilastir") govde = karsilastirHTML(b.veri);
+      else if (b.tip === "eser") govde = eserKartlari(b.veri);
       else if (b.tip === "yazar") govde = yazarKartHTML(b.veri);
       else if (b.tip === "yazarlar") govde = `<div class="yazar-izgara">${b.veri.map(y => `
         <a class="kart yazar-kart" href="#/yazar/${y.id}"><div class="yazar-harf">${kacis((y.gorunen || y.ad)[0])}</div>

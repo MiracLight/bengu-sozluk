@@ -24,7 +24,7 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 sys.path.insert(0, str(KOK / "araclar"))
 import aktar_ek  # noqa: E402
-from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar  # noqa: E402
+from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar, zayif_anlam, karsilik_mi  # noqa: E402
 import beyit_dizini  # noqa: E402 — araclar/beyit_dizini.py
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -714,6 +714,25 @@ def yazilislari_duzelt(db):
     print(f"  Yazılış düzeltmesi: {n} kayıt")
 
 
+def gondermeleri_sona_al(db):
+    """Kaydın ilk anlamı başka maddeye gönderiyorsa ("baki: ölümsüz kelimesinin eş anlamlısı") ve kayıtta gerçek bir tanım
+    da varsa, gerçek tanımlar öne geçer; örnekler kendi anlamında kalır."""
+    kayitlar = {}
+    for kid, baslik, sira, metin in db.execute("""SELECT k.id, k.baslik, a.sira, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id
+                                                  WHERE k.aciklama_dili='tr' ORDER BY k.id, a.sira"""):
+        kayitlar.setdefault(kid, []).append((zayif_anlam(metin, baslik), sira))
+    n = 0
+    for kid, anlamlar in kayitlar.items():
+        if not anlamlar[0][0] or all(z for z, _ in anlamlar):
+            continue
+        yeni = {eski: i for i, (_, eski) in enumerate(sorted(anlamlar))}
+        for tablo, alan in (("anlam", "sira"), ("ornek", "anlam_sira")):
+            satirlar = db.execute(f"SELECT rowid, {alan} FROM {tablo} WHERE kayit_id=?", (kid,)).fetchall()
+            db.executemany(f"UPDATE {tablo} SET {alan}=? WHERE rowid=?", [(yeni[s], r) for r, s in satirlar if s in yeni])
+        n += 1
+    print(f"  Gerçek tanımı öne alınan: {n} kayıt")
+
+
 def ana_anlamlari_sec(db):
     """Sık kullanılan bazı kelimelerde kaynağın sırası seyrek bir anlamı öne koyuyor (ben: tendeki leke, on: açık düğme).
     veri/derleme/ana_anlam.json: {başlık: tanımın başı}. Seçilen tanımın sırası -1 olur: her yerde ilk tanım sayılır ve
@@ -721,8 +740,8 @@ def ana_anlamlari_sec(db):
     n = 0
     for baslik, bas in json.loads((DERLEME / "ana_anlam.json").read_text(encoding="utf-8")).items():
         adaylar = db.execute("""SELECT a.rowid, a.kayit_id, a.sira, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id
-                                WHERE k.norm=? AND k.baslik=? AND k.aciklama_dili='tr' AND k.tur NOT IN ('özel ad','kısaltma')
-                                ORDER BY k.id, a.sira""", (normal(baslik), baslik)).fetchall()
+                                WHERE k.norm=? AND k.baslik=? AND k.aciklama_dili='tr' AND k.tur NOT IN (?,'kısaltma')
+                                ORDER BY k.id, a.sira""", (normal(baslik), baslik, "" if baslik[0].isupper() else "özel ad")).fetchall()
         secilen = next((a for a in adaylar if a[3].startswith(bas)), None)
         if not secilen:
             print(f"  UYARI: ana anlam bulunamadı: {baslik} ({bas})")
@@ -788,7 +807,9 @@ def kur_karsilik(db):
         # "pişmanlık, öfke, özlem, beğenme … anlatan söz" gibi uzun sayımlardaki tek tek kelimeler karşılık değildir
         sayim = len(parcalar) >= 4 and len(metin) > 40
         for j, p in enumerate(parcalar):
-            ekle(p, kid, (3.1 - 0.2 * min(j, 5) - 0.4 * sira) * (0.55 if sayim else 1), "tanım")
+            puan = (3.1 - 0.2 * min(j, 5) - 0.4 * sira) * (0.55 if sayim else 1)
+            # "kitap, mecmua, makale başlığı" ünvân için "kitap" demek değildir: en çok "yakın anlam" sayılır
+            ekle(p, kid, puan if karsilik_mi(metin, p) else min(puan, 1.9), "tanım")
     # 2) Eş anlamlılar: iki yönlü bağlantısı olan ya da şiirde geçen kelimeler
     ciftler = {}
     for norm, es in db.execute("SELECT k.norm, i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id WHERE i.tip='eş anlamlı' AND k.tur!='özel ad'"):
@@ -1007,6 +1028,7 @@ def main():
     adim("beyit dizini", beyit_dizini.kur, db)
     adim("karşılık tablosu", kur_karsilik, db)
     adim("türkçe açıklamalar", aktar_ek.aktar_turkce_aciklamalar, db)
+    adim("gönderme tanımları", gondermeleri_sona_al, db)
     adim("ana anlamlar", ana_anlamlari_sec, db)
     print("  Dizinler tamamlanıyor…")
     db.execute("INSERT INTO kayit_fts(kayit_fts) VALUES ('optimize')")

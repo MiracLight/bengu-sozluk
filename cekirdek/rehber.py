@@ -196,8 +196,152 @@ def _dize_mi(soru, q, yazar_var):
     return metin.strip(), ipucu
 
 
+# "Çalıkuşu kimin eseri", "Leyla ile Mecnun'u kim yazmıştır", "Safahat'ın yazarı kim", "Yaban hangi yazarın", "kim yazdı İntibah'ı"
+_ESER_TUR = (r"(?:eser|roman|kitap|kitab|siir|hikaye|oyku|oyun|tiyatro|piyes|mesnevi|kaside|gazel|destan|yapit|divan|deneme|"
+             r"ani|turku|sarki|film|dizi|album|ilahi|masal)\w*")
+_YAZDI = r"(?:yaz(?:di|mis|ar|an)\w*|kaleme al\w*|soyle(?:di|mis)\w*|yarat(?:ti|mis)\w*|besteledi|bestelemis\w*)"
+_ESER_SORU = [re.compile(d) for d in (
+    rf"^(?P<ad>.+?)(?: (?:adli|isimli|adindaki))?(?: {_ESER_TUR})? (?:kim|kimler|hangi (?:yazar|sair|ozan)|kim tarafindan|"
+    rf"hangi (?:yazar|sair) tarafindan) {_YAZDI}$",
+    rf"^(?:kim|hangi (?:yazar|sair)) {_YAZDI} (?P<ad>.+?)(?: (?:adli|isimli))?(?: {_ESER_TUR})?$",
+    rf"^(?P<ad>.+?)(?: (?:adli|isimli))?(?: {_ESER_TUR})? (?:kimin(?:dir|di)?|kime ait(?:tir)?|hangi (?:yazar|sair|ozan)(?:in(?:dir)?|a ait(?:tir)?))"
+    rf"(?: {_ESER_TUR})?$",
+    rf"^(?P<ad>.+?)(?: (?:adli|isimli))?(?: {_ESER_TUR})? (?:yazari|sairi|muellifi|bestecisi)(?: (?:kim(?:dir|di)?|nedir|ne))?$",
+)]
+_BAG = {"ile", "vu", "ve", "u"}  # Leylâ vü Mecnûn = Leyla ile Mecnun
+_eser_dizini = {}
+
+
+def _eser_anahtar(ad):
+    """Eser adının yazım farklarından arınmış biçimi: Dîvânu Lugâti't-Türk = Divanü Lügatit Türk, Garibnâme = Garipname."""
+    kel = re.findall(r"[a-z0-9]+", _asc(normal(re.sub(r"\(.*?\)|['’‘`]", "", ad or ""))))
+    return "".join(k for i, k in enumerate(kel) if not (0 < i < len(kel) - 1 and k in _BAG)).replace("b", "p")
+
+
+def _eserler_dizini(db):
+    """Eser adı anahtarı → [künye]; yazarı bilinen eserler: yazar sayfaları, eser kataloğu ve tanık derlemi (bu sırayla)."""
+    dosya = db.execute("PRAGMA database_list").fetchone()[2] or id(db)
+    if dosya in _eser_dizini:
+        return _eser_dizini[dosya]
+    dizin, yazar = {}, {r[0]: r[1] for r in db.execute("SELECT id, COALESCE(gorunen, ad) FROM yazar")}
+
+    def ekle(ad, yid, **bilgi):
+        a = _eser_anahtar(ad)
+        if len(a) < 2 or yid not in yazar:
+            return
+        liste = dizin.setdefault(a, [])
+        var = next((e for e in liste if e["yazar_id"] == yid), None)
+        if var:  # aynı eser iki kaynakta: eksik alanlar tamamlanır
+            for k, v in bilgi.items():
+                var[k] = v if var.get(k) in (None, "") else var[k]
+        else:
+            liste.append({"ad": ad, "yazar_id": yid, "yazar": yazar[yid], **bilgi})
+
+    bos = dict(tur=None, yil=None, kitap=None, notu=None, metin_id=None, telifli=None)
+    for r in db.execute("SELECT yazar_id, ad, tarih, tur, notu FROM eser ORDER BY yazar_id, sira"):
+        ekle(r["ad"], r["yazar_id"], **{**bos, "tur": r["tur"], "yil": r["tarih"], "notu": r["notu"]})
+    try:
+        for r in db.execute("SELECT yazar_id, ad, tur, yil, kitap, notu FROM katalog ORDER BY kitap IS NOT NULL, id"):
+            ekle(r["ad"], r["yazar_id"], **{**bos, "tur": r["tur"], "yil": r["yil"], "kitap": r["kitap"], "notu": r["notu"], "telifli": True})
+    except sqlite3.OperationalError:  # eski veritabanı
+        pass
+    for r in db.execute("SELECT id, yazar_id, eser, sayfa FROM metin ORDER BY id"):
+        for ad in dict.fromkeys((r["eser"], (r["sayfa"] or "").split("/")[0], (r["sayfa"] or "").split("/")[-1])):
+            if ad:
+                ekle(re.sub(r"\s*\(.*?\)", "", ad), r["yazar_id"], **{**bos, "metin_id": r["id"], "telifli": False})
+    _eser_dizini[dosya] = dizin
+    return dizin
+
+
+_UYARLAMA = re.compile(r"film|dizi|albüm|şarkı|bale|opera|belgesel|dergi|gazete|oyunudur|video|çizgi", re.I)
+
+
+def _ansiklopedi_eseri(db, ad, gorsel):
+    """Yazar sayfası olmayan eserler: ansiklopedi maddesinin kendi cümlesi. Film, dizi, albüm yalnız sorulduysa öne geçer."""
+    try:
+        satirlar = db.execute("""SELECT k.baslik, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id
+                                 WHERE k.ascii=? AND k.sinif='eser' AND a.sira=0 LIMIT 12""", (_asc(normal(ad)),)).fetchall()
+    except sqlite3.OperationalError:
+        return []
+    satirlar = sorted(satirlar, key=lambda r: bool(_UYARLAMA.search(r["metin"])) != gorsel)
+    if satirlar and not gorsel:
+        satirlar = [r for r in satirlar if not _UYARLAMA.search(r["metin"])] or satirlar
+    return [dict(ad=r["baslik"], yazar=None, yazar_id=None, tur=None, yil=None, kitap=None, notu=r["metin"], metin_id=None,
+                 telifli=None) for r in satirlar[:3]]
+
+
+def _metindeki_yazar(db, metin):
+    """Açıklama cümlesinde adı geçen, yazar sayfası olan ilk kişi: "Eylül, Mehmet Rauf'un … romanıdır" → Mehmet Rauf."""
+    n, en = " " + _asc(normal(re.sub(r"['’]", " ", metin))) + " ", None
+    for r in db.execute("SELECT id, ad, gorunen FROM yazar"):
+        for a in {_asc(normal(r["ad"])), _asc(normal(r["gorunen"] or ""))}:
+            yer = n.find(f" {a} ") if len(a) > 3 else -1
+            if yer >= 0 and (en is None or (yer, -len(a)) < en[0]):
+                en = ((yer, -len(a)), r["id"], r["gorunen"] or r["ad"])
+    return en and en[1:]
+
+
+def _sik_kelime(db, sade):
+    """Şiirlerde sık geçen sıradan kelime: aşk, sen (Yaban, Safahat değil)."""
+    return any(db.execute("SELECT count(*) FROM satir_dizin WHERE norm=?", (n,)).fetchone()[0] >= 100 for (n,) in
+               db.execute("SELECT DISTINCT norm FROM kayit WHERE ascii=? AND tur!='özel ad'", (sade,)).fetchall())
+
+
+def eser_sorusu(db, soru):
+    """Bir eserin yazarını soran cümle: (eser adı, [künyeler]) ya da None. Ad kayıtlı bir eserle birebir tutmuyorsa None döner;
+    soru o zaman öteki yollara (yarım hatırlama, dize araması) kalır."""
+    ham = re.sub(r"[?!.“”\"«»]+", " ", soru).strip()
+    if arap_mi(ham) or not 2 <= len(ham.split()) <= 14:
+        return None
+    # Kesmeden sonraki ek ayrılır (Safahat'ı, Mecnun'u, İntibah'ın); Lügati't-Türk ve Nef'î gibi adların kesmesi kalır
+    ham = re.sub(r"(?<=\w)['’](?:n?[ıiuü]n|[yn]?[ıiuü]|[yn]?[ae])(?=\s|$)", "", ham)
+    q = re.sub(r"\s+", " ", _asc(normal(re.sub(r"['’]", "", ham)))).strip()
+    q = re.sub(r"^(?:acaba|peki|ya|hocam|merhaba|selam) | (?:acaba|biliyor musun|soyler misin|lutfen)$", "", q)
+    for desen in _ESER_SORU:
+        m = desen.match(q)
+        if not m:
+            continue
+        ad = m.group("ad").strip()
+        # Kesmesiz yazılan ek: "çalıkuşunu kim yazdı", "yabanı kim yazdı", "safahatın yazarı"
+        adaylar = [ad] + [ad[:-len(e)] for e in ("nin", "nun", "yi", "yu", "ni", "nu", "in", "un", "i", "u")
+                          if ad.endswith(e) and len(ad) - len(e) >= 3]
+        gorsel = bool(re.search(r"\b(film|dizi|album|sarki|bestele|besteci)", q))
+        # "aşk kimin", "sen kimin": eser sözü geçmiyorsa tek kelimelik ad sık bir kelime olmamalı
+        if " " not in ad and not re.search(rf"\b(?:{_ESER_TUR}|{_YAZDI}|yazar\w*|sair\w*|ozan\w*|muellif\w*)", q[len(ad):]) and \
+                q.startswith(ad) and _sik_kelime(db, ad):
+            continue
+        # Tür sözü adın parçası olabilir: "Su Kasidesi", "Genç Kız Kalbi romanı"
+        tur = re.match(rf"{re.escape(ad)} {_ESER_TUR}\b", q)
+        if tur:
+            adaylar.insert(0, tur.group())
+        dizin = {} if gorsel else _eserler_dizini(db)
+        bilinen = [a for a in adaylar if _eser_anahtar(a) in dizin]  # yazar sayfalarındaki eser, ansiklopedidekinden önce
+        for aday in bilinen or adaylar:
+            liste = [dict(e) for e in dizin.get(_eser_anahtar(aday), ())]
+            ek = _ansiklopedi_eseri(db, aday, gorsel)
+            for e in ek:
+                y = _metindeki_yazar(db, e["notu"])
+                if y:
+                    e["yazar_id"], e["yazar"] = y
+            if not liste:
+                liste = ek
+            else:
+                for e in liste:  # künyesinde açıklama yoksa ansiklopedinin cümlesi
+                    e["notu"] = e["notu"] or next((x["notu"] for x in ek if x["yazar_id"] == e["yazar_id"]), None)
+                # Aynı adlı eserlerde ansiklopedi maddesi ve açıklaması olan öne (Leylâ ile Mecnûn: önce Fuzûlî)
+                unlu = [x["yazar_id"] for x in ek if x["yazar_id"]]
+                liste.sort(key=lambda e: (e["yazar_id"] not in unlu, not e["notu"], bool(e["kitap"])))
+            if liste:
+                return liste[0]["ad"], liste[:6]
+    return None
+
+
 def cozumle(db, soru):
     """Soru → {niyet, kavram, suzgec, anlasilan(etiketler)}"""
+    eser = eser_sorusu(db, soru)
+    if eser:
+        return {"niyet": "eser", "kavram": eser[0], "suzgec": {}, "konulu": False, "ek": {"eserler": eser[1]},
+                "anlasilan": [{"tip": "eser", "deger": eser[0], "etiket": "Eser: " + eser[0]}]}
     ham = re.sub(r"['’‘`]", " ", soru.strip())  # kesme işareti: Fuzûlî'nin → Fuzûlî nin
     q = _asc(normal(ham))
     suzgec, anlasilan, sil = {}, [], []
@@ -653,7 +797,7 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
         # Uzun, sohbet ya da tarif havasındaki sorular: birden çok yolu birlikte dene, güçlü sonuçları öne al
         kip = _performans()
         esik = {"hizli": 99, "tam": 3}.get(kip, 5)  # hızlı kipte birleşik çözücü çalışmaz
-        if len(soru.split()) >= esik and c["niyet"] not in ("cozumle", "kafiye", "karsilastir", "koken", "ilgili", "yazar", "yazarlar", "beyit_tamamla", "dize"):
+        if len(soru.split()) >= esik and c["niyet"] not in ("cozumle", "kafiye", "karsilastir", "koken", "ilgili", "yazar", "yazarlar", "eser", "beyit_tamamla", "dize"):
             ek_b = birlesik(db, soru, c)
             if ek_b:
                 var_b = {b["baslik"] for b in yanit["bolumler"]}
@@ -667,7 +811,7 @@ def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
                     k["veri"]["otomatik"] = False
         ozel = madde and madde[0]["veri"]["ozel"]
         yanit["bolumler"] = madde + (katalog if not madde or ozel else []) + _tekillestir(yanit["bolumler"])
-        if c["niyet"] not in ("cozumle", "kafiye", "yazar", "yazarlar", "karsilastir", "beyit_tamamla", "hatirla", "dize") and anahtar:
+        if c["niyet"] not in ("cozumle", "kafiye", "yazar", "yazarlar", "eser", "karsilastir", "beyit_tamamla", "hatirla", "dize") and anahtar:
             var = {b["tip"] for b in yanit["bolumler"]}
             turler = ("kelime", "karsilik", "deyim") if kip == "hizli" else ("kelime", "karsilik", "deyim", "sanat", "yazar", "beyit")
             for tur in turler:
@@ -690,7 +834,7 @@ _ANLAM_KALIBI = re.compile(r"""(?ix)^\s*[“"']?(.+?)[”"']?\s*
 def _madde_bolumu(db, soru, c):
     """Yazılan söz sözlükte madde başıysa anlamı her zaman en üstte: "vuslat", "vuslat ne demek", "suç işleyen kimse nedir".
     Sorunun tamamı aranır; bulunmazsa tek kelimelik kavram (vuslatın → vuslat) denenir."""
-    if arap_mi(soru) or c["niyet"] in ("yazar", "yazarlar", "beyit_tamamla", "cozumle"):
+    if arap_mi(soru) or c["niyet"] in ("yazar", "yazarlar", "eser", "beyit_tamamla", "cozumle"):
         return []
     adaylar = [soru.strip(), _ANLAM_KALIBI.sub(r"\1", soru.strip())]
     if c["niyet"] in ("ara", "anlam") and c["kavram"] and (" " not in c["kavram"] or c["niyet"] == "anlam"):
@@ -842,6 +986,13 @@ def _yeni_niyetler(db, yanit):
     elif niyet == "yazar":
         y = arama.yazar(db, sz["yazar"])
         if y:
+            y["metinler"] = y["metinler"][:12]
+            yanit["bolumler"].append({"tip": "yazar", "baslik": y.get("gorunen") or y["ad"], "veri": y})
+    elif niyet == "eser":
+        eserler = ek.pop("eserler")
+        yanit["bolumler"].append({"tip": "eser", "baslik": f"“{kavram}” kimin eseri?", "veri": eserler})
+        for yid in list(dict.fromkeys(e["yazar_id"] for e in eserler if e["yazar_id"]))[:1]:
+            y = arama.yazar(db, yid)
             y["metinler"] = y["metinler"][:12]
             yanit["bolumler"].append({"tip": "yazar", "baslik": y.get("gorunen") or y["ad"], "veri": y})
     elif niyet == "yazarlar":
@@ -1323,6 +1474,13 @@ def _ozet(y):
         if t == "madde":
             b0 = next((x for x in v["bulunan"] if not x["ingilizce"]), v["bulunan"][0])
             return f"{b0['baslik']}: {b0['anlamlar'][0]['metin']}"
+        if t == "eser":
+            e = v[0]
+            yazarlar = list(dict.fromkeys(x["yazar"] for x in v if x["yazar"]))
+            kunye = ", ".join(x for x in (e["tur"], e["yil"]) if x)
+            if len(yazarlar) > 1:
+                return f"“{e['ad']}” adlı eserin yazarı: {yazarlar[0]}. Aynı adı kullanan başka yazarlar: {', '.join(yazarlar[1:5])}."
+            return f"“{e['ad']}”" + (f" ({kunye})" if kunye else "") + f" adlı eserin yazarı: {yazarlar[0]}." if yazarlar else e["notu"]
         if t in ("kelimeler", "kafiye") and isinstance(v, list) and v:
             say = {}
             for x in v:
@@ -1366,8 +1524,8 @@ def _ozet(y):
 def _soru_onerileri(db, y):
     """Sonraki adım için Rehber'in anlayacağı hazır sorular."""
     k, n = y.get("kavram") or "", y["niyet"]
-    if n == "yazar" and y["bolumler"]:
-        ad = y["bolumler"][0]["baslik"]
+    if n in ("yazar", "eser") and any(b["tip"] == "yazar" for b in y["bolumler"]):
+        ad = next(b["baslik"] for b in y["bolumler"] if b["tip"] == "yazar")
         return [f"{ad} aşk geçen beyitleri", f"{ad} ölüm ile ilgili şiirleri"]
     if y.get("kapsam") != "hepsi" or not k or " " in k or n in ("cozumle", "karsilastir", "yazarlar") or arap_mi(k):
         return []

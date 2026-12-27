@@ -54,9 +54,13 @@ def _yukle_model():
         tok.enable_padding(pad_id=1, pad_token="<pad>")
         secenek = ort.SessionOptions()
         secenek.intra_op_num_threads = is_parcacigi()
-        # Uzun Windows yollarında sorun çıkmasın diye model bayt olarak verilir
-        oturum = ort.InferenceSession((MODEL_DIZINI / "model_quantized.onnx").read_bytes(), secenek,
-                                      providers=["CPUExecutionProvider"])
+        # Bellek havuzu kapalı: uzun metinlerden sonra ayrılan bellek geri verilir
+        secenek.enable_cpu_mem_arena = False
+        dosya, saglayici = MODEL_DIZINI / "model_quantized.onnx", ["CPUExecutionProvider"]
+        try:  # dosyadan okununca modelin ikinci bir kopyası (~270 MB) bellekte kalmaz
+            oturum = ort.InferenceSession(str(dosya), secenek, providers=saglayici)
+        except Exception:  # noqa: BLE001 - açılamayan yol (ör. çok uzun Windows yolu): model bayt olarak verilir
+            oturum = ort.InferenceSession(dosya.read_bytes(), secenek, providers=saglayici)
         _model = (tok, oturum, {i.name for i in oturum.get_inputs()})
     return _model
 
@@ -126,15 +130,61 @@ def hazir():
     return (MODEL_DIZINI / "model_quantized.onnx").exists() and VEKTOR_DOSYASI.exists()
 
 
+def nicele(v):
+    """Birim vektörleri dizinde saklanan int8 biçimine çevirir: (vektörler, satır ölçekleri). Bellek ve disk float16'nın yarısıdır."""
+    import numpy as np
+    olcek = np.abs(v).max(1).astype(np.float32) / 127
+    olcek[olcek == 0] = 1
+    return np.rint(v / olcek[:, None]).astype(np.int8), olcek
+
+
+def _esle(yol, ad):
+    """npz içindeki sıkıştırılmamış diziyi okumadan belleğe eşler: yalnız kullanılan sayfalar yüklenir, bellek daralınca
+    işletim sistemi onları geri alabilir."""
+    import struct
+    import zipfile
+    import numpy as np
+    with zipfile.ZipFile(yol) as z:
+        bilgi = z.getinfo(ad + ".npy")
+        if bilgi.compress_type != zipfile.ZIP_STORED:
+            return np.load(yol)[ad]
+    with open(yol, "rb") as f:
+        f.seek(bilgi.header_offset)
+        ad_boyu, ek_boyu = struct.unpack("<HH", f.read(30)[26:30])
+        f.seek(bilgi.header_offset + 30 + ad_boyu + ek_boyu)
+        surum = np.lib.format.read_magic(f)
+        oku = np.lib.format.read_array_header_1_0 if surum == (1, 0) else np.lib.format.read_array_header_2_0
+        sekil, fortran, tur = oku(f)
+        return np.memmap(yol, dtype=tur, mode="r", offset=f.tell(), shape=sekil, order="F" if fortran else "C")
+
+
 def _yukle_vektor():
     global _vektor
     with _kilit:
      if _vektor is None:
         import numpy as np
         d = np.load(VEKTOR_DOSYASI)
-        _vektor = {"kayit_id": d["kayit_id"], "kayit_v": d["kayit_v"].astype(np.float32),
-                   "satir_id": d["satir_id"], "satir_v": d["satir_v"].astype(np.float32)}
+        _vektor = {a: d[a] for a in ("kayit_id", "satir_id", "kayit_olcek", "satir_olcek") if a in d}
+        for a in ("kayit_v", "satir_v"):
+            _vektor[a] = _esle(VEKTOR_DOSYASI, a)
     return _vektor
+
+
+_DILIM = 8192  # çarpım dilim dilim yapılır: bütün dizinin float32 kopyası (709 MB) bellekte tutulmaz
+
+
+def _puanla(v, hedef, q, yer=None):
+    """Dizindeki vektörlerin q ile benzerliği. yer: yalnız bu satırlar (artan sırada)."""
+    import numpy as np
+    mat, olcek = v[f"{hedef}_v"], v.get(f"{hedef}_olcek")
+    n = len(mat) if yer is None else len(yer)
+    puan = np.empty(n, dtype=np.float32)
+    for i in range(0, n, _DILIM):
+        dilim = slice(i, i + _DILIM) if yer is None else yer[i:i + _DILIM]
+        puan[i:i + _DILIM] = mat[dilim].astype(np.float32) @ q
+    if olcek is not None:
+        puan *= olcek if yer is None else olcek[yer]
+    return puan
 
 
 def benzer(sorgu, hedef="kayit", n=40, aday=None):
@@ -142,14 +192,14 @@ def benzer(sorgu, hedef="kayit", n=40, aday=None):
     aday: yalnız bu kimlikler arasında ara (ör. süzgeçten geçmiş kayıtlar)."""
     import numpy as np
     v = _yukle_vektor()
-    ids, mat = v[f"{hedef}_id"], v[f"{hedef}_v"]
+    ids, yer = v[f"{hedef}_id"], None
     q = kodla([sorgu], "query")[0]
     if aday is not None:
-        maske = np.isin(ids, np.fromiter(aday, dtype=ids.dtype))
-        ids, mat = ids[maske], mat[maske]
+        yer = np.flatnonzero(np.isin(ids, np.fromiter(aday, dtype=ids.dtype)))
+        ids = ids[yer]
         if not len(ids):
             return []
-    puan = mat @ q
+    puan = _puanla(v, hedef, q, yer)
     k = min(n, len(puan))
     en = np.argpartition(-puan, k - 1)[:k]
     en = en[np.argsort(-puan[en])]
@@ -160,13 +210,14 @@ def benzer_kimlik(kimlikler, hedef="satir", n=40):
     """Dizindeki kayıt / satırlara (kimlikleriyle) en yakın öteki kayıtlar. Model gerekmez: vektörler dizindedir."""
     import numpy as np
     v = _yukle_vektor()
-    ids, mat = v[f"{hedef}_id"], v[f"{hedef}_v"]
-    maske = np.isin(ids, np.fromiter(kimlikler, dtype=ids.dtype))
-    if not maske.any():
+    ids, olcek = v[f"{hedef}_id"], v.get(f"{hedef}_olcek")
+    yer = np.flatnonzero(np.isin(ids, np.fromiter(kimlikler, dtype=ids.dtype)))
+    if not len(yer):
         return []
-    q = mat[maske].mean(0)
-    puan = mat @ (q / (np.linalg.norm(q) or 1))
-    puan[maske] = -1
+    secili = v[f"{hedef}_v"][yer].astype(np.float32)
+    q = (secili if olcek is None else secili * olcek[yer][:, None]).mean(0)
+    puan = _puanla(v, hedef, q / (np.linalg.norm(q) or 1))
+    puan[yer] = -1
     k = min(n, len(puan))
     en = np.argpartition(-puan, k - 1)[:k]
     return [(int(ids[i]), float(puan[i])) for i in en[np.argsort(-puan[en])]]
