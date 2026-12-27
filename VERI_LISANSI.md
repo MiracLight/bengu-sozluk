@@ -14,6 +14,8 @@ dağıtılır. Veritabanını ya da türevlerini paylaşan kişi kaynağı belir
 |---|---|---|
 | Türkçe Vikisözlük katkıcıları | https://tr.wiktionary.org | [kaikki.org](https://kaikki.org/trwiktionary/) wiktextract çıkarımı |
 | İngilizce Vikisözlük katkıcıları (Osmanlı Türkçesi, Eski Türkçe) | https://en.wiktionary.org | kaikki.org wiktextract çıkarımı |
+| İngilizce Vikisözlük, çeviri bölümleri | https://en.wiktionary.org | İngilizce maddelerin Türkçe, Osmanlıca, Eski Uygurca, Karahanlıca, Eski Anadolu Türkçesi ve Çağatayca karşılıkları (`araclar/ingilizce_ceviri.py`) |
+| Türkçe Vikipedi katkıcıları | https://tr.wikipedia.org | Wikimedia dökümü; yalnız maddenin ilk cümlesi ve yazar sayfalarındaki eser adları (`araclar/vikipedi.py`) |
 | Türkçe Vikikaynak katkıcıları | https://tr.wikisource.org | Wikimedia dökümü; metinlerin kendisi kamu malıdır |
 | Türkçe Vikisöz katkıcıları | https://tr.wikiquote.org | Wikimedia dökümü, "Türkçe atasözleri" listeleri |
 
@@ -21,8 +23,12 @@ Uygulama, her madde sayfasında ilgili kaydın kaynağını ve lisansını göst
 sayfasının bağlantısı bulunur.
 
 **Tanık taraması (Bengü tanık taraması):** Tanık derleminde geçip sözlükte bulunmayan, elle onaylanmış kelimeler
-(`veri/derleme/tanik_maddeleri.json`, `araclar/eksik_tara.py`) yalnız madde başı ve Vikikaynak tanık satırıyla eklenir;
-tanımları pakete girmez, Rehber araştırmasıyla kullanıcının bilgisayarında çevrimiçi getirilir.
+(`veri/derleme/tanik_maddeleri.json`, `araclar/eksik_tara.py`) madde başı ve Vikikaynak tanık satırıyla eklenir;
+kısa açıklamaları Bengü'nündür (aşağıya bakınız).
+
+**Vikipedi'den alınanlar** (`veri/derleme/vikipedi.jsonl.gz`): Kavram, eser, kişi, yapı, yer ve canlı adları; tanım, Vikipedi
+maddesinin ilk cümlesidir ve madde sayfasına bağlantı verilir. Spor, güncel ünlüler, şirketler, yabancı diziler ve albümler,
+yıl ve liste maddeleri alınmaz. Yazar sayfalarındaki listelerden yalnız eserin adı, yılı ve türü alınır.
 
 **Tanık derlemi seçimi:** Yalnız ölümünün üzerinden 70 yıl geçmiş yazarların eserleri ve anonim klasikler
 (Orhun Yazıtları, Dede Korkut Kitabı) alınmıştır (`araclar/vikikaynak.py → YAZARLAR`, `EK_YAZARLAR`). Yazarı belli
@@ -35,6 +41,11 @@ fıkraları, şairi belirtilmemiş gazel/kaside/tarih manzumeleri) Vikikaynak ka
 
 `veri/derleme/` altındaki örnek maddeler, yazar biyografileri ve `cekirdek/cozumleme.py` içindeki eski biçimler
 listesi Bengü katkıcılarınca hazırlanmıştır; uzman denetimi sürmektedir.
+
+`veri/derleme/bengu_aciklamalar.json`, hiçbir açık kaynakta tanımı bulunmayan başlıkların (Vikisöz atasözleri, Devellioğlu
+başlıkları, tanık taraması kelimeleri) kısa açıklamalarını içerir. Bu açıklamalar yapay zekâ yardımıyla yazılmıştır, uygulamada
+**“Bengü açıklaması”** etiketiyle gösterilir ve uzman denetimi bekler. Okunuşu ya da anlamı kesinleşmeyen başlıklara anlam
+yazılmamış, başlık çıkarılmıştır (açıklaması `null` olan satırlar). Dosya silinirse aktarım bu adımı atlar.
 
 ## Anlam modeli — MIT
 

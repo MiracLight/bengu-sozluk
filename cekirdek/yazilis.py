@@ -83,7 +83,7 @@ def bul(db, kelime, koken=None, en_cok=2):
     for aday, yol in adaylar(kelime):
         satirlar = db.execute(
             """SELECT k.id, k.baslik, k.koken, k.dil, k.osmanli FROM kayit k
-               WHERE k.norm=? AND k.aciklama_dili='tr' AND k.tur NOT IN ('özel ad','kısaltma')
+               WHERE k.norm=? AND k.aciklama_dili='tr' AND k.dil!='lhc' AND k.tur NOT IN ('özel ad','kısaltma')
                  AND k.kaynak_id NOT IN ('devellioglu') AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
                ORDER BY (k.dil='tr') DESC, k.id LIMIT 4""", (aday,)).fetchall()
         aday_arap = _osmanlilar(db, aday)

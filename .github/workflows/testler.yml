@@ -29,6 +29,9 @@ jobs:
             python "testler/${t}_testi.py"
           done
 
+      - name: Veri aktarımı testleri
+        run: python testler/veri_testi.py
+
       - name: Arayüz betiklerinde sözdizimi denetimi
         run: |
           for f in ui/*.js; do

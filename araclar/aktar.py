@@ -7,6 +7,7 @@ Kaynaklar:
   trwikt       Türkçe Vikisözlük (kaikki.org çıkarımı) — Türkçe ve Osmanlıca maddeler, CC BY-SA
   enwikt-ota   İngilizce Vikisözlük, Osmanlı Türkçesi — Arap harfli yazılış ve köken, CC BY-SA
   enwikt-otk   İngilizce Vikisözlük, Eski Türkçe — Göktürk harfli maddeler, CC BY-SA
+  enwikt-ceviri, vikipedi   araclar/aktar_ek.py (İngilizce Vikisözlük çeviri kutuları, Türkçe Vikipedi), CC BY-SA
 
 Kullanım:  python araclar/aktar.py
 """
@@ -21,6 +22,8 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
+sys.path.insert(0, str(KOK / "araclar"))
+import aktar_ek  # noqa: E402
 from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -32,7 +35,7 @@ SEMA = """
 CREATE TABLE kaynak (id TEXT PRIMARY KEY, ad TEXT, kisa TEXT, lisans TEXT, url TEXT, aciklama TEXT, sira INTEGER);
 CREATE TABLE kayit (
   id INTEGER PRIMARY KEY, baslik TEXT NOT NULL, norm TEXT NOT NULL, ascii TEXT NOT NULL,
-  dil TEXT NOT NULL,            -- tr | ota | otk
+  dil TEXT NOT NULL,            -- tr | ota | otk | lhc (Türk lehçeleri; lehçenin adı koken_ayrinti ve tanım etiketinde)
   tur TEXT NOT NULL,            -- kelime | tamlama | söz öbeği | deyim | atasözü | sanat | özel ad | ek | kısaltma
   soz_turu TEXT,                -- kaynaktaki sözcük türü (Ad, Eylem, …)
   koken TEXT,                   -- T | Ar | Fa | Bt (Batı dilleri) | Diğer
@@ -40,7 +43,9 @@ CREATE TABLE kayit (
   osmanli TEXT, ceviri TEXT, eski_yazi TEXT,
   kaynak_id TEXT NOT NULL REFERENCES kaynak(id),
   aciklama_dili TEXT DEFAULT 'tr',  -- tanımlar İngilizceyse 'en'
-  alt_tur TEXT                     -- sanat / terim alt başlığı
+  alt_tur TEXT,                    -- sanat / terim alt başlığı
+  sinif TEXT,                      -- ansiklopedik maddeler: kavram | canlı | kişi | eser | yapı | yer; ayrıca lehçe
+  kaynak_sayfa TEXT                -- maddenin kaynaktaki sayfa adı (Vikipedi)
 );
 CREATE TABLE kayit_donem (kayit_id INTEGER, donem TEXT);
 CREATE TABLE anlam (kayit_id INTEGER, sira INTEGER, metin TEXT, etiket TEXT);
@@ -68,6 +73,7 @@ CREATE INDEX i_kayit_norm ON kayit(norm);
 CREATE INDEX i_kayit_ascii ON kayit(ascii);
 CREATE INDEX i_kayit_sikisik ON kayit(replace(norm,' ',''));  -- yazılış eşleri: darbımesel = darb-ı mesel
 CREATE INDEX i_kayit_tur ON kayit(tur);
+CREATE INDEX i_kayit_sinif ON kayit(sinif);
 CREATE INDEX i_donem ON kayit_donem(donem, kayit_id);
 CREATE INDEX i_donem_k ON kayit_donem(kayit_id);
 CREATE INDEX i_anlam ON anlam(kayit_id);
@@ -91,7 +97,7 @@ KAYNAKLAR = [
     ("bengu", "Bengü Derlemesi", "Bengü", "Bengü", "", "Elle hazırlanmış, tanıklı maddeler (uzman denetimi bekliyor).", 0),
     ("bengu-tanik", "Bengü tanık taraması", "Bengü (tanık)", "Kamu malı / CC BY-SA 4.0 (tanık metni)", "https://tr.wikisource.org",
      "Tanık derleminde geçip sözlükte bulunmayan, elle onaylanmış kelimeler: madde başı ve tanık satırı. "
-     "Anlamı Rehber araştırmasıyla çevrimiçi getirilir.", 7),
+     "Kısa açıklamalarını Bengü yazmıştır (uzman denetimi bekliyor).", 7),
     ("trwikt", "Türkçe Vikisözlük", "Vikisözlük", "CC BY-SA 4.0", "https://tr.wiktionary.org",
      "Türkçe ve Osmanlıca maddeler; kaikki.org (wiktextract) çıkarımı.", 1),
     ("enwikt-ota", "İngilizce Vikisözlük — Osmanlı Türkçesi", "Wiktionary (ota)", "CC BY-SA 4.0", "https://en.wiktionary.org",
@@ -105,11 +111,12 @@ KAYNAKLAR = [
      "anonim türkü, mani, ağıt, masal, Nasreddin Hoca fıkraları). "
      "Yalnız ölümünün üzerinden 70 yıl geçmiş yazarlar alınmıştır.", 4),
     ("vikisoz", "Türkçe Vikisöz", "Vikisöz", "CC BY-SA 4.0", "https://tr.wikiquote.org",
-     "“Türkçe atasözleri” listelerinden, başka kaynakta bulunmayan atasözü ve deyimler (açıklamaları henüz yok).", 5),
+     "“Türkçe atasözleri” listelerinden, başka kaynakta bulunmayan atasözü ve deyimler. "
+     "Listelerde açıklama yoktur; açıklamaları Bengü yazmıştır (uzman denetimi bekliyor).", 5),
     ("devellioglu", "Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat — kelime listesi", "Devellioğlu (liste)",
      "Yalnız madde başı", "",
      "Bengü'de başka kaynakta bulunmayan kelime ve tamlamaların BAŞLIKLARI, köken ve sözcük türü etiketleriyle. "
-     "Lûgat'ın tanımları telif hakkı nedeniyle alınmamıştır; anlam için esere başvurunuz. Başlıklar taranmış metinden "
+     "Kısa açıklamalar Lûgat'tan alınmamış, Bengü tarafından yazılmıştır. Başlıklar taranmış metinden "
      "otomatik çıkarıldığından yazım hataları olabilir (uzman denetimi bekliyor).", 8),
     ("kanar", "Mehmet Kanar, Osmanlı Türkçesi Sözlüğü", "Kanar", "Telif hakkı eser sahibine aittir", "",
      "Osmanlıca kelime ve deyimlerin anlamları, Arap harfli yazılışları ve kökenleri: anlamı başka kaynakta olmayan "
@@ -124,6 +131,12 @@ KAYNAKLAR = [
      "https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890",
      "Diğer kaynaklarda bulunmayan, edebî metinlerde geçen Osmanlıca kelimeler. Taranmış sayfalardan iki bağımsız okumayla "
      "aktarıldı; yalnız iki okumanın uyuştuğu maddeler alındı. İngilizce açıklamalar özgün hâliyle verilir (uzman denetimi bekliyor).", 7),
+    ("enwikt-ceviri", "İngilizce Vikisözlük — çeviri kutuları", "Wiktionary (çeviri)", "CC BY-SA 4.0", "https://en.wiktionary.org",
+     "İngilizce maddelerin altındaki Türkçe ve Osmanlıca karşılıklar: başka kaynakta maddesi bulunmayan kelime ve söz öbekleri. "
+     "Anlam, aynı kutudaki Türkçe eş anlamlı ya da İngilizce karşılıktır; kaikki.org çıkarımı.", 11),
+    ("vikipedi", "Türkçe Vikipedi", "Vikipedi", "CC BY-SA 4.0", "https://tr.wikipedia.org",
+     "Bilim, sanat, din ve kültür kavramları, bitki ve hayvan adları, edebî eserler, yazar, sanatçı ve tarihî kişiler, yapılar ve yerler. "
+     "Tanım, maddenin ilk cümlesidir (araclar/vikipedi.py).", 12),
 ]
 
 TUR_ESLE = {"Deyim": "deyim", "Atasözü": "atasözü", "Özel ad": "özel ad", "Son ek": "ek", "Ön ek": "ek",
@@ -200,7 +213,8 @@ class Yazici:
         self.sayac = 0
 
     def kayit(self, *, baslik, dil, tur, kaynak, soz_turu=None, koken=None, koken_ayrinti=None, osmanli=None,
-              ceviri=None, eski_yazi=None, aciklama_dili="tr", anlamlar=(), ornekler=(), ilgililer=(), donem=()):
+              ceviri=None, eski_yazi=None, aciklama_dili="tr", anlamlar=(), ornekler=(), ilgililer=(), donem=(),
+              sinif=None, kaynak_sayfa=None, fts_metin=None):
         # Kaynak artıkları (HTML varlıkları, yumuşak tire, viki parantezleri …) her kaynak için burada giderilir
         baslik = metin_onar(baslik) or baslik
         anlamlar = [(m2, e) for m2, e in ((metin_onar(m), e) for m, e in anlamlar) if m2]
@@ -208,10 +222,10 @@ class Yazici:
                     for o in ornekler if metin_onar(o[1])]
         koken_ayrinti, ceviri = metin_onar(koken_ayrinti), metin_onar(ceviri)
         c = self.db.execute(
-            "INSERT INTO kayit (baslik,norm,ascii,dil,tur,soz_turu,koken,koken_ayrinti,osmanli,ceviri,eski_yazi,kaynak_id,aciklama_dili)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO kayit (baslik,norm,ascii,dil,tur,soz_turu,koken,koken_ayrinti,osmanli,ceviri,eski_yazi,kaynak_id,aciklama_dili,sinif,kaynak_sayfa)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (baslik, normal(baslik), ascii_(baslik), dil, tur, soz_turu, koken, koken_ayrinti, osmanli, ceviri,
-             eski_yazi, kaynak, aciklama_dili))
+             eski_yazi, kaynak, aciklama_dili, sinif, kaynak_sayfa))
         kid = c.lastrowid
         self.db.executemany("INSERT INTO kayit_donem VALUES (?,?)", [(kid, d) for d in dict.fromkeys(donem)])
         self.db.executemany("INSERT INTO anlam VALUES (?,?,?,?)", [(kid, i, m, e) for i, (m, e) in enumerate(anlamlar)])
@@ -219,7 +233,7 @@ class Yazici:
         self.db.executemany("INSERT INTO ilgili VALUES (?,?,?)", [(kid, b, t) for b, t in ilgililer])
         metin = " ".join([baslik, ceviri or ""] + [m for m, _ in anlamlar] + [o[1] or "" for o in ornekler] +
                          [o[3] or "" for o in ornekler])
-        self.db.execute("INSERT INTO kayit_fts(rowid, icerik) VALUES (?,?)", (kid, ascii_(metin)))
+        self.db.execute("INSERT INTO kayit_fts(rowid, icerik) VALUES (?,?)", (kid, ascii_(fts_metin or metin)))
         self.sayac += 1
         return kid
 
@@ -787,7 +801,8 @@ def kur_karsilik(db):
 
 
 def aktar_vikisoz(y: Yazici, db):
-    """Vikisöz 'Türkçe atasözleri/A…Z' listeleri: veritabanında olmayan atasözü ve deyimler eklenir (açıklamasız)."""
+    """Vikisöz 'Türkçe atasözleri/A…Z' listeleri: veritabanında olmayan atasözü ve deyimler eklenir; açıklamaları
+    listede yoktur, aktar_aciklamalar ekler."""
     import xml.etree.ElementTree as ET
     import bz2
     var = {r[0] for r in db.execute("SELECT norm FROM kayit WHERE tur IN ('atasözü','deyim','söz öbeği')")}
@@ -921,7 +936,7 @@ def main():
     db.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;" + SEMA)
     db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", KAYNAKLAR)
     y = Yazici(db)
-    osm_harita, koken_harita = {}, {}
+    osm_harita, koken_harita, baska_adlar = {}, {}, []
     print("Aktarım başladı…", flush=True)
 
     def adim(ad, islev, *args):  # CI günlüğünde hangi adımın ne kadar sürdüğü görünsün
@@ -933,20 +948,30 @@ def main():
     adim("derleme", aktar_derleme, y, db)
     adim("eser kataloğu", aktar_katalog, db)
     adim("trwikt", aktar_trwikt, y, db, osm_harita)
+    adim("trwikt ek", aktar_ek.aktar_vikisozluk_ek, y, db, anlam_kokleri, TUR_ESLE, IZAFET)
     adim("enwikt-ota", aktar_enwikt_ota, y, osm_harita, koken_harita)
     adim("enwikt-otk", aktar_enwikt_otk, y)
     adim("trwikt eski türkçe", aktar_trwikt_otk, y, db)
+    adim("tarihî türkçe", aktar_ek.aktar_tarihi, y, db)
     adim("enwikt-tr", aktar_enwikt_tr, y, db, osm_harita, koken_harita)
     adim("zenginleştirme", zenginlestir, db, osm_harita, koken_harita)
     adim("redhouse", aktar_redhouse, y, db)
     adim("karşılık kayıtları", aktar_karsilik_kayit, y, db)
     adim("vikisöz", aktar_vikisoz, y, db)
     adim("lügatler", aktar_lugat, y, db)
+    adim("osmanlıca karşılıklar", aktar_ek.aktar_osmanli_ceviri, y, db, anlam_kokleri)
     adim("devellioğlu başlıkları", aktar_devellioglu, y, db)
     adim("tanık taraması", aktar_tanik_maddeleri, y, db)
+    adim("bengü açıklamaları", aktar_ek.aktar_aciklamalar, db)
     adim("yazılış düzeltmeleri", yazilislari_duzelt, db)
+    adim("türkçe karşılıklar", aktar_ek.aktar_turkce_ceviri, y, db)
+    adim("enwikt-tr adlar", aktar_ek.aktar_enwikt_adlar, y, db, HAM / "kaikki-tr" / "tr.jsonl")
+    adim("vikipedi", aktar_ek.aktar_vikipedi, y, db, baska_adlar)
+    adim("türk lehçeleri", aktar_ek.aktar_lehceler, y, db, HAM / "trwiktionary" / "trwiktionary.jsonl.gz")
     adim("osmanlı dizini", kur_osmanli_dizin, db)
     adim("vikikaynak", aktar_vikikaynak, db)
+    adim("eser maddeleri", aktar_ek.aktar_eserler, y, db)
+    adim("vikipedi başka adlar", aktar_ek.bagla_baska_adlar, db, baska_adlar)
     adim("dizinler", db.executescript, DIZINLER)
     adim("karşılık tablosu", kur_karsilik, db)
     adim("ana anlamlar", ana_anlamlari_sec, db)

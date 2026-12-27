@@ -73,7 +73,7 @@ def _anlamli(db, adaylar):
         if len(a) < 2:
             continue
         for r in db.execute("""SELECT k.baslik, k.koken, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam
-                               FROM kayit k WHERE k.ascii=? AND k.aciklama_dili='tr' AND k.tur NOT IN ('özel ad','kısaltma')
+                               FROM kayit k WHERE k.ascii=? AND k.aciklama_dili='tr' AND k.dil!='lhc' AND k.tur NOT IN ('özel ad','kısaltma')
                                  AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
                                ORDER BY (k.dil='ota' OR k.koken IN ('Ar','Fa')) DESC, k.id LIMIT 8""", (ascii_(a),)):
             if _sade(r["baslik"]) == a:  # ünsüzler birebir aynı olmalı (nasr ≠ naşir)

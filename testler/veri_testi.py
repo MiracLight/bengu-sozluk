@@ -1,0 +1,207 @@
+"""Bengü — 500.000 maddelik veri paketinin ayrıştırıcıları, aktarım adımları ve derleme dosyaları için birim testleri.
+
+Döküm, tam veritabanı ya da internet gerektirmez.  Çalıştırma:  python testler/veri_testi.py
+"""
+import contextlib
+import gzip
+import io
+import json
+import re
+import sqlite3
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(KOK))
+sys.path.insert(0, str(KOK / "araclar"))
+sys.stdout.reconfigure(encoding="utf-8")
+
+from cekirdek.normal import normal  # noqa: E402
+import aktar  # noqa: E402
+import aktar_ek  # noqa: E402
+import vikimetin  # noqa: E402
+import vikipedi  # noqa: E402
+import vikisozluk_ek  # noqa: E402
+
+DERLEME = KOK / "veri" / "derleme"
+
+DUZ_METIN = [
+    ("'''Gazel''', [[divan edebiyatı]]nda bir [[nazım biçimi|biçimdir]].<ref>x</ref>", "Gazel, divan edebiyatında bir biçimdir."),
+    ("''Devlet'' 'nin yazarı", "Devlet'nin yazarı"),
+    ("[[Türkistan (şehir)|Türkistan [Yesi]]] kentinde", "Türkistan (Yesi) kentinde"),
+    ("<!-- not -->Söz{{kaynak belirt}} biter.", "Söz biter."),
+]
+
+SINIF = [  # başlık, vikimetin, beklenen sınıf (None: sözlüğe alınmaz), beklenen başlık
+    ("Hayvan Çiftliği", "{{Kitap bilgi kutusu|ad=x}}'''Hayvan Çiftliği''', George Orwell'in Birleşik Krallık'ta 1945'te yayımlanan alegorik romanıdır.",
+     "eser", "Hayvan Çiftliği"),  # "Krallık" içindeki "rallı" spor sayılmaz
+    ("Kocatepe Camii", "'''Kocatepe Camii''', Ankara'nın Kızılay semtinde bulunan, 1987 yılında ibadete açılan camidir.", "yapı", "Kocatepe Camii"),
+    ("Kaynaşma (dil bilimi)", "'''Kaynaşma''', iki ünlünün yan yana gelmesiyle ortaya çıkan ses olayıdır.", "kavram", "Kaynaşma"),
+    ("Küçük balaban", "{{Taksokutu|ad=x}}'''Küçük balaban''' (''Ixobrychus minutus''), balıkçılgiller familyasından, sazlıklarda yaşayan bir kuş türüdür.",
+     "canlı", "Küçük balaban"),
+    ("Yüz Yıl Savaşı", "{{Savaş bilgi kutusu|ad=x}}'''Yüz Yıl Savaşı''', 1337'de başlayan ve 116 yıl sonra 1453'te sona eren savaşlar dizisidir.",
+     "kavram", "Yüz Yıl Savaşı"),
+    ("Hollandalılar", "{{Etnik grup bilgi kutusu|ad=x}}'''Hollandalılar''', Hollanda'nın çoğunluğunu oluşturan Cermen kökenli bir etnik gruptur.",
+     "kavram", "Hollandalılar"),
+    ("Mehmet Örnek", "'''Mehmet Örnek''' (d. 5 Mayıs 1995), Türk futbolcudur.", None, None),
+    ("Örnek (anlam ayrımı)", "'''Örnek''' şu anlamlara gelebilir:", None, None),
+]
+
+ESER_SATIRI = [
+    ("* ''Tutunamayanlar'' (1972), İletişim Yayınları", ("Tutunamayanlar", "1972", "Roman")),
+    ("* Kuyucaklı Yusuf - 1937", ("Kuyucaklı Yusuf", "1937", "Roman")),
+    ("* 1945: Ağrı Dağı'nın Eteğinde", ("Ağrı Dağı'nın Eteğinde", "1945", "Roman")),
+]
+
+
+def bos_db():
+    db = sqlite3.connect(":memory:")
+    db.executescript(aktar.SEMA)
+    return db
+
+
+def baslik_anlam(db):
+    return {b: (t, s, m) for b, t, s, m in db.execute(
+        "SELECT k.baslik, k.tur, k.sinif, a.metin FROM kayit k LEFT JOIN anlam a ON a.kayit_id=k.id AND a.sira=0 ORDER BY k.id DESC")}
+
+
+@contextlib.contextmanager
+def derleme_klasoru(**dosyalar):
+    """aktar_ek'i, yalnız verilen dosyaları içeren geçici bir derleme klasörüyle çalıştırır."""
+    eski = aktar_ek.DERLEME
+    with tempfile.TemporaryDirectory() as k:
+        for ad, icerik in dosyalar.items():
+            if ad == "vikipedi":
+                with gzip.open(Path(k) / "vikipedi.jsonl.gz", "wt", encoding="utf-8") as f:
+                    f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in icerik)
+            else:
+                (Path(k) / f"{ad}.json").write_text(json.dumps(icerik, ensure_ascii=False), encoding="utf-8")
+        aktar_ek.DERLEME = Path(k)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                yield
+        finally:
+            aktar_ek.DERLEME = eski
+
+
+def test_duz_metin():
+    for girdi, beklenen in DUZ_METIN:
+        assert vikimetin.duz_metin(girdi).strip() == beklenen, (girdi, vikimetin.duz_metin(girdi))
+
+
+def test_ilk_cumle():
+    # Sıra sayısı ve kısaltma noktası cümleyi bitirmez
+    assert vikimetin.ilk_cumle("II. Murad, 15. yüzyılda yaşamış Osmanlı padişahıdır. Fatih'in babasıdır.") == "II. Murad, 15. yüzyılda yaşamış Osmanlı padişahıdır."
+    assert vikimetin.ilk_cumle("Mescid, Hz. Muhammed döneminden beri kullanılan addır. Sonra yaygınlaştı.").endswith("addır.")
+
+
+def test_vikipedi_siniflari():
+    for t, metin, sinif, ad in SINIF:
+        r = vikipedi.sayfalari_isle(f"<page><title>{t}</title><ns>0</ns><revision><text>{metin}</text></revision></page>")
+        if sinif is None:
+            assert r == [], (t, r)
+        else:
+            assert r and (r[0]["sinif"], r[0]["baslik"]) == (sinif, ad), (t, r)
+            assert r[0]["tanim"].endswith("."), r
+    assert vikipedi.sayfalari_isle('<page><title>Halide Edip</title><ns>0</ns><redirect title="Halide Edib Adıvar" /></page>') == [
+        {"yon": "Halide Edip", "hedef": "Halide Edib Adıvar"}]
+
+
+def test_eser_satiri():
+    for satir, beklenen in ESER_SATIRI:
+        assert vikipedi.eser_satiri(satir, "Romanları") == beklenen, (satir, vikipedi.eser_satiri(satir, "Romanları"))
+
+
+def test_vikisozluk_ek():
+    turler, _ = vikisozluk_ek.cozumle("==Türkçe==\n===Ad===\n# {{t|dil=tr|edebiyat}} [[örnek]] anlam\n")
+    assert turler == [("Ad", [("edebiyat", "örnek anlam")])], turler
+
+
+def test_iyelik_ve_kucultme():
+    for ad, beklenen in (("Oğuz Atay", "Oğuz Atay'ın"), ("Fuzûlî", "Fuzûlî'nin"), ("Ömer Seyfettin", "Ömer Seyfettin'in"), ("Nedîm", "Nedîm'in"),
+                         ("Köroğlu", "Köroğlu'nun")):
+        assert aktar_ek.iyelik(ad) == beklenen, aktar_ek.iyelik(ad)
+    assert aktar_ek._kucult("Gemi makineleri", {"gemi"}) == "gemi makineleri"
+    assert aktar_ek._kucult("Küçük balaban", set(), canli=True) == "küçük balaban"
+    assert aktar_ek._kucult("Kocatepe Camii", {"kocatepe"}) == "Kocatepe Camii"  # ikinci sözcük de büyükse özel addır
+
+
+def test_vikipedi_aktarimi():
+    db = bos_db()
+    y = aktar.Yazici(db)
+    y.kayit(baslik="gazel", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("Divan şiirinde bir nazım biçimi.", None)])
+    y.kayit(baslik="Tatarlar", dil="tr", tur="özel ad", kaynak="trwikt", anlamlar=[("Eskişehir ili Çifteler ilçesine bağlı bir köy.", None)])
+    y.kayit(baslik="Ankara", dil="tr", tur="özel ad", kaynak="trwikt", anlamlar=[("Türkiye'nin başkenti.", None)])
+    baska = []
+    with derleme_klasoru(vikipedi=[
+            {"baslik": "Gazel", "sinif": "kavram", "tanim": "Gazel, bir nazım biçimidir."},
+            {"baslik": "Tatarlar", "sinif": "kavram", "tanim": "Tatarlar, bir Türk halkıdır."},
+            {"baslik": "Ankara", "sinif": "yer", "tanim": "Ankara, Türkiye'nin başkentidir."},
+            {"baslik": "Kuyucaklı Yusuf", "sinif": "eser", "tanim": "Kuyucaklı Yusuf, Sabahattin Ali'nin 1937'de yayımlanan romanıdır."},
+            {"baslik": "Sabahattin Ali", "sinif": "kişi", "tanim": "Sabahattin Ali, Türk yazardır.", "baska": ["Ali Sabahattin"],
+             "eserler": [["Kuyucaklı Yusuf", "1937", "Roman"], ["Değirmen", "1935", "Öykü"]]}]):
+        aktar_ek.aktar_vikipedi(y, db, baska)
+    ilk = int(db.execute("SELECT deger FROM bilgi WHERE anahtar='ansiklopedi_ilk_id'").fetchone()[0])
+    yeni = db.execute("SELECT baslik, tur, sinif FROM kayit WHERE id >= ? ORDER BY id", (ilk,)).fetchall()
+    assert ("Tatarlar", "özel ad", "kavram") in yeni, yeni  # köy adı, halk adının yerini tutmaz
+    assert not {"Gazel", "gazel", "Ankara"} & {b for b, *_ in yeni}, yeni  # sözlükteki tanım yeter
+    assert [b for b, *_ in yeni].count("Kuyucaklı Yusuf") == 1, yeni  # kendi maddesi olan eser listeden yinelenmez
+    assert baslik_anlam(db)["Değirmen"][2].startswith("Sabahattin Ali'nin "), baslik_anlam(db)["Değirmen"]
+    assert [b for a, b in baska if a == normal("Ali Sabahattin")] == ["Sabahattin Ali"], baska
+    assert not db.execute("SELECT 1 FROM kayit WHERE id NOT IN (SELECT kayit_id FROM anlam)").fetchone()
+
+
+def test_aciklama_aktarimi():
+    db = bos_db()
+    y = aktar.Yazici(db)
+    for b in ("rüzgar gibi geçmek...", "cevlân", "belirsiz", "leff ü neşir"):
+        y.kayit(baslik=b, dil="tr", tur="kelime", kaynak="vikisoz")
+    y.kayit(baslik="leff ü neşr", dil="tr", tur="sanat", kaynak="bengu", anlamlar=[("Sırayla karşılık verme sanatı.", None)])
+    with derleme_klasoru(bengu_aciklamalar=[
+            ["vikisoz", "rüzgar gibi geçmek...", "Çok hızlı geçmek.", "rüzgâr gibi geçmek", "deyim"],
+            ["vikisoz", "cevlân", "Dolaşma, gezinme."],
+            ["vikisoz", "belirsiz", None],
+            ["vikisoz", "leff ü neşir", "Bir söz sanatı.", "leff ü neşr"]]):
+        aktar_ek.aktar_aciklamalar(db)
+    r = baslik_anlam(db)
+    assert set(r) == {"rüzgâr gibi geçmek", "cevlân", "leff ü neşr"}, r
+    assert r["rüzgâr gibi geçmek"] == ("deyim", None, "Çok hızlı geçmek."), r
+    assert {e for e, in db.execute("SELECT etiket FROM anlam WHERE etiket IS NOT NULL")} == {aktar_ek.BENGU_ACIKLAMA}
+    assert db.execute("SELECT count(*) FROM kayit_fts WHERE kayit_fts MATCH 'hizli'").fetchone()[0] == 1  # tam metin araması da güncellenir
+    assert db.execute("SELECT count(*) FROM kayit_fts").fetchone()[0] == 3
+
+
+def test_aciklama_dosyasi():
+    satirlar = json.loads((DERLEME / "bengu_aciklamalar.json").read_text(encoding="utf-8"))
+    for s in satirlar:
+        assert 3 <= len(s) <= 5 and s[0] and s[1], s
+        assert s[2] is None or (len(s[2]) > 5 and s[2][-1] in ".!?)”\""), s
+    assert len({(s[0], s[1]) for s in satirlar}) == len(satirlar)
+
+
+def test_sanatlar_dosyasi():
+    liste = json.loads((DERLEME / "sanatlar.json").read_text(encoding="utf-8"))
+    kimlik = {s["id"] for s in liste}
+    assert len(kimlik) == len(liste) >= 200
+    for s in liste:
+        assert s["tur"] in ("sanat", "terim") and s["alt_tur"] and s["donem"] and s["anlamlar"] and all(s["anlamlar"]), s["id"]
+        assert not [i for i in s["ilgili"] if i not in kimlik], (s["id"], s["ilgili"])
+        assert not s["osmanli"] or re.search(r"[\u0600-\u06ff]", s["osmanli"]), s["id"]
+
+
+def main():
+    hata = 0
+    for ad, islev in list(globals().items()):
+        if ad.startswith("test_"):
+            try:
+                islev()
+                print(f"✓ {ad}")
+            except AssertionError as e:
+                hata += 1
+                print(f"✗ {ad}: {e}")
+    return hata == 0
+
+
+if __name__ == "__main__":
+    sys.exit(0 if main() else 1)

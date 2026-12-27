@@ -36,7 +36,7 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 
 ## Özellikler
 
-- **230.000'i aşkın madde başı** (Devellioğlu'nun lügatindeki 31.000'i aşkın Osmanlıca kelime ve tamlama başlığı dahil), 6.000'i aşkın deyim ve atasözü; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
+- **500.000'i aşkın madde, 450.000'i aşkın ayrı başlık**, hepsi açıklamalı: kelimeler, 7.700'ü aşkın deyim ve atasözü, 61.000'i aşkın eser, kişi, yapı ve yer adları, Türk lehçelerinden 23.000'i aşkın kelime, Devellioğlu'nun lügatindeki 31.000'i aşkın Osmanlıca kelime ve tamlama başlığı; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
 - **Her tanımın kaynağı ayrı gösterilir** — hangi bilginin hangi sözlükten geldiği, lisansıyla birlikte
 - **Osmanlıca ⇄ Türkçe karşılık bulucu** — "savaş" → harp حرب, cenk جنك, cidal جدال …; Latin ya da Arap harfiyle
 - **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 4.500'ü aşkın metin, 140.000'i aşkın satır; dönem ve yazara göre süzme
@@ -47,7 +47,7 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
   - *"gül ile kafiyeli kelimeler"*, *"kitabın kökeni nedir"*, *"aşk ile sevda arasındaki fark"*, *"Fuzûlî kimdir"*
   - Sohbet havasında ya da yarım hatırlanan sorular: *"damlaya damlaya bir şey oluyordu ya, neydi"*, *"Kürk Mantolu bir kitap vardı kimindi"*, *"aklımda bir beyit var ama eksik: …"*
   - Kapsam seçimi: Hepsi · Kelime · Osmanlıca karşılık · Deyim / atasözü · Beyit veya cümle ara · Sanat / terim · Yazar / eser
-- **360'ı aşkın yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri; **120 edebî sanat, nazım biçimi ve terim**
+- **360'ı aşkın yazarın** kısa biyografisi, önemli eserleri ve derlemdeki metinleri; **200'ü aşkın edebî sanat, nazım biçimi ve terim**
 - **Anlamı henüz olmayan maddeler için** bugünkü yazılışla eşleştirme (garb → garp, kalb → kalp, ahd → ahit) ve “Rehber'e sor”: kelimenin parçalarından ve sözlükteki akrabalarından kanıta dayalı çıkarım; çevrimiçi arama (Vikisözlük, Redhouse 1890 sayfası) ve yapay zekâ tahmini (anahtarsız ücretsiz servis ya da kullanıcının kendi API anahtarı)
 - **Osmanlıca alıştırma** — yazıyı okuma, doğru yazılışı seçme ve anlam soruları; başlangıç (189 tanıdık kelime),
   ileri (Kanar lügatinden) ve Defterim düzeyleri; yanlış bilinenleri deftere ekleme; elifba tablosu
@@ -83,6 +83,7 @@ yapay zekâya kelime, sözlükteki ipuçları ve anlaşılamayan sorunun metni. 
 | Uygulama kodu | bu depo | [MIT](LICENSE) |
 | Türkçe ve Osmanlıca maddeler | [Türkçe Vikisözlük](https://tr.wiktionary.org) ([kaikki.org](https://kaikki.org) çıkarımı) | CC BY-SA 4.0 |
 | Osmanlıca yazılış, köken, Eski Türkçe | [İngilizce Vikisözlük](https://en.wiktionary.org) (kaikki.org çıkarımı) | CC BY-SA 4.0 |
+| Kavram, eser, kişi, yapı ve yer maddeleri | [Türkçe Vikipedi](https://tr.wikipedia.org) (ilk cümle ve eser adları) | CC BY-SA 4.0 |
 | Tanık metin derlemi | [Türkçe Vikikaynak](https://tr.wikisource.org) | Kamu malı / CC BY-SA 4.0 |
 | Ek atasözü ve deyimler | [Türkçe Vikisöz](https://tr.wikiquote.org) | CC BY-SA 4.0 |
 | Örnek maddeler, yazar biyografileri, edebî sanatlar | Bengü derlemesi (`veri/derleme/`) | CC BY-SA 4.0 |
@@ -95,7 +96,8 @@ yapay zekâya kelime, sözlükteki ipuçları ve anlaşılamayan sorunun metni. 
 Ayrıntılar: [VERI_LISANSI.md](VERI_LISANSI.md). Tanık derlemine yalnız ölümünün üzerinden 70 yıl geçmiş yazarların
 eserleri alınmıştır.
 
-**Bilinen sınırlar:** Vikisözlük kayıtlarındaki dönem bilgisi kelimenin kökenine göre otomatik atanır; bazı köken ve
+**Bilinen sınırlar:** Madde sayısının yaklaşık 80.000'i Vikisözlük'teki çekimli biçimlerdir (“… fiilinin … çekimi”); 21.000'i aşkın
+maddenin açıklaması yalnız İngilizcedir. “Bengü açıklaması” etiketli 1.370 kısa açıklama uzman denetimi beklemektedir. Vikisözlük kayıtlarındaki dönem bilgisi kelimenin kökenine göre otomatik atanır; bazı köken ve
 Arap harfli yazılış eşleştirmeleri hatalı olabilir. Kāmûs-ı Türkî ve Redhouse sözlüklerinin mevcut makine okumaları
 akademik kullanıma yetecek doğrulukta olmadığından henüz eklenmemiştir.
 
@@ -104,7 +106,7 @@ akademik kullanıma yetecek doğrulukta olmadığından henüz eklenmemiştir.
 ```powershell
 pip install -r gereksinimler.txt pyinstaller
 python araclar/indir.py          # ham kaynaklar ve model (~250 MB)
-python araclar/aktar.py          # veri/bengu.db (~35 sn)
+python araclar/aktar.py          # veri/bengu.db (~3 dk)
 python araclar/vektor.py         # veri/vektor.npz (~3 dk)
 python testler/rehber_testi.py   # doğruluk testi
 python testler/calisma_testi.py  # alıştırma, Defterim ve sunucu güvenliği (veritabanı gerektirmez)

@@ -10,7 +10,7 @@ const DONEMLER = {
 };
 
 const KOKENLER = { T: "Türkçe", Ar: "Arapça", Fa: "Farsça", Bt: "Batı dilleri", "Diğer": "Diğer" };
-const DILLER = { tr: "Türkiye Türkçesi", ota: "Osmanlı Türkçesi", otk: "Eski Türkçe" };
+const DILLER = { tr: "Türkiye Türkçesi", ota: "Osmanlı Türkçesi", otk: "Eski Türkçe", lhc: "Türk lehçeleri" };
 const TURLER = ["kelime", "tamlama", "söz öbeği", "deyim", "atasözü", "sanat", "özel ad"];
 const GELENEKLER = { "Yazıt": "Yazıtlar", "Karahanlı": "Karahanlı Türkçesi", "Tekke": "Tekke / Tasavvuf", "Divan": "Divan", "Halk": "Halk (Âşık)", "Yeni": "Batı Etkisi" };
 
