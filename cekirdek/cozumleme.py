@@ -90,7 +90,7 @@ def _kayit(db, n, yazilan=None, ozel=False):
     Anlamı yalnız kelimenin kendisi olan kayıt ("o: o", "bir: bir") ve böyle tanımlar atlanır: ilk gerçek tanım seçilir."""
     adaylar = db.execute(f"""
         SELECT k.id, k.baslik, k.osmanli, k.koken, k.dil, k.tur
-        FROM kayit k WHERE k.norm=? AND k.tur NOT IN ({"'kısaltma'" if ozel else "'özel ad','kısaltma'"}) AND k.aciklama_dili='tr'
+        FROM kayit k WHERE k.norm=? AND k.tur NOT IN ({"'kısaltma'" if ozel else "'özel ad','kısaltma'"}) AND k.aciklama_dili='tr' AND k.dil!='lhc'
           AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id)
         ORDER BY k.kaynak_id='bengu' DESC, (lower(k.baslik)=lower(?)) DESC,
                  EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira<0) DESC,  -- seçilmiş ana anlamı olan (ana_anlam.json)

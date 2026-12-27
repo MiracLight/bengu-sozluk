@@ -26,7 +26,7 @@ def _ilk_anlam(db, kid, dil="tr"):
 def _turkce_anlam(db, norm):
     """Aynı başlığın Türkçe açıklamalı (Osmanlıca/Ar/Fa) bir kaydı varsa ilk anlamını döndürür."""
     r = db.execute(f"""SELECT (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1)
-                       FROM kayit k WHERE norm=? AND aciklama_dili='tr' AND tur!='özel ad'
+                       FROM kayit k WHERE norm=? AND aciklama_dili='tr' AND dil!='lhc' AND tur!='özel ad'
                        ORDER BY {OSM_KOSUL} DESC, kaynak_id='bengu' DESC LIMIT 1""", (norm,)).fetchone()
     return r[0] if r else None
 
@@ -131,10 +131,10 @@ def osmanlicadan_turkceye(db, kelime, sinir=20):
         ids = [r[0] for r in db.execute("SELECT kayit_id FROM osmanli_dizin WHERE ar_norm=?", (arap_normal(s),))]
     else:
         q = normal(s)
-        ids = [r[0] for r in db.execute("SELECT id FROM kayit WHERE norm=? AND tur!='özel ad'", (q,))]
+        ids = [r[0] for r in db.execute("SELECT id FROM kayit WHERE norm=? AND dil!='lhc' AND tur!='özel ad'", (q,))]
         if not ids:  # Türkçe harfsiz yazım (nihan / nihân / nihān hepsi aynı)
             from .normal import ascii_
-            ids = [r[0] for r in db.execute("SELECT id FROM kayit WHERE ascii=? AND tur!='özel ad'", (ascii_(s),))]
+            ids = [r[0] for r in db.execute("SELECT id FROM kayit WHERE ascii=? AND dil!='lhc' AND tur!='özel ad'", (ascii_(s),))]
     if not ids:
         return {"sorgu": kelime, "bulunan": [], "karsiliklar": []}
     yer = ",".join("?" * len(ids))

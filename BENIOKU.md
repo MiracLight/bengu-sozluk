@@ -17,7 +17,7 @@ Yerel bilgisayarda çalışan Türkçe – Eski Türkçe – Osmanlı Türkçesi
 ## Çalıştırma (geliştirme)
 
 ```
-python araclar/aktar.py     # veritabanını yeniden kurar (~25 sn)
+python araclar/aktar.py     # veritabanını yeniden kurar (~3 dk)
 python sunucu.py 5174       # http://127.0.0.1:5174
 ```
 
@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File paket\derle.ps1 -VeriAtla  # yalnız pa
 Kullanıcı verisi (Defterim, notlar, çalışma kartları, alıştırma sayıları, Rehber geçmişi, pencere profili, `gunluk.txt`) `%LOCALAPPDATA%\Bengu` altında durur;
 kaldırma işlemi bunlara dokunmaz. Veritabanı salt okunur ve değişmez (`immutable`) açılır; kurulum klasörüne hiç yazılmaz.
 
-**GitHub notu:** `veri/bengu.db` (127 MB) GitHub'ın 100 MB dosya sınırını aşar; `.gitignore` onu ve diğer üretilen
+**GitHub notu:** `veri/bengu.db` (~340 MB) GitHub'ın 100 MB dosya sınırını aşar; `.gitignore` onu ve diğer üretilen
 dosyaları dışarıda bırakır. Depoya kaynak kod ve derleme betikleri girer; kurulum dosyası "Releases" sayfasına eklenir.
 
 ## Çalışma araçları (`cekirdek/calisma.py`, `ui/ek.js`)
@@ -87,6 +87,19 @@ Sunucu arayüze `Content-Security-Policy` başlığı gönderir (satır içi bet
 - **Bengü derlemesi** — elle hazırlanmış tanıklı maddeler ve yazar biyografileri (uzman denetimi bekliyor).
 - **Türkçe Vikisözlük** — CC BY-SA 4.0, kaikki.org (wiktextract) çıkarımı: `https://kaikki.org/trwiktionary/`
 - **İngilizce Vikisözlük, Osmanlı Türkçesi ve Eski Türkçe** — CC BY-SA 4.0, kaikki.org çıkarımı.
+- **Ek aktarımlar** (`araclar/aktar_ek.py`, `aktar.py` tarafından çağrılır). Büyük dökümler bir kez ayrıştırılıp sonucu
+  `veri/derleme/` altında tutulur; olağan derlemede yeniden indirilmez:
+
+  | Betik | Çıktı | İçerik |
+  |---|---|---|
+  | `vikipedi.py <trwiki döküm>` | `vikipedi.jsonl.gz` | Kavram, eser, kişi, yapı, yer, canlı adları ve yazar sayfalarındaki eserler (~4 dk, `lbzip2` ile) |
+  | `vikisozluk_ek.py <trwiktionary döküm>` | `vikisozluk_ek.json` | kaikki çıkarımında tanımı kaybolan maddeler ve “Doğru yazım” yönlendirmeleri |
+  | `ingilizce_ceviri.py <kaikki dosyaları>` | `ingilizce_ceviri.json` | İngilizce maddelerin Türkçe ve tarihî Türkçe karşılıkları |
+  | (elle) | `bengu_aciklamalar.json` | Açık kaynakta tanımı olmayan başlıkların kısa açıklamaları, uzman denetimi bekliyor |
+
+  `kayit.sinif` (kavram, eser, kişi, yapı, yer, canlı, lehçe) ansiklopedik kayıtları ayırır; bu kayıtlar en sonda eklenir,
+  ilk kimlikleri `bilgi.ansiklopedi_ilk_id` içindedir. `kayit.kaynak_sayfa` Vikipedi maddesinin adıdır. Türk lehçelerinden
+  gelen kelimeler `dil='lhc'` taşır; çözümleme, çıkarım ve karşılık bulucu bunları kullanmaz.
 
 - **Türkçe Vikikaynak** (tanık derlemi) — Wikimedia dökümü `dumps.wikimedia.org/trwikisource`, kamu malı / CC BY-SA.
   `araclar/vikikaynak.py` yalnız beyaz listedeki yazarları (ölümünün üzerinden 70 yıl geçmiş) ve anonim klasikleri
@@ -95,7 +108,7 @@ Sunucu arayüze `Content-Security-Policy` başlığı gönderir (satır içi bet
   uzun düzyazı satırları cümle sınırından bölünür. Orhun tablosundan çeviri yazı,
   Göktürk harfli asıl ve Türkiye Türkçesi çevirisi ayrı ayrı çıkarılır. Yeni yazar eklemek için `YAZARLAR` sözlüğüne
   ekleyip biyografisini `veri/derleme/yazarlar_ek.json` dosyasına yazın.
-- **Türkçe Vikisöz** — "Türkçe atasözleri/A…Z" listelerinden, başka kaynakta olmayan atasözü ve deyimler (açıklamasız).
+- **Türkçe Vikisöz** — "Türkçe atasözleri/A…Z" listelerinden, başka kaynakta olmayan atasözü ve deyimler (açıklamaları `bengu_aciklamalar.json`'dan).
 - **Kanar ve Devellioğlu lügatleri** (telifli; proje sahibinin kararıyla) — `python araclar/lugat_derle.py --lugat <liste.txt>
   --kanar <kanar.txt>` ham metinleri temizleyip `veri/derleme/kanar.json` ve `lugat_devellioglu.json` dosyalarına yazar;
   `aktar.py` → `aktar_lugat` Türkçe anlamı olmayan başlıkları ve anlamı olup lügatte fazlası bulunanları ekler. Ayrıntı:
