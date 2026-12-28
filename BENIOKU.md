@@ -41,7 +41,7 @@ powershell -ExecutionPolicy Bypass -File paket\derle.ps1 -VeriAtla  # yalnız pa
 Kullanıcı verisi (Defterim, notlar, çalışma kartları, alıştırma sayıları, Rehber geçmişi, `gunluk.txt`) `%LOCALAPPDATA%\Bengu` altında durur;
 kaldırma işlemi bunlara dokunmaz. Veritabanı salt okunur ve değişmez (`immutable`) açılır; kurulum klasörüne hiç yazılmaz.
 
-**GitHub notu:** `veri/bengu.db` (~340 MB) GitHub'ın 100 MB dosya sınırını aşar; `.gitignore` onu ve diğer üretilen
+**GitHub notu:** `veri/bengu.db` (~400 MB) GitHub'ın 100 MB dosya sınırını aşar; `.gitignore` onu ve diğer üretilen
 dosyaları dışarıda bırakır. Depoya kaynak kod ve derleme betikleri girer; kurulum dosyası "Releases" sayfasına eklenir.
 
 ## Çalışma araçları (`cekirdek/calisma.py`, `ui/ek.js`)
@@ -93,16 +93,17 @@ Sunucu arayüze `Content-Security-Policy` başlığı gönderir (satır içi bet
 
   | Betik | Çıktı | İçerik |
   |---|---|---|
-  | `vikipedi.py <trwiki döküm>` | `vikipedi.jsonl.gz` | Kavram, eser, kişi, yapı, yer, canlı adları ve yazar sayfalarındaki eserler (~4 dk, `lbzip2` ile) |
+  | `vikipedi.py <trwiki döküm>` | `vikipedi.jsonl.gz` | Kavram, eser, kişi, kurum, yapı, yer, canlı adları, tanımda geçen eş adlar ve yazar sayfalarındaki eserler (~4 dk, `lbzip2` ile) |
   | `vikisozluk_ek.py <trwiktionary döküm>` | `vikisozluk_ek.json` | kaikki çıkarımında tanımı kaybolan maddeler ve “Doğru yazım” yönlendirmeleri |
   | `ingilizce_ceviri.py <kaikki dosyaları>` | `ingilizce_ceviri.json` | İngilizce maddelerin Türkçe ve tarihî Türkçe karşılıkları |
   | (elle) | `bengu_aciklamalar.json` | Açık kaynakta tanımı olmayan başlıkların kısa açıklamaları, uzman denetimi bekliyor |
   | (elle) | `turkce_aciklamalar.json` | Kaynağında yalnız İngilizce açıklaması ya da göndermesi olan başlıkların Türkçe açıklamaları, uzman denetimi bekliyor |
+  | (elle) | `deyim_terim.json` | Kaynaklarda maddesi bulunmayan deyim, atasözü, kalıp söz ve terimler (başlık, tür, açıklama); yapay zekâ yardımıyla yazıldı, uzman denetimi bekliyor |
   | (elle) | `lehce_aciklamalar.json` | Açıklaması İngilizce kalan Çağatayca maddelerin Türkçesi (başlık, söz türü, açıklama) |
   | (elle) | `okunus_ekle.json` | Türkçe Vikisözlük'te okunuşu yazılmamış Osmanlıca maddelerin okunuşu, gerekiyorsa doğru yazılışı ya da tanımı; okunuşu boş satır (ek almış biçim ya da kaynağın hatası) alınmaz. Kaynağa yeni eklenen okunuşsuz maddeler atlanır ve derlemede UYARI yazılır |
   | (elle) | `ad_yazilis.json` | 492 kişi adının Osmanlıca yazılışı: ad, yazılış, dayanak. `vikisözlük` ve `derlem` satırları kaynaktan alındı; `genel` yazan 72 satır yaygın yazılıştır, uzman denetimi bekliyor |
 
-  `kayit.sinif` (kavram, eser, kişi, yapı, yer, canlı, lehçe) ansiklopedik kayıtları ayırır; bu kayıtlar en sonda eklenir,
+  `kayit.sinif` (kavram, eser, kişi, kurum, yapı, yer, canlı, lehçe) ansiklopedik kayıtları ayırır; bu kayıtlar en sonda eklenir,
   ilk kimlikleri `bilgi.ansiklopedi_ilk_id` içindedir. `kayit.kaynak_sayfa` Vikipedi maddesinin adıdır. Türk lehçelerinden
   gelen kelimeler `dil='lhc'` taşır; çözümleme, çıkarım ve karşılık bulucu bunları kullanmaz.
 
