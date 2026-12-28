@@ -21,8 +21,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, ebced, havuz, kesif, oneri,
-                      osmanlica, rehber, siir, yapay)
+from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, dizin, ebced, havuz, kaynakca,
+                      kesif, oneri, osmanlica, rehber, siir, yapay)
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -81,6 +81,9 @@ ROTALAR = {
     "/api/rehber": lambda p: rehber.sor(db(), p.get("q", ""), p.get("kapsam", "hepsi"), p.get("yazar", ""), p.get("donem", ""),
                                         p.get("gelenek", ""), _int(p.get("sayfa"))),
     "/api/sanatlar": lambda p: arama.sanatlar(db()),
+    # Kaynak gösterme: madde, metin ya da Bengü için künyeler (erişim tarihi içerdiğinden önbelleğe alınmaz)
+    "/api/kaynakca": lambda p: kaynakca.al(db(), p.get("tur", ""), p.get("b", ""), _int(p.get("id"), 0), surum.SURUM,
+                                           (p.get("yazar", ""), p["eser"], p.get("yuzyil", "")) if p.get("eser") else None),
     # Çalışma araçları: Defterim özetleri ve Osmanlıca alıştırma soruları (yalnız yerel veri)
     "/api/ozet": lambda p: calisma.ozet(db(), p.get("b", "")),
     "/api/alistirma": lambda p: calisma.alistirma(db(), p.get("mod", ""), p.get("seviye", ""), p.get("n", 10), p.get("kelimeler", "")),
@@ -118,13 +121,16 @@ ROTALAR = {
     "/api/yolculuk": lambda p: kesif.yolculuk(db(), p.get("b", "")),
     "/api/harita": lambda p: kesif.harita(db(), p.get("b", "")),
     "/api/soz_varligi": lambda p: kesif.soz_varligi(db(), p.get("id", "")),
+    # Derlem taraması: kelimenin bütün geçişleri bağlamıyla, yüzyıl ve yazar sıklıkları, eşdizim
+    "/api/dizin": lambda p: dizin.tara(db(), p.get("q", ""), p.get("tam") == "1", p.get("yazar", ""), p.get("gelenek", ""), p.get("yuzyil", ""),
+                                       p.get("sirala", ""), _int(p.get("sayfa")), hepsi=p.get("hepsi") == "1"),
 }
 # Yanıtı yalnız salt okunur sözlük verisine bağlı uçlar: aynı istek hep aynı yanıtı verir, bellekte saklanır.
 # Rastgele, ayara, internete ya da anlam modeline bağlı olanlar buraya eklenmez.
 ONBELLEKLI = {"/api/ara", "/api/madde", "/api/gunun", "/api/oneri", "/api/hizli", "/api/yazarlar", "/api/yazar", "/api/kaynaklar",
               "/api/istatistik", "/api/sanatlar", "/api/ozet", "/api/tanik", "/api/metin", "/api/katalog", "/api/ceviri",
               "/api/donem", "/api/siir", "/api/osmanlica_yaz", "/api/osmanlica_oku", "/api/ebced",
-              "/api/yolculuk", "/api/harita", "/api/soz_varligi"}
+              "/api/yolculuk", "/api/harita", "/api/soz_varligi", "/api/dizin"}
 # Kelimeye göre boş kalabilen ek bölümler: bulunamaması hata değildir, 200 ve null döner
 BOS_OLABILIR = {"/api/yolculuk", "/api/harita", "/api/soz_varligi"}
 

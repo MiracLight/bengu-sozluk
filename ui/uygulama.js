@@ -314,13 +314,6 @@
     ? `<button class="tus daha-tus" id="dahaTus" data-sayfa="${r.sayfa + 1}">Daha fazla sonuç (${sayi(r.toplam - r.sayfa * r.boyut)} kaldı)</button>` : "";
 
   // ---------- Madde sayfası ----------
-  function atif(baslik, k, o) {
-    const tarih = new Date().toLocaleDateString("tr-TR");
-    if (o && (o.yuzyil || o.yazar_id)) return `${o.yazar}, ${o.eser} (${o.yuzyil}); “${baslik}”, Bengü: Türkçenin Ebedî Sözlüğü, (Erişim ${tarih}).`;
-    if (k.kaynak_id === "bengu") return `“${baslik}”, Bengü: Türkçenin Ebedî Sözlüğü, (Erişim ${tarih}).`;
-    return `“${baslik}”, ${k.kaynak_ad} (${k.kaynak_lisans}), ${k.kaynak_url}, Bengü üzerinden, (Erişim ${tarih}).`;
-  }
-
   async function maddeSayfasi(baslik) {
     yukleniyor();
     anlamsizCizildi = false;
@@ -364,12 +357,12 @@
         ${k.aciklama_dili === "en" && k.anlamlar.length ? `<p class="koken-ayr">Bu kaynaktaki açıklamalar İngilizcedir.</p>` : ""}
         ${!k.anlamlar.length ? anlamsizHTML(m) : ""}
         <ol class="anlamlar">${k.anlamlar.map(a => `<li>${a.etiket && a.etiket !== "İngilizce açıklama" ? `<span class="anlam-etiket">${kacis(a.etiket)}</span> ` : ""}${kacis(a.metin)}${a.gonderme ? `<div class="gonderme">→ ${a.gonderme.yol === "yazılış" ? "Aynı Arap harfli yazılışla " : ""}<a href="${bag(a.gonderme.baslik)}"><b>${kacis(a.gonderme.baslik)}</b></a> maddesinde: ${a.gonderme.anlamlar.map(kacis).join("; ")}</div>` : ""}
-          ${k.ornekler.filter(o => o.anlam_sira === a.sira).map(o => { tumOrnekler.push([k, o]); const i = tumOrnekler.length - 1; return `
+          ${k.ornekler.filter(o => o.anlam_sira === a.sira).map(o => { tumOrnekler.push(o); const i = tumOrnekler.length - 1; return `
             <div class="tanik">
               <div class="beyit">${beyitHTML(o.metin)}</div>
               ${o.aciklama ? `<div class="aciklama">${kacis(o.aciklama)}</div>` : ""}
               <div class="kaynak-kunye"><span>${kunye(o)} ${o.kaynak_turu ? `<span class="rozet donem">${kacis(o.kaynak_turu)}</span>` : ""}</span>
-                <button class="tus kucuk" data-atif="${i}">Atıf</button></div>
+                <button class="tus kucuk" data-atif="${i}" title="Bu örneği kaynak gösterin">Atıf</button></div>
             </div>`; }).join("")}
         </li>`).join("")}</ol>
         ${Object.entries(ilgiliGrup).map(([tip, l]) => `<div class="ilgili"><b>${kacis(tip[0].toLocaleUpperCase("tr") + tip.slice(1))}:</b> ${l.map(i => i.var ? `<a href="${bag(i.baslik)}">${kacis(i.baslik)}</a>` : `<span>${kacis(i.baslik)}</span>`).join(", ")}</div>`).join("")}
@@ -385,7 +378,7 @@
           </div>
           <div class="madde-eylemler">
             <button class="tus ${kayitli ? "dolu" : ""}" id="defterTus">${kayitli ? "★ Defterimde" : "☆ Defterime ekle"}</button>
-            <button class="tus" id="atifTus">Atıf kopyala (İSNAD)</button>
+            <button class="tus" id="atifTus">Kaynak göster</button>
             ${anlamsiz ? "" : `<button class="tus" id="arastirTus" title="Anlamını, kökenini ve geçtiği yerleri internetteki kaynaklarda araştırır">✦ Rehber araştırsın</button>`}
           </div>
         </div>
@@ -408,14 +401,9 @@
         <p class="lisans-notu">Kaynaklar: ${[...new Set([...m.kayitlar, ...(m.esler || [])].map(k => `${k.kaynak_ad} (${k.kaynak_lisans})`))].map(kacis).join(" · ")}</p>
       </article>`;
 
-    const kopyala = metin => {
-      (navigator.clipboard?.writeText(metin) ?? Promise.reject()).then(
-        () => bildir("Atıf panoya kopyalandı."),
-        () => { window.prompt("Atıf metni:", metin); });
-    };
-    const ilkTanik = tumOrnekler.find(([, o]) => o.yuzyil);
-    $("#atifTus").onclick = () => kopyala(atif(m.baslik, ilkTanik?.[0] || ilk, ilkTanik?.[1]));
-    icerik.querySelectorAll("[data-atif]").forEach(t => t.onclick = () => { const [k, o] = tumOrnekler[+t.dataset.atif]; kopyala(atif(m.baslik, k, o)); });
+    const kunyeAc = o => window.BenguKunye.ac({ tur: "madde", b: m.baslik, ...(o?.eser ? { yazar: o.yazar || "", eser: o.eser, yuzyil: o.yuzyil || "" } : {}) });
+    $("#atifTus").onclick = () => kunyeAc();
+    icerik.querySelectorAll("[data-atif]").forEach(t => t.onclick = () => kunyeAc(tumOrnekler[+t.dataset.atif]));
     $("#defterTus").onclick = () => {
       let d = defter();
       d = d.includes(m.baslik) ? d.filter(x => x !== m.baslik) : [...d, m.baslik];

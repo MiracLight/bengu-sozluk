@@ -223,8 +223,7 @@ window.BenguEk = (function () {
     $("#defterYazdir").onclick = () => window.print();
     $("#defterKopya").onclick = () => panoya(satirlar().map(([b, os, a, not]) => `${b}${os ? ` (${os})` : ""}: ${a}${not ? ` — ${not}` : ""}`).join("\n"),
       "Liste panoya kopyalandı.");
-    $("#defterCsv").onclick = () => indir("bengu-defterim.csv", "﻿" + [["Kelime", "Osmanlıca", "Anlam", "Not"], ...satirlar()]
-      .map(r => r.map(csvHucre).join(";")).join("\r\n"), "text/csv;charset=utf-8");
+    $("#defterCsv").onclick = () => indir("bengu-defterim.csv", csv([["Kelime", "Osmanlıca", "Anlam", "Not"], ...satirlar()]), "text/csv;charset=utf-8");
     $("#defterYedek").onclick = () => indir("bengu-defter-yedegi.json", JSON.stringify({ uygulama: "bengu", defter: B.defter(), notlar: notlar(),
       kartlar: B.depo.al("bengu-kartlar", {}), tekrar: tekrarlar().tarih }, null, 1), "application/json");
   }
@@ -232,6 +231,8 @@ window.BenguEk = (function () {
   const sade = t => (t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ'’]/g, "").replace(/ı/g, "i").trim();
   // = + - @ ile başlayan hücre tablo programında formül sayılmasın
   const csvHucre = v => { const s = String(v).replace(/\r?\n/g, " "); return `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
+  // Excel'in Türkçe harfleri tanıması için baştaki BOM, sütunları ayırması için noktalı virgül gerekir
+  const csv = satirlar => "\ufeff" + satirlar.map(r => r.map(csvHucre).join(";")).join("\r\n");
 
   function panoya(metin, ileti) {
     (navigator.clipboard?.writeText(metin) ?? Promise.reject()).then(() => B.bildir(ileti), () => window.prompt("Kopyalayın:", metin));
@@ -596,7 +597,7 @@ window.BenguEk = (function () {
       hamKoy(k, v);
       if (ESLENEN.includes(k)) { hamKoy("bengu-zaman", Date.now()); gonder(); }
     };
-    Object.assign(B, { kopyala: panoya, indir, defterEkle, sade, karistir });
+    Object.assign(B, { kopyala: panoya, indir, csv, defterEkle, sade, karistir });
     cubukKur();
     duyur("baslat", B);
     temaUygula();

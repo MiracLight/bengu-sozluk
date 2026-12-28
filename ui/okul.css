@@ -1,0 +1,45 @@
+/* Bengü — kaynak gösterme, derlem taraması, ders araçları, okul kipi */
+
+/* ---------- Kaynak göster ---------- */
+.kunye-pencere { width: min(720px, calc(100vw - 24px)); }
+.kunye-pencere .kart-secim { flex-wrap: wrap; margin-bottom: 14px; }
+.kunye-kaynak { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-bottom: 14px; }
+.kunye-kutu { position: relative; background: var(--alan); border: 1px solid var(--cizgi); border-radius: 8px; padding: 8px 14px 12px; margin-bottom: 10px; }
+.kunye-kutu p { margin: 4px 0 10px; overflow-wrap: anywhere; }
+.kunye-kutu pre { margin: 4px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
+.kunye-uyari { border-left: 3px solid var(--altin); padding: 2px 0 2px 12px; font-size: 16px; }
+.kunye-pencere select, .tarama-suzgec select, .ders-alan select, .ders-alan input { font: inherit; font-size: 17px; color: var(--murekkep); background: var(--alan);
+  border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
+
+/* ---------- Derlem taraması ---------- */
+.sayfa-ara .kw-tam { display: inline-flex; gap: 6px; align-items: center; font-size: 16px; white-space: nowrap; }
+.sayfa-ara .kw-tam input { flex: none; }
+.kw-ornek { justify-content: center; margin-bottom: 18px; }
+.kw-anlat { max-width: 640px; margin: 0 auto; }
+.kw-bekle { opacity: .55; }
+.kw-ozet { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; font-size: 18px; }
+.kw-ozet b { color: var(--bordo); font-size: 22px; }
+.kw-soluk { color: var(--murekkep-soluk); }
+.kw-eski { text-align: center; margin: 2px 0 0; }
+.tarama-suzgec { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px 14px; margin: 14px 0 16px; }
+.tarama-suzgec label { display: flex; flex-direction: column; font-size: 14px; color: var(--murekkep-soluk); }
+.tarama-suzgec select { max-width: 230px; }
+.kw-liste { padding: 8px 14px; }
+.kw-satir { display: grid; grid-template-columns: 42px minmax(0, 1fr) max-content minmax(0, 1fr) 170px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid var(--cizgi); font-size: 17px; line-height: 1.45; }
+.kw-satir:last-child { border-bottom: 0; }
+.kw-satir:hover { background: rgba(176, 138, 62, .1); }
+.kw-no { font-size: 13px; color: var(--murekkep-soluk); font-variant-numeric: tabular-nums; }
+.kw-sol, .kw-sag, .kw-kunye { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.kw-sol { direction: rtl; text-align: right; }  /* taşan bağlam baştan kesilir, kelimeye yakın kısım görünür */
+.kw-kelime { font-weight: 700; color: var(--bordo); text-decoration: none; white-space: nowrap; }
+.kw-kelime:hover { text-decoration: underline; }
+.kw-kunye { font-size: 15px; padding-left: 14px; text-align: right; }
+.kw-kunye small, .kw-yazarlar small { color: var(--murekkep-soluk); }
+.kw-liste + .sayfalama { margin: 14px 0 20px; }
+.kw-yazarlar { font-variant-numeric: tabular-nums; }
+.kw-yontem { max-width: 860px; margin: 18px auto 0; }
+@media (max-width: 860px) {
+  .kw-satir { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); }
+  .kw-no { display: none; }
+  .kw-kunye { grid-column: 1 / -1; text-align: center; padding: 0; }
+}

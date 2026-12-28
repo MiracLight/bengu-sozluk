@@ -68,6 +68,7 @@
         <button type="button" class="tus kucuk by-acikla" data-is="acikla" aria-expanded="false">Kelimeleri açıkla</button>
         <a class="tus kucuk" href="${siirAdres(x)}">Şiirin tamamı</a>
         <button type="button" class="tus kucuk" data-is="kopyala">Kopyala</button>
+        <button type="button" class="tus kucuk" data-is="kunye">Kaynak göster</button>
         <button type="button" class="tus kucuk" data-is="kaydet" aria-pressed="${kayitliMi}">${kayitliMi ? "★ Kaydedildi" : "☆ Kaydet"}</button>
         ${x.tekrar ? `<span class="by-soluk">derlemde ${x.tekrar + 1} yerde</span>` : ""}
       </div>
@@ -304,6 +305,7 @@
     if (is === "acikla") return acikla(k, t);
     if (is === "yorum" || is === "yorum-yenile") return yorum(k, is === "yorum-yenile");
     if (is === "kopyala" && x) return kopyala(alintiMetni({ metin: beyitMetni(x), yazar: x.yazar, siir: x.siir || x.eser }));
+    if (is === "kunye" && x) return window.BenguKunye.ac({ tur: "metin", id: x.metin_id });
     if (is === "kaydet" && x) {
       const kondu = kaydet(x);
       t.textContent = kondu ? "★ Kaydedildi" : "☆ Kaydet";
