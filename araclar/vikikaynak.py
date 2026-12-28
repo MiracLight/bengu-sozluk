@@ -170,6 +170,14 @@ SOZ_ALAN = re.compile(r"\|\s*(?:söz|söz yazarı|sözler|söz ve müzik|söz-m�
 SOZ_SATIR = re.compile(r"(?im)^[\s'*]*(?:söz|sözler|söz ve müzik|söz-müzik|söz/müzik)\s*:\s*'*([^\n']+)")
 CEVIRI_KAT = re.compile(r"(?i)çevrilmiş|çeviri|sovyet|tıva|tatarca|azerbaycan şarkıları|çocuk şarkıları|yirmi üç nisan|marşlar")
 
+TURKU_HIKAYESI = re.compile(r"(?i)(?:['’]\w+ (?:öyküsü|hik[aâ]yesi)|türküsünün (?:öyküsü|hik[aâ]yesi))$")
+# Edebî metin olmayan ya da yazarı yanlış gösterilen sayfalar: çağdaş makale ve tanıtım; Mehmet Âkif'in adına yazılmış, ona ait olmayan metin
+ATLA_SAYFA = {"Biga Halk Müziği Kültürü: Kültürel Kaynaşmanın Müzikal Yansıması", "Ey Adem Oğlu", "Ey Adem Oğlu Allah Aşkı",
+               "Gölyazı"}
+# Şiir geleneğinden olduğu hâlde düzyazı yazılmış metinler: uzun satırları kendi cümleleridir
+NESIR_SAYFA = re.compile(r"(?i)mektub|mektup|şikâyetname|kanunn[aâ]me|ferman|marifetname|dede ?m? korkut|oğuznâme|zafer-n[aâ]me|zafern[aâ]me|sened|dilekçe|padişah emri|^fâzıl paşa")
+NESIR_YAZAR = {"nasreddin-hoca", "dede-korkut", "anonim-anlati", "anonim-tekerleme"}
+
 
 def anonim_bul(baslik, txt):
     """Yazarı belli olmayan halk/divan ürünü mü? (yazar_id, dönem, gelenek) ya da None."""
@@ -179,6 +187,8 @@ def anonim_bul(baslik, txt):
     if CEVIRI.search(txt):
         return None
     kat = [k.strip() for k in KATEGORI.findall(txt)]
+    if TURKU_HIKAYESI.search(baslik):
+        return None  # türkünün kendisi değil, bugün yazılmış açıklaması
     if any(CEVIRI_KAT.search(k) for k in kat):
         return None
     for m in list(SOZ_ALAN.finditer(txt)) + list(SOZ_SATIR.finditer(txt)):
@@ -309,12 +319,31 @@ def parcala(s, sinir=220):
     return [p for p in out if len(p) <= sinir * 1.5]  # bölünemeyen çok uzun parçalar (tablo, liste) atılır
 
 
-def satirlar(txt):
-    """Kıtalara (boş satırla ayrılan bloklar) bölünmüş satır listesi: [(kita_no, satir), …]"""
+# Eserin kendisi olmayan satırlar: derleme künyesi, kaynakça, internet adresi, yayın ve telif notu, dipnot
+METIN_DISI = re.compile(
+    r"(?i)^\W*(?:derleyen|derlenen yer|derleme tarihi|notaya alan|notalayan|kaynak kişi|repertuar no)\s*:"
+    r"|https?:|\bwww\.|\bISBN\b|vikikaynak|\bkamu malıdır|fikir ve sanat eserleri kanunu|transkripsiyon(?:u|lar)"
+    r"|\(\d{4}\).*(?:üniversite|yayın|basım|enstitü)|\bC\. ?\d+, ?S\. ?\d+|\(\w+, \d{4}, s\. ?\d+(?:[-–]\d+)?\)\W*$"
+    r"|^bu eser .*çevrilmi|yeni türk harfleriyle yap|^metnin son bölümlerinde|^[¹²³]\s*bu mısra|^bu türkü[, ].*derlenmiştir|hikayelerini anlatan bir türkü")
+SUNUS = re.compile(r"(?:dercediyorum|naklediyorum)\W*$|mecmua\w* .*tesadüf edil")  # derleyenin şiiri sunan cümlesi
+NESIR = 110  # şiir sayfasında bundan uzun satır dize değildir: şairin hayatı, açıklama, sözlükçe
+
+
+def satirlar(txt, siir=False):
+    """Kıtalara (boş satırla ayrılan bloklar) bölünmüş satır listesi: [(kita_no, satir), …]
+    siir: antolojilerde şiirin önünde ya da ardında duran düzyazı (şairin hayatı, açıklama) tanık sayılmaz. Uzun satırlar,
+    sayfanın çoğu dizeyse atılır; düzyazı eserin (mektup, fıkra) cümleleri kalır. "antoloji": ölçmeye gerek yok."""
+    bloklar = [[metin_onar(ham).strip(" \t ") for ham in blok.split("\n")] for blok in re.split(r"\n\s*\n", temizle(txt))]
+    boylar = sorted(len(s) for b in bloklar for s in b if len(s) > 2)
+    siir = siir == "antoloji" or siir and bool(boylar) and boylar[len(boylar) // 2] < 60
     out, kita = [], 0
-    for blok in re.split(r"\n\s*\n", temizle(txt)):
+    for blok in bloklar:
         dolu = False
-        for s in (p for ham in blok.split("\n") for p in parcala(metin_onar(ham).strip(" \t "))):  # &acirc; → â, yumuşak tire, kalmış etiketler
+        if siir and any(len(s) > NESIR for s in blok):  # aynı paragrafın kısa kalan cümleleri de düzyazıdır
+            blok = [s for s in blok if len(s) < 60 and not s.endswith(".")]
+        if siir:
+            blok = [s for s in blok if not SUNUS.search(s)]
+        for s in (p for ham in blok if not METIN_DISI.search(ham) for p in parcala(ham)):  # &acirc; → â, yumuşak tire, kalmış etiketler
             if 3 <= len(s) <= 330 and re.search(r"[A-Za-zÇĞİÖŞÜçğıöşüâîû]{2,}", s) and not s.startswith(("http", "Kaynak", "Not:")) \
                     and not re.fullmatch(r"[—–\-*]\s*[\w. ]{1,30}\s*[—–\-*]", s):  # "— Murabba —" gibi ara başlıklar
                 out.append((kita, s))
@@ -495,7 +524,7 @@ def metinler():
     for baslik, txt in ana:
         if txt.lstrip().lower().startswith("#yönlendi") or "{{anlam ayrımı" in txt.lower():
             continue
-        if re.search(r"Yönetmeli[kğ]|Yönerge|Genelge", baslik):
+        if baslik in ATLA_SAYFA or re.search(r"Yönetmeli[kğ]|Yönerge|Genelge", baslik):
             continue  # mevzuat edebî metin değildir
         if baslik.startswith("Orhun Yazıtları ("):
             s = orhun_satirlari(txt)
@@ -524,6 +553,9 @@ def metinler():
                     continue
                 ad, eser, (yid, donem, gelenek) = None, baslik.split("/")[0], ak
         eser = re.sub(r"\s*:\s*$", "", eser or "")
-        s = baslik_at(numara_at(satirlar(txt)), (eser, baslik, baslik.split("/")[-1], PARANTEZ.sub(r"\1", baslik)))
+        siir = gelenek in ("Halk", "Tekke", "Divan") and yid not in NESIR_YAZAR and not NESIR_SAYFA.search(baslik)
+        if ANTOLOJI.match(baslik):
+            siir = "antoloji"
+        s = baslik_at(numara_at(satirlar(txt, siir)), (eser, baslik, baslik.split("/")[-1], PARANTEZ.sub(r"\1", baslik)))
         if len(s) >= 2:
             yield ad, yid, donem, gelenek, eser, baslik, s, tarih_bul(txt)
