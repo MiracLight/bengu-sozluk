@@ -6,6 +6,7 @@ yazar ve eser adları gelir. Düzeltme: sözlükte bulunmayan yazılış için b
 """
 import math
 import re
+import sqlite3
 import threading
 from bisect import bisect_left
 

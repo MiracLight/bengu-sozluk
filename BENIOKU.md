@@ -39,7 +39,8 @@ powershell -ExecutionPolicy Bypass -File paket\derle.ps1 -VeriAtla  # yalnız pa
 | Öz test | `Bengu.exe --oztest` | Veritabanı, arama, Arap harfli arama, çeviri, tanık, çözümleme, Rehber ve modeli sınar; Başlat menüsünde "Bengü öz testi" kısayolu |
 
 Kullanıcı verisi (Defterim, notlar, çalışma kartları, alıştırma sayıları, Rehber geçmişi, `gunluk.txt`) `%LOCALAPPDATA%\Bengu` altında durur;
-kaldırma işlemi bunlara dokunmaz. Veritabanı salt okunur ve değişmez (`immutable`) açılır; kurulum klasörüne hiç yazılmaz.
+kaldırma işlemi bunlara dokunmaz. `kullanici.json` önce yeni dosyaya yazılıp yerine taşınır; en çok saatte bir önceki sağlam hâli
+`kullanici.yedek` olarak saklanır. Dosya bozulursa yedek kullanılır, bozuk dosya `kullanici.bozuk` adıyla kalır. Veritabanı salt okunur ve değişmez (`immutable`) açılır; kurulum klasörüne hiç yazılmaz.
 
 **GitHub notu:** `veri/bengu.db` (~340 MB) GitHub'ın 100 MB dosya sınırını aşar; `.gitignore` onu ve diğer üretilen
 dosyaları dışarıda bırakır. Depoya kaynak kod ve derleme betikleri girer; kurulum dosyası "Releases" sayfasına eklenir.
@@ -81,6 +82,28 @@ ayara, internete ya da anlam modeline bağlı uçlar bu kümeye **eklenmez**. 1 
 
 Sunucu arayüze `Content-Security-Policy` başlığı gönderir (satır içi betik çalışmaz: `onclick=` gibi öznitelik yerine
 `addEventListener` kullanın) ve başka sitelerden gelen `/api/` isteklerini reddeder.
+
+## Akademik kullanım ve okul
+
+| Modül | Görevi |
+|---|---|
+| `cekirdek/kaynakca.py` | Madde, metin, derlem taraması ve Bengü için künye (İSNAD, APA, MLA, Chicago, BibTeX, RIS); arayüzü `ui/kaynakca.js` |
+| `cekirdek/dizin.py` | Derlem taraması: kelimenin bütün geçişleri, süzgeç, sıklık, eş dizim; arayüzü `ui/tarama.js` (`#/derlem/<kelime>`) |
+| `cekirdek/ders.py` | Metin sözlükçesi, çalışma kâğıdı ve Word dosyası (yalnız standart kitaplıkla); arayüzü `ui/ders.js` (`#/ders`) |
+| `cekirdek/okul.py` | Okul kipi ve ortak bilgisayar kuralı, uygunsuz kayıtların süzgeci; arayüzü `ui/okul.js` |
+| `cekirdek/ders_sorusu.py` | Rehber'de doğrudan yanıtlanan ders soruları: Osmanlıca yazılış, benzetme (mazmun), dönem özellikleri, köken listesi |
+| `cekirdek/yazim.py` | Yaygın yazım yanlışının bugünkü doğrusu ("yanlız" → yalnız) |
+
+**Okul kipi.** Kural `Bengu.exe`'nin yanındaki `okul.json` dosyasındadır; kurulumdaki "okul" ve "ortak" görevleri yazar:
+`{"okul_kipi": true, "ortak_bilgisayar": true}`. Dosya varsa Ayarlar kilitlenir; okunamıyorsa kip açık sayılır. Dosya yoksa
+kullanıcının kendi ayarı geçerlidir. Geliştirirken klasör `BENGU_OKUL` ortam değişkeniyle değiştirilebilir.
+
+- Süzgeç veritabanını değiştirmez: her bağlantıda `kayit`, `anlam`, `ornek`, `ilgili` adlarıyla geçici görünümler kurulur. Tabloları
+  bu adlarla sorgulayan her yer kendiliğinden süzülür; `main.kayit` yazan sorgu süzülmez, kullanmayın.
+- `cekirdek/ag.py` okul kipinde `okul.Kapali` hatası verir: yeni bir çevrimiçi özellik `ag` üzerinden çıkarsa kip ona da uygulanır.
+- Kaba sözler `okul.py` içindeki `_KOK` listesinde çekimleriyle sayılır. Yeni söz eklerken benzer yazılan masum kelimeleri
+  (boks, Göttingen, sıçan) `testler/okul_testi.py` içinde sınayın.
+- Edebî metin satırları ve bilim terimleri bilerek süzülmez.
 
 ## Veri kaynakları ve lisans
 

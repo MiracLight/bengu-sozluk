@@ -23,6 +23,11 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Tanımsız ad ve sözdizimi denetimi
+        run: |
+          pip install --quiet ruff==0.16.9
+          ruff check --no-cache --select E9,F63,F7,F82 .
+
       - name: Birim testleri
         run: |
           for t in onarim arastirma kapanma calisma atolye beyit okul; do

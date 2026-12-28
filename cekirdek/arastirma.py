@@ -25,7 +25,7 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-from . import ag, arama, cevrimici, cikarim, web, yapay
+from . import ag, arama, cevrimici, cikarim, okul, web, yapay
 from .normal import normal
 
 TAZELIK_GUN = 90

@@ -1226,7 +1226,7 @@ def birlesik(db, soru, c):
     if len(tarif_tr.split()) >= 2:
         if ipucu["soz"] or not any(ipucu.values()):
             liste = soz_bul(db, tarif_tr, "atasözü" if sz.get("tur") != "deyim" else "deyim", {})
-            ekle(0.6, {"tip": "kelimeler", "baslik": f"Bu anlatıma uyan atasözü ve deyimler", "veri": liste}, "soz")
+            ekle(0.6, {"tip": "kelimeler", "baslik": "Bu anlatıma uyan atasözü ve deyimler", "veri": liste}, "soz")
         if ipucu["sanat"]:
             ekle(0.6, {"tip": "kelimeler", "baslik": "Bu tarife uyan edebî sanatlar ve terimler",
                        "veri": soz_bul(db, tarif_tr, "sanat", {})}, "sanat")

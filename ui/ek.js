@@ -580,6 +580,10 @@ window.BenguEk = (function () {
           ${ozellik("#/", "Arama", "Kelime, deyim, atasözü; çekimli biçimler ve Arap harfleriyle de. Yazdıkça öneriler açılır, yazım yanlışında doğrusu önerilir.")}
           ${ozellik("#/rehber", "Rehber", "Sorunuzu kendi cümlenizle sorun; beyit, kafiye, köken, çözümleme.")}
           ${ozellik("#/beyit", "Beyit", "Hatırladığınız dizeyi bulun; beyitleri kelime kelime açıklayın, kafiyeye, şaire ve vezne göre gezin.")}
+          ${ozellik("#/derlem", "Derlem taraması", "Bir kelimenin edebî metinlerdeki bütün geçişleri; yüzyıla, yazara ve geleneğe göre süzme, sıklık, CSV.")}
+          ${ozellik("#/ders", "Ders araçları", "Metnin sözlükçesi; kelimelerden yanıt anahtarlı çalışma kâğıdı, yazdırma ve Word dosyası.")}
+          ${ozellik("#/madde/gönül", "Kaynak gösterme", "Madde ve metin sayfasındaki “Kaynak göster” düğmesi: İSNAD, APA, MLA, Chicago, BibTeX, RIS.")}
+          ${ozellik("#/ayarlar", "Okul kipi", "İnterneti ve yapay zekâyı kapatır, kaba sözleri gizler; ortak bilgisayarda Defterim diske yazılmaz.")}
           ${ozellik("#/ceviri", "Çeviri", "Bugünkü Türkçe ⇄ Osmanlıca karşılıklar.")}
           ${ozellik("#/atolye/siir", "Atölye: şiir çözümleme", "Dizeleri yapıştırın; vezin, takti‘, kafiye, redif ve nazım biçimi bulunur.")}
           ${ozellik("#/atolye/yazi", "Atölye: Osmanlıca yaz ve oku", "Latin harfli cümleyi Osmanlı yazısına, Arap harfli metni okunuşuna çevirir.")}
