@@ -6,6 +6,7 @@
   --murekkep: #3a2716;
   --murekkep-soluk: #6e5638;
   --altin: #b08a3e;
+  --altin-yazi: #7d5a17;  /* altın rengi yazı: çizgi altını (--altin) açık zeminde okunmayacak kadar soluktur */
   --altin-acik: #d9b96a;
   --bordo: #7a2e2a;
   --lacivert: #24365c;
@@ -45,7 +46,7 @@ a { color: var(--bordo); }
 
 .arama { flex: 1; min-width: 260px; display: flex; position: relative; border: 1.5px solid var(--altin); border-radius: 30px; background: var(--kart); box-shadow: inset 0 1px 3px rgba(0,0,0,.08); }
 .arama input { flex: 1; border: 0; background: transparent; padding: 11px 18px; font: inherit; font-size: 17px; color: var(--murekkep); outline: none; min-width: 0; }
-.arama input::placeholder { color: #a38b66; font-style: italic; }
+.arama input::placeholder { color: #786039; font-style: italic; }
 .osm-tus, .ara-tus { border: 0; font: inherit; cursor: pointer; }
 .osm-tus { background: transparent; color: var(--murekkep-soluk); padding: 0 12px; font-size: 18px; border-left: 1px solid var(--cizgi); }
 .ara-tus { background: linear-gradient(var(--bordo), #5c201d); color: #f7e9c8; padding: 0 22px; border-radius: 0 28px 28px 0; letter-spacing: .5px; }
@@ -75,8 +76,8 @@ a { color: var(--bordo); }
 .baglanti-panel li b { display: block; color: var(--murekkep); }
 .baglanti-panel .rozet { float: right; }
 
-.sekmeler { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; gap: 4px; overflow-x: auto; }
-.sekmeler a { text-decoration: none; color: var(--murekkep-soluk); padding: 8px 14px 9px; border-radius: 8px 8px 0 0; white-space: nowrap; font-size: 16px; }
+.sekmeler { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; gap: 2px; overflow-x: auto; }
+.sekmeler a { text-decoration: none; color: var(--murekkep-soluk); padding: 8px 11px 9px; border-radius: 8px 8px 0 0; white-space: nowrap; font-size: 16px; }
 .sekmeler a:hover { color: var(--bordo); background: #fff4; }
 .sekmeler a.aktif { color: var(--bordo); background: var(--kagit); font-weight: 600; box-shadow: 0 -1px 0 var(--cizgi) inset; }
 
@@ -105,7 +106,7 @@ h1, h2, h3 { font-weight: 600; }
 .kart.suslu::before, .kart.suslu::after { content: ""; position: absolute; width: 26px; height: 26px; border: 2px solid var(--altin); }
 .kart.suslu::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
 .kart.suslu::after { bottom: 6px; right: 6px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
-.kart .etiket { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--altin); font-weight: 700; }
+.kart .etiket { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--altin-yazi); font-weight: 700; }
 .kart h2 { margin: 4px 0 2px; font-size: 40px; color: var(--murekkep); line-height: 1.1; }
 .kart h3 { margin: 4px 0 6px; font-size: 22px; }
 .k-8 { grid-column: span 8; } .k-4 { grid-column: span 4; } .k-6 { grid-column: span 6; } .k-12 { grid-column: span 12; }
@@ -144,7 +145,7 @@ h1, h2, h3 { font-weight: 600; }
 .rozet.Ar { color: #7a2e2a; border-color: #d4a29d; background: #f8e9e6; }
 .rozet.Fa { color: #24365c; border-color: #9cabcb; background: #e8ecf6; }
 .rozet.donem { color: #6e5638; border-color: var(--cizgi); background: #fff8e8; }
-.rozet.tur { color: #fff; background: var(--altin); border-color: var(--altin); }
+.rozet.tur { color: #fff; background: var(--altin-yazi); border-color: var(--altin-yazi); }
 
 .donem-seridi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--cizgi); border-radius: 6px; overflow: hidden; box-shadow: var(--golge); }
 .donem-seridi a { padding: 16px; text-decoration: none; color: var(--murekkep); background: var(--kart); border-right: 1px solid var(--cizgi); transition: background .2s; }
@@ -387,6 +388,7 @@ mark { background: linear-gradient(transparent 55%, rgba(217,185,106,.6) 55%); c
 .yapay-metin { background: rgba(122, 46, 42, .05); border-left: 3px solid #7a2e2a; padding: 8px 12px; border-radius: 4px; }
 .ocr-alinti { font-family: monospace; font-size: 13px; opacity: .8; overflow-wrap: anywhere; }
 .ayar-kutu h3 { margin: 18px 0 6px; }
+.ayar-kutu + .ayar-kutu { margin-top: 18px; }
 .ayar-satir { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
 .ayar-satir:has(input[type=checkbox]) { flex-direction: row; align-items: flex-start; gap: 8px; }
 .ayar-satir input:not([type=checkbox]), .ayar-satir select { max-width: 100%; padding: 6px 8px; font: inherit; border: 1px solid var(--cizgi); border-radius: 6px; background: transparent; color: inherit; }

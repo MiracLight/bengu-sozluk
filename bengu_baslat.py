@@ -165,6 +165,15 @@ def oztest(g):
     from cekirdek import calisma
     dene("Alıştırma: başlangıç soruları", lambda: len(calisma.alistirma(db, "yazi", "baslangic", 10)["sorular"]) == 10)
     dene("Alıştırma: lügatten anlam soruları", lambda: len(calisma.alistirma(db, "anlam", "ileri", 10)["sorular"]) == 10)
+    from cekirdek import ders, dizin, kaynakca, okul
+    dene("Dosya bütünlüğü (sayfa denetimi)", lambda: db.execute("PRAGMA quick_check(1)").fetchone()[0] == "ok")
+    dene("Kaynak gösterme: gönül (İSNAD)", lambda: "Bengü" in json.dumps(kaynakca.al(db, "madde", "gönül", surum=surum.SURUM), ensure_ascii=False))
+    dene("Derlem taraması: gönül", lambda: dizin.tara(db, "gönül")["toplam"] > 500)
+    dene("Ders araçları: çalışma kâğıdı (Word)", lambda: ders.docx(ders.kagit(db, {
+        "baslik": "Öz test", "kelimeler": [{"baslik": b} for b in ("gönül", "hicran", "firkat", "vuslat", "şeb")]}))[:2] == b"PK")
+    dene("Okul kipi süzgeci", lambda: len(okul.gizlenecekler(db)[0]) > 100)
+    if okul.politika() is not None:
+        sonuclar.append(f"• okul.json: {okul.durum()}")
     model = anlam.hazir()
     sonuclar.append(f"• Anlamsal model dosyaları: {'var' if model else 'yok (Rehber kural tabanlı çalışır)'}")
     if model:

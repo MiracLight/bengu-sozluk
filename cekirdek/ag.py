@@ -18,6 +18,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import okul
+
 # Wikimedia kuralı: iletişim adresi içeren tanıtım başlığı (yoksa dakikada 10 istekle sınırlanıyor, varsa 200)
 UA = "Bengu-sozluk/1.5 (acik kaynakli egitim sozlugu; https://github.com/MiracLight/bengu-sozluk)"
 ZAMAN = 8            # bir isteğin en uzun bağlantı / okuma beklemesi (sn)
@@ -56,6 +58,8 @@ def _bekleme_suresi(hata):
 
 def _ac(istek, zaman):
     """İsteği gönderir; 429 / 503'te kısa bekleme istenirse bir kez daha dener, uzunsa kaynağı dinlendirir."""
+    if okul.acik():
+        raise okul.Kapali("Okul kipi açık: internet kullanılmıyor.")
     grup = _grup(istek.full_url)
     for deneme in (1, 2):
         kalan = _bekleme.get(grup, 0) - time.monotonic()

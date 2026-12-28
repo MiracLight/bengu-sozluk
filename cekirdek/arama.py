@@ -16,6 +16,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
+from . import okul
 from . import oneri as oneri_
 from .normal import normal, ascii_, arap_normal, arap_mi, metin_onar, zayif_anlam, ad_tanimi
 
@@ -30,8 +31,11 @@ def baglan():
     db = sqlite3.connect(VERITABANI.as_uri() + "?mode=ro&immutable=1", uri=True, check_same_thread=False)
     db.row_factory = sqlite3.Row
     # Dosya belleğe eşlenir (okuma kopyasız), sıralama geçici dosyaları bellekte tutulur, diske hiç yazılmaz
-    for ayar in ("mmap_size=1073741824", "cache_size=-16000", "temp_store=MEMORY", "query_only=1"):
+    for ayar in ("mmap_size=1073741824", "cache_size=-16000", "temp_store=MEMORY"):
         db.execute("PRAGMA " + ayar)
+    if okul.acik():
+        okul.suz(db)  # temp_store değişince geçici tablolar silinir: ondan sonra kurulur
+    db.execute("PRAGMA query_only=1")
     return db
 
 
@@ -570,6 +574,13 @@ def gunun_seckisi(db):
 # Veritabanı salt okunur olduğundan havuz ilk istekte bir kez kurulur.
 _OSM_HAVUZ = None
 _OSM_KILIT = threading.Lock()
+
+
+def unut():
+    """Kayıtlardan kurulmuş listeleri bırakır (okul kipi değişince)."""
+    global _OSM_HAVUZ
+    with _OSM_KILIT:
+        _OSM_HAVUZ = None
 _OSM_YAZI = re.compile(r"^[\u0600-\u06FF\u200c ]+$")  # yalnız Arap harfleri (Farsça birleştirmeme işareti ve boşluk serbest)
 _TR_EK = re.compile(r"(?:m[ae]k|l[ıiuü]k?|[cç][ıiuü](?:l[ıiuü]k)?|s[ıiuü]z)$")  # kökeni bilinmeyenlerde Türkçe yapım ekleri
 _ING = re.compile(r"\b(?:the|of|and|with|which|from|is|are)\b", re.I)

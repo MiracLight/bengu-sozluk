@@ -37,7 +37,25 @@ window.BenguEk = (function () {
     }, 400);
   }
 
+  // Ortak bilgisayarda (Ayarlar, okul.json) önceki öğrencinin Defterim'i tarayıcıda kalmasın; seçenek kapatılınca da
+  // o oturumdaki kelimeler bilgisayar sahibinin dosyasına yazılmasın: oturum değiştiyse tarayıcıdaki kopya silinir
+  let ortak = false;
+  async function oturumDenetle() {
+    let d;
+    try { d = await B.api("durum"); } catch { return false; }
+    ortak = !!d?.ortak;
+    if (!d || B.depo.al("bengu-oturum", "") === d.oturum) return false;
+    [...ESLENEN, "bengu-zaman"].forEach(k => localStorage.removeItem(k));
+    hamKoy("bengu-oturum", d.oturum);
+    return true;
+  }
+
   async function esitle() {
+    const silindi = await oturumDenetle();
+    return await dosyadanAl() || silindi;
+  }
+
+  async function dosyadanAl() {
     const yerel = B.depo.al("bengu-zaman", 0);
     let s;
     try { s = await B.api("kullanici"); } catch { return false; }
@@ -276,7 +294,7 @@ window.BenguEk = (function () {
     kartCiz();
   }
 
-  const defterOzeti = n => `${B.sayi(n)} madde · ${bekleyenKart() ? `${B.sayi(bekleyenKart())} kart bugün tekrar bekliyor` : "bugünlük tekrar bitti"} · yalnız bu bilgisayarda saklanır`;
+  const defterOzeti = n => `${B.sayi(n)} madde · ${bekleyenKart() ? `${B.sayi(bekleyenKart())} kart bugün tekrar bekliyor` : "bugünlük tekrar bitti"} · ${ortak ? "ortak bilgisayar: Bengü kapanınca silinir, saklamak için dışa aktarın" : "yalnız bu bilgisayarda saklanır"}`;
 
   function kartCiz() {
     const d = kartDurum;
@@ -587,6 +605,7 @@ window.BenguEk = (function () {
           ${tus(["Ctrl", "Enter"], "Atölye'de şiiri çözümle")}
         </tbody></table></article>
         <article class="kart k-6"><h3>Gizlilik</h3>
+          ${window.BenguOkul.acik() ? `<p class="okul-not">Okul kipi açık: Bengü internete bağlanmıyor, aşağıdakilerin hiçbiri gönderilmiyor.</p>` : ""}
           <p>Sözlük, çeviri, tanıklar, alıştırma ve Defterim <b>bilgisayarınızda</b> çalışır. Bengü hesap istemez, kullanım verisi toplamaz.</p>
           <p>İnternet varken ve ilgili ayar açıkken dışarıya şunlar gidebilir:</p>
           <ul class="liste-noktali">
@@ -594,7 +613,7 @@ window.BenguEk = (function () {
             <li>İnternetteki kaynaklar: aradığınız ya da açtığınız kelime Vikipedi, Vikiveri ve Vikisöz'e; sözlükte anlamı yoksa Vikisözlük, Vikikaynak ve genel web aramasına da (Tavily, Firecrawl) kendiliğinden gönderilir. Çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler de aranır.</li>
             <li>Yapay zekâ: kelime, sözlükteki ipuçları ve bulunan kaynak parçaları; Rehber sorunuzu anlayamazsa sorunun metni. Beyit sayfasında “Bugünkü Türkçeyle açıkla” düğmesine basarsanız o beyit ve kelime anlamları. Ücretsiz servisler gönderilenleri kayda alabilir.</li>
           </ul>
-          <p><a href="#/ayarlar">Ayarlar</a>'dan kendiliğinden aramayı, bütün çevrimiçi kaynakları ve yapay zekâyı ayrı ayrı kapatabilirsiniz.</p></article>
+          <p><a href="#/ayarlar">Ayarlar</a>'dan kendiliğinden aramayı, bütün çevrimiçi kaynakları ve yapay zekâyı ayrı ayrı kapatabilirsiniz. “Okul kipi” hepsini birden kapatır, kaba ve müstehcen maddeleri gizler; “Ortak bilgisayar” Defterim'i diske yazmaz.</p></article>
         <article class="kart k-6"><h3>Bengü hakkında</h3>
           <p>Sürüm ${e_(d.surum)} (${e_(d.tarih)}) · ${B.sayi(ist.baslik)} madde başı · ${B.sayi(ist.satir)} tanık satırı.</p>
           <p>Uygulama kodu MIT lisanslıdır. Sözlük verilerinin kaynakları ve lisansları her maddede ve <a href="#/kaynaklar">Kaynaklar</a> sayfasında yazılıdır.
@@ -607,6 +626,7 @@ window.BenguEk = (function () {
   function baslat(yardimcilar) {
     B = yardimcilar;
     hamKoy = B.depo.koy.bind(B.depo);
+    localStorage.removeItem("bengu-oyun");  // 1.6 ve öncesinin oyun sayaçları
     B.depo.koy = (k, v) => {
       hamKoy(k, v);
       if (ESLENEN.includes(k)) { hamKoy("bengu-zaman", Date.now()); gonder(); }

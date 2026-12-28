@@ -8,6 +8,8 @@
     ["#/atolye/siir", "Şiir çözümle", "Vezin, kafiye, redif ve nazım biçimi", "siir vezin aruz kafiye redif atolye cozumle"],
     ["#/atolye/yazi", "Osmanlıca yaz ve oku", "Latin harflerinden Osmanlı yazısına ve geri", "osmanlica yazi latin arap harf atolye cevir oku"],
     ["#/atolye/ebced", "Ebced ve takvim", "Tarih düşürme, Hicrî ve Rumî takvim", "ebced takvim hicri rumi tarih atolye"],
+    ["#/ders", "Ders araçları", "Metinden sözlükçe, çalışma kâğıdı ve kelime listesi", "ders sozlukce calisma kagidi yaprak word ogretmen sinif liste"],
+    ["#/derlem", "Derlem taraması", "Bir kelimenin metinlerdeki bütün geçişleri", "derlem tarama dizin siklik esdizim baglam arastirma"],
     ["#/rehber", "Rehber ✦", "Sorunuzu kendi cümlenizle sorun", "rehber soru sor"],
     ["#/alistirma", "Osmanlıca alıştırma", "Yazıyı okuma, yazım ve anlam soruları", "alistirma osmanlica soru"],
     ["#/defterim", "Defterim", "Kelime listeniz ve çalışma kartları", "defterim kart tekrar liste not"],

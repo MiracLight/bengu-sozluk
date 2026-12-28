@@ -84,6 +84,8 @@ def _onbellek():
 
 
 def onbellek_oku(anahtar):
+    if okul.acik():  # daha önce internetten derlenmiş yanıtlar da gösterilmez
+        return None
     with _kilit:
         try:
             db = _onbellek()

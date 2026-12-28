@@ -106,7 +106,7 @@
     const mazmun = b.mazmunlar?.length ? `<h4>Şiir geleneğinde</h4><dl class="by-mazmun">${b.mazmunlar.map(m =>
       `<div><dt>${e_(m.ad)}</dt><dd>${e_(m.aciklama)}</dd></div>`).join("")}</dl>` : "";
     return `<h4>Kelime kelime</h4><dl class="by-kelimeler">${kelimeler.map(kelimeSatiri).join("")}</dl>${mazmun}
-      <div class="by-yorum"><button type="button" class="tus" data-is="yorum">✦ Bugünkü Türkçeyle açıkla</button>
+      <div class="by-yorum yalniz-ag"><button type="button" class="tus" data-is="yorum">✦ Bugünkü Türkçeyle açıkla</button>
         <span class="by-soluk">Yapay zekâ kullanır; beyit ve kelime anlamları internetteki servise gönderilir.</span></div>
       ${baglam}${benzer}
       ${b.url ? `<p class="by-soluk">Kaynak: Türkçe Vikikaynak · <a href="${e_(b.url)}" target="_blank" rel="noopener">sayfayı aç ↗</a></p>` : ""}`;

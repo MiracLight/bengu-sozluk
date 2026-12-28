@@ -63,6 +63,7 @@
     koy(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yoksay */ } }
   };
   const defter = () => depo.al("bengu-defter2", []);
+  const okul = () => window.BenguOkul.acik();  // okul kipi: internet hiç kullanılmaz
 
   // Görünüm ayarları: yalnız bu bilgisayarda (tarayıcı deposu) tutulur
   const GORUNUM_VARS = { yazi: "normal", arap: true, gokturk: true, ingilizce: true, yonlendir: true };
@@ -379,7 +380,7 @@
           <div class="madde-eylemler">
             <button class="tus ${kayitli ? "dolu" : ""}" id="defterTus">${kayitli ? "★ Defterimde" : "☆ Defterime ekle"}</button>
             <button class="tus" id="atifTus">Kaynak göster</button>
-            ${anlamsiz ? "" : `<button class="tus" id="arastirTus" title="Anlamını, kökenini ve geçtiği yerleri internetteki kaynaklarda araştırır">✦ Rehber araştırsın</button>`}
+            ${anlamsiz ? "" : `<button class="tus yalniz-ag" id="arastirTus" title="Anlamını, kökenini ve geçtiği yerleri internetteki kaynaklarda araştırır">✦ Rehber araştırsın</button>`}
           </div>
         </div>
         <div class="madde-yazilis">
@@ -506,7 +507,7 @@
         <label class="ayar-satir"><input type="checkbox" id="gorIng" ${g.ingilizce ? "checked" : ""}> Arama sonuçlarında yalnız İngilizce açıklaması olan maddeleri de göster</label>
         <label class="ayar-satir"><input type="checkbox" id="gorYon" ${g.yonlendir ? "checked" : ""}> Arama kutusuna soru gibi yazılınca (ör. “sevgili için eski bir kelime”) Rehber'e gönder</label>
       </section>
-      <section class="kart suslu ayar-kutu">
+      <section class="kart suslu ayar-kutu yalniz-ag">
         <h3>Çevrimiçi arama</h3>
         <label class="ayar-satir"><input type="checkbox" id="ayarCevrimici" ${a.cevrimici ? "checked" : ""}>
           İnternetteki kaynaklarda da ara (kapalıyken dışarıya hiçbir kelime gitmez)</label>
@@ -543,6 +544,7 @@
           ${a.anahtar_var ? `<button class="tus" id="ayarSil" type="button">Anahtarı sil</button>` : ""}
         </div>
       </section>`;
+    window.BenguOkul.ayar(a);
     const adresGoster = () => {
       const sag = $("#ayarSaglayici").value;
       $("#adresSatir").hidden = sag !== "openai";
@@ -1071,7 +1073,7 @@
       } else if (sozluk) {
         td.innerHTML = `${kacis(sozluk.metin.slice(0, 220))} <span class="rozet donem">${kacis(sozluk.ad)}</span> ${ayrinti}`;
       } else if (r && !r.cevrimici) {
-        td.innerHTML = `<span class="bos">sözlükte bulunamadı</span> <span class="yontem-notu">(çevrimiçi araştırma <a href="#/ayarlar">Ayarlar</a>'da kapalı)</span>`;
+        td.innerHTML = `<span class="bos">sözlükte bulunamadı</span>${okul() ? "" : ` <span class="yontem-notu">(çevrimiçi araştırma <a href="#/ayarlar">Ayarlar</a>'da kapalı)</span>`}`;
       } else if (r && !r.agda && !r.onbellekten) {
         td.innerHTML = `<span class="bos">sözlükte bulunamadı</span> ${navigator.onLine ? ayrinti : `<span class="yontem-notu">(internet bağlantısı yok)</span>`}`;
       } else {
@@ -1107,7 +1109,7 @@
         ${k.tur === "web" ? `<span class="rozet web-rozet">web</span>` : `<span class="rozet donem">${kacis(k.lisans || "")}</span>`}</li>`).join("")}</ol>` : "";
     return `<section class="kayit arastirma">${ust}${kimlik}${dizeH}${notlar}${kaynak}
       ${s ? `<p class="uyari-notu">⚠ ${kacis(r.uyari)}</p>` : ""}
-      ${!r.cevrimici ? `<p class="yontem-notu">Çevrimiçi arama ayarlardan kapalı; yalnız yerel derlem tarandı. <a href="#/ayarlar">Ayarlar</a></p>`
+      ${!r.cevrimici ? `<p class="yontem-notu">${okul() ? "Okul kipi açık" : "Çevrimiçi arama ayarlardan kapalı"}; yalnız yerel derlem tarandı. <a href="#/ayarlar">Ayarlar</a></p>`
         : !r.agda && !r.onbellekten ? `<p class="yontem-notu">${navigator.onLine ? "Kendiliğinden araştırma kapalı; internette aramak için “Yeniden araştır” düğmesine basın." : "İnternet bağlantısı yok; yalnız yerel derlem tarandı."}</p>` : ""}
       ${r.agda && !r.web_ayarli && !dizeler.length ? `<p class="yontem-notu">Yeni (telifli) şiirler çoğunlukla açık kaynaklarda yer almaz. <a href="#/ayarlar">Ayarlar</a>'dan genel web aramasını açarsanız Rehber webde de arar.</p>` : ""}
       ${r.hatalar?.length ? `<p class="yontem-notu">Bazı kaynaklara ulaşılamadı (internet bağlantınızı denetleyin).</p>` : ""}</section>`;
@@ -1241,7 +1243,7 @@
   // Kural tabanlı çözümleyici zayıf kaldığında yapay zekâ soruyu Rehber'in anladığı kalıplara çevirir (yanıt üretmez).
   async function rehberYorumla(soru, kapsam, bos) {
     const kutu = $("#rehberYorum");
-    if (!kutu) return;
+    if (!kutu || okul()) return;
     kutu.innerHTML = `<p class="yontem-notu">✦ Rehber sorunuzu yapay zekâyla yeniden yorumluyor…</p>`;
     let y;
     try { y = await api("rehber_yorumla", { q: soru }); } catch { y = null; }
@@ -1382,7 +1384,10 @@
   // ---------- Bağlantı durumu (wi-fi) ----------
   const tus = $("#baglantiTus"), panel = $("#baglantiPanel");
   function panelCiz() {
-    panel.innerHTML = navigator.onLine ? `
+    panel.innerHTML = okul() ? `
+      <h3>Okul kipi açık</h3>
+      <p>Bengü yalnız bu bilgisayardaki sözlükle çalışır, internete hiç bağlanmaz. Kaba ve müstehcen maddeler gizlenir.
+        <a href="#/ayarlar">Ayarlar</a></p>` : navigator.onLine ? `
       <h3>İnternet bağlantısı var</h3>
       <p>Sözlük her zaman bilgisayarınızdaki veriyle çalışır. Ayrıca aradığınız kelime Vikisözlük, Vikipedi, Vikisöz gibi
         açık kaynaklarda, sözlükte anlamı yoksa genel web'de de kendiliğinden aranır. <a href="#/ayarlar">Ayarlar</a>'dan kapatabilirsiniz.</p>` : `
@@ -1390,12 +1395,12 @@
       <p>Bengü bilgisayarınızdaki sözlükle tam olarak çalışmaya devam ediyor. Çevrimiçi arama yalnız internet varken kullanılabilir.</p>`;
   }
   function durumGuncelle(degisti) {
-    const acik = navigator.onLine;
+    const acik = navigator.onLine && !okul();
     tus.classList.toggle("cevrimici", acik);
-    $("#baglantiYazi").textContent = acik ? "Çevrimiçi" : "Çevrimdışı";
-    tus.title = acik ? "Çevrimiçi: internetteki kaynaklar da kullanılıyor" : "Çevrimdışı: yerel sözlük";
+    $("#baglantiYazi").textContent = okul() ? "Okul kipi" : acik ? "Çevrimiçi" : "Çevrimdışı";
+    tus.title = okul() ? "Okul kipi: internet kapalı, yalnız yerel sözlük" : acik ? "Çevrimiçi: internetteki kaynaklar da kullanılıyor" : "Çevrimdışı: yerel sözlük";
     panelCiz();
-    if (degisti) bildir(acik ? "İnternet bağlantısı bulundu." : "Bağlantı kesildi: yerel sözlükle devam ediliyor.");
+    if (degisti && !okul()) bildir(acik ? "İnternet bağlantısı bulundu." : "Bağlantı kesildi: yerel sözlükle devam ediliyor.");
   }
   tus.onclick = e => { e.stopPropagation(); panel.hidden = !panel.hidden; };
   document.addEventListener("click", e => {
@@ -1426,7 +1431,7 @@
 
   // Güncelleme denetimi (yalnız internet varken; GitHub'dan yalnız son sürüm numarası sorulur)
   function guncellemeDenetle() {
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || okul()) return;
     api("guncelleme").then(g => {
       if (!g?.yeni_var || depo.al("bengu-gec-surum", "") === g.son) return;
       const s = document.createElement("div");

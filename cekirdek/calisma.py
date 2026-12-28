@@ -22,6 +22,10 @@ _EN_UZUN_ANLAM = 90
 _havuz = {}
 
 
+def unut():
+    _havuz.clear()
+
+
 def _sik(anlam):
     """Kaynaklar arasındaki biçim farkı (büyük harf, sondaki nokta, uzunluk) doğru seçeneği ele vermesin."""
     anlam = (anlam or "").strip()

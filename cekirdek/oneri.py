@@ -16,6 +16,11 @@ _kilit = threading.Lock()
 _bellek = {}
 
 
+def unut():
+    with _kilit:
+        _bellek.clear()
+
+
 def _anahtar(db):
     return db.execute("PRAGMA database_list").fetchone()[2] or id(db)
 
