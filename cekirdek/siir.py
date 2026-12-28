@@ -271,7 +271,10 @@ def _vezin(hazir):
             ayrim = min((ikinci - en) / 0.06, 1.0)
             guven = max(0.05, min(1.0, (1 - en / esik) * 0.7 + 0.45)) * (0.55 + 0.45 * ayrim) * min(1.0, 0.7 + len(ornek) * 0.05)
             return "aruz", kalip.ad, round(guven, 2), kalip, puanlar
-    if hece and oran >= 0.6 and len(ornek) >= 2 and 4 <= hece <= 20:
+    # Birkaç dize rastlantıyla aynı boyda olabilir ("Yaşamak bir ağaç gibi" 11, 11, 5): en çok üç dizelik parçada her dize ölçüye
+    # uymalıdır. Daha uzun şiirde kavuştak ve eksik dize payı bırakılır.
+    aykiri = any(abs(len(h) - hece) > 1 for h, _ in ornek) if hece else False
+    if hece and oran >= 0.6 and len(ornek) >= 2 and 4 <= hece <= 20 and (len(ornek) > 3 or not aykiri):
         return "hece", f"{hece}'{_ek(hece)} hece", round(min(1.0, oran * min(1.0, 0.6 + len(ornek) * 0.07)), 2), None, puanlar
     return "serbest", "serbest ya da belirsiz", 0.0, None, puanlar
 

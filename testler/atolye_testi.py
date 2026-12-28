@@ -282,7 +282,7 @@ ORNEK = {  # her uç için geçerli bir istek; yeni uç eklenince buraya da yaz�
     "metin": {"id": 1}, "ozet": {"b": "gül|kitap"}, "katalog": {"q": "gönül kitabı"}, "ceviri": {"q": "kitap"}, "donem": {"d": "islami"},
     "siir": {"q": KOSMA}, "osmanlica_yaz": {"q": "kitap"}, "osmanlica_oku": {"q": "كتاب"}, "ebced": {"q": "عشق"},
     "takvim": {"takvim": "miladi", "yil": 1923, "ay": 10, "gun": 29}, "yolculuk": {"b": "gül"}, "harita": {"b": "gül"}, "soz_varligi": {"id": "a1"},
-    "gunun": {}, "istatistik": {},
+    "gunun": {}, "istatistik": {}, "kaynakca": {"tur": "madde", "b": "gül"}, "dizin": {"q": "gül"},
     "yazarlar": {}, "kaynaklar": {}, "sanatlar": {},
 }
 

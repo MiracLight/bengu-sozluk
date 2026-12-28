@@ -96,6 +96,12 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
                 kok = kok or {"sorgu": sorgu, "madde": sk[:n], "yol": "kök"}
                 break
 
+    # 1c. Yaygın yazım yanlışı (yanlız, herkez): doğrusu ilk sırada
+    from . import yazim
+    dogru = None if arap_mi(sorgu) else yazim.dogrusu(db, sorgu)
+    if dogru:
+        ekle(db.execute("SELECT id FROM kayit WHERE norm=? AND tur!='özel ad'", (normal(dogru),)), 120)
+
     # 2. Çekim sözlüğü
     lemmalar = [] if arap_mi(sorgu) else [r[0] for r in db.execute("SELECT DISTINCT lemma FROM cekim WHERE norm=?", (q,))]
     for lem in lemmalar:
@@ -153,7 +159,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         kok = None  # kelime yazıldığı biçimiyle sözlükte var; "sözlük biçimi …" notu yanıltır
     if not puan:
         return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok, "eserler": _eserler(db, sorgu),
-                "yazarlar": yazar_bul(db, sorgu), "duzeltme": duzeltme}
+                "yazarlar": yazar_bul(db, sorgu), "duzeltme": duzeltme, "yazim": dogru}
 
     # Süzgeçler
     kosul, arg = [f"k.id IN ({','.join('?' * len(puan))})"], list(puan)
@@ -200,7 +206,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     bas = (max(1, sayfa) - 1) * boyut
     return {"sorgu": sorgu, "toplam": len(sirali), "sonuclar": sirali[bas:bas + boyut], "kok": kok,
             "sayfa": sayfa, "boyut": boyut, "eserler": _eserler(db, sorgu) if sayfa <= 1 else [],
-            "yazarlar": yazar_bul(db, sorgu) if sayfa <= 1 else [], "duzeltme": duzeltme}
+            "yazarlar": yazar_bul(db, sorgu) if sayfa <= 1 else [], "duzeltme": duzeltme, "yazim": dogru}
 
 
 def tamlama_yazimlari(q):

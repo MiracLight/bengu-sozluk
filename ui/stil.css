@@ -188,7 +188,6 @@ h1, h2, h3 { font-weight: 600; }
 .tanik .beyit { text-align: left; font-size: 20px; margin: 4px 0; }
 .tanik .aciklama { font-size: 15px; color: var(--murekkep-soluk); }
 .tanik .kaynak-kunye { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 15px; }
-.ilgili a { margin-right: 12px; }
 .bos { color: var(--murekkep-soluk); font-style: italic; }
 
 /* ---------- Yazarlar ---------- */

@@ -255,8 +255,8 @@
         </aside>
         <section>
           <p class="sonuc-bilgi">“${kacis(sorgu)}” için ${sayi(r.toplam)} madde başı</p>
-          ${r.kok ? `<div class="kok-notu">Aradığınız “<b>${kacis(r.kok.sorgu)}</b>” kelimesinin ${r.kok.yol === "çekim" ? "sözlük biçimi" : "kökü"} <a href="${bag(r.kok.madde)}"><b>${kacis(r.kok.madde)}</b></a> olarak bulundu.</div>` : ""}
-          ${duzeltmeHTML(r)}
+          ${r.kok && !r.yazim ? `<div class="kok-notu">Aradığınız “<b>${kacis(r.kok.sorgu)}</b>” kelimesinin ${r.kok.yol === "çekim" ? "sözlük biçimi" : "kökü"} <a href="${bag(r.kok.madde)}"><b>${kacis(r.kok.madde)}</b></a> olarak bulundu.</div>` : ""}
+          ${r.yazim ? `<div class="kok-notu">“<b>${kacis(r.sorgu)}</b>” yanlış ya da eski bir yazımdır; bugünkü yazımı <a href="${bag(r.yazim)}"><b>${kacis(r.yazim)}</b></a>.</div>` : duzeltmeHTML(r)}
           ${kisiKartlari(r.yazarlar)}
           ${eserKartlari(r.eserler)}
           <div id="internetSerit"></div>
@@ -345,6 +345,8 @@
     const kayitli = defter().includes(m.baslik);
     const tumOrnekler = [];
 
+    // Türkçe açıklama varken İngilizce açıklamalı kaynaklar kapalı bir başlıkta durur
+    const yanda = k => k.aciklama_dili === "en" && k.anlamlar.length > 0 && asil.some(trAnlamli);
     const kayitHTML = (k, ki) => {
       const ilgiliGrup = {};
       k.ilgili.forEach(i => (ilgiliGrup[i.tip] ||= []).push(i));
@@ -389,7 +391,8 @@
           ${cev.filter(c => c !== m.baslik).map(c => `<span class="ceviri" title="Çeviri yazı">${kacis(c)}</span>`).join("")}
         </div>
         ${m.yazilis?.length && asil.some(k => k.anlamlar.length) ? `<section class="kayit">${yazilisHTML(m.yazilis)}</section>` : ""}
-        ${asil.map(kayitHTML).join("")}
+        ${asil.filter(k => !yanda(k)).map(kayitHTML).join("")}
+        ${asil.some(yanda) ? `<details class="ozel-ad"><summary>İngilizce açıklamalı kaynaklar (${asil.filter(yanda).length})</summary>${asil.filter(yanda).map(kayitHTML).join("")}</details>` : ""}
         ${anlamsiz ? `<section class="kayit" id="anlamsizSonuc"></section>` : ""}
         ${eslerHTML(m.esler)}
         ${benzerHTML(m.benzer)}
@@ -1182,7 +1185,9 @@
     ilgili: "Eş / zıt anlamlı arıyorsunuz", karsilastir: "İki kelimeyi karşılaştırıyorsunuz", yazar: "Bir yazarı soruyorsunuz", eser: "Bir eserin yazarını soruyorsunuz",
     yazarlar: "Bir dönemin / geleneğin yazarlarını soruyorsunuz", soz_bul: "Konusu anlatılan söz / terim arıyorsunuz",
     yazar_bul: "Anlattığınız yazarı arıyorsunuz", hatirla: "Yarım hatırladığınız bir şeyi arıyorsunuz",
-    beyit_tamamla: "Eksik hatırladığınız beyti arıyorsunuz", dize: "Bir şiir dizesinin (mısranın) kaynağını arıyorsunuz" };
+    beyit_tamamla: "Eksik hatırladığınız beyti arıyorsunuz", dize: "Bir şiir dizesinin (mısranın) kaynağını arıyorsunuz",
+    yazilis: "Arap harfli yazılışı soruyorsunuz", benzetme: "Şiirdeki benzetmeyi soruyorsunuz", donem_ozet: "Bir edebiyat dönemini soruyorsunuz",
+    koken_liste: "Bir dilden gelen kelimeleri arıyorsunuz" };
   const KAPSAM_ADI = { hepsi: "Hepsi", kelime: "Kelime", karsilik: "Osmanlıca karşılık", deyim: "Deyim / atasözü",
     beyit: "Beyit veya cümle ara", sanat: "Sanat / terim", yazar: "Yazar / eser" };
 
@@ -1285,6 +1290,12 @@
       else if (b.tip === "madde") govde = maddeOzetHTML(b.veri);
       else if (b.tip === "anlam") govde = otaTrHTML(b.veri);
       else if (b.tip === "kelimeler") govde = b.veri.length ? `<div class="liste-izgara">${b.veri.map(kelimeKart).join("")}</div>` : `<p class="bos">Uygun kayıt bulunamadı.</p>`;
+      else if (b.tip === "yazilis") govde = `<div class="kayit yazilis-yanit"><span class="arap">${kacis(b.veri.osmanli)}</span>
+        <p>${b.veri.kural.length ? `<b>${b.veri.kural.map(kacis).join(", ")}</b> için sözlükte Arap harfli yazılış yok; gösterilen, yazım kurallarına göre bir tahmindir.` : "Yazılış sözlükteki kayda dayanıyor"
+          + (b.veri.ekli.length ? `; ${b.veri.ekli.map(x => `<b>${kacis(x.yazilan)}</b> kelimesinin eki kurala göre eklendi.` ).join(" ")}` : ".")}</p>
+        <a class="tus kucuk" href="#/atolye/yazi/${encodeURIComponent(b.veri.yazilan)}">Atölye'de harf harf aç</a> <a class="tus kucuk" href="${bag(b.veri.yazilan)}">Maddeyi aç</a></div>`;
+      else if (b.tip === "mazmun") govde = `<div class="kayit"><dl class="by-mazmun">${b.veri.map(m => `<div><dt>${kacis(m.ad)}</dt><dd>${kacis(m.aciklama)}</dd></div>`).join("")}</dl>
+        <p class="yontem-notu">Bengü derlemesi; klasik Türk şiirinin yaygın benzetmeleri. Örnek için <a href="#/beyit">Beyit</a> sayfasında arayın.</p></div>`;
       else if (b.tip === "tanik") govde = b.veri.satirlar.map(satirKart).join("");
       else if (b.tip === "tanik_tema" || b.tip === "tanik_anlam") govde = b.veri.map(satirKart).join("");
       else if (b.tip === "beyitler") {

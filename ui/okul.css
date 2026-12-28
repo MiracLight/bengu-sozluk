@@ -112,3 +112,5 @@
 /* ---------- Okul kipi ---------- */
 html[data-okul] .yalniz-ag { display: none !important; }
 .okul-not { margin: 6px 0 10px; padding: 8px 14px; border-left: 3px solid var(--bordo); background: rgba(122, 36, 38, .06); }
+.yazilis-yanit { text-align: center; }
+.yazilis-yanit .arap { font-size: 52px; line-height: 1.6; }

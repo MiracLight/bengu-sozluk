@@ -103,7 +103,7 @@ html.gece { --kagit: #1c1610; --kagit-koyu: #261e15; --kart: #272016; --murekkep
 html.gece body { background-image: none; }
 html.gece .ust { background: linear-gradient(#2c2317, #241c12); }
 html.gece .logo-ad { text-shadow: none; }
-html.gece .arama input::placeholder, html.gece .ceviri-form input::placeholder { color: #8d7b5c; }
+html.gece .arama input::placeholder, html.gece .ceviri-form input::placeholder { color: #ab966f; }
 html.gece :is(.ara-tus, .tus.dolu, .tanik-cip.aktif, .tur-secici a.aktif, .kapsam-cip.secili) { background: #86352f; border-color: #a8473e; color: #fbeecd; }
 html.gece .tanik-cip.aktif small { color: #f0d9b0; }
 html.gece :is(.tus:not(.dolu):hover, .ozel-harfler button:hover, .osm-klavye button:hover) { background: #4a3a1f; }

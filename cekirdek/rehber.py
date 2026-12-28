@@ -778,6 +778,13 @@ KAPSAMLAR = ("hepsi", "kelime", "karsilik", "deyim", "beyit", "sanat", "yazar")
 
 def sor(db, soru, kapsam="hepsi", yazar="", donem="", gelenek="", sayfa=1):
     """kapsam: hepsi → sorunun yanıtı + anahtar kelimeyle ilgili bütün sonuçlar; diğerleri → yalnız o tür."""
+    from . import ders_sorusu
+    yazilan, soru = soru, ders_sorusu.duzelt(soru)
+    if (kapsam not in KAPSAMLAR or kapsam == "hepsi") and not (yazar or donem or gelenek):
+        ders = ders_sorusu.coz(db, soru)
+        if ders:  # doğrudan yanıtı olan ders sorusu: anahtar kelime araması sonuçları bulandırırdı
+            yanit = {"soru": yazilan, "suzgec": {}, "anlasilan": [], "ek": {}, "anlamsal": anlam.hazir(), "kapsam": "hepsi", **ders}
+            return {**yanit, "ozet": _ozet(yanit), "oneriler": []}
     c = cozumle(db, soru)
     for alan, deger in (("yazar", yazar), ("donem", donem), ("gelenek", gelenek)):
         if deger:
@@ -1474,6 +1481,10 @@ def _ozet(y):
         if t == "madde":
             b0 = next((x for x in v["bulunan"] if not x["ingilizce"]), v["bulunan"][0])
             return f"{b0['baslik']}: {b0['anlamlar'][0]['metin']}"
+        if t == "yazilis":
+            return f"“{v['yazilan']}” Arap harfleriyle {v['osmanli']} yazılır."
+        if t == "mazmun":
+            return v[0]["aciklama"]
         if t == "eser":
             e = v[0]
             yazarlar = list(dict.fromkeys(x["yazar"] for x in v if x["yazar"]))
