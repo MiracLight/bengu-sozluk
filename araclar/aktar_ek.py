@@ -374,7 +374,9 @@ def _uyarlama(d):
 
 # Tanım değil, aynı adlı maddelerin listesine giriş: "Bree, şu anlamlara geliyor olabilir;"
 AYRIM_SAYFASI = re.compile(r"(?i)\b(?:şu (?:madde|kişi|anlam|yapı|yer|devlet)\w*|anlamlara) (?:\w+ ){0,2}"
-                           r"(?:olabilir|edebilir|niteleyebilir|içerebilir|kullanılabilir|gel\w+)\s*[;:.]?$")
+                           r"(?:olabilir|edebilir|niteleyebilir|içerebilir|kullanılabilir|gel\w+)\s*[;:.]?$"
+                           r"|\bmay refer to\b|\bfarklı anlamlar belirt\w+\.?$|^(?:→|bkz|bakınız)|(?:için|ayrıca) (?:bkz|bakınız)\b"
+                           r"|(?<![dt][ıiuü]r)(?<!film)[,;:]$|^(?:ile|ve|olarak) |\b(?:ile|ve|olan)'n?[ıi]n\b")   # yarım cümle, düşmüş formül
 
 
 def aktar_vikipedi(y, db, baska):

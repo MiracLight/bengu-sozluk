@@ -102,6 +102,30 @@ def test_ilk_cumle():
     assert vikimetin.ilk_cumle("Mescid, Hz. Muhammed döneminden beri kullanılan addır. Sonra yaygınlaştı.").endswith("addır.")
 
 
+def test_vikipedi_tanimi():
+    """Satırı bölünmüş, parantezi kapanmamış ya da şablonla yazılmış girişten tam cümle çıkar."""
+    def tanim(ham, baslik="Ad"):
+        return vikipedi._tanim(vikimetin.ilk_cumle(vikimetin.parantez_duzelt(vikimetin.giris_paragrafi(vikimetin.duz_metin(ham)))), baslik)
+
+    for ham, beklenen in (
+            ("'''Mehmet Âkif Ersoy''' (20 Aralık 1873, İstanbul - 27 Aralık 1936,\n[[İstanbul]]), Türk şairdir. Sonra.",
+             "Mehmet Âkif Ersoy (20 Aralık 1873, İstanbul - 27 Aralık 1936, İstanbul), Türk şairdir."),
+            ("'''Gazze Şeridi''' (Arapça: Kıta'a Gazze, Akdeniz kıyısında bir sahil şerididir. Sonra.",
+             "Gazze Şeridi (Arapça: Kıta'a Gazze, Akdeniz kıyısında bir sahil şerididir."),
+            ("'''Adam Smith''' ({{EskiUsulTarihYU|16 Haziran|5 Haziran}} 1723{{snd}}17 Temmuz 1790), İskoç ekonomist.",
+             "Adam Smith (16 Haziran 1723 - 17 Temmuz 1790), İskoç ekonomist."),
+            ("'''Eugène Sue''' ({{IPA|fr|ø.ʒɛn sy}} (20 Ocak 1804 - 3 Ağustos 1857), Fransız romancı.",
+             "Eugène Sue (20 Ocak 1804 - 3 Ağustos 1857), Fransız romancı."),
+            ("{{Nihongo|'''Sadao Araki'''|荒木}} (26 Mayıs 1877 - 2 Kasım 1966), Japon asker",
+             "Sadao Araki (26 Mayıs 1877 - 2 Kasım 1966), Japon asker.")):
+        assert tanim(ham) == beklenen, (ham, tanim(ham))
+    assert tanim("(26 Mayıs 1877 - 2 Kasım 1966), Japon asker.", "Sadao Araki").startswith("Sadao Araki (26")
+    for s, atlanir in (("Lazarus, şu anlamlara geliyor olabilir;", True), ("Montmorin may refer to the following people.", True),
+                       ("Metalepsi genel olarak bilinen adıyla,", True), ("Örenli, Afşin ilçesine bağlı bir mahalledir,", False),
+                       ("Hicaz, Arabistan'da bir bölgedir.", False)):
+        assert bool(aktar_ek.AYRIM_SAYFASI.search(s)) == atlanir, s
+
+
 def sayfalar(blok):
     return [d for d in vikipedi.sayfalari_isle(blok) if "bag" not in d]  # son öge bağlantı sayımıdır
 

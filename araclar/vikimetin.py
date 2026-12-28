@@ -19,8 +19,9 @@ _BAG = re.compile(r"\[\[(?:[^\[\]|]*\|)?([^\[\]]*)\]\]")
 _DIS = re.compile(r"\[(?:https?:)?//[^\s\]]+\s*([^\]]*)\]")
 # İçindeki metin cümlenin parçası olan şablonlar: son adsız değer alınır; ötekiler bütünüyle atılır
 _METIN_SABLON = {"nowrap", "lang", "dil", "yabancı dil", "yd", "tl", "transl", "çeviriyazı", "büyük", "küçük", "small", "abbr",
-                 "kısaltma", "italik", "ipa", "lang-tr", "script", "unicode", "bağlantı", "link", "ill", "dil bağlantısı", "illm",
-                 "harf çevirisi", "bibel", "sub", "sup", "convert", "dönüştür", "birim dönüştür"}
+                 "kısaltma", "italik", "lang-tr", "script", "unicode", "bağlantı", "link", "ill", "dil bağlantısı", "illm",
+                 "harf çevirisi", "bibel", "sub", "sup", "convert", "dönüştür", "birim dönüştür", "dil2"}
+_CIZGI = {"snd", "ndash", "spaced ndash", "mdash", "spaced mdash"}   # 1835{{Spaced ndash}}27 Mart 1910
 
 
 def _sablon_coz(m):
@@ -29,8 +30,14 @@ def _sablon_coz(m):
     degerler = [p for p in parca[1:] if p and not re.match(r"^[\w\- ]{1,20}=", p)]
     if ad in ("convert", "dönüştür", "birim dönüştür") and len(degerler) >= 2:
         return f"{degerler[0]} {degerler[1]}"
-    if ad in ("ill", "illm", "diller arası bağlantı", "dil bağlantısı", "bağlantı", "link") and degerler:
-        return degerler[0]  # ilk değer görünen ad, ötekiler dil kodu ve hedef
+    if ad == "ses" and len(degerler) > 1:
+        return "" if degerler[1] in ("dinle", "listen", "file") else degerler[1]  # {{ses|Es-Antofagasta.ogg|Antofagasta}}
+    if ad in _CIZGI:
+        return " - "
+    if ad in ("ill", "illm", "diller arası bağlantı", "dil bağlantısı", "bağlantı", "link", "nihongo") and degerler:
+        return degerler[0]  # ilk değer görünen ad, ötekiler dil kodu ve hedef ya da Japonca yazılış
+    if ad.startswith("eskiusultarih") and degerler:
+        return degerler[0]  # {{EskiUsulTarihYU|16 Haziran|5 Haziran}}: bugünkü takvim
     if ad in _METIN_SABLON and degerler:
         return degerler[-1]
     return ""
@@ -42,7 +49,7 @@ def duz_metin(x):
         x = html.unescape(x)
         if "&" in x:
             x = html.unescape(x)  # &amp;nbsp;
-    x = re.sub(r"<nowiki\s*/>", "", _YORUM.sub("", x))
+    x = re.sub(r"<nowiki\s*/>", "", re.sub(r"<!--.*", "", _YORUM.sub("", x)))
     x = re.sub(r"(\]\]|\w'{2,3})[ \u00a0]+['’](?=(?:n?[ıiuü]n|[dt][ae]n?|y?[ıiuü]|y?l?[ae]|n[ae])\b)", r"\1’", x)  # ''Devlet'' 'nin → Devlet'nin
     x = _REF.sub("", x)
     x = _BLOK.sub("", x)
@@ -62,6 +69,7 @@ def duz_metin(x):
     x = _DIS.sub(r"\1", x)
     x = re.sub(r"(?<=\w)'{2,3}(?![dt][ıiuü]r\b)(?=[a-zçğıöşü]{1,6}\b)", "’", x)  # ''Git''ten → Git’ten
     x = re.sub(r"'{2,}", "", x).replace("’", "'")
+    x = re.sub(r"(?<=[^\W_]) '(?=(?:n?[ıiuü]n|[dt][ae](?:ki|n)?|n[dt][ae]n?|[dt][ıiuü]r|y?l[ae])\b(?![^'\n]*'(?:\W|$)))", "'", x)  # {{küçük|Cumhuriyeti}} 'nde
     x = _ETIKET.sub(" ", x)
     x = x.replace("\u00a0", " ").replace("\u200e", "").replace("\u200f", "").replace("\u00ad", "")
     return x
@@ -75,14 +83,26 @@ _KISALTMA = {"d", "ö", "dr", "prof", "doç", "yrd", "hz", "vb", "vs", "bkz", "y
 _SON = re.compile(r"[.!?…]+(?=[\s\"”»)]|$)")
 
 
+def _kapanmayan(p):
+    """Eşi olmayan açık parantezlerin yerleri: "Gazze Şeridi (Arapça: قطاع غزة, Filistin'in …"."""
+    acik = []
+    for i, c in enumerate(p):
+        if c in "([":
+            acik.append(i)
+        elif c in ")]" and acik:
+            acik.pop()
+    return set(acik)
+
+
 def ilk_cumle(p, en_az=25):
-    """Paragrafın ilk cümlesi: kısaltma, sıra sayısı ve parantez içindeki noktada bölünmez."""
+    """Paragrafın ilk cümlesi: kısaltma, sıra sayısı ve parantez içindeki noktada bölünmez. Kapanmamış parantez sayılmaz."""
     derinlik, i = 0, 0
+    kapanmayan = _kapanmayan(p)
     sinirlar = {m.start(): m for m in _SON.finditer(p)}
     while i < len(p):
         c = p[i]
         if c in "([":
-            derinlik += 1
+            derinlik += i not in kapanmayan
         elif c in ")]":
             derinlik = max(0, derinlik - 1)
         elif i in sinirlar and derinlik == 0:
@@ -112,17 +132,24 @@ def parantez_duzelt(s):
     s = re.sub(r"\(\s+", "(", s)
     s = re.sub(r"\s+\)", ")", s)
     s = re.sub(r"\(\s*\)", "", s)
+    if s.count("(") > s.count(")"):
+        s = re.sub(r"\((?:lang)?\s*\((?=[^()]*\))", "(", s, count=1)   # "Eugène Sue ((20 Ocak 1804 - …)"
     s = re.sub(r"\s+", " ", s)
     s = re.sub(r"\s+([,;:.!?])", r"\1", s)
     return s.strip()
 
 
 def giris_paragrafi(metin):
-    """Düz metnin ilk gerçek paragrafı: başlık, liste, şablon ve tablo artığı satırlar atlanır."""
-    for satir in metin.split("\n"):
-        s = satir.strip()
+    """Düz metnin ilk gerçek paragrafı: başlık, liste, şablon ve tablo artığı satırlar atlanır.
+    Tek satır sonu paragrafı bitirmez: cümle bitmediyse ya da parantez açıksa sonraki satır eklenir."""
+    satirlar = [s.strip() for s in metin.split("\n")]
+    for i, s in enumerate(satirlar):
         if len(s) < 20 or s[0] in "*#:;|{}!=<_" or s.startswith("__") or "|" in s[:40]:
             continue
+        for ek in satirlar[i + 1:i + 6]:
+            if not ek or ek[0] in "*#:;|{}!=<_" or "|" in ek[:40] or re.search(r"[.!?:;…]\W*$", s) and s.count("(") <= s.count(")"):
+                break
+            s += " " + ek
         return s
     return ""
 
