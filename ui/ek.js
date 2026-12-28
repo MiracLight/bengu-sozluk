@@ -24,7 +24,7 @@ window.BenguEk = (function () {
   // Tarayıcı deposu bağlantı noktasına bağlıdır (nokta doluysa Defterim boş görünürdü); bu yüzden veriler
   // sunucu aracılığıyla %LOCALAPPDATA%\Bengu\kullanici.json dosyasına da yazılır. Yeni olan taraf kazanır.
   const ESLENEN = ["bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
-    "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-beyitler", "bengu-tekrar"];
+    "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-beyitler", "bengu-tekrar", "bengu-listeler"];
   let hamKoy, gonderT;
 
   function gonder() {
@@ -363,6 +363,8 @@ window.BenguEk = (function () {
     ileri: { ad: "İleri", aciklama: "Kanar lügatinden eski kelimeler" },
     defter: { ad: "Defterim", aciklama: "Kendi kelimeleriniz" }
   };
+  // Ders sayfasında kaydedilen listeler: { ad: { kelimeler: [{ baslik, anlam, osmanli }], aciklama } }
+  const listeler = () => B.depo.al("bengu-listeler", {});
   // Osmanlı elifbası: harf, adı, okunuşu, sonraki harfe bitişir mi
   const ELIFBA = [["ا", "elif", "a, e", 0], ["ب", "be", "b", 1], ["پ", "pe", "p", 1], ["ت", "te", "t", 1], ["ث", "se", "s", 1],
     ["ج", "cim", "c", 1], ["چ", "çim", "ç", 1], ["ح", "ha", "h", 1], ["خ", "hı", "h", 1], ["د", "dal", "d", 0], ["ذ", "zel", "z", 0],
@@ -382,9 +384,12 @@ window.BenguEk = (function () {
       <p class="yontem-notu">ا د ذ ر ز ژ و harfleri kendilerinden sonraki harfe bitişmez. Kısa ünlüler çoğunlukla yazılmaz.</p></details>`;
   };
 
-  function alistirma(seviye) {
+  function alistirma(seviye, liste) {
     secim = secim || B.depo.al("bengu-alistirma", {}).secim || { mod: "yazi", seviye: "baslangic" };
-    if (seviye && SEVIYELER[seviye]) {
+    if (seviye === "liste" && listeler()[liste]) {
+      oturum = null;
+      secim = { ...secim, seviye, liste };
+    } else if (seviye && SEVIYELER[seviye]) {
       if (oturum && oturum.seviye !== seviye) oturum = null;
       secim.seviye = seviye;
     }
@@ -394,6 +399,8 @@ window.BenguEk = (function () {
   function alistirmaCiz() {
     const ist = B.depo.al("bengu-alistirma", {});
     const m = ist[secim.mod];
+    const adlar = Object.keys(listeler());
+    if (secim.seviye === "liste" && !adlar.includes(secim.liste)) secim = { mod: secim.mod, seviye: "baslangic" };
     const cip = (tip, deger, x) => `<button type="button" class="al-secenek ${secim[tip] === deger ? "secili" : ""}" data-tip="${tip}" data-deger="${deger}"
         aria-pressed="${secim[tip] === deger}"><b>${x.ad}</b><small>${x.aciklama}</small></button>`;
     B.icerik.innerHTML = `
@@ -401,6 +408,8 @@ window.BenguEk = (function () {
       <section class="kart suslu al-ayar">
         <div class="al-grup" role="group" aria-label="Alıştırma türü">${Object.entries(MODLAR).map(([k, x]) => cip("mod", k, x)).join("")}</div>
         <div class="al-grup" role="group" aria-label="Kelime düzeyi">${Object.entries(SEVIYELER).map(([k, x]) => cip("seviye", k, x)).join("")}</div>
+        ${adlar.length ? `<label class="al-liste">Ders listesi
+          <select id="alListe"><option value="">Seçin…</option>${adlar.map(a => `<option ${secim.seviye === "liste" && a === secim.liste ? "selected" : ""}>${e_(a)}</option>`).join("")}</select></label>` : ""}
         <div class="calisma-tuslar"><button class="tus dolu" id="alBasla" type="button">${oturum ? "Yeni tur" : "Başla"} (10 soru)</button></div>
         <p class="yontem-notu al-istatistik">${m?.toplam ? `“${MODLAR[secim.mod].ad}” alıştırmasında şimdiye dek ${B.sayi(m.toplam)} sorunun ${B.sayi(m.dogru)} tanesi doğru (%${Math.round(100 * m.dogru / m.toplam)})` : ""}</p>
       </section>
@@ -412,6 +421,7 @@ window.BenguEk = (function () {
       B.depo.koy("bengu-alistirma", { ...B.depo.al("bengu-alistirma", {}), secim });
       alistirmaCiz();
     });
+    $("#alListe")?.addEventListener("change", o => alistirma(o.target.value ? "liste" : "baslangic", o.target.value));
     $("#alBasla").onclick = () => turBaslat().catch(B.hata);
     if (oturum) soruCiz();  // bir maddeye bakıp dönünce tur kaldığı yerden sürer
   }
@@ -423,10 +433,14 @@ window.BenguEk = (function () {
       if (!d.length) { $("#alSoru").innerHTML = `<p class="bos" style="text-align:center">Defteriniz boş. Madde sayfalarından kelime ekleyin.</p>`; return; }
       p.kelimeler = karistir([...d]).slice(0, 40).join("|");
     }
+    if (secim.seviye === "liste") {
+      p.seviye = "defter";
+      p.kelimeler = karistir(listeler()[secim.liste].kelimeler.map(k => k.baslik)).slice(0, 40).join("|");
+    }
     const r = await B.api("alistirma", p);
     if (!r.sorular.length) {
-      $("#alSoru").innerHTML = `<p class="bos" style="text-align:center">${secim.seviye === "defter"
-        ? "Defterinizde Arap harfli yazılışı ve Türkçe anlamı bilinen kelime yok." : "Soru hazırlanamadı."}</p>`;
+      $("#alSoru").innerHTML = `<p class="bos" style="text-align:center">${p.kelimeler
+        ? "Bu listede Arap harfli yazılışı ve Türkçe anlamı bilinen kelime yok." : "Soru hazırlanamadı."}</p>`;
       return;
     }
     oturum = { ...r, i: 0, dogruSayi: 0, secilen: null, yanlislar: [] };

@@ -187,7 +187,7 @@ def _baglam(db, d, gecis):
     for b in range(0, len(mids), 900):
         parca = mids[b:b + 900]
         for r in db.execute(f"SELECT id, sayfa, eser, url FROM metin WHERE id IN ({','.join('?' * len(parca))})", parca):
-            eser[r[0]] = (r[1].split("/")[-1], r[2], r[3])
+            eser[r[0]] = (bellek.metin_adi(r[1], r[2]), r[2], r[3])
     kimlik = sorted({s for g in gecis for s in (g["sid"] - 1, g["sid"], g["sid"] + 1)})
     for b in range(0, len(kimlik), 900):
         parca = kimlik[b:b + 900]

@@ -21,8 +21,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, dizin, ebced, havuz, kaynakca,
-                      kesif, oneri, osmanlica, rehber, siir, yapay)
+from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, ders, dizin, ebced, havuz,
+                      kaynakca, kesif, oneri, osmanlica, rehber, siir, yapay)
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -165,10 +165,16 @@ AKISLAR = {
     "/api/akis_dize": lambda p: arastirma.dize_akis(db(), p.get("q", ""), p.get("ipucu", ""), p.get("yenile") == "1",
                                                     baglanti=_baglanti(p)),
 }
+# Uzun metin alan uçlar (POST, JSON gövde): sözlük (JSON) ya da dosya (bayt) döndürür
+GONDERILEN = {
+    "/api/sozlukce": lambda v: ders.sozlukce(db(), str(v.get("metin") or "")),
+    "/api/kagit": lambda v: ders.kagit(db(), v),
+    "/api/kagit_docx": lambda v: ders.docx(ders.kagit(db(), v)),
+}
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
 KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
-                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman", "bengu-beyitler", "bengu-tekrar"}
+                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman", "bengu-beyitler", "bengu-tekrar", "bengu-listeler"}
 # Arayüz yalnız kendi dosyalarını yükler: dışarıdan betik, çerçeve ya da bağlantı yok
 GUVENLIK_BASLIKLARI = {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -301,7 +307,7 @@ class Isleyici(BaseHTTPRequestHandler):
                 secrets.compare_digest(self.headers.get("X-Bengu-Anahtar", "").encode(), CIK_ANAHTARI.encode()):
             cik_istendi.set()
             return self._gonder(200, b'{"tamam":true}', "application/json")
-        if not self._host_uygun() or yol_ not in ("/api/kullanici", "/api/ayarlar") or \
+        if not self._host_uygun() or yol_ not in ("/api/kullanici", "/api/ayarlar", *GONDERILEN) or \
                 not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._gonder(403, b"{}", "application/json")
         try:
@@ -309,6 +315,8 @@ class Isleyici(BaseHTTPRequestHandler):
             veri = json.loads(self.rfile.read(boy)) if 0 < boy < 1_000_000 else None
             if not isinstance(veri, dict):
                 raise ValueError
+            if yol_ in GONDERILEN:
+                return self._islem(yol_, veri)
             if yol_ == "/api/ayarlar":
                 eski = yapay.oku().get("is_parcacigi")
                 yeni = yapay.yaz(veri)
@@ -321,6 +329,16 @@ class Isleyici(BaseHTTPRequestHandler):
         except (ValueError, OSError):
             gunluk.exception("Kullanıcı verisi yazılamadı")
             self._gonder(400, b"{}", "application/json")
+
+    def _islem(self, yol, veri):
+        try:
+            sonuc = GONDERILEN[yol](veri)
+        except Exception as e:  # hatayı arayüze ilet ve günlüğe yaz, sunucu çökmesin
+            gunluk.exception("API hatası: %s", yol)
+            return self._gonder(500, json.dumps({"hata": str(e)}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        if isinstance(sonuc, bytes):
+            return self._gonder(200, sonuc, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        self._gonder(200, json.dumps(sonuc, ensure_ascii=False, default=_json_uyarla).encode("utf-8"), "application/json; charset=utf-8")
 
     def do_GET(self):
         if not self._host_uygun():

@@ -9,7 +9,7 @@ import re
 import unicodedata
 from urllib.parse import quote
 
-from . import arama
+from . import arama, bellek
 from .normal import normal
 
 BENGU = "Bengü: Türkçenin Ebedî Sözlüğü"
@@ -163,9 +163,9 @@ def madde(db, baslik, surum="", tanik=None):
 
 
 def _metin_ogesi(m, surum):
-    ad = (m["sayfa"] or m["eser"] or "").split("/")[-1]
+    ad = bellek.metin_adi(m["sayfa"], m["eser"])
     anonim = not m["yazar"] or str(m["yazar_id"]).startswith("anonim")
-    kitap = m["eser"] if m["eser"] and normal(m["eser"]) != normal(ad) else None
+    kitap = m["eser"] if m["eser"] and normal(m["eser"]) not in normal(ad) else None
     e = {"baslik": f"{ad} ({kitap})" if kitap else ad, "kap": "Vikikaynak, Özgür Kütüphane", "url": m["url"], "tur": "metin",
          "yazar": None if anonim else kisi(m["yazar"], m["yasam"])}
     return _oge(e, "Vikikaynak", surum, "Metin Vikikaynak'tan alınmıştır. Edisyon kritik gereken çalışmada tenkitli neşirle karşılaştırın.")
@@ -174,7 +174,7 @@ def _metin_ogesi(m, surum):
 def metin(db, mid, surum=""):
     m = db.execute("""SELECT m.*, COALESCE(y.gorunen, y.ad) AS yazar, y.yasam FROM metin m LEFT JOIN yazar y ON y.id=m.yazar_id
                       WHERE m.id=?""", (mid,)).fetchone()
-    return {"baslik": (m["sayfa"] or m["eser"] or "").split("/")[-1], "bicimler": BICIMLER, "ogeler": [_metin_ogesi(m, surum)]} if m else None
+    return {"baslik": bellek.metin_adi(m["sayfa"], m["eser"]), "bicimler": BICIMLER, "ogeler": [_metin_ogesi(m, surum)]} if m else None
 
 
 def uygulama(surum=""):
