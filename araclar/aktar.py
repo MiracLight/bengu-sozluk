@@ -212,12 +212,23 @@ class Yazici:
     def __init__(self, db):
         self.db = db
         self.sayac = 0
+        # veri/derleme/baslik_duzeltme.json: [kaynaktaki başlık, doğrusu, (gerekliyse) kaydın taşıması gereken yazılış]
+        self.basliklar = {}
+        for eski, yeni, *sart in json.loads((DERLEME / "baslik_duzeltme.json").read_text(encoding="utf-8")):
+            self.basliklar[eski] = (yeni, sart[0] if sart else None)
 
     def kayit(self, *, baslik, dil, tur, kaynak, soz_turu=None, koken=None, koken_ayrinti=None, osmanli=None,
               ceviri=None, eski_yazi=None, aciklama_dili="tr", anlamlar=(), ornekler=(), ilgililer=(), donem=(),
               sinif=None, kaynak_sayfa=None, fts_metin=None):
         # Kaynak artıkları (HTML varlıkları, yumuşak tire, viki parantezleri …) her kaynak için burada giderilir
         baslik = metin_onar(baslik) or baslik
+        dogru, sart = self.basliklar.get(baslik, (None, None))
+        if dogru and sart in (None, osmanli):
+            if ARAP.search(baslik):  # Arap harfiyle yazılmış başlık, okunuşu başlık olunca yazılış alanına geçer
+                osmanli = osmanli or baslik
+            if ceviri == baslik:
+                ceviri = dogru
+            baslik = dogru
         anlamlar = [(m2, e) for m2, e in ((metin_onar(m), e) for m, e in anlamlar) if m2]
         ornekler = [(o[0], metin_onar(o[1]), metin_onar(o[2]), o[3], metin_onar(o[4]), metin_onar(o[5]), *o[6:])
                     for o in ornekler if metin_onar(o[1])]
@@ -706,12 +717,33 @@ def zenginlestir(db, osm_harita, koken_harita):
 
 def yazilislari_duzelt(db):
     """Türkçe Vikisözlük'ün bazı Türkçe maddelerinde Arap harfli yazılış başka bir kelimeye ait (bir: بئر "kuyu").
-    veri/derleme/yazilis_duzeltme.json: [başlık, yanlış, doğru]; doğrusu boşsa yazılış kaldırılır."""
-    n = 0
-    for baslik, yanlis, dogru in json.loads((DERLEME / "yazilis_duzeltme.json").read_text(encoding="utf-8")):
-        n += db.execute("UPDATE kayit SET osmanli=? WHERE norm=? AND baslik=? AND osmanli=? AND dil='tr'",
-                        (dogru, normal(baslik), baslik, yanlis)).rowcount
+    veri/derleme/yazilis_duzeltme.json: [başlık, yanlış, doğru, (gerekliyse) tanımda geçmesi gereken söz]; doğrusu boşsa
+    yazılış kaldırılır. Dördüncü alan, aynı yazılışı haklı olarak taşıyan eş sesli maddeyi (ilah: "vesaire" الخ) korur."""
+    satirlar = json.loads((DERLEME / "yazilis_duzeltme.json").read_text(encoding="utf-8"))
+    # Bu aşamada kayit(norm) ve anlam(kayit_id) dizinleri henüz yok: ilgili kayıtlar tek geçişte toplanır
+    aranan = {}
+    for baslik, yanlis, dogru, *soz in satirlar:
+        aranan.setdefault((baslik, yanlis), []).append((dogru, soz[0] if soz else None))
+    bulunan = [(kid, baslik, osmanli) for kid, baslik, osmanli in
+               db.execute("SELECT id, baslik, osmanli FROM kayit WHERE osmanli IS NOT NULL AND dil IN ('tr','ota')")
+               if (baslik, osmanli) in aranan]
+    sartli = {kid for kid, *anahtar in bulunan if any(soz for _, soz in aranan[tuple(anahtar)])}
+    tanimlar = {}
+    if sartli:
+        for kid, metin in db.execute("SELECT kayit_id, metin FROM anlam"):
+            if kid in sartli:
+                tanimlar[kid] = tanimlar.get(kid, "") + " " + metin
+    kullanilan, n = set(), 0
+    for kid, *anahtar in bulunan:
+        for dogru, soz in aranan[tuple(anahtar)]:
+            if not soz or soz in tanimlar.get(kid, ""):
+                db.execute("UPDATE kayit SET osmanli=? WHERE id=?", (dogru, kid))
+                kullanilan.add(tuple(anahtar))
+                n += 1
+                break
     print(f"  Yazılış düzeltmesi: {n} kayıt")
+    for baslik, yanlis in sorted(set(aranan) - kullanilan):
+        print(f"  UYARI: yazilis_duzeltme.json'daki '{baslik}' ({yanlis}) kaynaklarda bulunamadı")
 
 
 def gondermeleri_sona_al(db):
@@ -1015,11 +1047,11 @@ def main():
     adim("devellioğlu başlıkları", aktar_devellioglu, y, db)
     adim("tanık taraması", aktar_tanik_maddeleri, y, db)
     adim("bengü açıklamaları", aktar_ek.aktar_aciklamalar, db)
-    adim("yazılış düzeltmeleri", yazilislari_duzelt, db)
     adim("türkçe karşılıklar", aktar_ek.aktar_turkce_ceviri, y, db)
     adim("enwikt-tr adlar", aktar_ek.aktar_enwikt_adlar, y, db, HAM / "kaikki-tr" / "tr.jsonl")
     adim("vikipedi", aktar_ek.aktar_vikipedi, y, db, baska_adlar)
     adim("türk lehçeleri", aktar_ek.aktar_lehceler, y, db, HAM / "trwiktionary" / "trwiktionary.jsonl.gz")
+    adim("yazılış düzeltmeleri", yazilislari_duzelt, db)
     adim("osmanlı dizini", kur_osmanli_dizin, db)
     adim("vikikaynak", aktar_vikikaynak, db)
     adim("eser maddeleri", aktar_ek.aktar_eserler, y, db)
