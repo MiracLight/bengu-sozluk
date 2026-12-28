@@ -65,15 +65,34 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 - **Kelimenin yolculuğu ve haritası** — kelimenin yüzyıllara göre kullanım sıklığı, en eski tanığı, onu en çok anan şairler ve
   aynı beyitte en çok birlikte geçtiği kelimeler; yazar sayfalarında şairin **söz varlığı** (köken dağılımı, ona özgü kelimeler,
   ölçüleri, dili en yakın şairler)
-- **Oyunlar** — günün Kelime Avı, eksik kelime, kimin dizesi, vezni bul, sanatı bul; sorular sözlükten ve derlemden üretilir
 - **Paylaşım kartı** — beyit ve kelimeleri tezhip çerçeveli bir görsel (PNG) olarak indirme ya da kopyalama
 - **Osmanlıca alıştırma** — yazıyı okuma, doğru yazılışı seçme ve anlam soruları; başlangıç (189 tanıdık kelime),
   ileri (Kanar lügatinden) ve Defterim düzeyleri; yanlış bilinenleri deftere ekleme; elifba tablosu
+- **Kaynak gösterme** — madde, metin ve örnek beyit için İSNAD, APA, MLA, Chicago, BibTeX ve RIS künyesi; her sözlük kaynağı kendi
+  künyesiyle, doğrulanması gereken bilgi (baskı yılı, sayfa) uyarısıyla verilir
+- **Derlem taraması** — bir kelimenin edebî metinlerdeki bütün geçişleri iki yandaki bağlamıyla; yüzyıl, yazar ve geleneğe göre süzme,
+  on bin kelimedeki sıklık, birlikte geçtiği kelimeler, CSV indirme
+- **Ders araçları** — yapıştırılan metnin sözlükçesi; kelimelerden eşleştirme, test, boşluk doldurma, Osmanlıca okuma ve cümle kurma
+  bölümlü çalışma kâğıdı ve yanıt anahtarı; yazdırma ve Word (.docx) olarak indirme
+- **Okul kipi** — [aşağıda](#okullarda-kullanım)
 - **Defterim** — kelimelere not, aralıklı tekrarla gelen çalışma kartları, yazdırma, kopyalama, tablo (CSV) indirme,
   yedek alma ve geri yükleme
-- **Günün seçkileri**, İSNAD biçiminde atıf kopyalama, madde sayfasını yazdırma ya da PDF yapma, Osmanlıca klavye
+- **Günün seçkileri**, madde sayfasını yazdırma ya da PDF yapma, Osmanlıca klavye
 - **Kolay kullanım** — gece görünümü, geri / ileri düğmeleri, son bakılanlar, klavye kısayolları (<kbd>/</kbd> arama,
   <kbd>1</kbd>–<kbd>4</kbd> alıştırma yanıtı), uygulama içi Yardım sayfası
+
+### Okullarda kullanım
+
+Ayarlar'daki **okul kipi** açılınca Bengü internete hiç çıkmaz, yapay zekâ kapanır, kaba ve müstehcen sözlük maddeleri gizlenir.
+**Ortak bilgisayar** seçeneğinde Defterim ve geçmiş diske yazılmaz, Bengü kapanınca silinir. Bilgi işlem sorumlusu ikisini de
+kurulumda seçebilir; o zaman öğrenci Ayarlar'dan değiştiremez. Bütün kullanıcılar için sessiz kurulum:
+
+```
+Bengu-Kurulum-x.y.z.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS /TASKS="masaustu,okul,ortak"
+```
+
+Edebî metinler süzülmez: dizeler kaynağındaki gibi gösterilir. Süzgeç kelime listesine dayanır, bütün uygunsuz sözleri yakaladığı
+garanti edilemez; gözden kaçanı lütfen bildirin.
 
 ### Yapay zekâ hakkında
 
@@ -131,7 +150,8 @@ python araclar/vektor.py         # veri/vektor.npz (~3 dk)
 python testler/rehber_testi.py   # doğruluk testi
 python testler/beyit_testi.py    # beyit araması (veritabanı gerektirmez)
 python testler/calisma_testi.py  # alıştırma, Defterim ve sunucu güvenliği (veritabanı gerektirmez)
-python testler/atolye_testi.py   # Atölye, keşif, oyunlar, arama önerisi ve sunucu altyapısı (veritabanı gerektirmez)
+python testler/atolye_testi.py   # Atölye, keşif, arama önerisi ve sunucu altyapısı (veritabanı gerektirmez)
+python testler/okul_testi.py     # kaynak gösterme, derlem taraması, ders araçları, okul kipi (veritabanı gerektirmez)
 python sunucu.py 5174            # http://127.0.0.1:5174
 ```
 

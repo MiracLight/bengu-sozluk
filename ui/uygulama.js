@@ -63,6 +63,7 @@
     koy(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yoksay */ } }
   };
   const defter = () => depo.al("bengu-defter2", []);
+  const okul = () => window.BenguOkul.acik();  // okul kipi: internet hiç kullanılmaz
 
   // Görünüm ayarları: yalnız bu bilgisayarda (tarayıcı deposu) tutulur
   const GORUNUM_VARS = { yazi: "normal", arap: true, gokturk: true, ingilizce: true, yonlendir: true };
@@ -254,8 +255,8 @@
         </aside>
         <section>
           <p class="sonuc-bilgi">“${kacis(sorgu)}” için ${sayi(r.toplam)} madde başı</p>
-          ${r.kok ? `<div class="kok-notu">Aradığınız “<b>${kacis(r.kok.sorgu)}</b>” kelimesinin ${r.kok.yol === "çekim" ? "sözlük biçimi" : "kökü"} <a href="${bag(r.kok.madde)}"><b>${kacis(r.kok.madde)}</b></a> olarak bulundu.</div>` : ""}
-          ${duzeltmeHTML(r)}
+          ${r.kok && !r.yazim ? `<div class="kok-notu">Aradığınız “<b>${kacis(r.kok.sorgu)}</b>” kelimesinin ${r.kok.yol === "çekim" ? "sözlük biçimi" : "kökü"} <a href="${bag(r.kok.madde)}"><b>${kacis(r.kok.madde)}</b></a> olarak bulundu.</div>` : ""}
+          ${r.yazim ? `<div class="kok-notu">“<b>${kacis(r.sorgu)}</b>” yanlış ya da eski bir yazımdır; bugünkü yazımı <a href="${bag(r.yazim)}"><b>${kacis(r.yazim)}</b></a>.</div>` : duzeltmeHTML(r)}
           ${kisiKartlari(r.yazarlar)}
           ${eserKartlari(r.eserler)}
           <div id="internetSerit"></div>
@@ -314,13 +315,6 @@
     ? `<button class="tus daha-tus" id="dahaTus" data-sayfa="${r.sayfa + 1}">Daha fazla sonuç (${sayi(r.toplam - r.sayfa * r.boyut)} kaldı)</button>` : "";
 
   // ---------- Madde sayfası ----------
-  function atif(baslik, k, o) {
-    const tarih = new Date().toLocaleDateString("tr-TR");
-    if (o && (o.yuzyil || o.yazar_id)) return `${o.yazar}, ${o.eser} (${o.yuzyil}); “${baslik}”, Bengü: Türkçenin Ebedî Sözlüğü, (Erişim ${tarih}).`;
-    if (k.kaynak_id === "bengu") return `“${baslik}”, Bengü: Türkçenin Ebedî Sözlüğü, (Erişim ${tarih}).`;
-    return `“${baslik}”, ${k.kaynak_ad} (${k.kaynak_lisans}), ${k.kaynak_url}, Bengü üzerinden, (Erişim ${tarih}).`;
-  }
-
   async function maddeSayfasi(baslik) {
     yukleniyor();
     anlamsizCizildi = false;
@@ -351,6 +345,8 @@
     const kayitli = defter().includes(m.baslik);
     const tumOrnekler = [];
 
+    // Türkçe açıklama varken İngilizce açıklamalı kaynaklar kapalı bir başlıkta durur
+    const yanda = k => k.aciklama_dili === "en" && k.anlamlar.length > 0 && asil.some(trAnlamli);
     const kayitHTML = (k, ki) => {
       const ilgiliGrup = {};
       k.ilgili.forEach(i => (ilgiliGrup[i.tip] ||= []).push(i));
@@ -364,12 +360,12 @@
         ${k.aciklama_dili === "en" && k.anlamlar.length ? `<p class="koken-ayr">Bu kaynaktaki açıklamalar İngilizcedir.</p>` : ""}
         ${!k.anlamlar.length ? anlamsizHTML(m) : ""}
         <ol class="anlamlar">${k.anlamlar.map(a => `<li>${a.etiket && a.etiket !== "İngilizce açıklama" ? `<span class="anlam-etiket">${kacis(a.etiket)}</span> ` : ""}${kacis(a.metin)}${a.gonderme ? `<div class="gonderme">→ ${a.gonderme.yol === "yazılış" ? "Aynı Arap harfli yazılışla " : ""}<a href="${bag(a.gonderme.baslik)}"><b>${kacis(a.gonderme.baslik)}</b></a> maddesinde: ${a.gonderme.anlamlar.map(kacis).join("; ")}</div>` : ""}
-          ${k.ornekler.filter(o => o.anlam_sira === a.sira).map(o => { tumOrnekler.push([k, o]); const i = tumOrnekler.length - 1; return `
+          ${k.ornekler.filter(o => o.anlam_sira === a.sira).map(o => { tumOrnekler.push(o); const i = tumOrnekler.length - 1; return `
             <div class="tanik">
               <div class="beyit">${beyitHTML(o.metin)}</div>
               ${o.aciklama ? `<div class="aciklama">${kacis(o.aciklama)}</div>` : ""}
               <div class="kaynak-kunye"><span>${kunye(o)} ${o.kaynak_turu ? `<span class="rozet donem">${kacis(o.kaynak_turu)}</span>` : ""}</span>
-                <button class="tus kucuk" data-atif="${i}">Atıf</button></div>
+                <button class="tus kucuk" data-atif="${i}" title="Bu örneği kaynak gösterin">Atıf</button></div>
             </div>`; }).join("")}
         </li>`).join("")}</ol>
         ${Object.entries(ilgiliGrup).map(([tip, l]) => `<div class="ilgili"><b>${kacis(tip[0].toLocaleUpperCase("tr") + tip.slice(1))}:</b> ${l.map(i => i.var ? `<a href="${bag(i.baslik)}">${kacis(i.baslik)}</a>` : `<span>${kacis(i.baslik)}</span>`).join(", ")}</div>`).join("")}
@@ -385,8 +381,8 @@
           </div>
           <div class="madde-eylemler">
             <button class="tus ${kayitli ? "dolu" : ""}" id="defterTus">${kayitli ? "★ Defterimde" : "☆ Defterime ekle"}</button>
-            <button class="tus" id="atifTus">Atıf kopyala (İSNAD)</button>
-            ${anlamsiz ? "" : `<button class="tus" id="arastirTus" title="Anlamını, kökenini ve geçtiği yerleri internetteki kaynaklarda araştırır">✦ Rehber araştırsın</button>`}
+            <button class="tus" id="atifTus">Kaynak göster</button>
+            ${anlamsiz ? "" : `<button class="tus yalniz-ag" id="arastirTus" title="Anlamını, kökenini ve geçtiği yerleri internetteki kaynaklarda araştırır">✦ Rehber araştırsın</button>`}
           </div>
         </div>
         <div class="madde-yazilis">
@@ -395,7 +391,8 @@
           ${cev.filter(c => c !== m.baslik).map(c => `<span class="ceviri" title="Çeviri yazı">${kacis(c)}</span>`).join("")}
         </div>
         ${m.yazilis?.length && asil.some(k => k.anlamlar.length) ? `<section class="kayit">${yazilisHTML(m.yazilis)}</section>` : ""}
-        ${asil.map(kayitHTML).join("")}
+        ${asil.filter(k => !yanda(k)).map(kayitHTML).join("")}
+        ${asil.some(yanda) ? `<details class="ozel-ad"><summary>İngilizce açıklamalı kaynaklar (${asil.filter(yanda).length})</summary>${asil.filter(yanda).map(kayitHTML).join("")}</details>` : ""}
         ${anlamsiz ? `<section class="kayit" id="anlamsizSonuc"></section>` : ""}
         ${eslerHTML(m.esler)}
         ${benzerHTML(m.benzer)}
@@ -408,14 +405,9 @@
         <p class="lisans-notu">Kaynaklar: ${[...new Set([...m.kayitlar, ...(m.esler || [])].map(k => `${k.kaynak_ad} (${k.kaynak_lisans})`))].map(kacis).join(" · ")}</p>
       </article>`;
 
-    const kopyala = metin => {
-      (navigator.clipboard?.writeText(metin) ?? Promise.reject()).then(
-        () => bildir("Atıf panoya kopyalandı."),
-        () => { window.prompt("Atıf metni:", metin); });
-    };
-    const ilkTanik = tumOrnekler.find(([, o]) => o.yuzyil);
-    $("#atifTus").onclick = () => kopyala(atif(m.baslik, ilkTanik?.[0] || ilk, ilkTanik?.[1]));
-    icerik.querySelectorAll("[data-atif]").forEach(t => t.onclick = () => { const [k, o] = tumOrnekler[+t.dataset.atif]; kopyala(atif(m.baslik, k, o)); });
+    const kunyeAc = o => window.BenguKunye.ac({ tur: "madde", b: m.baslik, ...(o?.eser ? { yazar: o.yazar || "", eser: o.eser, yuzyil: o.yuzyil || "" } : {}) });
+    $("#atifTus").onclick = () => kunyeAc();
+    icerik.querySelectorAll("[data-atif]").forEach(t => t.onclick = () => kunyeAc(tumOrnekler[+t.dataset.atif]));
     $("#defterTus").onclick = () => {
       let d = defter();
       d = d.includes(m.baslik) ? d.filter(x => x !== m.baslik) : [...d, m.baslik];
@@ -518,7 +510,7 @@
         <label class="ayar-satir"><input type="checkbox" id="gorIng" ${g.ingilizce ? "checked" : ""}> Arama sonuçlarında yalnız İngilizce açıklaması olan maddeleri de göster</label>
         <label class="ayar-satir"><input type="checkbox" id="gorYon" ${g.yonlendir ? "checked" : ""}> Arama kutusuna soru gibi yazılınca (ör. “sevgili için eski bir kelime”) Rehber'e gönder</label>
       </section>
-      <section class="kart suslu ayar-kutu">
+      <section class="kart suslu ayar-kutu yalniz-ag">
         <h3>Çevrimiçi arama</h3>
         <label class="ayar-satir"><input type="checkbox" id="ayarCevrimici" ${a.cevrimici ? "checked" : ""}>
           İnternetteki kaynaklarda da ara (kapalıyken dışarıya hiçbir kelime gitmez)</label>
@@ -555,6 +547,7 @@
           ${a.anahtar_var ? `<button class="tus" id="ayarSil" type="button">Anahtarı sil</button>` : ""}
         </div>
       </section>`;
+    window.BenguOkul.ayar(a);
     const adresGoster = () => {
       const sag = $("#ayarSaglayici").value;
       $("#adresSatir").hidden = sag !== "openai";
@@ -1083,7 +1076,7 @@
       } else if (sozluk) {
         td.innerHTML = `${kacis(sozluk.metin.slice(0, 220))} <span class="rozet donem">${kacis(sozluk.ad)}</span> ${ayrinti}`;
       } else if (r && !r.cevrimici) {
-        td.innerHTML = `<span class="bos">sözlükte bulunamadı</span> <span class="yontem-notu">(çevrimiçi araştırma <a href="#/ayarlar">Ayarlar</a>'da kapalı)</span>`;
+        td.innerHTML = `<span class="bos">sözlükte bulunamadı</span>${okul() ? "" : ` <span class="yontem-notu">(çevrimiçi araştırma <a href="#/ayarlar">Ayarlar</a>'da kapalı)</span>`}`;
       } else if (r && !r.agda && !r.onbellekten) {
         td.innerHTML = `<span class="bos">sözlükte bulunamadı</span> ${navigator.onLine ? ayrinti : `<span class="yontem-notu">(internet bağlantısı yok)</span>`}`;
       } else {
@@ -1119,7 +1112,7 @@
         ${k.tur === "web" ? `<span class="rozet web-rozet">web</span>` : `<span class="rozet donem">${kacis(k.lisans || "")}</span>`}</li>`).join("")}</ol>` : "";
     return `<section class="kayit arastirma">${ust}${kimlik}${dizeH}${notlar}${kaynak}
       ${s ? `<p class="uyari-notu">⚠ ${kacis(r.uyari)}</p>` : ""}
-      ${!r.cevrimici ? `<p class="yontem-notu">Çevrimiçi arama ayarlardan kapalı; yalnız yerel derlem tarandı. <a href="#/ayarlar">Ayarlar</a></p>`
+      ${!r.cevrimici ? `<p class="yontem-notu">${okul() ? "Okul kipi açık" : "Çevrimiçi arama ayarlardan kapalı"}; yalnız yerel derlem tarandı. <a href="#/ayarlar">Ayarlar</a></p>`
         : !r.agda && !r.onbellekten ? `<p class="yontem-notu">${navigator.onLine ? "Kendiliğinden araştırma kapalı; internette aramak için “Yeniden araştır” düğmesine basın." : "İnternet bağlantısı yok; yalnız yerel derlem tarandı."}</p>` : ""}
       ${r.agda && !r.web_ayarli && !dizeler.length ? `<p class="yontem-notu">Yeni (telifli) şiirler çoğunlukla açık kaynaklarda yer almaz. <a href="#/ayarlar">Ayarlar</a>'dan genel web aramasını açarsanız Rehber webde de arar.</p>` : ""}
       ${r.hatalar?.length ? `<p class="yontem-notu">Bazı kaynaklara ulaşılamadı (internet bağlantınızı denetleyin).</p>` : ""}</section>`;
@@ -1192,7 +1185,9 @@
     ilgili: "Eş / zıt anlamlı arıyorsunuz", karsilastir: "İki kelimeyi karşılaştırıyorsunuz", yazar: "Bir yazarı soruyorsunuz", eser: "Bir eserin yazarını soruyorsunuz",
     yazarlar: "Bir dönemin / geleneğin yazarlarını soruyorsunuz", soz_bul: "Konusu anlatılan söz / terim arıyorsunuz",
     yazar_bul: "Anlattığınız yazarı arıyorsunuz", hatirla: "Yarım hatırladığınız bir şeyi arıyorsunuz",
-    beyit_tamamla: "Eksik hatırladığınız beyti arıyorsunuz", dize: "Bir şiir dizesinin (mısranın) kaynağını arıyorsunuz" };
+    beyit_tamamla: "Eksik hatırladığınız beyti arıyorsunuz", dize: "Bir şiir dizesinin (mısranın) kaynağını arıyorsunuz",
+    yazilis: "Arap harfli yazılışı soruyorsunuz", benzetme: "Şiirdeki benzetmeyi soruyorsunuz", donem_ozet: "Bir edebiyat dönemini soruyorsunuz",
+    koken_liste: "Bir dilden gelen kelimeleri arıyorsunuz" };
   const KAPSAM_ADI = { hepsi: "Hepsi", kelime: "Kelime", karsilik: "Osmanlıca karşılık", deyim: "Deyim / atasözü",
     beyit: "Beyit veya cümle ara", sanat: "Sanat / terim", yazar: "Yazar / eser" };
 
@@ -1253,7 +1248,7 @@
   // Kural tabanlı çözümleyici zayıf kaldığında yapay zekâ soruyu Rehber'in anladığı kalıplara çevirir (yanıt üretmez).
   async function rehberYorumla(soru, kapsam, bos) {
     const kutu = $("#rehberYorum");
-    if (!kutu) return;
+    if (!kutu || okul()) return;
     kutu.innerHTML = `<p class="yontem-notu">✦ Rehber sorunuzu yapay zekâyla yeniden yorumluyor…</p>`;
     let y;
     try { y = await api("rehber_yorumla", { q: soru }); } catch { y = null; }
@@ -1295,6 +1290,12 @@
       else if (b.tip === "madde") govde = maddeOzetHTML(b.veri);
       else if (b.tip === "anlam") govde = otaTrHTML(b.veri);
       else if (b.tip === "kelimeler") govde = b.veri.length ? `<div class="liste-izgara">${b.veri.map(kelimeKart).join("")}</div>` : `<p class="bos">Uygun kayıt bulunamadı.</p>`;
+      else if (b.tip === "yazilis") govde = `<div class="kayit yazilis-yanit"><span class="arap">${kacis(b.veri.osmanli)}</span>
+        <p>${b.veri.kural.length ? `<b>${b.veri.kural.map(kacis).join(", ")}</b> için sözlükte Arap harfli yazılış yok; gösterilen, yazım kurallarına göre bir tahmindir.` : "Yazılış sözlükteki kayda dayanıyor"
+          + (b.veri.ekli.length ? `; ${b.veri.ekli.map(x => `<b>${kacis(x.yazilan)}</b> kelimesinin eki kurala göre eklendi.` ).join(" ")}` : ".")}</p>
+        <a class="tus kucuk" href="#/atolye/yazi/${encodeURIComponent(b.veri.yazilan)}">Atölye'de harf harf aç</a> <a class="tus kucuk" href="${bag(b.veri.yazilan)}">Maddeyi aç</a></div>`;
+      else if (b.tip === "mazmun") govde = `<div class="kayit"><dl class="by-mazmun">${b.veri.map(m => `<div><dt>${kacis(m.ad)}</dt><dd>${kacis(m.aciklama)}</dd></div>`).join("")}</dl>
+        <p class="yontem-notu">Bengü derlemesi; klasik Türk şiirinin yaygın benzetmeleri. Örnek için <a href="#/beyit">Beyit</a> sayfasında arayın.</p></div>`;
       else if (b.tip === "tanik") govde = b.veri.satirlar.map(satirKart).join("");
       else if (b.tip === "tanik_tema" || b.tip === "tanik_anlam") govde = b.veri.map(satirKart).join("");
       else if (b.tip === "beyitler") {
@@ -1345,7 +1346,7 @@
     $("#baglantiPanel").hidden = true;
     $("#ozelHarfler").hidden = true;
     document.querySelectorAll(".sekmeler a").forEach(a => a.classList.toggle("aktif",
-      a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar", oyun: "alistirma" }[yol] ?? yol)));
+      a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar" }[yol] ?? yol)));
     let is;
     const ekSayfa = window.BenguEk?.sayfalar[yol];
     if (ekSayfa) is = ekSayfa(a1, a2);
@@ -1394,7 +1395,10 @@
   // ---------- Bağlantı durumu (wi-fi) ----------
   const tus = $("#baglantiTus"), panel = $("#baglantiPanel");
   function panelCiz() {
-    panel.innerHTML = navigator.onLine ? `
+    panel.innerHTML = okul() ? `
+      <h3>Okul kipi açık</h3>
+      <p>Bengü yalnız bu bilgisayardaki sözlükle çalışır, internete hiç bağlanmaz. Kaba ve müstehcen maddeler gizlenir.
+        <a href="#/ayarlar">Ayarlar</a></p>` : navigator.onLine ? `
       <h3>İnternet bağlantısı var</h3>
       <p>Sözlük her zaman bilgisayarınızdaki veriyle çalışır. Ayrıca aradığınız kelime Vikisözlük, Vikipedi, Vikisöz gibi
         açık kaynaklarda, sözlükte anlamı yoksa genel web'de de kendiliğinden aranır. <a href="#/ayarlar">Ayarlar</a>'dan kapatabilirsiniz.</p>` : `
@@ -1402,12 +1406,12 @@
       <p>Bengü bilgisayarınızdaki sözlükle tam olarak çalışmaya devam ediyor. Çevrimiçi arama yalnız internet varken kullanılabilir.</p>`;
   }
   function durumGuncelle(degisti) {
-    const acik = navigator.onLine;
+    const acik = navigator.onLine && !okul();
     tus.classList.toggle("cevrimici", acik);
-    $("#baglantiYazi").textContent = acik ? "Çevrimiçi" : "Çevrimdışı";
-    tus.title = acik ? "Çevrimiçi: internetteki kaynaklar da kullanılıyor" : "Çevrimdışı: yerel sözlük";
+    $("#baglantiYazi").textContent = okul() ? "Okul kipi" : acik ? "Çevrimiçi" : "Çevrimdışı";
+    tus.title = okul() ? "Okul kipi: internet kapalı, yalnız yerel sözlük" : acik ? "Çevrimiçi: internetteki kaynaklar da kullanılıyor" : "Çevrimdışı: yerel sözlük";
     panelCiz();
-    if (degisti) bildir(acik ? "İnternet bağlantısı bulundu." : "Bağlantı kesildi: yerel sözlükle devam ediliyor.");
+    if (degisti && !okul()) bildir(acik ? "İnternet bağlantısı bulundu." : "Bağlantı kesildi: yerel sözlükle devam ediliyor.");
   }
   tus.onclick = e => { e.stopPropagation(); panel.hidden = !panel.hidden; };
   document.addEventListener("click", e => {
@@ -1438,7 +1442,7 @@
 
   // Güncelleme denetimi (yalnız internet varken; GitHub'dan yalnız son sürüm numarası sorulur)
   function guncellemeDenetle() {
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || okul()) return;
     api("guncelleme").then(g => {
       if (!g?.yeni_var || depo.al("bengu-gec-surum", "") === g.son) return;
       const s = document.createElement("div");

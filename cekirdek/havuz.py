@@ -16,19 +16,37 @@ class Havuz:
     def __init__(self, ac, en_cok=8):
         self._ac, self._en_cok = ac, en_cok
         self._bos, self._kilit = [], threading.Lock()
+        self._eski = set()  # bosalt() sırasında kullanımda olan bağlantılar: dönünce kapatılır
+        self._disarida = set()
 
     def al(self):
         with self._kilit:
-            if self._bos:
-                return self._bos.pop()
-        return self._ac()
+            db = self._bos.pop() if self._bos else None
+            if db is not None:
+                self._disarida.add(id(db))
+                return db
+        db = self._ac()
+        with self._kilit:
+            self._disarida.add(id(db))
+        return db
 
     def birak(self, db):
         with self._kilit:
-            if len(self._bos) < self._en_cok:
+            self._disarida.discard(id(db))
+            eski = id(db) in self._eski
+            self._eski.discard(id(db))
+            if not eski and len(self._bos) < self._en_cok:
                 self._bos.append(db)
                 return
         db.close()
+
+    def bosalt(self):
+        """Bağlantıların kuruluşu değişti (okul kipi açıldı ya da kapandı): eskileri bir daha kullanılmaz."""
+        with self._kilit:
+            bos, self._bos = self._bos, []
+            self._eski |= self._disarida
+        for db in bos:
+            db.close()
 
 
 class Onbellek:

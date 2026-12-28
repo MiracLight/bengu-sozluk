@@ -21,8 +21,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, ebced, havuz, kesif, oneri,
-                      osmanlica, oyun, rehber, siir, yapay)
+from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, ders, dizin, ebced, havuz,
+                      kaynakca, kesif, okul, oneri, osmanlica, rehber, siir, yapay)
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -81,6 +81,9 @@ ROTALAR = {
     "/api/rehber": lambda p: rehber.sor(db(), p.get("q", ""), p.get("kapsam", "hepsi"), p.get("yazar", ""), p.get("donem", ""),
                                         p.get("gelenek", ""), _int(p.get("sayfa"))),
     "/api/sanatlar": lambda p: arama.sanatlar(db()),
+    # Kaynak gösterme: madde, metin ya da Bengü için künyeler (erişim tarihi içerdiğinden önbelleğe alınmaz)
+    "/api/kaynakca": lambda p: kaynakca.al(db(), p.get("tur", ""), p.get("b", ""), _int(p.get("id"), 0), surum.SURUM,
+                                           (p.get("yazar", ""), p["eser"], p.get("yuzyil", "")) if p.get("eser") else None),
     # Çalışma araçları: Defterim özetleri ve Osmanlıca alıştırma soruları (yalnız yerel veri)
     "/api/ozet": lambda p: calisma.ozet(db(), p.get("b", "")),
     "/api/alistirma": lambda p: calisma.alistirma(db(), p.get("mod", ""), p.get("seviye", ""), p.get("n", 10), p.get("kelimeler", "")),
@@ -90,7 +93,8 @@ ROTALAR = {
     "/api/arastir_dize": lambda p: arastirma.dize_arastir(db(), p.get("q", ""), p.get("ipucu", ""), p.get("yenile") == "1"),
     "/api/ayarlar": lambda p: yapay.ozet(),
     "/api/kullanici": lambda p: kullanici_oku(),
-    "/api/durum": lambda p: {"anlamsal": anlam.hazir(), "model": "multilingual-" + (anlam.MODEL_ADI or "e5"), "surum": surum.SURUM, "tarih": surum.SURUM_TARIHI, "uygulama": "bengu"},
+    "/api/durum": lambda p: {"anlamsal": anlam.hazir(), "model": "multilingual-" + (anlam.MODEL_ADI or "e5"), "surum": surum.SURUM, "tarih": surum.SURUM_TARIHI, "uygulama": "bengu",
+                              "okul": okul.acik(), "ortak": okul.ortak(), "oturum": OTURUM if okul.ortak() else ""},
     "/api/nabiz": lambda p: nabiz(p.get("p", "")),
     "/api/tanik": lambda p: arama.tanik(db(), p.get("b", ""), p.get("yazar", ""), p.get("donem", ""), _int(p.get("sayfa"))),
     "/api/metin": lambda p: arama.metin(db(), _int(p.get("id"), 0)),
@@ -118,25 +122,23 @@ ROTALAR = {
     "/api/yolculuk": lambda p: kesif.yolculuk(db(), p.get("b", "")),
     "/api/harita": lambda p: kesif.harita(db(), p.get("b", "")),
     "/api/soz_varligi": lambda p: kesif.soz_varligi(db(), p.get("id", "")),
-    # Oyunlar
-    "/api/oyun": lambda p: oyun.sorular(db(), p.get("tur", ""), _int(p.get("n"), 5)),
-    "/api/av": lambda p: oyun.av_bilgi(db()),
-    "/api/av_tahmin": lambda p: oyun.av_tahmin(db(), _int(p.get("no")), p.get("t", "")),
-    "/api/av_cevap": lambda p: oyun.av_cevap(db(), _int(p.get("no"))),
+    # Derlem taraması: kelimenin bütün geçişleri bağlamıyla, yüzyıl ve yazar sıklıkları, eşdizim
+    "/api/dizin": lambda p: dizin.tara(db(), p.get("q", ""), p.get("tam") == "1", p.get("yazar", ""), p.get("gelenek", ""), p.get("yuzyil", ""),
+                                       p.get("sirala", ""), _int(p.get("sayfa")), hepsi=p.get("hepsi") == "1"),
 }
 # Yanıtı yalnız salt okunur sözlük verisine bağlı uçlar: aynı istek hep aynı yanıtı verir, bellekte saklanır.
 # Rastgele, ayara, internete ya da anlam modeline bağlı olanlar buraya eklenmez.
 ONBELLEKLI = {"/api/ara", "/api/madde", "/api/gunun", "/api/oneri", "/api/hizli", "/api/yazarlar", "/api/yazar", "/api/kaynaklar",
               "/api/istatistik", "/api/sanatlar", "/api/ozet", "/api/tanik", "/api/metin", "/api/katalog", "/api/ceviri",
               "/api/donem", "/api/siir", "/api/osmanlica_yaz", "/api/osmanlica_oku", "/api/ebced",
-              "/api/yolculuk", "/api/harita", "/api/soz_varligi"}
+              "/api/yolculuk", "/api/harita", "/api/soz_varligi", "/api/dizin"}
 # Kelimeye göre boş kalabilen ek bölümler: bulunamaması hata değildir, 200 ve null döner
 BOS_OLABILIR = {"/api/yolculuk", "/api/harita", "/api/soz_varligi"}
 
 
 def _anahtar(yol, p):
     # Günün seçkisi gün değişince yenilenir
-    return (yol, tuple(sorted(p.items())), datetime.date.today().toordinal() if yol == "/api/gunun" else 0)
+    return (yol, okul.acik(), tuple(sorted(p.items())), datetime.date.today().toordinal() if yol == "/api/gunun" else 0)
 
 
 def yanit(yol, p):
@@ -154,7 +156,7 @@ def yanit(yol, p):
 
 def _baglanti(p):
     """İnternet kullanılabilir mi: arayüz çevrimiçi ve (araştırma kendiliğinden başladıysa) buna Ayarlar'da izin var."""
-    return p.get("cevrimdisi") != "1" and (p.get("oto") != "1" or yapay.oku()["otomatik_arastir"])
+    return p.get("cevrimdisi") != "1" and not okul.acik() and (p.get("oto") != "1" or yapay.oku()["otomatik_arastir"])
 
 
 # Akan yanıtlar (satır satır JSON): her kaynak yanıt verdikçe ekrana gider. Dışarıya yalnız aranan kelime / dize gider.
@@ -164,10 +166,16 @@ AKISLAR = {
     "/api/akis_dize": lambda p: arastirma.dize_akis(db(), p.get("q", ""), p.get("ipucu", ""), p.get("yenile") == "1",
                                                     baglanti=_baglanti(p)),
 }
+# Uzun metin alan uçlar (POST, JSON gövde): sözlük (JSON) ya da dosya (bayt) döndürür
+GONDERILEN = {
+    "/api/sozlukce": lambda v: ders.sozlukce(db(), str(v.get("metin") or "")),
+    "/api/kagit": lambda v: ders.kagit(db(), v),
+    "/api/kagit_docx": lambda v: ders.docx(ders.kagit(db(), v)),
+}
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
 KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
-                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman", "bengu-beyitler", "bengu-oyun", "bengu-tekrar"}
+                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman", "bengu-beyitler", "bengu-tekrar", "bengu-listeler"}
 # Arayüz yalnız kendi dosyalarını yükler: dışarıdan betik, çerçeve ya da bağlantı yok
 GUVENLIK_BASLIKLARI = {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -203,22 +211,68 @@ def son_kapanis():
     return _son_kapanis[0]
 
 
-def kullanici_oku():
-    """Defterim ve Rehber geçmişi: bağlantı noktası değişse de kaybolmasın diye kullanıcı klasöründeki dosyada durur."""
+# Ortak bilgisayarda (okul.py) Defterim yalnız bellektedir; oturum değişince arayüz tarayıcıdaki kopyayı da siler
+OTURUM = secrets.token_hex(8)
+_ortak_veri = {}
+YEDEK_ARALIK = 3600  # yedek en çok saatte bir yenilenir: art arda kaydetmeler sağlam kopyayı hemen ezmesin (sn)
+
+
+def _oku(dosya):
+    """Dosyadaki sözlük; yoksa {}, okunamıyorsa ya da bozuksa None."""
     try:
-        return json.loads(KULLANICI_DOSYA.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        veri = json.loads(dosya.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return {}
+    except (OSError, ValueError):
+        return None
+    return veri if isinstance(veri, dict) else None
+
+
+def kullanici_oku():
+    """Defterim ve Rehber geçmişi: bağlantı noktası değişse de kaybolmasın diye kullanıcı klasöründeki dosyada durur.
+    Dosya bozulmuşsa (elektrik kesintisi, disk hatası) son yedek kullanılır, bozuk dosya da incelenebilsin diye saklanır."""
+    if okul.ortak():
+        return dict(_ortak_veri)
+    veri = _oku(KULLANICI_DOSYA)
+    if not veri:  # bozuk ya da hiç yok
+        yedek = _oku(KULLANICI_DOSYA.with_suffix(".yedek")) or {}
+        if veri is None:
+            gunluk.warning("Kullanıcı dosyası okunamadı; %s", "son yedek kullanılıyor" if yedek else "yedek de yok")
+            try:
+                KULLANICI_DOSYA.replace(KULLANICI_DOSYA.with_suffix(".bozuk"))
+            except OSError:
+                pass
+        veri = yedek
+    return {k: v for k, v in veri.items() if k in KULLANICI_ANAHTAR}
 
 
 def kullanici_yaz(degisen):
+    degisen = {k: v for k, v in degisen.items() if k in KULLANICI_ANAHTAR}
     with _kullanici_kilit:
+        if okul.ortak():
+            _ortak_veri.update(degisen)
+            return
         veri = kullanici_oku()
-        veri.update({k: v for k, v in degisen.items() if k in KULLANICI_ANAHTAR})
+        veri.update(degisen)
         KULLANICI_DOSYA.parent.mkdir(parents=True, exist_ok=True)
-        gecici = KULLANICI_DOSYA.with_suffix(".yeni")
-        gecici.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+        gecici, yedek = KULLANICI_DOSYA.with_suffix(".yeni"), KULLANICI_DOSYA.with_suffix(".yedek")
+        with open(gecici, "w", encoding="utf-8") as f:
+            json.dump(veri, f, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())  # elektrik kesilirse dosya boş kalmasın
+        if _oku(KULLANICI_DOSYA) and (not yedek.exists() or time.time() - yedek.stat().st_mtime > YEDEK_ARALIK):
+            KULLANICI_DOSYA.replace(yedek)
+            os.utime(yedek)
         gecici.replace(KULLANICI_DOSYA)
+
+
+def _okul_uygula(eski):
+    """Okul kipi değiştiyse süzülmemiş (ya da süzülmüş) veriyle kurulmuş bağlantı ve listeler bırakılır."""
+    if okul.acik() != eski:
+        _havuz.bosalt()
+        _onbellek.bosalt()
+        for modul in (arama, calisma, ebced, oneri):
+            modul.unut()
 
 
 class Isleyici(BaseHTTPRequestHandler):
@@ -300,7 +354,7 @@ class Isleyici(BaseHTTPRequestHandler):
                 secrets.compare_digest(self.headers.get("X-Bengu-Anahtar", "").encode(), CIK_ANAHTARI.encode()):
             cik_istendi.set()
             return self._gonder(200, b'{"tamam":true}', "application/json")
-        if not self._host_uygun() or yol_ not in ("/api/kullanici", "/api/ayarlar") or \
+        if not self._host_uygun() or yol_ not in ("/api/kullanici", "/api/ayarlar", *GONDERILEN) or \
                 not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._gonder(403, b"{}", "application/json")
         try:
@@ -308,9 +362,12 @@ class Isleyici(BaseHTTPRequestHandler):
             veri = json.loads(self.rfile.read(boy)) if 0 < boy < 1_000_000 else None
             if not isinstance(veri, dict):
                 raise ValueError
+            if yol_ in GONDERILEN:
+                return self._islem(yol_, veri)
             if yol_ == "/api/ayarlar":
-                eski = yapay.oku().get("is_parcacigi")
+                eski, eski_okul = yapay.oku().get("is_parcacigi"), okul.acik()
                 yeni = yapay.yaz(veri)
+                _okul_uygula(eski_okul)
                 if yeni["is_parcacigi"] != eski:
                     anlam.model_sifirla()
                 return self._gonder(200, json.dumps(yeni, ensure_ascii=False).encode("utf-8"),
@@ -320,6 +377,16 @@ class Isleyici(BaseHTTPRequestHandler):
         except (ValueError, OSError):
             gunluk.exception("Kullanıcı verisi yazılamadı")
             self._gonder(400, b"{}", "application/json")
+
+    def _islem(self, yol, veri):
+        try:
+            sonuc = GONDERILEN[yol](veri)
+        except Exception as e:  # hatayı arayüze ilet ve günlüğe yaz, sunucu çökmesin
+            gunluk.exception("API hatası: %s", yol)
+            return self._gonder(500, json.dumps({"hata": str(e)}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        if isinstance(sonuc, bytes):
+            return self._gonder(200, sonuc, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        self._gonder(200, json.dumps(sonuc, ensure_ascii=False, default=_json_uyarla).encode("utf-8"), "application/json; charset=utf-8")
 
     def do_GET(self):
         if not self._host_uygun():
@@ -352,6 +419,8 @@ class Isleyici(BaseHTTPRequestHandler):
         if tur.startswith("text/") or tur.endswith("javascript"):
             tur += "; charset=utf-8"
         govde = yol.read_bytes()
+        if yol.name == "index.html" and okul.acik():  # arayüz ilk çizimden önce bilsin
+            govde = govde.replace(b"<html ", b'<html data-okul="1" ', 1)
         self._gonder(200, govde, tur, '"' + hashlib.blake2b(govde, digest_size=12).hexdigest() + '"')
 
     def handle_one_request(self):
@@ -410,7 +479,7 @@ def _surum_demeti(s):
 def guncelleme_denetle(p=None):
     """GitHub'daki en son sürümü sorar (6 saatte bir; internet yoksa sessizce 'bilinmiyor' döner).
     Yalnız sürüm bilgisi istenir; GitHub'a kullanıcıya dair hiçbir veri gönderilmez."""
-    if not surum.GITHUB_DEPO:
+    if not surum.GITHUB_DEPO or okul.acik():
         return {"durum": "kapali"}
     if _guncelleme["sonuc"] and time.time() - _guncelleme["zaman"] < 6 * 3600:
         return _guncelleme["sonuc"]

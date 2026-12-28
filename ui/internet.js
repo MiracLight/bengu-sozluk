@@ -8,6 +8,7 @@
   "use strict";
 
   let U;  // uygulama.js'in yardımcıları (kacis, bag, getir, beyitHTML …)
+  const okul = () => window.BenguOkul.acik();
   const surenler = new Set();
   const durdur = () => { surenler.forEach(d => d.abort()); surenler.clear(); };
   window.addEventListener("hashchange", durdur);
@@ -131,7 +132,7 @@
     const serit = durumSeridi($(".int-durum")), kart = kartlar($(".int-kaynaklar"));
     const sentezKutu = $(".int-sentez"), alt = $(".int-alt");
     const durum = m => { sentezKutu.innerHTML = `<p class="bos">${m}</p>`; };
-    const cevrimdisi = !navigator.onLine;
+    const cevrimdisi = !navigator.onLine && !okul();
     const basla = performance.now();
     let kaynaklar = [], yerel = null, sonuc = null;
     if (!oto) kutu.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -187,7 +188,7 @@
       if (cevrimdisi) {
         durum("İnternet bağlantısı yok. Bağlantı gelince bu kelime kaynaklarda aranacak.");
         window.addEventListener("online", () => { if (kutu.isConnected) arastir(kutu, kelime, { oto }); }, { once: true });
-      } else if (!yerel?.cevrimici) durum(`İnternette arama ayarlardan kapalı. ${yardimNotu}`);
+      } else if (!yerel?.cevrimici) durum(okul() ? "Okul kipinde yalnız bu bilgisayardaki sözlüğe bakılır; internette aranmaz." : `İnternette arama ayarlardan kapalı. ${yardimNotu}`);
       else {
         sentezKutu.innerHTML = `<button class="tus dolu" type="button">✦ Rehber internette araştırsın</button>`;
         sentezKutu.firstElementChild.onclick = () => arastir(kutu, kelime);
@@ -219,7 +220,7 @@
 
   // ---------- Anlamı bilinen kelime: ansiklopedi ve söz kaynaklarından kısa bilgi ----------
   async function hafif(kutu, kelime) {
-    if (!kutu || !navigator.onLine) return;
+    if (!kutu || !navigator.onLine || okul()) return;
     kutu.innerHTML = `<section class="kayit internet int-hafif" hidden>
         <div class="kayit-ust"><span class="kayit-kaynak">İnternetten</span></div><div class="int-kaynaklar"></div></section>`;
     const bolum = kutu.firstElementChild, kart = kartlar(bolum.querySelector(".int-kaynaklar"));
@@ -234,7 +235,7 @@
 
   // Arama sonuçlarının üstünde tek satır. Yüksekliği baştan ayrılır: yanıt gelince sonuçlar yerinden oynamaz.
   async function serit(kutu, kelime) {
-    if (!kutu || !navigator.onLine) return;
+    if (!kutu || !navigator.onLine || okul()) return;
     kutu.innerHTML = `<p class="int-serit"><b>İnternetten</b> <span class="bos">soruluyor…</span></p>`;
     const yaz = h => { if (kutu.isConnected) kutu.querySelector(".int-serit").innerHTML = `<b>İnternetten</b> <span>${h}</span>`; };
     const ONCELIK = ["Vikipedi", "Vikiveri", "Vikisöz"];
@@ -261,7 +262,7 @@
 
   // ---------- Şiir dizesi ----------
   async function dize(kutu, { metin, ipucu = "", yenile = false, oto = false }, sonucHTML) {
-    kutu.innerHTML = `<section class="internet" aria-busy="true"><p class="bos">${navigator.onLine ? "Dize kaynaklarda aranıyor…" : "Çevrimdışı: yalnız yerel derleme bakılıyor…"}</p>
+    kutu.innerHTML = `<section class="internet" aria-busy="true"><p class="bos">${navigator.onLine && !okul() ? "Dize kaynaklarda aranıyor…" : okul() ? "Yerel derleme bakılıyor…" : "Çevrimdışı: yalnız yerel derleme bakılıyor…"}</p>
         <ul class="int-durum" aria-label="Sorulan kaynaklar"></ul><div class="int-kaynaklar"></div></section>`;
     const bolum = kutu.firstElementChild, durum = bolum.querySelector(".bos");
     const seritK = durumSeridi(bolum.querySelector(".int-durum")), kart = kartlar(bolum.querySelector(".int-kaynaklar"));

@@ -6,6 +6,7 @@ yazar ve eser adları gelir. Düzeltme: sözlükte bulunmayan yazılış için b
 """
 import math
 import re
+import sqlite3
 import threading
 from bisect import bisect_left
 
@@ -14,6 +15,11 @@ from .normal import arap_mi, arap_normal, ascii_, normal
 SON = "\U0010ffff"
 _kilit = threading.Lock()
 _bellek = {}
+
+
+def unut():
+    with _kilit:
+        _bellek.clear()
 
 
 def _anahtar(db):

@@ -16,6 +16,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
+from . import okul
 from . import oneri as oneri_
 from .normal import normal, ascii_, arap_normal, arap_mi, metin_onar, zayif_anlam, ad_tanimi
 
@@ -30,8 +31,11 @@ def baglan():
     db = sqlite3.connect(VERITABANI.as_uri() + "?mode=ro&immutable=1", uri=True, check_same_thread=False)
     db.row_factory = sqlite3.Row
     # Dosya belleğe eşlenir (okuma kopyasız), sıralama geçici dosyaları bellekte tutulur, diske hiç yazılmaz
-    for ayar in ("mmap_size=1073741824", "cache_size=-16000", "temp_store=MEMORY", "query_only=1"):
+    for ayar in ("mmap_size=1073741824", "cache_size=-16000", "temp_store=MEMORY"):
         db.execute("PRAGMA " + ayar)
+    if okul.acik():
+        okul.suz(db)  # temp_store değişince geçici tablolar silinir: ondan sonra kurulur
+    db.execute("PRAGMA query_only=1")
     return db
 
 
@@ -92,6 +96,12 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
                 kok = kok or {"sorgu": sorgu, "madde": sk[:n], "yol": "kök"}
                 break
 
+    # 1c. Yaygın yazım yanlışı (yanlız, herkez): doğrusu ilk sırada
+    from . import yazim
+    dogru = None if arap_mi(sorgu) else yazim.dogrusu(db, sorgu)
+    if dogru:
+        ekle(db.execute("SELECT id FROM kayit WHERE norm=? AND tur!='özel ad'", (normal(dogru),)), 120)
+
     # 2. Çekim sözlüğü
     lemmalar = [] if arap_mi(sorgu) else [r[0] for r in db.execute("SELECT DISTINCT lemma FROM cekim WHERE norm=?", (q,))]
     for lem in lemmalar:
@@ -149,7 +159,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         kok = None  # kelime yazıldığı biçimiyle sözlükte var; "sözlük biçimi …" notu yanıltır
     if not puan:
         return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok, "eserler": _eserler(db, sorgu),
-                "yazarlar": yazar_bul(db, sorgu), "duzeltme": duzeltme}
+                "yazarlar": yazar_bul(db, sorgu), "duzeltme": duzeltme, "yazim": dogru}
 
     # Süzgeçler
     kosul, arg = [f"k.id IN ({','.join('?' * len(puan))})"], list(puan)
@@ -196,7 +206,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     bas = (max(1, sayfa) - 1) * boyut
     return {"sorgu": sorgu, "toplam": len(sirali), "sonuclar": sirali[bas:bas + boyut], "kok": kok,
             "sayfa": sayfa, "boyut": boyut, "eserler": _eserler(db, sorgu) if sayfa <= 1 else [],
-            "yazarlar": yazar_bul(db, sorgu) if sayfa <= 1 else [], "duzeltme": duzeltme}
+            "yazarlar": yazar_bul(db, sorgu) if sayfa <= 1 else [], "duzeltme": duzeltme, "yazim": dogru}
 
 
 def tamlama_yazimlari(q):
@@ -570,6 +580,13 @@ def gunun_seckisi(db):
 # Veritabanı salt okunur olduğundan havuz ilk istekte bir kez kurulur.
 _OSM_HAVUZ = None
 _OSM_KILIT = threading.Lock()
+
+
+def unut():
+    """Kayıtlardan kurulmuş listeleri bırakır (okul kipi değişince)."""
+    global _OSM_HAVUZ
+    with _OSM_KILIT:
+        _OSM_HAVUZ = None
 _OSM_YAZI = re.compile(r"^[\u0600-\u06FF\u200c ]+$")  # yalnız Arap harfleri (Farsça birleştirmeme işareti ve boşluk serbest)
 _TR_EK = re.compile(r"(?:m[ae]k|l[ıiuü]k?|[cç][ıiuü](?:l[ıiuü]k)?|s[ıiuü]z)$")  # kökeni bilinmeyenlerde Türkçe yapım ekleri
 _ING = re.compile(r"\b(?:the|of|and|with|which|from|is|are)\b", re.I)
@@ -843,7 +860,9 @@ def _diger_bicimler(db, baslik, n, kendisi=False):
     out += [(ascii_(e["baslik"]), "başka yazılışı: " + e["baslik"]) for e in yazilis_esleri(db, n, en_cok=4)]
     out += [(ascii_(r[0]), "eski yazılışı: " + r[0]) for r in db.execute(
         "SELECT DISTINCT i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id WHERE k.norm=? AND i.tip='eski yazılışı'", (n,))]
-    out += [(v, "yazım farkıyla") for v in eski_yazim_adaylari(db, n)]
+    # "hasret" için t → d değişimi "hasred-" biçimini verir; bu, hasretmek ve haşretmek fiilinin çekimidir (hasredip), eski yazılış değil
+    fiil = ascii_(n)[:-1] + "d" if n.endswith("t") and db.execute("SELECT 1 FROM kayit WHERE norm=? LIMIT 1", (n + "mek",)).fetchone() else None
+    out += [(v, "yazım farkıyla") for v in eski_yazim_adaylari(db, n) if v != fiil]
     gorulen, tekil = set() if kendisi else {ascii_(n)}, []
     for b, yol in out:
         if b and b not in gorulen:

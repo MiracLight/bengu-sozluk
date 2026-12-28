@@ -2,7 +2,7 @@
 
 140 bin satırlık derlemin "hangi satırda hangi kelimeler geçiyor, satır kimin, hangi yüzyıldan" bilgisi bir kez (yaklaşık
 1 sn) okunur ve tamsayı dizilerinde tutulur (~10 MB). Kelimenin yüzyıllardaki yolculuğu, birlikte anılan kelimeler, şairlerin
-söz varlığı ve oyunlar bunu kullanır; her biri için ayrı tablo kurmaya gerek kalmaz.
+söz varlığı ve derlem taraması bunu kullanır; her biri için ayrı tablo kurmaya gerek kalmaz.
 """
 import re
 import threading
@@ -54,6 +54,14 @@ def yuzyil(yasam):
             onceki = max(onceki, v)
         return n
     return None
+
+
+def metin_adi(sayfa, eser=""):
+    """Metnin okura gösterilecek adı: sayfa yolunun sonu; yalnız dize numarasıysa ("Leylâ ve Mecnûn/2901-3000") eser adıyla."""
+    parca = (sayfa or eser or "").split("/")
+    if len(parca) > 1 and not re.search(r"[^\W\d_]{2,}", parca[-1]):
+        return f"{parca[-2]}, {parca[-1]}"
+    return parca[-1]
 
 
 class Derlem:

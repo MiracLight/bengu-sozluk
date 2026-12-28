@@ -27,9 +27,9 @@ a = Analysis(
     datas=veriler,
     hiddenimports=["sunucu", "surum", "cekirdek.ag", "cekirdek.anlam", "cekirdek.arama", "cekirdek.arastirma",
                    "cekirdek.bellek", "cekirdek.beyit_yorum", "cekirdek.calisma", "cekirdek.ceviri", "cekirdek.cevrimici", "cekirdek.cikarim",
-                   "cekirdek.cozumleme", "cekirdek.derlem", "cekirdek.ebced", "cekirdek.havuz", "cekirdek.kesif",
-                   "cekirdek.normal", "cekirdek.oneri", "cekirdek.osmanlica", "cekirdek.oyun", "cekirdek.rehber",
-                   "cekirdek.siir", "cekirdek.web", "cekirdek.yapay", "cekirdek.yazilis", "anthropic"],
+                   "cekirdek.cozumleme", "cekirdek.derlem", "cekirdek.ders", "cekirdek.ders_sorusu", "cekirdek.dizin", "cekirdek.ebced", "cekirdek.havuz", "cekirdek.kaynakca", "cekirdek.kesif",
+                   "cekirdek.normal", "cekirdek.okul", "cekirdek.oneri", "cekirdek.osmanlica", "cekirdek.rehber",
+                   "cekirdek.siir", "cekirdek.web", "cekirdek.yapay", "cekirdek.yazilis", "cekirdek.yazim", "anthropic"],
     excludes=["tkinter", "PIL", "PyInstaller", "pip", "setuptools", "unittest", "pydoc", "test"],
     noarchive=False,
 )
