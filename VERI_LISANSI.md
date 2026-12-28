@@ -26,9 +26,9 @@ sayfasının bağlantısı bulunur.
 (`veri/derleme/tanik_maddeleri.json`, `araclar/eksik_tara.py`) madde başı ve Vikikaynak tanık satırıyla eklenir;
 kısa açıklamaları Bengü'nündür (aşağıya bakınız).
 
-**Vikipedi'den alınanlar** (`veri/derleme/vikipedi.jsonl.gz`): Kavram, eser, kişi, yapı, yer ve canlı adları; tanım, Vikipedi
+**Vikipedi'den alınanlar** (`veri/derleme/vikipedi.jsonl.gz`): Kavram, eser, kişi, kurum, yapı, yer ve canlı adları; tanım, Vikipedi
 maddesinin ilk cümlesidir ve madde sayfasına bağlantı verilir. Spor, güncel ünlüler, şirketler, yabancı diziler ve albümler,
-yıl ve liste maddeleri alınmaz. Yazar sayfalarındaki listelerden yalnız eserin adı, yılı ve türü alınır.
+yıl ve liste maddeleri alınmaz. Tanımda geçen başka adlar (göstergebilim, semiyoloji; bilimsel adlar, kısaltmalar) ayrı madde olur. Yazar sayfalarındaki listelerden yalnız eserin adı, yılı ve türü alınır.
 
 **Tanık derlemi seçimi:** Yalnız ölümünün üzerinden 70 yıl geçmiş yazarların eserleri ve anonim klasikler
 (Orhun Yazıtları, Dede Korkut Kitabı) alınmıştır (`araclar/vikikaynak.py → YAZARLAR`, `EK_YAZARLAR`). Yazarı belli
@@ -53,6 +53,10 @@ yazılmamış, başlık çıkarılmıştır (açıklaması `null` olan satırlar
 denetimi bekler. Açıklamalar İngilizce Vikisözlük'teki karşılıklara, eski yazılışlarda ve eş biçimlerde Türkçe Vikisözlük'teki
 tanıma dayanır (CC BY-SA 4.0); kaynağın İngilizce karşılığı maddede ayrıca gösterilir.
 `veri/derleme/lehce_aciklamalar.json` (142 Çağatayca madde) aynı koşullardadır.
+
+`veri/derleme/deyim_terim.json`, açık kaynaklarda maddesi bulunmayan yaklaşık 3.000 deyim, atasözü, kalıp söz ve terimin kısa
+açıklamasını içerir. Açıklamalar yapay zekâ yardımıyla yazılmıştır; hiçbir sözlükten alınmamıştır, aynı etiketi taşır ve uzman
+denetimi bekler. Başlığın sözlükte Türkçe açıklaması varsa satır atlanır.
 
 `veri/derleme/okunus_ekle.json`, Türkçe Vikisözlük'te Latin harfli okunuşu yazılmamış yaklaşık 400 Osmanlıca yazılışın okunuşunu verir.
 Okunuşlar yapay zekâ yardımıyla yazılmıştır ve uzman denetimi bekler; tanımlar kaynağındır (CC BY-SA 4.0), yalnız açıkça yanlış

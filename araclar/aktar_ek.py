@@ -1,5 +1,5 @@
 """Bengü — ek kaynakların aktarımı (aktar.py çağırır): Vikisözlük'ten kurtarılan maddeler ve Türk lehçeleri, İngilizce Vikisözlük'teki
-Türkçe ve Osmanlıca karşılıklar, Eski Türkçe / Eski Anadolu Türkçesi maddeleri, Vikipedi'den kavram, eser, kişi, yapı ve yer maddeleri,
+Türkçe ve Osmanlıca karşılıklar, Eski Türkçe / Eski Anadolu Türkçesi maddeleri, Vikipedi'den kavram, eser, kişi, kurum, yapı ve yer maddeleri,
 tanık derlemindeki eserler, kaynakta anlamı olmayan başlıkların Bengü açıklamaları.
 
 Kaynak dosyaları veri/derleme altındadır; nasıl üretildikleri: araclar/vikisozluk_ek.py, ingilizce_ceviri.py, vikipedi.py.
@@ -14,7 +14,7 @@ from pathlib import Path
 from cekirdek.normal import arap_normal, ascii_, kucuk, normal
 
 DERLEME = Path(__file__).resolve().parent.parent / "veri" / "derleme"
-OZEL_SINIF = {"kişi", "eser", "yapı", "yer"}  # tur='özel ad': sözlük aramasında kelimelerin arkasında kalır
+OZEL_SINIF = {"kişi", "eser", "yapı", "yer", "kurum"}  # tur='özel ad': sözlük aramasında kelimelerin arkasında kalır
 BENGU_ACIKLAMA = "Bengü açıklaması"  # kaynakta bulunmayan, Bengü'nün yazdığı tanımın etiketi
 CANLI_SIFAT = set("""ak akça al ala alaca alev altın açık balıkçı benekli beyaz bodur boğa bordo boyalı boz büyük bıyıklı cüce çalı çam çayır çengel
     çift çilli çizgili dağ deniz dikenli dişli doğu doğulu düz esmer gerçek gök gökçe gökkuşağı göl gri gül gümüş güney güneyli halkalı ince inci iri
@@ -229,6 +229,21 @@ GONDERME = re.compile(r"^\W*(?:(?:bkzr?|bk|krş)\b\.?|bakınız\b)[\s:]*|^→\s*
 ES_ANLAM = re.compile(r"(?:kelimesinin|sözcüğünün|kavramının) eş ?anlamlısı\W*$", re.I)
 
 
+def aktar_deyim_terim(y, db):
+    """Kaynaklarda maddesi bulunmayan yaygın deyim, atasözü, kalıp söz ve terimler: veri/derleme/deyim_terim.json, [başlık, tür, açıklama].
+    Açıklamaları Bengü'nündür, etiketiyle görünür. Sözlükte Türkçe anlamı olan başlık atlanır."""
+    yol = DERLEME / "deyim_terim.json"
+    var, n = {normal(b) for b in turkce_anlamli(db)}, Counter()
+    for baslik, tur, aciklama in json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else ():
+        if normal(baslik) in var:
+            n["zaten var"] += 1
+            continue
+        var.add(normal(baslik))
+        y.kayit(baslik=baslik, dil="tr", tur=tur, kaynak="bengu", anlamlar=[(aciklama, BENGU_ACIKLAMA)])
+        n[tur] += 1
+    print(f"  Deyim, atasözü ve terimler: {dict(n)}")
+
+
 def _harf(s):
     return re.sub(r"[^a-z]", "", ascii_(s))
 
@@ -342,14 +357,24 @@ def _kucult(ad, kelimeler, canli=False):
     return kucuk(ad[0]) + ad[1:]
 
 
+ES_ACIKLAMA = {"başka adı": "“{}” ile aynı anlamda.", "bilimsel adı": "“{}” adlı canlının bilimsel adı.", "kısaltması": "“{}” adının kısaltması."}
+
+
+def _es_yazimi(ad, asil, iliski, cins):
+    """Eş adın baş harfi: asıl madde küçük harfle yazılan bir cins adsa tek sözcüklü eş adı da öyledir (göstergebilim, semiyoloji)."""
+    if asil[:1].islower() and " " not in ad and ad[1:].islower() and iliski == "başka adı":
+        return kucuk(ad[0]) + ad[1:]
+    return _kucult(ad, cins) if iliski == "başka adı" else ad
+
+
 def _uyarlama(d):
     """Aynı adlı maddelerde kitap önce, ondan uyarlanan film, dizi ve albüm sonra gelir (Çalıkuşu)."""
     return bool(d["sinif"] == "eser" and re.search(r"\b(?:film|dizi|albüm|şarkı|bale|tekli)", f"{d.get('nitelik') or ''} {d['tanim'][-60:]}", re.I))
 
 
 def aktar_vikipedi(y, db, baska):
-    """Kavram ve canlı adları (sözlükte Türkçe anlamı yoksa), kişi, eser, yapı ve yer maddeleri, yazar sayfalarındaki eserler.
-    Tanım, maddenin ilk cümlesidir. Kayıtlar en sonda eklenir: id'leri sözlük kayıtlarından büyüktür (bilgi: ansiklopedi_ilk_id).
+    """Kavram ve canlı adları (sözlükte Türkçe anlamı yoksa), kişi, eser, kurum, yapı ve yer maddeleri, yazar sayfalarındaki eserler.
+    Tanım, maddenin ilk cümlesidir. Maddenin kendi metninin verdiği eş adlar ("göstergebilim", "semiyoloji") ayrı kayıt olur. Kayıtlar en sonda eklenir: id'leri sözlük kayıtlarından büyüktür (bilgi: ansiklopedi_ilk_id).
     baska listesine Vikipedi yönlendirmeleri (başka ad, başlık) eklenir."""
     ilk = db.execute("SELECT max(id) + 1 FROM kayit").fetchone()[0]
     db.execute("INSERT INTO bilgi VALUES ('ansiklopedi_ilk_id', ?)", (str(ilk),))
@@ -361,7 +386,7 @@ def aktar_vikipedi(y, db, baska):
         n[sinif] += 1
         y.kayit(baslik=baslik, dil="tr", tur=tur, kaynak="vikipedi", sinif=sinif, anlamlar=anlamlar, fts_metin=fts, **k)
 
-    adlar = []
+    adlar, esler = [], []
     for d in sorted(_vikipedi(), key=_uyarlama):
         b, sinif, nitelik = d["baslik"], d["sinif"], d.get("nitelik")
         sayfa, nb = d.get("sayfa") or b, normal(b)
@@ -383,8 +408,9 @@ def aktar_vikipedi(y, db, baska):
             tur = "özel ad" if b[:1].isupper() else "söz öbeği" if " " in b else "kelime"
             if tur == "özel ad" and nb in ozel and nb not in koy_adi:
                 continue
+        esler += [(ad, iliski, b, sinif, d["tanim"], sayfa) for ad, iliski in d.get("es", ())]
         # Tam metin araması: kavram ve eserde tanım da aranır; kişi, yapı ve yerde yalnız ad
-        ekle(b, tur, sinif, [(d["tanim"], nitelik)], b if sinif in ("kişi", "yapı", "yer") else f"{b} {d['tanim']}",
+        ekle(b, tur, sinif, [(d["tanim"], nitelik)], b if sinif in ("kişi", "yapı", "yer", "kurum") else f"{b} {d['tanim']}",
              soz_turu=nitelik, kaynak_sayfa=sayfa, ilgililer=[(e[0], "eserleri") for e in d.get("eserler", ())[:40]])
         adlar += [(normal(a), b) for a in d.get("baska", ())]
         if sinif == "eser":
@@ -412,6 +438,17 @@ def aktar_vikipedi(y, db, baska):
             ekle(liste[0][0], "özel ad", "yer", [(t, None) for t in dict.fromkeys(t for _, t in liste)], liste[0][0])
             n["yer (eksik köy ve mahalle adı)"] += 1
     hepsi = {r[0] for r in db.execute("SELECT DISTINCT norm FROM kayit")} | {r[0] for r in db.execute("SELECT DISTINCT norm FROM cekim")}
+    for ad, iliski, asil, sinif, tanim, sayfa in esler:
+        if normal(ad) in hepsi:
+            continue
+        hepsi.add(normal(ad))
+        if iliski == "başka adı" and re.fullmatch(r"[A-Z][a-z]+ [a-z]+", ad) and re.search(rf"\({ad}\W.*(?:familya|tür|cins|hayvan|bitki)", tanim):
+            iliski = "bilimsel adı"
+        ad = _es_yazimi(ad, asil, iliski, cins)
+        tur = "özel ad" if sinif in OZEL_SINIF or ad[:1].isupper() else "söz öbeği" if " " in ad else "kelime"
+        ekle(ad, tur, sinif, [(f"{ES_ACIKLAMA.get(iliski, '“{}” teriminin ' + iliski + '.').format(asil)} {tanim}", None)], ad,
+             kaynak_sayfa=sayfa, ilgililer=[(asil, "asıl madde")])
+        n["eş ad"] += 1
     baska += [x for x in dict.fromkeys(adlar) if len(x[0]) > 2 and x[0] not in hepsi]
     print(f"  Vikipedi: {dict(n)}; {len(baska)} başka ad")
 
