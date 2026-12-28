@@ -860,7 +860,9 @@ def _diger_bicimler(db, baslik, n, kendisi=False):
     out += [(ascii_(e["baslik"]), "başka yazılışı: " + e["baslik"]) for e in yazilis_esleri(db, n, en_cok=4)]
     out += [(ascii_(r[0]), "eski yazılışı: " + r[0]) for r in db.execute(
         "SELECT DISTINCT i.baslik FROM ilgili i JOIN kayit k ON k.id=i.kayit_id WHERE k.norm=? AND i.tip='eski yazılışı'", (n,))]
-    out += [(v, "yazım farkıyla") for v in eski_yazim_adaylari(db, n)]
+    # "hasret" için t → d değişimi "hasred-" biçimini verir; bu, hasretmek ve haşretmek fiilinin çekimidir (hasredip), eski yazılış değil
+    fiil = ascii_(n)[:-1] + "d" if n.endswith("t") and db.execute("SELECT 1 FROM kayit WHERE norm=? LIMIT 1", (n + "mek",)).fetchone() else None
+    out += [(v, "yazım farkıyla") for v in eski_yazim_adaylari(db, n) if v != fiil]
     gorulen, tekil = set() if kendisi else {ascii_(n)}, []
     for b, yol in out:
         if b and b not in gorulen:

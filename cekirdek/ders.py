@@ -9,7 +9,7 @@ import random
 import re
 import zipfile
 
-from . import bellek, calisma, dizin
+from . import bellek, calisma, dizin, okul
 from .cozumleme import cozumle
 from .kesif import _KELIME
 from .normal import arap_mi, ascii_, normal
@@ -111,11 +111,15 @@ def _metinden(kelime, metin):
     return None
 
 
+# Rakamlı ve bölünmüş satırlar, metne karışmış yayın notları, incitici sözler çalışma kâğıdına alınmaz
+_DERSTE_OLMAZ = re.compile(r"(?i)\d|-(?:\s|$)|\bkanunun\b|\bbu eser\b|https?:|www\.|\bkahpe|\bkâfir|\bkaltak|\bfahişe")
+
+
 def _derlemden(db, kelime, rng):
     """Kelimenin geçtiği, kısa ve yazarı bilinen bir dize ile eşi. Seçim tohuma bağlıdır."""
     d = bellek.derlem(db)
     uygun = [g for g in dizin._gecisler(db, kelime, False)[0] if 18 <= len(g["metin"]) <= 90 and (d.yazar.get(g["yazar_id"]) or {}).get("ad")
-             and sum(1 for k in g["norm"] if k == g["norm"][g["i"]]) == 1 and not re.search(r"\d|-(?:\s|$)", g["metin"])]
+             and sum(1 for k in g["norm"] if k == g["norm"][g["i"]]) == 1 and not _DERSTE_OLMAZ.search(g["metin"]) and not okul.kaba_mi(g["metin"])]
     if not uygun:
         return None
     # Derste okunabilsin: önce eşi olan (beyit), Batı Türkçesiyle yazılmış dizeler
@@ -124,7 +128,7 @@ def _derlemden(db, kelime, rng):
     es = d.satir_es[g["sid"]]
     esi = db.execute("SELECT metin FROM satir WHERE id=?", (es,)).fetchone() if es else None
     bos, yanit = _boslukla(g["metin"], g["bas"], g["son"]), g["metin"][g["bas"]:g["son"]]
-    dizeler = [bos] if not esi or len(esi[0]) > 110 else [bos, esi[0]] if es > g["sid"] else [esi[0], bos]
+    dizeler = [bos] if not esi or len(esi[0]) > 110 or _DERSTE_OLMAZ.search(esi[0]) or okul.kaba_mi(esi[0]) else [bos, esi[0]] if es > g["sid"] else [esi[0], bos]
     eser = bellek.metin_adi(*db.execute("SELECT sayfa, eser FROM metin WHERE id=?", (g["metin_id"],)).fetchone())
     return {"dizeler": dizeler, "yanit": yanit, "kunye": f"{d.yazar[g['yazar_id']]['ad']}, {eser}"}
 
@@ -263,7 +267,7 @@ def docx(k):
     """kagit() sonucunu A4 Word belgesine çevirir (yalnız standart kitaplıkla)."""
     en = 9638  # A4, 2 cm kenar boşluğu (twip)
     g = [_par(_yazi(k["baslik"]), "Baslik", sonra=120),
-         _par(_yazi("Adı Soyadı: …………………………………………   Sınıfı / No: ……………   Tarih: …… / …… / ………"), sonra=200)]
+         _par(_yazi("Adı Soyadı: …………………………………………   Sınıfı / No: …………   Tarih: … / … / ……"), sonra=200)]
     if k["metin"]:
         g += [_par(_yazi(d), "Metin", sonra=0 if d.strip() else 80) for d in k["metin"].splitlines()] + [_par("", sonra=60)]
     if k["sozlukce"]:

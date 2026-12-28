@@ -26,7 +26,7 @@ from cekirdek.normal import ascii_, normal  # noqa: E402
 GECICI = atolye_testi.GECICI
 # Okul kipinin gizleyeceği, yazım denetiminin kullanacağı kayıtlar: (başlık, [(anlam, etiket)])
 EK_KAYIT = [("orospu", [("Para karşılığı ilişkiye giren kadın.", "kaba konuşma")]), ("boks", [("Yumrukla yapılan spor.", "spor")]),
-            ("kaltak", [("Eyerin ağaç bölümü.", ""), ("İffetsiz kadın.", "hakaret")]), ("yalnız", [("Yanında başkası bulunmayan.", "")]),
+            ("kaltak", [("Eyerin ağaç bölümü.", ""), ("İffetsiz kadın.", "hakaret")]), ("hasretmek", [("Bütünüyle bir işe vermek.", "")]), ("yalnız", [("Yanında başkası bulunmayan.", "")]),
             ("sürpriz", [("Beklenmedik olay.", "")]), ("sıpriz", [("misspelling of sürpriz (“surprise”)", "")])]
 
 
@@ -70,6 +70,8 @@ def test_dizin(db):
     hepsi = dizin.tara(db, "gül", hepsi=True)["satirlar"]
     sayfali = [s for n in range(1, r["toplam"] // 20 + 2) for s in dizin.tara(db, "gül", sayfa=n, boyut=20)["satirlar"]]
     assert len(hepsi) == len(sayfali) == r["toplam"] and sayfali == hepsi
+    # hasretmek fiilinin çekimi ("hasredip") hasret kelimesinin eski yazılışı sayılmaz
+    assert "hasred" not in [b for b, _ in arama._diger_bicimler(db, "hasret", "hasret")]
     for bozuk in ("", "   ", '"', "%_*", "a" * 500):
         assert dizin.tara(db, bozuk)["toplam"] == 0, bozuk
 

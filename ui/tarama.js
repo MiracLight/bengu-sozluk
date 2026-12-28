@@ -84,7 +84,7 @@
       </div>
       ${r.satirlar.length ? `<div class="kart kw-liste" role="table" aria-label="Geçişler">${r.satirlar.map((s, i) => `
         <div class="kw-satir" role="row"><span class="kw-no" role="cell">${bas + i + 1}</span>
-          <span class="kw-sol" role="cell"><bdi>${e_(s.sol)}</bdi></span><a class="kw-kelime" role="cell" href="#/metin/${s.metin_id}/${s.sira}-1" title="Metnin bu yerini aç">${e_(s.kelime)}</a><span class="kw-sag" role="cell">${e_(s.sag)}</span>
+          <span class="kw-sol" role="cell"><bdi>${e_(s.sol.replace(/ $/, "\u00a0"))}</bdi></span><a class="kw-kelime" role="cell" href="#/metin/${s.metin_id}/${s.sira}-1" title="Metnin bu yerini aç">${e_(s.kelime)}</a><span class="kw-sag" role="cell">${e_(s.sag)}</span>
           <span class="kw-kunye" role="cell" title="${e_([s.yazar, s.siir, s.eser].filter(Boolean).join(", "))}">${B.yazarBag(s.yazar || "Anonim", s.yazar_id)}${s.yy ? ` <small>${ROMA[s.yy]}</small>` : ""}</span></div>`).join("")}</div>`
         : `<p class="bos" style="text-align:center">Bu süzgeçlerle geçiş yok.</p>`}
       <div class="sayfalama">${r.sayfa > 1 ? `<button class="tus" type="button" data-git="${r.sayfa - 1}">← Önceki</button>` : ""}
