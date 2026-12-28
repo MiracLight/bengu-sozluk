@@ -121,6 +121,7 @@ kullanıcının kendi ayarı geçerlidir. Geliştirirken klasör `BENGU_OKUL` or
   | (elle) | `bengu_aciklamalar.json` | Açık kaynakta tanımı olmayan başlıkların kısa açıklamaları; yapay zekâ yardımıyla yazıldı, uzman denetiminden geçmedi |
   | (elle) | `turkce_aciklamalar.json` | Kaynağında yalnız İngilizce açıklaması ya da göndermesi olan başlıkların Türkçe açıklamaları; yapay zekâ yardımıyla yazıldı, uzman denetiminden geçmedi |
   | (elle) | `deyim_terim.json` | Kaynaklarda maddesi bulunmayan deyim, atasözü, kalıp söz ve terimler (başlık, tür, açıklama); yapay zekâ yardımıyla yazıldı, uzman denetiminden geçmedi |
+  | `ozgun_havuz.py` | `ozgun_tanimlar.json` | Kanar ve Devellioğlu tanımlarının yerini alan özgün tanım havuzu (başlık, anlamlar, dayanak, güven, durum, parti). `sec` sıradaki başlıkları telifsiz dayanaklarıyla verir, `ekle` yazılanları katar, `say` kalanı sayar; kurallar: `docs/OZGUN_TANIM_KURALLARI.md` |
   | (elle) | `lehce_aciklamalar.json` | Açıklaması İngilizce kalan Çağatayca maddelerin Türkçesi (başlık, söz türü, açıklama) |
   | (elle) | `okunus_ekle.json` | Türkçe Vikisözlük'te okunuşu yazılmamış Osmanlıca maddelerin okunuşu, gerekiyorsa doğru yazılışı ya da tanımı; okunuşu boş satır (ek almış biçim ya da kaynağın hatası) alınmaz. Kaynağa yeni eklenen okunuşsuz maddeler atlanır ve derlemede UYARI yazılır |
   | (elle) | `ad_yazilis.json` | 492 kişi adının Osmanlıca yazılışı: ad, yazılış, dayanak. `genel` dışındaki satırların yazılışı adı geçen kaynakta görüldü; `genel` yazan tek satır (Aysun) kaynaksızdır |

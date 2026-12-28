@@ -592,7 +592,7 @@ _TR_EK = re.compile(r"(?:m[ae]k|l[ıiuü]k?|[cç][ıiuü](?:l[ıiuü]k)?|s[ıiu�
 _ING = re.compile(r"\b(?:the|of|and|with|which|from|is|are)\b", re.I)
 _GONDERME = re.compile(r"çekimi|yazılışı|yazımı|sözcüğünün|kelimesinin|biçimi\b|\bbkz\b|bakınız|→|=|"
                        r"erkek adı|kadın adı|kız adı|\bbir ad\b|\?", re.I)
-_KAYNAK_ONCELIK = {"kanar": 1, "trwikt": 2, "bengu": 0}
+_KAYNAK_ONCELIK = {"bengu-ozgun": 1, "kanar": 1, "trwikt": 2, "bengu": 0}
 
 
 def _osm_anlamlar(baslik, metinler, en_cok=3):
@@ -624,12 +624,12 @@ def _osm_havuz(db):
         satirlar = db.execute("""
             SELECT k.id, k.baslik, k.norm, k.osmanli, k.koken, k.kaynak_id, k.dil
             FROM kayit k WHERE k.osmanli IS NOT NULL AND k.aciklama_dili='tr' AND k.tur IN ('kelime','tamlama')
-              AND k.kaynak_id IN ('trwikt','kanar','bengu') AND length(k.norm) BETWEEN 3 AND 24
+              AND k.kaynak_id IN ('trwikt','kanar','bengu','bengu-ozgun') AND length(k.norm) BETWEEN 3 AND 24
               AND (k.koken IN ('Ar','Fa') OR (k.dil='ota' AND k.koken IS NULL))""").fetchall()
         turkce = {r[0] for r in db.execute("SELECT DISTINCT norm FROM kayit WHERE koken IN ('T','Bt','Diğer')")}
         anlam = {}
         for kid, metin in db.execute("""SELECT a.kayit_id, a.metin FROM anlam a JOIN kayit k ON k.id=a.kayit_id
-                                        WHERE k.osmanli IS NOT NULL AND k.kaynak_id IN ('trwikt','kanar','bengu')
+                                        WHERE k.osmanli IS NOT NULL AND k.kaynak_id IN ('trwikt','kanar','bengu','bengu-ozgun')
                                         ORDER BY a.kayit_id, a.sira"""):
             anlam.setdefault(kid, []).append(metin)
         secilen = {}

@@ -251,7 +251,7 @@
           <h4>Dil</h4>${Object.entries(DILLER).map(([k, d]) => kutu("dil", k, d)).join("")}
           <h4>Köken</h4>${Object.entries(KOKENLER).map(([k, d]) => kutu("koken", k, d)).join("")}
           <h4>Tür</h4>${TURLER.map(t => kutu("tur", t, t[0].toLocaleUpperCase("tr") + t.slice(1))).join("")}
-          <h4>Kaynak</h4>${kutu("kaynak", "bengu", "Bengü derlemesi")}${kutu("kaynak", "trwikt", "Türkçe Vikisözlük")}${kutu("kaynak", "enwikt-ota", "Wiktionary (Osmanlıca)")}${kutu("kaynak", "enwikt-otk", "Wiktionary (Eski Türkçe)")}${kutu("kaynak", "enwikt-tr", "Wiktionary (Türkçe)")}${kutu("kaynak", "vikisoz", "Vikisöz")}${kutu("kaynak", "redhouse1890", "Redhouse 1890")}${kutu("kaynak", "kanar", "Kanar")}${kutu("kaynak", "devellioglu-tanim", "Devellioğlu")}${kutu("kaynak", "devellioglu", "Devellioğlu (yalnız başlık)")}
+          <h4>Kaynak</h4>${kutu("kaynak", "bengu", "Bengü derlemesi")}${kutu("kaynak", "bengu-ozgun", "Bengü özgün tanımları")}${kutu("kaynak", "trwikt", "Türkçe Vikisözlük")}${kutu("kaynak", "enwikt-ota", "Wiktionary (Osmanlıca)")}${kutu("kaynak", "enwikt-otk", "Wiktionary (Eski Türkçe)")}${kutu("kaynak", "enwikt-tr", "Wiktionary (Türkçe)")}${kutu("kaynak", "vikisoz", "Vikisöz")}${kutu("kaynak", "redhouse1890", "Redhouse 1890")}${kutu("kaynak", "kanar", "Kanar")}${kutu("kaynak", "devellioglu-tanim", "Devellioğlu")}${kutu("kaynak", "devellioglu", "Devellioğlu (yalnız başlık)")}
         </aside>
         <section>
           <p class="sonuc-bilgi">“${kacis(sorgu)}” için ${sayi(r.toplam)} madde başı</p>

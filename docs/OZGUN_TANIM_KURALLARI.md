@@ -1,0 +1,38 @@
+# Özgün tanım yazım kuralları
+
+Bengü'nün kendi tanım havuzuna (`veri/derleme/ozgun_tanimlar.json`) yazılan her tanım bu kurallara uyar.
+Havuzun amacı, telif koruması altındaki Devellioğlu ve Kanar tanımlarının yerini özgün tanımlarla doldurmaktır.
+
+## Kaynak ayrımı
+- Yazan, Devellioğlu'nun ve Kanar'ın tanımlarını **görmez** ve hatırladığı bir cümleyi de yazmaz.
+- Yalnız kendisine verilen dayanaklara (Redhouse 1880 ve 1890, Steingass 1892, Youssouf 1890, Vikisözlük, Wiktionary, edebî metin
+  satırları) ve genel dil bilgisine dayanır. Dayanaklar taranmış metindir: harf hatası, yanlış eşleşme ve başka kelimenin maddesi
+  bulunabilir. Başlıkla ilgisiz dayanak kullanılmaz.
+- Anlam, en az bir dayanakla uyuşmalıdır. Uyuşan dayanak yoksa ya da kelimenin ne olduğu kesin değilse tanım **yazılmaz**.
+
+## Tanım
+- Kısa, bugünkü Türkçeyle, kendi cümlesiyle. Yabancı dildeki dayanak sözcük sözcük çevrilmez; anlamı söylenir.
+- Biçim: küçük harfle başlar, sonunda nokta yoktur. Eş anlamlılar virgülle, ayrı anlamlar ayrı öğe olarak yazılır. En çok 4 anlam,
+  her biri en çok 12-15 sözcük. En yaygın anlam başta.
+- Ad için ad, sıfat için sıfat, zarf için zarf karşılığı verilir; fiil karşılığı -mak / -me ile yazılır.
+- Yalnız Osmanlı Türkçesinde kullanılan anlamlar yazılır; Arapça ya da Farsçada kalmış anlamlar alınmaz.
+- Düzeltme işaretli yazılış okunuşu belirler: "âlemî" (dünyalık) ile "âlemi" (âlem + -i) ayrıdır. Aynı yazılıp farklı okunan
+  kelimelerin anlamları karıştırılmaz.
+- "bkz.", kısaltma, köken bilgisi, örnek cümle ve başlığın kendisi tanıma yazılmaz.
+
+## Güven
+- `yüksek`: anlam açık, dayanak uyuşuyor. `orta`: anlam büyük olasılıkla doğru, dayanak zayıf ya da dolaylı.
+- `yok`: emin değilim; `anlamlar` boş bırakılır. Uydurma tanım, boş tanımdan kötüdür.
+
+## Bir partinin yolu
+1. `python araclar/ozgun_havuz.py indir` ve `dizin` (bir kez; veritabanı da kurulmuş olmalı), sonra `sec 200 sira.json`.
+2. Yazan yalnız bu dosyayı ve `sira.json`'u okur; `baslik`, `anlamlar`, `dayanak`, `guven` alanlarını yazar. Aynı kelimenin öbür
+   yazılışlarını (gülşen, gül-şen) `yazilislar`'a koyar; ayrı kelimeyi (nây ile na'y) koymaz.
+3. Denetleyen basılı sözlükle karşılaştırır ama yazana ve havuza o metinden hiçbir şey aktarmaz, yalnız `durum` verir:
+   - `tamam`: doğru ve başlıca anlamları var. Lügat maddesi artık veritabanına alınmaz.
+   - `eksik`: doğru, ama yaygın bir anlamı yok. Özgün tanım başa geçer, lügatin fazladan söylediği de kalır.
+   - `incele`: boş, yanlış ya da kuşkulu; yayımlanmaz, lügat maddesi olduğu gibi kalır.
+4. `ekle yazilan.json <parti no>` ve `benzerlik` (telifli metinle art arda beş ortak sözcük olmamalı), sonra `aktar.py`.
+
+Dayanaklar taranmış metinden ses benzerliğiyle bulunur, bu yüzden aralarında ilgisiz kelimeler vardır; `sec` çıktısındaki eşleşme kanıt sayılmaz,
+okunup elenir. Metinlerde aynı yazılan çekimli biçimler (âlemi: âlem + -i) sayımı şişirir; böyle başlıklar sıranın sonuna bırakılır.

@@ -16,7 +16,8 @@ METIN = {
     "derlem": "Vikikaynak'taki eser bilgisinden hazırlandı.",
     "topluluk": "Gönüllülerin yazdığı açık kaynaktan alındı.",
 }
-_BULUNMA = {"Devellioğlu": "Devellioğlu'nda", "Kanar": "Kanar'da", "Vikisözlük": "Vikisözlük'te", "Vikipedi": "Vikipedi'de"}
+_BULUNMA = {"Redhouse 1880": "Redhouse'ta (1880)", "Redhouse 1890": "Redhouse'ta (1890)", "Steingass": "Steingass'ta (1892)",
+            "Youssouf": "Youssouf'ta (1890)", "Wiktionary": "Wiktionary'de", "Devellioğlu": "Devellioğlu'nda", "Kanar": "Kanar'da", "Vikisözlük": "Vikisözlük'te", "Vikipedi": "Vikipedi'de"}
 
 
 def duzey(kaynak_id, etiketler):
@@ -45,7 +46,7 @@ def ekle(db, kayitlar):
         ek = ""
         if yerler:
             liste = " ve ".join(filter(None, [", ".join(yerler[:-1]), yerler[-1]]))
-            da = "de" if ayni[-1] in ("Vikisözlük", "Vikipedi") else "da"
+            da = "de" if ayni[-1] in ("Vikisözlük", "Vikipedi", "Wiktionary") else "da"
             ek = f"{'Aynı anlam' if len(k['anlamlar']) == 1 else 'Anlamlardan en az biri'} {liste} {da} var."
         k["guven"] = {"duzey": d, "metin": METIN[d], "ayni": ayni, "ek": ek}
     return kayitlar

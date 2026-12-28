@@ -25,6 +25,7 @@ KARMA = "Bu maddede “Bengü açıklaması” etiketli anlam yapay zekâ yardı
 ESERLER = {
     "bengu": {"kap": BENGU, "uyari": YAPAY_UYARI},
     "bengu-tanik": {"kap": BENGU, "uyari": YAPAY_UYARI},
+    "bengu-ozgun": {"kap": BENGU, "uyari": YAPAY_UYARI},
     "trwikt": {"kap": "Vikisözlük: Özgür Sözlük", "url": "https://tr.wiktionary.org", "sayfa": True},
     "enwikt-tr": {"kap": "Wiktionary, the Free Dictionary", "url": "https://en.wiktionary.org", "sayfa": True},
     "enwikt-ota": {"kap": "Wiktionary, the Free Dictionary", "url": "https://en.wiktionary.org"},
@@ -155,7 +156,7 @@ def madde(db, baslik, surum="", tanik=None):
     for kid, ad, sayfa, osmanli, kisa, no in satirlar:
         k = ESERLER.get(kid)
         yazan = guven.duzey(kid, [r[0] for r in db.execute("SELECT etiket FROM anlam WHERE kayit_id=?", (no,))])
-        if kid == "bengu" and yazan == "yapay":
+        if kid in ("bengu", "bengu-ozgun") and yazan == "yapay":
             k = {**k, "uyari": YAPAY}
         elif k and yazan == "yapay" and kid not in ("vikisoz", "devellioglu"):
             # başlık kaynaktan, açıklama Bengü'den: açıklama o kaynağa mal edilmez

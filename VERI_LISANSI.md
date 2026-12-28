@@ -58,6 +58,12 @@ tanıma dayanır (CC BY-SA 4.0); kaynağın İngilizce karşılığı maddede ay
 açıklamasını içerir. Açıklamalar yapay zekâ yardımıyla yazılmıştır; hiçbir sözlükten alınmamıştır, aynı etiketi taşır, uzman
 denetiminden geçmemiştir. Başlığın sözlükte Türkçe açıklaması varsa satır atlanır.
 
+`veri/derleme/ozgun_tanimlar.json`, Kanar ve Devellioğlu tanımlarının yerini alacak özgün tanımların havuzudur (`araclar/ozgun_havuz.py`,
+[yazım kuralları](docs/OZGUN_TANIM_KURALLARI.md)). Tanımlar yapay zekâ yardımıyla, bu iki eserin metni gösterilmeden yazılmıştır; dayanakları
+telifi dolmuş sözlükler (Redhouse 1880 ve 1890, Steingass 1892), Youssouf'un 1890 baskılı *Dictionnaire portatif turc-français*'si, Vikisözlük,
+Wiktionary ve edebî metinlerdeki kullanımdır ve her maddede yazılıdır. Yazıldıktan sonra yapay zekâyla basılı sözlüklere karşı yalnız doğruluk bakımından
+denetlenmiş, o metinden bir şey aktarılmamıştır. “Bengü açıklaması” etiketini taşır, uzman denetiminden geçmemiştir.
+
 `veri/derleme/okunus_ekle.json`, Türkçe Vikisözlük'te Latin harfli okunuşu yazılmamış yaklaşık 400 Osmanlıca yazılışın okunuşunu verir.
 Okunuşlar yapay zekâ yardımıyla yazılmıştır, uzman denetiminden geçmemiştir; tanımlar kaynağındır (CC BY-SA 4.0), yalnız açıkça yanlış
 olan birkaçı düzeltilmiştir.
@@ -82,6 +88,9 @@ int8 ONNX dönüşümü: [Xenova/multilingual-e5-base](https://huggingface.co/Xe
     olarak eklenir. Bu tanımlar CC BY-SA lisansı kapsamında **değildir**; uygulamada her madde eserin adıyla ve “Telif hakkı eser sahibine aittir” notuyla gösterilir.
     Veritabanını yeniden dağıtacak kişi bu iki kaynağı (`aktar_lugat`) çıkararak tamamen açık lisanslı bir sürüm üretebilir:
     iki JSON dosyası silinirse aktarım onları atlar.
+  - **Özgün tanımlara geçiş:** özgün tanımı tamamlanmış başlıkların Kanar ve Devellioğlu maddeleri veritabanına alınmaz. İki
+    JSON dosyası değiştirilmez; hak sahipleri izin verirse `araclar/aktar.py` içindeki `TELIF_IZNI = True` ile bu anlamlar aynı
+    maddeye ek anlam olarak geri gelir.
   - Tanımlar taranmış ya da PDF'ten çıkarılmış metinden otomatik ayrıştırıldı; tarama (OCR) hataları
     sonradan düzeltildi ve “olmıyan”, “me'mur” gibi eski yazımlar bugünkü yazıma çevrildi; tek tük yazım hatası kalmış olabilir.
 

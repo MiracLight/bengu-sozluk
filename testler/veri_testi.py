@@ -22,6 +22,7 @@ import aktar  # noqa: E402
 import aktar_ek  # noqa: E402
 import dogruluk  # noqa: E402
 import guven  # noqa: E402
+import ozgun_havuz  # noqa: E402
 from cekirdek import beyit_dizini, rehber  # noqa: E402
 import vikimetin  # noqa: E402
 import vikipedi  # noqa: E402
@@ -589,6 +590,52 @@ def test_duzeltme_dosyalari():
     for dosya in ("lugat_devellioglu.json", "kanar.json"):
         for m in json.loads((DERLEME / dosya).read_text(encoding="utf-8")):
             assert m["anlamlar"] and all(re.search(r"\w{2}", a) and not dogruluk.LUGAT.search(a) for a in m["anlamlar"]), (dosya, m["baslik"])
+
+
+def test_ozgun_havuz_dosyasi():
+    """Havuzdaki her madde kurallara uygun, tek ve telifli tanımdan alıntı içermiyor."""
+    havuz = ozgun_havuz.havuz_oku()
+    kusur = [(m["baslik"], k) for m in havuz if (k := ozgun_havuz.madde_denetle(m))]
+    assert havuz and not kusur, kusur[:5]
+    normlar = [normal(m["baslik"]) for m in havuz]
+    assert len(set(normlar)) == len(normlar)
+    assert not (b := ozgun_havuz.benzerlik(havuz)), b
+    assert ozgun_havuz.madde_denetle({"baslik": "x", "durum": "tamam", "guven": "yüksek", "anlamlar": ["(bkz. y) bkz. z"], "dayanak": []})
+
+
+def test_ozgun_tanim_lugatin_yerini_alir():
+    """tamam: lügat maddesi alınmaz · eksik: yalnız yeni anlamı eklenir · incele: lügat kalır · izin çıkınca hepsi geri gelir."""
+    havuz = [{"baslik": "nây", "durum": "tamam", "guven": "yüksek", "anlamlar": ["kamıştan üflemeli çalgı"], "dayanak": ["steingass", "metin"], "osmanli": "نای"},
+             {"baslik": "illâ", "durum": "eksik", "guven": "yüksek", "anlamlar": ["dışında"], "dayanak": ["wikt-ota"]},
+             {"baslik": "herr", "durum": "incele", "guven": "yok", "anlamlar": [], "dayanak": []}]
+    lugat = [{"baslik": b, "anlamlar": [a]} for b, a in (("nây", "boru, düdük"), ("na'y", "uzaklık"), ("illâ", "mutlaka"), ("herr", "kedi"))]
+    eski, sonuc = (aktar.DERLEME, ozgun_havuz.HAVUZ, aktar.TELIF_IZNI), {}
+    with tempfile.TemporaryDirectory() as k, contextlib.redirect_stdout(io.StringIO()):
+        aktar.DERLEME, ozgun_havuz.HAVUZ = Path(k), Path(k) / "havuz.json"
+        (Path(k) / "lugat_devellioglu.json").write_text(json.dumps(lugat), encoding="utf-8")
+        ozgun_havuz.HAVUZ.write_text(json.dumps(havuz), encoding="utf-8")
+        try:
+            for izin in (False, True):
+                aktar.TELIF_IZNI, db = izin, bos_db()
+                y = aktar.Yazici(db)
+                aktar.aktar_ozgun(y, db)
+                aktar.aktar_lugat(y, db)
+                db.execute("CREATE TABLE dayanak (kayit_id INTEGER, kaynak TEXT, PRIMARY KEY (kayit_id, kaynak))")
+                aktar.ozgun_dayanaklari(db)
+                sonuc[izin] = [(b, s) for b, s in db.execute("SELECT baslik, kaynak_id FROM kayit ORDER BY id")]
+                assert db.execute("SELECT kaynak FROM dayanak WHERE kayit_id=1").fetchall() == [("Steingass",)]
+        finally:
+            aktar.DERLEME, ozgun_havuz.HAVUZ, aktar.TELIF_IZNI = eski
+    ozgun = [("nây", "bengu-ozgun"), ("illâ", "bengu-ozgun")]
+    lug = [(b, "devellioglu-tanim") for b in ("nây", "na'y", "illâ", "herr")]
+    assert sonuc[False] == ozgun + lug[1:], sonuc[False]
+    assert sonuc[True] == ozgun + lug, sonuc[True]
+
+
+def test_ozgun_havuz_ses_esleme():
+    ses = ozgun_havuz.ses
+    assert ses("çâk") == ses("chāk", "en") == ses("tchak", "fr") and ses("şeb") == ses("shab", "en") == ses("šab", "en") != ses("seb")
+    assert ozgun_havuz.es_yazimlar("sebeb") == ["sebep"] and "nutuk" in ozgun_havuz.es_yazimlar("nutk") and "hat" in ozgun_havuz.es_yazimlar("hatt")
 
 
 def main():

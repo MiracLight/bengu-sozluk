@@ -83,7 +83,7 @@ def _ileri(db):
         out, gorulen = [], set()
         for r in db.execute("""SELECT k.baslik, k.osmanli, a.metin FROM kayit k JOIN anlam a ON a.kayit_id=k.id AND a.sira=(
                                    SELECT min(sira) FROM anlam WHERE kayit_id=k.id)
-                               WHERE k.kaynak_id='kanar' AND k.tur='kelime' AND k.osmanli IS NOT NULL ORDER BY k.id"""):
+                               WHERE k.kaynak_id IN ('kanar','bengu-ozgun') AND k.tur='kelime' AND k.osmanli IS NOT NULL ORDER BY k.id"""):
             anlam = (r[2] or "").strip().rstrip(".")
             if not _ARAP_YAZI.match(r[1]) or not 2 < len(anlam) <= 70 or normal(r[0]) in gorulen or len(r[0]) > 18:
                 continue
