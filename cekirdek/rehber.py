@@ -1296,7 +1296,8 @@ def yazar_bul(db, konu, sz, n=12):
 def soz_bul(db, konu, tur, bicim, n=15):
     """Konusu verilen atasözü / deyimleri AÇIKLAMALARINA göre bulur (sözün kendisinde konu kelimesi geçmeyebilir:
     kararsızlık → “İki cami arasında kalmış beynamaz”). Biçim istekleri sıralamayı etkiler:
-      uzun / kısa: kelime sayısı;  mecaz: sözün kelimeleri açıklamasında ne kadar az geçiyorsa o kadar mecazlıdır."""
+      uzun / kısa: kelime sayısı;  mecaz: sözün kelimeleri açıklamasında ne kadar az geçiyorsa o kadar mecazlıdır.
+    Biçim istenmediyse konu kelimesi sözün KENDİSİNDE geçenlerin en iyi beşi başa alınır (emek → “emek olmadan yemek olmaz”)."""
     # Atasözü istendiğinde deyimler de aday olur (halk arasında ikisi karıştırılır), ama biraz geride sıralanır
     turler = {"atasözü": ("atasözü", "deyim"), "deyim": ("deyim", "atasözü"), "sanat": ("sanat", "terim")}.get(tur, (tur,))
     adaylar = {r[0]: r for r in db.execute(
@@ -1308,6 +1309,9 @@ def soz_bul(db, konu, tur, bicim, n=15):
         return []
     gen = genislet(db, konu)
     konu_k, gen_k = _kokler(konu), _kokler(gen)
+    one_al = tur in ("atasözü", "deyim") and not any(bicim.get(b) for b in ("uzun", "kisa", "mecaz"))
+    konu_n = normal(konu)  # kelimenin kendisi ve çekimleri ("emek", "emeği"); kök benzerliği yanıltır (kararsızlık ≠ gözü kararmak)
+    bicimler = {konu_n} | {r[0] for r in db.execute("SELECT norm FROM cekim WHERE lemma=? OR lemma=?", (konu, konu_n))} if one_al else set()
     puan = {}
     if anlam.hazir():
         try:
@@ -1319,11 +1323,12 @@ def soz_bul(db, konu, tur, bicim, n=15):
         aciklama = r["a"] or ""
         acik_k = _kokler(aciklama)
         sozcuk = 2 * len(konu_k & acik_k) + len((gen_k - konu_k) & acik_k)  # açıklamada konu ve tanım kelimeleri
-        if kid not in puan and sozcuk < 2:
+        soz_k = _kokler(r["baslik"])
+        icinde = r["tur"] == tur and not bicimler.isdisjoint(re.findall(r"\w+", normal(r["baslik"])))
+        if kid not in puan and sozcuk < 2 and not icinde:
             continue
         p = puan.get(kid, min(puan.values(), default=0.80) - 0.02) + 0.02 * min(sozcuk, 4)
         kelime = len(re.findall(r"\w+", r["baslik"]))
-        soz_k = _kokler(r["baslik"])
         mecaz = 1 - (len(soz_k & acik_k) / len(soz_k) if soz_k else 0)  # 1: sözün hiçbir kelimesi açıklamada yok
         if bicim.get("uzun"):
             p += 0.012 * max(min(kelime - 4, 4), -3)
@@ -1335,12 +1340,13 @@ def soz_bul(db, konu, tur, bicim, n=15):
             p -= 0.035  # istenen türden olmayan (atasözü yerine deyim) yalnız çok yakınsa öne geçer
         nit = ([f"{kelime} kelime"] + (["mecazlı"] if mecaz >= 0.75 else [])) if tur != "sanat" else []
         sonuc.append({"baslik": r["baslik"], "osmanli": r["osmanli"], "koken": r["koken"], "tur": r["tur"], "dil": r["dil"],
-                      "anlam": aciklama.split("; ")[0], "ingilizce": False, "puan": round(p, 3), "sozcuk": sozcuk,
-                      "yol": " · ".join([("açıklamasında geçiyor" if konu_k & acik_k else "anlam benzerliği")] + nit)})
+                      "anlam": aciklama.split("; ")[0], "ingilizce": False, "puan": round(p, 3), "sozcuk": sozcuk, "icinde": icinde,
+                      "yol": " · ".join([("sözün içinde geçiyor" if icinde else "açıklamasında geçiyor" if konu_k & acik_k else "anlam benzerliği")] + nit)})
     sonuc.sort(key=lambda s: -s["puan"])
     if sonuc:
         en_iyi = sonuc[0]["puan"]
-        sonuc = [s for s in sonuc if s["sozcuk"] >= 2 or s["puan"] >= en_iyi - 0.06]
+        bas = [s for s in sonuc if s.pop("icinde")][:5]
+        sonuc = bas + [s for s in sonuc if s not in bas and (s["sozcuk"] >= 2 or s["puan"] >= en_iyi - 0.06)]
     gorulen, tekil = set(), []
     for s in sonuc:
         if normal(s["baslik"]) not in gorulen:

@@ -28,6 +28,8 @@ try {
     }
     & $Py testler\rehber_testi.py; if ($LASTEXITCODE) { throw "Rehber testi başarısız: paket üretilmedi" }
 
+    & $Py araclar\kurulum_metni.py; if ($LASTEXITCODE) { throw "Kurulum metni yazılamadı" }
+
     & $Py -m PyInstaller paket\bengu.spec --noconfirm --clean --distpath "$Gecici\dist" --workpath "$Gecici\work"
     if ($LASTEXITCODE) { throw "PyInstaller başarısız" }
 

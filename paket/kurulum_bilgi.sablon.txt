@@ -1,14 +1,14 @@
 ﻿BENGÜ — TÜRKÇENİN EBEDÎ SÖZLÜĞÜ
-Sürüm 1.6.0
+Sürüm {surum}
 
 Bengü; Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınızda, internet olmadan çalışan bir sözlük ve edebiyat aracıdır.
 
 İÇİNDEKİLER
- • 500.000'i aşkın madde (450.000'i aşkın ayrı başlık), 7.700'ü aşkın deyim ve atasözü
+ • {madde} madde ({baslik} ayrı başlık), {deyim} deyim ve atasözü
  • Arap harfli (Osmanlıca) yazılışlar ve Göktürk harfli Eski Türkçe kayıtlar
  • Osmanlıca ⇄ Türkçe karşılık bulucu
- • Orhun Yazıtları'ndan Tanzimat sonrasına 5.400'ü aşkın edebî metin, 150.000'i aşkın tanık satırı
- • 360'ı aşkın yazar, 203 edebî sanat ve terim
+ • Orhun Yazıtları'ndan Tanzimat sonrasına {metin} edebî metin, {satir} tanık satırı
+ • {yazar} yazar, {sanat} edebî sanat ve terim
  • Rehber: sorularınızı kendi cümlenizle sorabilirsiniz; beyit çözümleme, kafiye, köken, eş/zıt anlam
 
 YAPAY ZEKÂ HAKKINDA

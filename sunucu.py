@@ -545,9 +545,16 @@ def _hazirla():
         db_birak()
 
 
-def olustur(port=0):
-    """Sunucuyu oluşturur (port=0: boş bir bağlantı noktası seçilir). serve_forever() çağıran tarafa kalır."""
-    sunucu = Sunucu(("127.0.0.1", port), Isleyici)
+def olustur(port=0, soket=None):
+    """Sunucuyu oluşturur (port=0: boş bir bağlantı noktası seçilir; soket: zaten dinleyen bağlantı noktası kullanılır).
+    serve_forever() çağıran tarafa kalır."""
+    if soket is None:
+        sunucu = Sunucu(("127.0.0.1", port), Isleyici)
+    else:
+        sunucu = Sunucu(soket.getsockname(), Isleyici, bind_and_activate=False)
+        sunucu.socket.close()
+        sunucu.socket = soket
+        sunucu.server_name, sunucu.server_port = soket.getsockname()
     threading.Thread(target=_hazirla, daemon=True).start()
     if not anlam.hazir():
         gunluk.info("Anlamsal arama kapalı (model ya da vektör dizini yok); Rehber kural tabanlı çalışır.")

@@ -7,6 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ["LOCALAPPDATA"] = tempfile.mkdtemp()
 import bengu_baslat as B, sunucu
 
+GERCEK_SAAT = B.time.time, B.time.sleep
+NOKTA_AL = B.nokta_al
+OLUSTUR = sunucu.olustur
+
 def senaryo(olaylar):
     saat = [1000.0]
     B.time.time = lambda: saat[0]
@@ -30,7 +34,8 @@ def senaryo(olaylar):
         server_address = ("127.0.0.1", 1)
         def serve_forever(self): pass
         def shutdown(self): pass
-    sunucu.olustur = lambda p: Srv()
+    sunucu.olustur = lambda soket: soket.close() or Srv()
+    B.nokta_al = lambda p, al=NOKTA_AL: al(0)
     sys.argv = ["x"]
     B.main()
     return saat[0] - 1000
@@ -88,3 +93,38 @@ B.pencere_ac("http://127.0.0.1:1", None)
 (arg, ek), = cagri
 assert not ek and not any(x.startswith(("--user-data-dir", "--disable-", "--headless")) for x in arg), cagri
 print("✓ G pencere yalın açılır")
+
+# H) Açılış: pencere yüklemeden önce açılır, karşılama sayfası yanıt verir, sonra aynı noktayı sözlük sunucusu devralır
+import urllib.request
+B.time.time, B.time.sleep = GERCEK_SAAT
+sunucu.time.time = GERCEK_SAAT[0]
+sunucu.cik_istendi.clear()
+sunucu.isit = sunucu._hazirla = lambda: None
+al = lambda a, y="/": urllib.request.urlopen(a + y, timeout=5).read()
+gorulen = []
+def pencere(adres, g, t=False):
+    gorulen.append(("Açılıyor".encode() in al(adres), json_durum(adres)))
+json_durum = lambda a: B.json.loads(al(a, "/api/durum")).get("uygulama")
+B.pencere_ac, B.calisan_ornek, B.nokta_al = pencere, lambda: None, lambda p: NOKTA_AL(0)
+def olustur(soket):
+    srv = OLUSTUR(soket=soket)
+    def bak():
+        a = f"http://127.0.0.1:{soket.getsockname()[1]}"
+        for _ in range(50):
+            if "Açılıyor".encode() not in al(a):
+                break
+            _t.sleep(0.1)
+        gorulen.append((b"yazitipleri.css" in al(a), json_durum(a)))
+        sunucu.cik_istendi.set()
+    threading.Thread(target=bak, daemon=True).start()
+    return srv
+sunucu.olustur = olustur
+B.main()
+assert gorulen == [(True, "bengu"), (True, "bengu")], gorulen
+print("✓ H karşılama sayfasından sözlüğe geçiş")
+
+# I) Kapalı nokta hızlı anlaşılır, dinleyen nokta görülür
+k = NOKTA_AL(0); a = f"http://127.0.0.1:{k.getsockname()[1]}"
+assert B.dinleyen_var(a); k.close()
+b = _t.time(); assert not B.dinleyen_var(a) and _t.time() - b < 1
+print("✓ I açık örnek denetimi beklemez")
