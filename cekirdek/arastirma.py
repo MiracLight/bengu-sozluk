@@ -25,7 +25,7 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-from . import ag, arama, cevrimici, cikarim, web, yapay
+from . import ag, arama, cevrimici, cikarim, okul, web, yapay
 from .normal import normal
 
 TAZELIK_GUN = 90
@@ -84,6 +84,8 @@ def _onbellek():
 
 
 def onbellek_oku(anahtar):
+    if okul.acik():  # daha önce internetten derlenmiş yanıtlar da gösterilmez
+        return None
     with _kilit:
         try:
             db = _onbellek()

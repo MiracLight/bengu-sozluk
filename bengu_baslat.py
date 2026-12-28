@@ -154,7 +154,7 @@ def oztest(g):
     from cekirdek import cikarim
     dene("Kanıta dayalı çıkarım: kavâfil → kafile", lambda: any(
         x["baslik"] == "kafile" for a in cikarim.cikar(db, "kavâfil")["aciklamalar"] for x in a.get("akraba", [])))
-    from cekirdek import ebced, kesif, oneri, osmanlica, oyun, siir
+    from cekirdek import ebced, kesif, oneri, osmanlica, siir
     dene("Yazım düzeltme: muhabet → muhabbet", lambda: oneri.duzelt(db, "muhabet")[0]["baslik"] == "muhabbet")
     dene("Vezin: mefâîlün ×4", lambda: siir.cozumle(
         "Beni candan usandırdı cefâdan yâr usanmaz mı\nFelekler yandı âhımdan murâdım şem’i yanmaz mı", db)["vezin"]["ad"] == "mefâîlün mefâîlün mefâîlün mefâîlün")
@@ -162,10 +162,18 @@ def oztest(g):
     dene("Ebced: Besmele = 786", lambda: ebced.ebced(db, "بسم الله الرحمن الرحیم")["toplam"] == 786)
     dene("Kelimenin yolculuğu ve haritası: gül", lambda: kesif.yolculuk(db, "gül")["toplam"] > 100 and
          "bülbül" in [x["ad"] for x in kesif.harita(db, "gül")["dugumler"]])
-    dene("Oyunlar", lambda: all(oyun.sorular(db, t, 2)["sorular"] for t in oyun.OYUNLAR) and oyun.av_bilgi(db)["kelime"] > 100)
     from cekirdek import calisma
     dene("Alıştırma: başlangıç soruları", lambda: len(calisma.alistirma(db, "yazi", "baslangic", 10)["sorular"]) == 10)
     dene("Alıştırma: lügatten anlam soruları", lambda: len(calisma.alistirma(db, "anlam", "ileri", 10)["sorular"]) == 10)
+    from cekirdek import ders, dizin, kaynakca, okul
+    dene("Dosya bütünlüğü (sayfa denetimi)", lambda: db.execute("PRAGMA quick_check(1)").fetchone()[0] == "ok")
+    dene("Kaynak gösterme: gönül (İSNAD)", lambda: "Bengü" in json.dumps(kaynakca.al(db, "madde", "gönül", surum=surum.SURUM), ensure_ascii=False))
+    dene("Derlem taraması: gönül", lambda: dizin.tara(db, "gönül")["toplam"] > 500)
+    dene("Ders araçları: çalışma kâğıdı (Word)", lambda: ders.docx(ders.kagit(db, {
+        "baslik": "Öz test", "kelimeler": [{"baslik": b} for b in ("gönül", "hicran", "firkat", "vuslat", "şeb")]}))[:2] == b"PK")
+    dene("Okul kipi süzgeci", lambda: len(okul.gizlenecekler(db)[0]) > 100)
+    if okul.politika() is not None:
+        sonuclar.append(f"• okul.json: {okul.durum()}")
     model = anlam.hazir()
     sonuclar.append(f"• Anlamsal model dosyaları: {'var' if model else 'yok (Rehber kural tabanlı çalışır)'}")
     if model:

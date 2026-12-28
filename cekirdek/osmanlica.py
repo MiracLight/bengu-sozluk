@@ -349,6 +349,12 @@ def kelime_cevir(db, ham):
             ek = "ی" if _sade(parca[1]).startswith("y") else ""
             return {**r, "yazilan": ham, "osmanli": r["osmanli"] + ek, "ekler": ["izafet"]}
     # Özel ad + kesme: İstanbul'da → استانبولده
+    # -man/-men ile türemiş ad (öğretmen, yönetmen): "öğretme-n" diye çekim ekine bölünmesin
+    if k.endswith(("man", "men")) and len(k) > 5 and _madde_mi(db, k):
+        fiil = yazilis(db, k[:-3] + ("mak" if k.endswith("man") else "mek"))
+        if fiil and fiil[0][-2:] in ("مق", "مك"):
+            return {"yazilan": ham, "osmanli": fiil[0][:-2].rstrip(ZWNJ) + "من", "yol": "ek", "kok": k[:-1] + "k", "ekler": ["man"], "diger": []}
+        return {"yazilan": ham, "osmanli": kurala_gore(ham), "yol": "kural", "kok": k, "ekler": [], "diger": []}
     e = _ekli(db, k)
     if e:
         return {"yazilan": ham, "osmanli": e[0], "yol": "ek", "kok": e[1], "ekler": e[2], "diger": []}

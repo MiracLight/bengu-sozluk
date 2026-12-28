@@ -23,14 +23,16 @@ import threading
 import time
 from pathlib import Path
 
-from . import ag
+from . import ag, okul
 
 AYAR_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "ayarlar.json"
 _kilit = threading.Lock()
 VARSAYILAN = {"saglayici": "ucretsiz", "anahtar": "", "adres": "", "model": "", "cevrimici": True,
               "performans": "dengeli", "is_parcacigi": 0, "ayar_surumu": 3,
               "otomatik_arastir": True,  # anlamı olmayan / bulunamayan kelime internette kendiliğinden araştırılır
-              "web_saglayici": "ucretsiz", "web_anahtar": "", "web_adres": ""}  # genel web araması (web.py)
+              "web_saglayici": "ucretsiz", "web_anahtar": "", "web_adres": "",  # genel web araması (web.py)
+              "okul_kipi": False, "ortak_bilgisayar": False}  # okul.py
+OKULDA = {"cevrimici": False, "otomatik_arastir": False, "saglayici": "", "web_saglayici": ""}  # okul kipi açıkken geçerli değerler
 SAGLAYICILAR = ("", "ucretsiz", "anthropic", "openai")
 # Anahtar istemeyen, OpenAI uyumlu ücretsiz servisler (bu sırayla başlatılır; ilk yanıt yazmaya başlayan kullanılır).
 # (ad, adres, model, Authorization başlığı ya da None)
@@ -56,11 +58,18 @@ SISTEM = (
 
 
 def oku():
+    """Geçerli ayarlar. Okul kipi açıkken internet kullanan her şey kapalıdır; kullanıcının kendi seçimi dosyada saklı kalır."""
+    return {**ham(), **OKULDA} if okul.acik() else ham()
+
+
+def ham():
+    """Dosyadaki ayarlar, eksikleri varsayılanla tamamlanmış."""
     with _kilit:
         try:
             d = json.loads(AYAR_DOSYA.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             d = {}
+    d = d if isinstance(d, dict) else {}
     a = {**VARSAYILAN, **{k: v for k, v in d.items() if k in VARSAYILAN}}
     if d and d.get("ayar_surumu", 1) < 2 and not d.get("saglayici"):
         a["saglayici"] = "ucretsiz"  # 1.1 öncesi "Kullanma" varsayılandı: anahtarsız servis yeni varsayılan
@@ -76,15 +85,17 @@ def ozet():
     return {"saglayici": a["saglayici"], "anahtar_var": bool(a["anahtar"]), "adres": a["adres"], "model": a["model"],
             "cevrimici": a["cevrimici"], "otomatik_arastir": a["otomatik_arastir"], "performans": a["performans"], "is_parcacigi": a["is_parcacigi"],
             "web_saglayici": a["web_saglayici"], "web_anahtar_var": bool(a["web_anahtar"]), "web_adres": a["web_adres"],
-            "cekirdek_sayisi": os.cpu_count() or 1}
+            "cekirdek_sayisi": os.cpu_count() or 1, "okul": okul.durum()}
 
 
 def yaz(degisiklik):
-    a = oku()
+    a = ham()
     for k in VARSAYILAN:
         if k in degisiklik:
             v = degisiklik[k]
-            if k in ("cevrimici", "otomatik_arastir"):
+            if okul.acik() and k in OKULDA:
+                continue  # okul kipindeyken gösterilen kapalı değerler kullanıcının seçiminin yerine geçmesin
+            if k in ("cevrimici", "otomatik_arastir", "okul_kipi", "ortak_bilgisayar"):
                 a[k] = bool(v)
             elif k == "performans":
                 a[k] = v if v in PERFORMANS else "dengeli"
@@ -105,7 +116,10 @@ def yaz(degisiklik):
         a["web_anahtar"] = ""
     with _kilit:
         AYAR_DOSYA.parent.mkdir(parents=True, exist_ok=True)
-        AYAR_DOSYA.write_text(json.dumps(a, ensure_ascii=False), encoding="utf-8")
+        gecici = AYAR_DOSYA.with_suffix(".yeni")
+        gecici.write_text(json.dumps(a, ensure_ascii=False), encoding="utf-8")
+        gecici.replace(AYAR_DOSYA)
+    okul.yenile()
     return ozet()
 
 

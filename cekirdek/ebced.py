@@ -183,6 +183,10 @@ def _yil_araligi(t):
 _dizin = {}
 
 
+def unut():
+    _dizin.clear()
+
+
 def _ebced_dizini(db):
     """Sözlükteki Arap harfli yazılışların ebced değerleri: {değer: [(yazılış, kayıt kimliği)]}; veritabanı başına bir kez."""
     anahtar = db.execute("PRAGMA database_list").fetchone()[2] or id(db)
