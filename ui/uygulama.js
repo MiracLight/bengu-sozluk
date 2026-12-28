@@ -1345,7 +1345,7 @@
     $("#baglantiPanel").hidden = true;
     $("#ozelHarfler").hidden = true;
     document.querySelectorAll(".sekmeler a").forEach(a => a.classList.toggle("aktif",
-      a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar", oyun: "alistirma" }[yol] ?? yol)));
+      a.dataset.sekme === ({ "": "ana", donem: "donemler", madde: "", ara: "", yazar: "yazarlar", metin: "yazarlar" }[yol] ?? yol)));
     let is;
     const ekSayfa = window.BenguEk?.sayfalar[yol];
     if (ekSayfa) is = ekSayfa(a1, a2);

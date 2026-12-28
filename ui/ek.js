@@ -5,7 +5,7 @@ window.BenguEk = (function () {
   "use strict";
 
   let B;  // uygulama.js'in ortak yardımcıları
-  // Sonradan yüklenen bölümler (kutu.js, atolye.js, kesif.js, oyun.js) kendilerini ekle() ile bildirir:
+  // Sonradan yüklenen bölümler (kutu.js, atolye.js, kesif.js) kendilerini ekle() ile bildirir:
   // { baslat(B), sayfalar: { ad: işlev }, madde(m), yazar(y), metin(m), anaSayfa() }
   const eklentiler = [];
   const duyur = (olay, veri) => eklentiler.forEach(x => {
@@ -24,7 +24,7 @@ window.BenguEk = (function () {
   // Tarayıcı deposu bağlantı noktasına bağlıdır (nokta doluysa Defterim boş görünürdü); bu yüzden veriler
   // sunucu aracılığıyla %LOCALAPPDATA%\Bengu\kullanici.json dosyasına da yazılır. Yeni olan taraf kazanır.
   const ESLENEN = ["bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
-    "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-beyitler", "bengu-oyun", "bengu-tekrar"];
+    "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-beyitler", "bengu-tekrar"];
   let hamKoy, gonderT;
 
   function gonder() {
@@ -160,13 +160,6 @@ window.BenguEk = (function () {
     const gunler = Object.keys(t.gun).sort().slice(-400);  // bir yıldan eski sayımlar tutulmaz
     B.depo.koy("bengu-tekrar", { ...t, gun: Object.fromEntries(gunler.map(g => [g, t.gun[g]])) });
   }
-  function calismaSerisi() {
-    const g = tekrarlar().gun;
-    let n = 0;
-    for (let i = g[gunYaz()] ? 0 : -1; g[gunYaz(i)]; i--) n += 1;
-    return n;
-  }
-
   async function defterim(eylem) {
     B.yukleniyor();
     kartDurum = null;
@@ -282,7 +275,7 @@ window.BenguEk = (function () {
     kartCiz();
   }
 
-  const defterOzeti = n => `${B.sayi(n)} madde · ${bekleyenKart() ? `${B.sayi(bekleyenKart())} kart bugün tekrar bekliyor` : "bugünlük tekrar bitti"}${calismaSerisi() > 1 ? ` · ${calismaSerisi()} gündür aralıksız` : ""} · yalnız bu bilgisayarda saklanır`;
+  const defterOzeti = n => `${B.sayi(n)} madde · ${bekleyenKart() ? `${B.sayi(bekleyenKart())} kart bugün tekrar bekliyor` : "bugünlük tekrar bitti"} · yalnız bu bilgisayarda saklanır`;
 
   function kartCiz() {
     const d = kartDurum;
@@ -403,12 +396,12 @@ window.BenguEk = (function () {
     const cip = (tip, deger, x) => `<button type="button" class="al-secenek ${secim[tip] === deger ? "secili" : ""}" data-tip="${tip}" data-deger="${deger}"
         aria-pressed="${secim[tip] === deger}"><b>${x.ad}</b><small>${x.aciklama}</small></button>`;
     B.icerik.innerHTML = `
-      ${window.BenguOyun.ustSerit("alistirma")}
+      <h2 class="bolum-baslik">Osmanlıca Alıştırma</h2>
       <section class="kart suslu al-ayar">
         <div class="al-grup" role="group" aria-label="Alıştırma türü">${Object.entries(MODLAR).map(([k, x]) => cip("mod", k, x)).join("")}</div>
         <div class="al-grup" role="group" aria-label="Kelime düzeyi">${Object.entries(SEVIYELER).map(([k, x]) => cip("seviye", k, x)).join("")}</div>
         <div class="calisma-tuslar"><button class="tus dolu" id="alBasla" type="button">${oturum ? "Yeni tur" : "Başla"} (10 soru)</button></div>
-        <p class="yontem-notu al-istatistik">${m?.toplam ? `“${MODLAR[secim.mod].ad}” alıştırmasında şimdiye dek ${B.sayi(m.toplam)} sorunun ${B.sayi(m.dogru)} tanesi doğru (%${Math.round(100 * m.dogru / m.toplam)}) · en uzun seri ${m.enSeri || 0}` : ""}</p>
+        <p class="yontem-notu al-istatistik">${m?.toplam ? `“${MODLAR[secim.mod].ad}” alıştırmasında şimdiye dek ${B.sayi(m.toplam)} sorunun ${B.sayi(m.dogru)} tanesi doğru (%${Math.round(100 * m.dogru / m.toplam)})` : ""}</p>
       </section>
       <div id="alSoru" aria-live="polite"></div>
       ${elifbaHTML()}`;
@@ -435,7 +428,7 @@ window.BenguEk = (function () {
         ? "Defterinizde Arap harfli yazılışı ve Türkçe anlamı bilinen kelime yok." : "Soru hazırlanamadı."}</p>`;
       return;
     }
-    oturum = { ...r, i: 0, dogruSayi: 0, seri: 0, secilen: null, yanlislar: [] };
+    oturum = { ...r, i: 0, dogruSayi: 0, secilen: null, yanlislar: [] };
     soruCiz();
     $("#alSoru").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -449,7 +442,7 @@ window.BenguEk = (function () {
     const soruGovde = o.mod === "yazi" ? `<div class="arap buyuk-yazi">${e_(s.osmanli)}</div>`
       : `<div class="buyuk-kelime">${e_(s.baslik)}</div>${o.mod === "anlam" ? `<div class="arap">${e_(s.osmanli)}</div>` : `<div class="yontem-notu">${e_(s.anlam)}</div>`}`;
     kutu.innerHTML = `<section class="kart suslu al-soru">
-      <div class="calisma-ust"><span>Soru ${o.i + 1} / ${o.sorular.length}</span><span>Doğru ${o.dogruSayi}${o.seri > 1 ? ` · Seri ${o.seri}` : ""}</span></div>
+      <div class="calisma-ust"><span>Soru ${o.i + 1} / ${o.sorular.length}</span><span>Doğru ${o.dogruSayi}</span></div>
       <p class="al-istem">${MODLAR[o.mod].soru}</p>
       ${soruGovde}
       <div class="al-yanitlar ${o.mod}">${s.secenekler.map((x, i) => `<button type="button" data-i="${i}" ${bitti ? "disabled" : ""}
@@ -470,11 +463,10 @@ window.BenguEk = (function () {
     o.secilen = i;
     const bildi = i === s.dogru;
     o.dogruSayi += bildi;
-    o.seri = bildi ? o.seri + 1 : 0;
     if (!bildi) o.yanlislar.push(s);
     const ist = B.depo.al("bengu-alistirma", {});
-    const m = ist[o.mod] || { toplam: 0, dogru: 0, enSeri: 0 };
-    ist[o.mod] = { toplam: m.toplam + 1, dogru: m.dogru + (bildi ? 1 : 0), enSeri: Math.max(m.enSeri, o.seri) };
+    const m = ist[o.mod] || { toplam: 0, dogru: 0 };
+    ist[o.mod] = { toplam: m.toplam + 1, dogru: m.dogru + (bildi ? 1 : 0) };
     B.depo.koy("bengu-alistirma", ist);
     soruCiz();
     $("#alSonraki")?.focus({ preventScroll: true });
@@ -560,7 +552,6 @@ window.BenguEk = (function () {
           ${ozellik("#/atolye/yazi", "Atölye: Osmanlıca yaz ve oku", "Latin harfli cümleyi Osmanlı yazısına, Arap harfli metni okunuşuna çevirir.")}
           ${ozellik("#/atolye/ebced", "Atölye: ebced ve takvim", "Tarih düşürme hesabı; Miladî, Hicrî ve Rumî takvim çevirisi.")}
           ${ozellik("#/madde/gönül", "Kelimenin yolculuğu ve haritası", "Madde sayfasında: kelimenin yüzyıllara göre kullanımı, onu en çok anan şairler, birlikte geçtiği kelimeler.")}
-          ${ozellik("#/oyun", "Oyunlar", "Günün Kelime Avı, eksik kelime, kimin dizesi, vezni bul, sanatı bul.")}
           ${ozellik("#/alistirma", "Alıştırma", "Osmanlıca yazıyı okuma, yazım ve anlam soruları; elifba tablosu.")}
           ${ozellik("#/defterim", "Defterim", "Kelime listeniz: notlar, unutmaya yakın geri gelen çalışma kartları, yazdırma ve yedekleme.")}
           ${ozellik("#/sanatlar", "Edebî Sanatlar", "Sanatlar, nazım biçimleri ve terimler.")}
@@ -575,7 +566,7 @@ window.BenguEk = (function () {
           ${tus(["Alt", "→"], "İleri")}
           ${tus(["Ctrl", "+"], "Yazıyı büyüt")}
           ${tus(["Ctrl", "P"], "Sayfayı yazdır ya da PDF olarak kaydet")}
-          ${tus(["1 – 4"], "Alıştırmada ve oyunlarda yanıt seç")}
+          ${tus(["1 – 4"], "Alıştırmada yanıt seç")}
           ${tus(["Boşluk"], "Çalışma kartının arkasını göster")}
           ${tus(["1 – 3"], "Çalışma kartında: tekrar, bildim, çok kolay")}
           ${tus(["Ctrl", "Enter"], "Atölye'de şiiri çözümle")}

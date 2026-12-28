@@ -22,7 +22,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, ebced, havuz, kesif, oneri,
-                      osmanlica, oyun, rehber, siir, yapay)
+                      osmanlica, rehber, siir, yapay)
 import surum
 
 KOK = Path(__file__).resolve().parent
@@ -118,11 +118,6 @@ ROTALAR = {
     "/api/yolculuk": lambda p: kesif.yolculuk(db(), p.get("b", "")),
     "/api/harita": lambda p: kesif.harita(db(), p.get("b", "")),
     "/api/soz_varligi": lambda p: kesif.soz_varligi(db(), p.get("id", "")),
-    # Oyunlar
-    "/api/oyun": lambda p: oyun.sorular(db(), p.get("tur", ""), _int(p.get("n"), 5)),
-    "/api/av": lambda p: oyun.av_bilgi(db()),
-    "/api/av_tahmin": lambda p: oyun.av_tahmin(db(), _int(p.get("no")), p.get("t", "")),
-    "/api/av_cevap": lambda p: oyun.av_cevap(db(), _int(p.get("no"))),
 }
 # Yanıtı yalnız salt okunur sözlük verisine bağlı uçlar: aynı istek hep aynı yanıtı verir, bellekte saklanır.
 # Rastgele, ayara, internete ya da anlam modeline bağlı olanlar buraya eklenmez.
@@ -167,7 +162,7 @@ AKISLAR = {
 KULLANICI_DOSYA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu" / "kullanici.json"
 _kullanici_kilit = threading.Lock()
 KULLANICI_ANAHTAR = {"bengu-defter2", "bengu-notlar", "bengu-kartlar", "bengu-alistirma", "bengu-son",
-                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman", "bengu-beyitler", "bengu-oyun", "bengu-tekrar"}
+                     "bengu-rehber-gecmis", "bengu-gec-surum", "bengu-zaman", "bengu-beyitler", "bengu-tekrar"}
 # Arayüz yalnız kendi dosyalarını yükler: dışarıdan betik, çerçeve ya da bağlantı yok
 GUVENLIK_BASLIKLARI = {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "

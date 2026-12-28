@@ -1,4 +1,4 @@
-"""Bengü — Atölye, keşif, oyunlar, öneri / yazım düzeltme ve sunucu altyapısı testleri.
+"""Bengü — Atölye, keşif, öneri / yazım düzeltme ve sunucu altyapısı testleri.
 
 Küçük bir deneme veritabanı ve metin derlemi kurar; gerçek veritabanı ya da internet gerektirmez.
 Çalıştırma:  python testler/atolye_testi.py
@@ -21,7 +21,7 @@ sys.path.insert(0, str(KOK / "araclar"))
 
 import aktar  # noqa: E402  (şema tek yerde dursun)
 import sunucu  # noqa: E402
-from cekirdek import arama, bellek, ebced, havuz, kesif, oneri, osmanlica, oyun, siir  # noqa: E402
+from cekirdek import arama, bellek, ebced, havuz, kesif, oneri, osmanlica, siir  # noqa: E402
 from cekirdek.normal import arap_normal, ascii_, normal  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -212,34 +212,6 @@ def test_kesif(db):
     assert kesif.soz_varligi(db, "yok") is None
 
 
-# ---------- Oyunlar ----------
-def test_oyunlar(db):
-    for tur in ("eksik", "sair", "vezin", "sanat"):
-        r = oyun.sorular(db, tur, 3, tohum=11)
-        assert r["sorular"], tur
-        for s in r["sorular"]:
-            assert len(set(s["secenekler"])) == 4 and 0 <= s["dogru"] < 4, (tur, s)
-        assert json.dumps(oyun.sorular(db, tur, 3, tohum=11)) == json.dumps(r), tur  # aynı tohum aynı sorular
-    assert oyun.sorular(db, "yok", 3) is None
-
-
-def test_kelime_avi(db):
-    b = oyun.av_bilgi(db)
-    assert b["uzunluk"] == 5 and b["kelime"] >= 5
-    hedef = oyun.av_cevap(db, 1)["kelime"]
-    r = oyun.av_tahmin(db, 1, hedef)
-    assert r["gecerli"] and r["dogru"] and r["renk"] == ["yer"] * 5
-    assert not oyun.av_tahmin(db, 1, "zzzzz")["gecerli"] and not oyun.av_tahmin(db, 1, "ab")["gecerli"]
-    assert {normal(oyun.av_cevap(db, i)["kelime"]) for i in range(1, b["kelime"] + 1)} == set(oyun._hedefler(db, bellek.derlem(db)))
-    # Yinelenen harf: hedefte bir tane varsa yalnız biri işaretlenir
-    asil, oyun._hedef = oyun._hedef, lambda db, no: "kalem"
-    try:
-        assert oyun.av_tahmin(db, 1, "kitap")["renk"] == ["yer", "yok", "yok", "var", "yok"]
-        assert oyun.av_tahmin(db, 1, "dalga")["renk"] == ["yok", "yer", "yer", "yok", "yok"]
-    finally:
-        oyun._hedef = asil
-
-
 # ---------- Ansiklopedik kayıtlar ----------
 def test_ansiklopedi():
     """Kişi, eser, yer kayıtları aranır ama sözlük maddelerinin önüne geçmez."""
@@ -310,7 +282,7 @@ ORNEK = {  # her uç için geçerli bir istek; yeni uç eklenince buraya da yaz�
     "metin": {"id": 1}, "ozet": {"b": "gül|kitap"}, "katalog": {"q": "gönül kitabı"}, "ceviri": {"q": "kitap"}, "donem": {"d": "islami"},
     "siir": {"q": KOSMA}, "osmanlica_yaz": {"q": "kitap"}, "osmanlica_oku": {"q": "كتاب"}, "ebced": {"q": "عشق"},
     "takvim": {"takvim": "miladi", "yil": 1923, "ay": 10, "gun": 29}, "yolculuk": {"b": "gül"}, "harita": {"b": "gül"}, "soz_varligi": {"id": "a1"},
-    "oyun": {"tur": "eksik", "n": 2}, "av": {}, "av_tahmin": {"no": 1, "t": "kalem"}, "av_cevap": {"no": 1}, "gunun": {}, "istatistik": {},
+    "gunun": {}, "istatistik": {},
     "yazarlar": {}, "kaynaklar": {}, "sanatlar": {},
 }
 
@@ -354,7 +326,7 @@ def test_sunucu():
         import logging
         logging.getLogger("bengu").setLevel(logging.CRITICAL)
         kod, _, govde = iste(b, "/api/bozuk")
-        assert kod == 500 and "division" in json.loads(govde)["hata"] and iste(b, "/api/av")[0] == 200
+        assert kod == 500 and "division" in json.loads(govde)["hata"] and iste(b, "/api/istatistik")[0] == 200
 
         def isci(i):
             c = http.client.HTTPConnection("127.0.0.1", port, timeout=30)

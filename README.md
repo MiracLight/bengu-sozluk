@@ -65,7 +65,6 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 - **Kelimenin yolculuğu ve haritası** — kelimenin yüzyıllara göre kullanım sıklığı, en eski tanığı, onu en çok anan şairler ve
   aynı beyitte en çok birlikte geçtiği kelimeler; yazar sayfalarında şairin **söz varlığı** (köken dağılımı, ona özgü kelimeler,
   ölçüleri, dili en yakın şairler)
-- **Oyunlar** — günün Kelime Avı, eksik kelime, kimin dizesi, vezni bul, sanatı bul; sorular sözlükten ve derlemden üretilir
 - **Paylaşım kartı** — beyit ve kelimeleri tezhip çerçeveli bir görsel (PNG) olarak indirme ya da kopyalama
 - **Osmanlıca alıştırma** — yazıyı okuma, doğru yazılışı seçme ve anlam soruları; başlangıç (189 tanıdık kelime),
   ileri (Kanar lügatinden) ve Defterim düzeyleri; yanlış bilinenleri deftere ekleme; elifba tablosu
@@ -131,7 +130,7 @@ python araclar/vektor.py         # veri/vektor.npz (~3 dk)
 python testler/rehber_testi.py   # doğruluk testi
 python testler/beyit_testi.py    # beyit araması (veritabanı gerektirmez)
 python testler/calisma_testi.py  # alıştırma, Defterim ve sunucu güvenliği (veritabanı gerektirmez)
-python testler/atolye_testi.py   # Atölye, keşif, oyunlar, arama önerisi ve sunucu altyapısı (veritabanı gerektirmez)
+python testler/atolye_testi.py   # Atölye, keşif, arama önerisi ve sunucu altyapısı (veritabanı gerektirmez)
 python sunucu.py 5174            # http://127.0.0.1:5174
 ```
 

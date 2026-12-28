@@ -56,7 +56,7 @@ klavye kısayollarını içerir; `ui/uygulama.js`'e küçük bağlantı noktalar
 - Defterim, notlar ve kartlar tarayıcıda tutulur, ayrıca `/api/kullanici` ile `%LOCALAPPDATA%\Bengu\kullanici.json`
   dosyasına yazılır (bağlantı noktası değişse de kaybolmaz).
 
-## Atölye, keşif ve oyunlar
+## Atölye ve keşif
 
 | Modül | Görevi |
 |---|---|
@@ -65,11 +65,10 @@ klavye kısayollarını içerir; `ui/uygulama.js`'e küçük bağlantı noktalar
 | `cekirdek/ebced.py` | Ebced hesabı, tarih düşürme, Miladî / Hicrî / Rumî takvim |
 | `cekirdek/bellek.py` | Tanık derleminin bellek dizini (açılışta arka planda ~1 sn): satır, şair, yüzyıl, beyit eşi, kelime sıklığı |
 | `cekirdek/kesif.py` | Kelimenin yolculuğu, kelime haritası, şairin söz varlığı; hepsi derlemden sayılır |
-| `cekirdek/oyun.py` | Kelime Avı ve dört seçenekli oyunlar |
 | `cekirdek/oneri.py` | Yazdıkça öneri ve yazım düzeltme |
 | `cekirdek/havuz.py` | Veritabanı bağlantı havuzu ve yanıt önbelleği |
 
-Arayüzde her bölüm kendi dosyasındadır (`ui/kutu.js` arama kutusu, `atolye.js`, `kesif.js`, `oyun.js`) ve
+Arayüzde her bölüm kendi dosyasındadır (`ui/kutu.js` arama kutusu, `atolye.js`, `kesif.js`) ve
 `BenguEk.ekle({ baslat, sayfalar, madde, yazar, metin, anaSayfa })` ile eklenir; `uygulama.js`'e dokunmak gerekmez.
 
 **Sunucu altyapısı.** Yanıtı yalnız veritabanına bağlı uçlar `sunucu.py` içindeki `ONBELLEKLI` kümesindedir: yanıt bellekte

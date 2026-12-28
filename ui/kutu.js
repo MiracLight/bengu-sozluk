@@ -8,8 +8,6 @@
     ["#/atolye/siir", "Şiir çözümle", "Vezin, kafiye, redif ve nazım biçimi", "siir vezin aruz kafiye redif atolye cozumle"],
     ["#/atolye/yazi", "Osmanlıca yaz ve oku", "Latin harflerinden Osmanlı yazısına ve geri", "osmanlica yazi latin arap harf atolye cevir oku"],
     ["#/atolye/ebced", "Ebced ve takvim", "Tarih düşürme, Hicrî ve Rumî takvim", "ebced takvim hicri rumi tarih atolye"],
-    ["#/oyun/av", "Kelime Avı", "Günün beş harfli kelimesi", "oyun kelime avi gunun wordle"],
-    ["#/oyun", "Oyunlar", "Eksik kelime, kimin dizesi, vezni bul, sanatı bul", "oyunlar eksik dize sair vezin sanat"],
     ["#/rehber", "Rehber ✦", "Sorunuzu kendi cümlenizle sorun", "rehber soru sor"],
     ["#/alistirma", "Osmanlıca alıştırma", "Yazıyı okuma, yazım ve anlam soruları", "alistirma osmanlica soru"],
     ["#/defterim", "Defterim", "Kelime listeniz ve çalışma kartları", "defterim kart tekrar liste not"],

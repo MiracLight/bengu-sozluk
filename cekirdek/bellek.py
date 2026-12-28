@@ -2,7 +2,7 @@
 
 140 bin satırlık derlemin "hangi satırda hangi kelimeler geçiyor, satır kimin, hangi yüzyıldan" bilgisi bir kez (yaklaşık
 1 sn) okunur ve tamsayı dizilerinde tutulur (~10 MB). Kelimenin yüzyıllardaki yolculuğu, birlikte anılan kelimeler, şairlerin
-söz varlığı ve oyunlar bunu kullanır; her biri için ayrı tablo kurmaya gerek kalmaz.
+söz varlığı ve derlem taraması bunu kullanır; her biri için ayrı tablo kurmaya gerek kalmaz.
 """
 import re
 import threading
