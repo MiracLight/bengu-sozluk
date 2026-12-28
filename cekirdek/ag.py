@@ -18,10 +18,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import surum
+
 from . import okul
 
 # Wikimedia kuralı: iletişim adresi içeren tanıtım başlığı (yoksa dakikada 10 istekle sınırlanıyor, varsa 200)
-UA = "Bengu-sozluk/1.5 (acik kaynakli egitim sozlugu; https://github.com/MiracLight/bengu-sozluk)"
+UA = f"Bengu-sozluk/{surum.SURUM} (acik kaynakli egitim sozlugu; https://github.com/MiracLight/bengu-sozluk)"
 ZAMAN = 8            # bir isteğin en uzun bağlantı / okuma beklemesi (sn)
 KISA_BEKLEME = 4     # 429'da bundan kısa bekleme istenirse beklenip bir kez daha denenir
 _WIKIMEDIA = (".wikipedia.org", ".wiktionary.org", ".wikiquote.org", ".wikisource.org", "www.wikidata.org")

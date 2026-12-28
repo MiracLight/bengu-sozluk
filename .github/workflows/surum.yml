@@ -55,6 +55,9 @@ jobs:
       - name: Rehber doğruluk testi
         run: python testler/rehber_testi.py
 
+      - name: Kurulum ekranının sürüm ve sayılarını yaz
+        run: python araclar/kurulum_metni.py
+
       - name: Bengu.exe derle
         run: python -m PyInstaller paket/bengu.spec --noconfirm --clean --distpath dist --workpath build
 
@@ -91,9 +94,14 @@ jobs:
             if ($LASTEXITCODE) { throw "Defender: $y temiz değil ya da taranamadı (kod $LASTEXITCODE)" }
           }
 
+      - name: Sürüm numarası
+        id: surum
+        run: python -c "import os, surum; print('no=' + surum.SURUM, file=open(os.environ['GITHUB_OUTPUT'], 'a'))"
+
+      # Adında sürüm olsun: indirilen zip'ler (Bengu-Kurulum (1).zip…) eski sürümlerle karışmasın
       - uses: actions/upload-artifact@v4
         with:
-          name: Bengu-Kurulum
+          name: Bengu-Kurulum-${{ steps.surum.outputs.no }}
           path: dagitim/*.exe
           retention-days: 14
 

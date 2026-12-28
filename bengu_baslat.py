@@ -12,12 +12,14 @@ import json
 import logging
 import logging.handlers
 import os
+import socket
 import subprocess
 import sys
 import threading
 import time
 import urllib.request
 import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 KULLANICI = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Bengu"
@@ -66,7 +68,60 @@ def calisan_ornek():
         adres = json.loads(KILIT.read_text(encoding="utf-8"))["adres"]
     except Exception:
         adres = f"http://127.0.0.1:{SABIT_PORT}"
-    return adres if bengu_mu(adres) else None
+    return adres if dinleyen_var(adres) and bengu_mu(adres) else None
+
+
+def dinleyen_var(adres):
+    """Noktayı dinleyen var mı? Windows kapalı bir noktaya bağlanmayı 2 sn boyunca yeniden dener; açılış o kadar
+    gecikmesin diye kısa süreyle denenir (bu bilgisayarda dinleyen varsa bağlantı hemen kurulur)."""
+    try:
+        socket.create_connection(("127.0.0.1", int(adres.rsplit(":", 1)[1])), timeout=0.3).close()
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+ACILIS_SAYFASI = """<!doctype html><html lang="tr" translate="no"><meta charset="utf-8"><meta http-equiv="refresh" content="1">
+<title>Bengü — Türkçenin Ebedî Sözlüğü</title>
+<style>body{margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#f3e9d2;color:#4a2a1a;
+font-family:Georgia,serif}h1{margin:0;font-size:56px;color:#7a1f1f}p{font-size:20px}</style>
+<h1>Bengü</h1><p>Açılıyor…</p></html>""".encode()
+
+
+class Karsilama(BaseHTTPRequestHandler):
+    """Sözlük yüklenirken yanıt verir: pencere boş beklemez, kendini saniyede bir yeniler."""
+    timeout = 5
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        if self.path == "/api/durum":  # bu sırada bir daha çift tıklanırsa ikinci sunucu kurulmasın
+            tur, govde = "application/json", b'{"uygulama": "bengu"}'
+        else:
+            tur, govde = "text/html; charset=utf-8", ACILIS_SAYFASI
+        self.send_response(200 if self.path in ("/", "/api/durum") else 503)
+        self.send_header("Content-Type", tur)
+        self.send_header("Content-Length", str(len(govde)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(govde)
+
+
+def nokta_al(port):
+    """Bağlantı noktasını dinlemeye başlar; doluysa OSError. Windows'ta nokta özel alınır (sunucu.Sunucu ile aynı neden)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(("127.0.0.1", port))
+        s.listen(64)
+    except OSError:
+        s.close()
+        raise
+    return s
 
 
 def edge_bul():
@@ -211,10 +266,10 @@ def main():
         pencere_ac(adres, g, "--tarayici" in args)
         return
 
+    # Önce pencere açılır, sözlük o sırada yüklenir: Edge'in açılması ile yükleme birbirini beklemez
     try:
-        import sunucu
         try:
-            srv = sunucu.olustur(SABIT_PORT)
+            soket = nokta_al(SABIT_PORT)
         except OSError:
             # Nokta dolu: büyük olasılıkla açılmakta olan başka bir Bengü. Ona bağlan, ikinci sunucu kurma.
             adres = f"http://127.0.0.1:{SABIT_PORT}"
@@ -222,18 +277,26 @@ def main():
                 g.info("Bağlantı noktasında açık bir Bengü bulundu; yeni pencere açılıyor")
                 pencere_ac(adres, g, "--tarayici" in args)
                 return
-            srv = sunucu.olustur(0)
+            soket = nokta_al(0)
+        adres = f"http://127.0.0.1:{soket.getsockname()[1]}"
+        karsilama = ThreadingHTTPServer(soket.getsockname(), Karsilama, bind_and_activate=False)
+        karsilama.socket.close()
+        karsilama.socket = soket
+        threading.Thread(target=karsilama.serve_forever, args=(0.05,), daemon=True).start()
+        pencere_ac(adres, g, "--tarayici" in args)
+        g.info("Pencere istendi")
+        import sunucu
+        srv = sunucu.olustur(soket=soket)
+        karsilama.shutdown()  # yalnız karşılama döngüsü durur; nokta açık kalır ve sunucuya geçer
     except Exception as e:
         g.exception("Sunucu başlatılamadı")
         uyari("Bengü başlatılamadı", f"Uygulama başlatılırken bir sorun oluştu:\n\n{e}\n\nAyrıntılar: {KULLANICI / 'gunluk.txt'}")
         sys.exit(1)
-    adres = f"http://127.0.0.1:{srv.server_address[1]}"
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     KILIT.write_text(json.dumps({"adres": adres, "pid": os.getpid(), "anahtar": sunucu.CIK_ANAHTARI}), encoding="utf-8")
     g.info("Sunucu hazır: %s", adres)
 
     try:
-        pencere_ac(adres, g, "--tarayici" in args)
         onceki = muhlet = time.time()
         # Açık bir pencereden sinyal geldiği sürece bekle. Edge sürecine bakılmaz: pencereyi açık bir Edge'e devredebilir
         # ya da pencere kapandıktan sonra arka planda yaşayabilir

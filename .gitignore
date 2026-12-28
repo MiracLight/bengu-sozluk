@@ -17,3 +17,6 @@ __pycache__/
 *.pyc
 .venv/
 okul.json
+# araclar/kurulum_metni.py üretir
+paket/kurulum_bilgi.txt
+paket/surum_bilgisi.txt
