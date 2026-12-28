@@ -47,6 +47,9 @@ SINIF = [  # başlık, vikimetin, beklenen sınıf (None: sözlüğe alınmaz), 
      "kavram", "Yüz Yıl Savaşı"),
     ("Hollandalılar", "{{Etnik grup bilgi kutusu|ad=x}}'''Hollandalılar''', Hollanda'nın çoğunluğunu oluşturan Cermen kökenli bir etnik gruptur.",
      "kavram", "Hollandalılar"),
+    ("Erasmusbrug", "'''Erasmusbrug''' (Türkçe: Erasmus Köprüsü), eğik askılı köprü sınıfına giren ve Rotterdam'da nehrin iki yakasını bağlayan köprü.",
+     "yapı", "Erasmusbrug"),  # "sınıfına giren" canlı sınıflaması sayılmaz
+    ("Örnek TV", "'''Örnek TV''', Türkiye'de yayın yapan bir televizyon kanalıdır.", None, None),  # "kanalı" coğrafya değil
     ("Mehmet Örnek", "'''Mehmet Örnek''' (d. 5 Mayıs 1995), Türk futbolcudur.", None, None),
     ("Örnek (anlam ayrımı)", "'''Örnek''' şu anlamlara gelebilir:", None, None),
 ]
@@ -99,16 +102,29 @@ def test_ilk_cumle():
     assert vikimetin.ilk_cumle("Mescid, Hz. Muhammed döneminden beri kullanılan addır. Sonra yaygınlaştı.").endswith("addır.")
 
 
+def sayfalar(blok):
+    return [d for d in vikipedi.sayfalari_isle(blok) if "bag" not in d]  # son öge bağlantı sayımıdır
+
+
 def test_vikipedi_siniflari():
     for t, metin, sinif, ad in SINIF:
-        r = vikipedi.sayfalari_isle(f"<page><title>{t}</title><ns>0</ns><revision><text>{metin}</text></revision></page>")
+        r = sayfalar(f"<page><title>{t}</title><ns>0</ns><revision><text>{metin}</text></revision></page>")
         if sinif is None:
             assert r == [], (t, r)
         else:
             assert r and (r[0]["sinif"], r[0]["baslik"]) == (sinif, ad), (t, r)
             assert r[0]["tanim"].endswith("."), r
-    assert vikipedi.sayfalari_isle('<page><title>Halide Edip</title><ns>0</ns><redirect title="Halide Edib Adıvar" /></page>') == [
+    assert sayfalar('<page><title>Halide Edip</title><ns>0</ns><redirect title="Halide Edib Adıvar" /></page>') == [
         {"yon": "Halide Edip", "hedef": "Halide Edib Adıvar"}]
+
+
+def test_vikipedi_es_adlari():
+    """Yalnız maddenin kendi metninin doğruladığı eş adlar alınır."""
+    d = {"baslik": "Göstergebilim", "sinif": "kavram", "tanim": "Göstergebilim ya da semiyoloji, işaretleri inceleyen bilim dalıdır."}
+    assert vikipedi.es_adlar(d, "'''Göstergebilim'''", ["Semiyoloji", "Göstergebilimci", "İmbilim", "P00-P96"]) == [["Semiyoloji", "başka adı"]]
+    for ad, baslik in (("P00-P96", "Doğum dönemi hastalıkları"), ("epitel hücreleri", "epitel doku"), ("Endonim", "Endonim ve egzonim")):
+        assert vikipedi.es_adi_disi(ad, baslik), ad
+    assert not vikipedi.es_adi_disi("Uçan balıkgiller", "Uçanbalıklar")
 
 
 def test_eser_satiri():
@@ -141,6 +157,9 @@ def test_vikipedi_aktarimi():
             {"baslik": "Gazel", "sinif": "kavram", "tanim": "Gazel, bir nazım biçimidir."},
             {"baslik": "Tatarlar", "sinif": "kavram", "tanim": "Tatarlar, bir Türk halkıdır."},
             {"baslik": "Ankara", "sinif": "yer", "tanim": "Ankara, Türkiye'nin başkentidir."},
+            {"baslik": "Örnek Vakfı", "sinif": "kurum", "tanim": "Örnek Vakfı, 1950'de kurulan bir vakıftır.", "es": [["ÖRVAK", "kısaltması"]]},
+            {"baslik": "Göstergebilim", "sinif": "kavram", "tanim": "Göstergebilim ya da semiyoloji, bir bilim dalıdır.",
+             "es": [["Semiyoloji", "başka adı"], ["Gazel", "başka adı"]]},
             {"baslik": "Kuyucaklı Yusuf", "sinif": "eser", "tanim": "Kuyucaklı Yusuf, Sabahattin Ali'nin 1937'de yayımlanan romanıdır."},
             {"baslik": "Sabahattin Ali", "sinif": "kişi", "tanim": "Sabahattin Ali, Türk yazardır.", "baska": ["Ali Sabahattin"],
              "eserler": [["Kuyucaklı Yusuf", "1937", "Roman"], ["Değirmen", "1935", "Öykü"]]}]):
@@ -149,6 +168,10 @@ def test_vikipedi_aktarimi():
     yeni = db.execute("SELECT baslik, tur, sinif FROM kayit WHERE id >= ? ORDER BY id", (ilk,)).fetchall()
     assert ("Tatarlar", "özel ad", "kavram") in yeni, yeni  # köy adı, halk adının yerini tutmaz
     assert not {"Gazel", "gazel", "Ankara"} & {b for b, *_ in yeni}, yeni  # sözlükteki tanım yeter
+    assert ("Örnek Vakfı", "özel ad", "kurum") in yeni and ("ÖRVAK", "özel ad", "kurum") in yeni, yeni
+    es = {b.lower(): m for b, (_, _, m) in baslik_anlam(db).items()}
+    assert es["örvak"].startswith("“Örnek Vakfı” adının kısaltması. "), es["örvak"]
+    assert es["semiyoloji"].endswith("ile aynı anlamda. Göstergebilim ya da semiyoloji, bir bilim dalıdır."), es["semiyoloji"]
     assert [b for b, *_ in yeni].count("Kuyucaklı Yusuf") == 1, yeni  # kendi maddesi olan eser listeden yinelenmez
     assert baslik_anlam(db)["Değirmen"][2].startswith("Sabahattin Ali'nin "), baslik_anlam(db)["Değirmen"]
     assert [b for a, b in baska if a == normal("Ali Sabahattin")] == ["Sabahattin Ali"], baska
@@ -198,6 +221,25 @@ def test_aciklama_aktarimi():
     assert {e for e, in db.execute("SELECT etiket FROM anlam WHERE etiket IS NOT NULL")} == {aktar_ek.BENGU_ACIKLAMA}
     assert db.execute("SELECT count(*) FROM kayit_fts WHERE kayit_fts MATCH 'hizli'").fetchone()[0] == 1  # tam metin araması da güncellenir
     assert db.execute("SELECT count(*) FROM kayit_fts").fetchone()[0] == 3
+
+
+def test_deyim_terim_aktarimi():
+    db = bos_db()
+    y = aktar.Yazici(db)
+    y.kayit(baslik="göz atmak", dil="tr", tur="deyim", kaynak="trwikt", anlamlar=[("Kısaca bakmak.", None)])
+    with derleme_klasoru(deyim_terim=[["göz atmak", "deyim", "Bakmak."], ["çam devirmek", "deyim", "Farkında olmadan kırıcı söz söylemek."]]):
+        aktar_ek.aktar_deyim_terim(y, db)
+    r = baslik_anlam(db)
+    assert r["göz atmak"][2] == "Kısaca bakmak." and r["çam devirmek"] == ("deyim", None, "Farkında olmadan kırıcı söz söylemek."), r
+    assert db.execute("SELECT count(*) FROM kayit").fetchone()[0] == 2
+
+
+def test_deyim_terim_dosyasi():
+    veri = json.loads((aktar_ek.DERLEME / "deyim_terim.json").read_text(encoding="utf-8"))
+    assert len(veri) > 2700 and len({normal(b) for b, _, _ in veri}) == len(veri)
+    for b, tur, a in veri:
+        assert tur in ("deyim", "atasözü", "söz öbeği", "kelime") and len(a) > 4 and a.endswith((".", "!", "?")) and a[0] == a[0].upper(), (b, a)
+        assert b == b.strip() and "  " not in b + a and not re.search(r"[|\ufffd]", b + a), (b, a)
 
 
 def test_aciklama_dosyasi():

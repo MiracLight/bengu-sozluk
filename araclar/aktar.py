@@ -47,7 +47,7 @@ CREATE TABLE kayit (
   kaynak_id TEXT NOT NULL REFERENCES kaynak(id),
   aciklama_dili TEXT DEFAULT 'tr',  -- tanımlar İngilizceyse 'en'
   alt_tur TEXT,                    -- sanat / terim alt başlığı
-  sinif TEXT,                      -- ansiklopedik maddeler: kavram | canlı | kişi | eser | yapı | yer; ayrıca lehçe
+  sinif TEXT,                      -- ansiklopedik maddeler: kavram | canlı | kişi | eser | kurum | yapı | yer; ayrıca lehçe
   kaynak_sayfa TEXT                -- maddenin kaynaktaki sayfa adı (Vikipedi)
 );
 CREATE TABLE kayit_donem (kayit_id INTEGER, donem TEXT);
@@ -1055,6 +1055,7 @@ def main():
     adim("devellioğlu başlıkları", aktar_devellioglu, y, db)
     adim("tanık taraması", aktar_tanik_maddeleri, y, db)
     adim("bengü açıklamaları", aktar_ek.aktar_aciklamalar, db)
+    adim("deyim ve terimler", aktar_ek.aktar_deyim_terim, y, db)
     adim("türkçe karşılıklar", aktar_ek.aktar_turkce_ceviri, y, db)
     adim("enwikt-tr adlar", aktar_ek.aktar_enwikt_adlar, y, db, HAM / "kaikki-tr" / "tr.jsonl")
     adim("vikipedi", aktar_ek.aktar_vikipedi, y, db, baska_adlar)

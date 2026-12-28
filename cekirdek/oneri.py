@@ -111,13 +111,13 @@ def _adla(liste, qa, n, sira):
 
 
 def _ansiklopedi(db, qa, n=4):
-    """Adının bir kelimesi yazılanla başlayan kişi, eser, yapı ve yerler: [{baslik, sinif, anlam}]; yoksa boş liste."""
+    """Adının bir kelimesi yazılanla başlayan kişi, eser, kurum, yapı ve yerler: [{baslik, sinif, anlam}]; yoksa boş liste."""
     from .arama import ansiklopedi_siniri
     sinir = ansiklopedi_siniri(db)
     if not sinir or len(qa) < 3:
         return []
     alan = "k.baslik, k.ascii, k.sinif, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1)"
-    kosul = "k.sinif IN ('kişi','eser','yapı','yer')"
+    kosul = "k.sinif IN ('kişi','eser','yapı','yer','kurum')"
     bulunan = db.execute(f"SELECT {alan} FROM kayit k WHERE k.ascii>=? AND k.ascii<? AND k.id>=? AND +{kosul} ORDER BY length(k.ascii) LIMIT ?",
                          (qa, qa + SON, sinir, n)).fetchall()
     if len(bulunan) < n and len(qa) >= 4 and qa.replace(" ", "").isalnum():  # soyadı ya da adın ortası: "ersoy", "safahat"
