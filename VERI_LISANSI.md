@@ -55,8 +55,8 @@ tanıma dayanır (CC BY-SA 4.0); kaynağın İngilizce karşılığı maddede ay
 `veri/derleme/lehce_aciklamalar.json` (142 Çağatayca madde) aynı koşullardadır.
 
 `veri/derleme/deyim_terim.json`, açık kaynaklarda maddesi bulunmayan yaklaşık 3.000 deyim, atasözü, kalıp söz ve terimin kısa
-açıklamasını içerir. Açıklamalar yapay zekâ yardımıyla yazılmıştır; hiçbir sözlükten alınmamıştır, aynı etiketi taşır ve uzman
-denetimi bekler. Başlığın sözlükte Türkçe açıklaması varsa satır atlanır.
+açıklamasını içerir. Açıklamalar yapay zekâ yardımıyla yazılmıştır; hiçbir sözlükten alınmamıştır, aynı etiketi taşır, uzman
+denetiminden geçmemiştir. Başlığın sözlükte Türkçe açıklaması varsa satır atlanır.
 
 `veri/derleme/okunus_ekle.json`, Türkçe Vikisözlük'te Latin harfli okunuşu yazılmamış yaklaşık 400 Osmanlıca yazılışın okunuşunu verir.
 Okunuşlar yapay zekâ yardımıyla yazılmıştır, uzman denetiminden geçmemiştir; tanımlar kaynağındır (CC BY-SA 4.0), yalnız açıkça yanlış

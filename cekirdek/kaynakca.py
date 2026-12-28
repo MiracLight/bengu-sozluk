@@ -155,7 +155,9 @@ def madde(db, baslik, surum="", tanik=None):
     for kid, ad, sayfa, osmanli, kisa, no in satirlar:
         k = ESERLER.get(kid)
         yazan = guven.duzey(kid, [r[0] for r in db.execute("SELECT etiket FROM anlam WHERE kayit_id=?", (no,))])
-        if k and yazan == "yapay" and kid not in ("vikisoz", "devellioglu"):
+        if kid == "bengu" and yazan == "yapay":
+            k = {**k, "uyari": YAPAY}
+        elif k and yazan == "yapay" and kid not in ("vikisoz", "devellioglu"):
             # başlık kaynaktan, açıklama Bengü'den: açıklama o kaynağa mal edilmez
             k, kisa = {"kap": BENGU, "uyari": BASLIK_UYARI.format(kisa) + YAPAY}, f"Bengü açıklaması ({kisa})"
         elif k and yazan == "karma":  # ikisi ayrı künye: hangi anlamdan yararlanıldıysa o seçilir

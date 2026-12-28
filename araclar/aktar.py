@@ -133,7 +133,7 @@ KAYNAKLAR = [
     ("redhouse1890", "Redhouse, A Turkish and English Lexicon (1890)", "Redhouse 1890", "Kamu malı",
      "https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890",
      "Diğer kaynaklarda bulunmayan, edebî metinlerde geçen Osmanlıca kelimeler. Taranmış sayfalardan iki bağımsız okumayla "
-     "aktarıldı; yalnız iki okumanın uyuştuğu maddeler alındı. İngilizce açıklamalar özgün hâliyle verilir (uzman denetimi bekliyor).", 7),
+     "aktarıldı; yalnız iki okumanın uyuştuğu maddeler alındı. İngilizce açıklamalar özgün hâliyle verilir.", 7),
     ("enwikt-ceviri", "İngilizce Vikisözlük — çeviri kutuları", "Wiktionary (çeviri)", "CC BY-SA 4.0", "https://en.wiktionary.org",
      "İngilizce maddelerin altındaki Türkçe ve Osmanlıca karşılıklar: başka kaynakta maddesi bulunmayan kelime ve söz öbekleri. "
      "Anlam, aynı kutudaki Türkçe eş anlamlı ya da İngilizce karşılıktır; kaikki.org çıkarımı.", 11),
