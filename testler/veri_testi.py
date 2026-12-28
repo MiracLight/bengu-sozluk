@@ -365,6 +365,75 @@ def test_lugat_korunur():
     assert (DERLEME / "kanar.json").read_bytes() == once
 
 
+# ---------- 1.6.0: ilk anlam, kişi kartı, karşılık etiketi ----------
+def test_zayif_anlam():
+    from cekirdek.normal import ad_tanimi, karsilik_mi, zayif_anlam
+    for metin, baslik in (("uçurum kelimesinin eş anlamlısı", "yar"), ("Türk", "Türk"), ("hayal sözcüğünün çekimi:; belirtme tekil", "hayali"),
+                          ("hayalî kavramının yanlış kullanımı", "hayali"), ("(bkz. sıbyân)", "sıbye")):
+        assert zayif_anlam(metin, baslik), metin
+    for metin in ("yer çekiminin etkisiyle aşağıya inmek.", "Bir erkek adı.", "cümle içinde iki yüklemi birbirine bağlar", "kıyı"):
+        assert not zayif_anlam(metin, "x"), metin
+    assert ad_tanimi("Bir erkek adı.") and not ad_tanimi("Türkiye Cumhuriyeti sınırları içinde yaşayan halk")
+    assert karsilik_mi("öğretici, öğretmen, muallim", "öğretmen") and karsilik_mi("su", "su") and karsilik_mi("deniz (bkz. bahr)", "deniz")
+    for metin, kelime in (("kitap, mecmua, makale başlığı", "kitap"), ("at, araba, otomobil gibi kara taşıtları", "araba"),
+                          ("deniz, nehir, göl kenarı, yalı, kıyı", "deniz"), ("dört unsur ateş, hava, su, toprak", "su")):
+        assert not karsilik_mi(metin, kelime), metin
+
+
+def test_ilk_anlam_ve_kisi_karti():
+    from cekirdek import arama, ceviri
+    db = bos_db()
+    db.row_factory = sqlite3.Row
+    db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", aktar.KAYNAKLAR)
+    y = aktar.Yazici(db)
+    y.kayit(baslik="baki", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("ölümsüz kelimesinin eş anlamlısı", None), ("Kalıcı olan.", None)],
+            ornekler=[(0, "birinci", None, None, None, None, None, None), (1, "ikinci", None, None, None, None, None, None)])
+    y.kayit(baslik="Türk", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("Türk", None)])
+    y.kayit(baslik="Türk", dil="tr", tur="özel ad", kaynak="trwikt", anlamlar=[("Türkçe konuşan soy.", None)])
+    y.kayit(baslik="yar", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("kıyı", None)])
+    y.kayit(baslik="yâr", dil="tr", tur="kelime", kaynak="trwikt", koken="Fa", anlamlar=[("sevgili", None)])
+    y.kayit(baslik="bilgi", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("Öğrenilen şey.", None)])
+    mal = y.kayit(baslik="malumat", dil="ota", tur="kelime", kaynak="trwikt", koken="Ar", anlamlar=[("bilgi", None)])
+    y.kayit(baslik="bilgisayar", dil="tr", tur="kelime", kaynak="trwikt", anlamlar=[("Elektronik aygıt.", None)])
+    db.execute("INSERT INTO karsilik (tr_norm,kayit_id,puan,yol,bonus) VALUES ('bilgi',?,3.1,'tanım',0)", (mal,))
+    db.executemany("INSERT INTO yazar (id, ad, gorunen, yasam, biyografi) VALUES (?,?,?,?,?)",
+                   [("fuzuli", "Fuzûlî", None, "ö. 1556", "Divan şairi."), ("kanuni", "Kanuni Sultan Süleyman", "Kanuni Sultan Süleyman (Muhibbî)", "", ""),
+                    ("tanpinar", "Ahmet Hamdi Tanpınar", None, "", ""), ("bilgi", "Ayşe Bilgi", None, "", "")])
+    aktar.gondermeleri_sona_al(db)
+    with derleme_klasoru(ana_anlam={"yâr": "sevgili"}):
+        aktar.ana_anlamlari_sec(db)
+    assert [r[0] for r in db.execute("SELECT metin FROM ornek ORDER BY anlam_sira")] == ["ikinci", "birinci"]  # örnek anlamıyla gider
+
+    def ilk(q):
+        return arama.ara(db, q)["sonuclar"][0]["kayitlar"][0]["anlam"], arama.madde(db, q)["kayitlar"][0]["anlamlar"][0]["metin"]
+    assert ilk("baki") == ("Kalıcı olan.",) * 2, ilk("baki")
+    assert ilk("Türk") == ("Türkçe konuşan soy.",) * 2, ilk("Türk")
+    assert ilk("yar") == ("sevgili",) * 2, ilk("yar")
+    for q, beklenen in (("fuzuli", ["fuzuli"]), ("Muhibbî", ["kanuni"]), ("Tanpınar", ["tanpinar"]), ("bilgi", []), ("baki", [])):
+        assert [k["id"] for k in arama.ara(db, q)["yazarlar"]] == beklenen, q  # sözlükte kelime olan soyadı kişi kartı açmaz
+    assert ceviri.turkceden_osmanlicaya(db, "bilgiler")["oneriler"][0]["madde"] == "malumat"
+    assert not ceviri.turkceden_osmanlicaya(db, "bilgisayar")["oneriler"]
+
+
+def test_ad_yazilislari():
+    satirlar = json.loads((DERLEME / "ad_yazilis.json").read_text(encoding="utf-8"))
+    from cekirdek.normal import arap_mi
+    assert len(satirlar) > 450 and all(arap_mi(json.dumps(s, ensure_ascii=False)) for s in (satirlar if isinstance(satirlar, list) else satirlar.items()))
+
+
+def test_vektor_nicelemesi():
+    try:
+        import numpy as np
+    except ImportError:
+        print("  (numpy yok, atlandı)")
+        return
+    from cekirdek import anlam
+    v = np.random.default_rng(1).normal(size=(200, 64)).astype("float32")
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    q, olcek = anlam.nicele(v)
+    assert q.dtype == np.int8 and np.abs(q * np.asarray(olcek).reshape(-1, 1) - v).max() < 0.005
+
+
 def main():
     hata = 0
     for ad, islev in list(globals().items()):

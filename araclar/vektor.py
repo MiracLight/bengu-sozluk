@@ -46,7 +46,8 @@ def main():
     print(f"  bitti ({time.time() - t0:.0f} sn)")
 
     hedef = anlam.VEKTOR_DOSYASI if anlam.MODEL_ADI != "e5-small" else KOK / "veri" / "vektor-e5-small.npz"
-    np.savez(hedef, kayit_id=k_id, kayit_v=k_v.astype(np.float16), satir_id=s_id, satir_v=s_v.astype(np.float16))
+    (k_v, k_olcek), (s_v, s_olcek) = anlam.nicele(k_v), anlam.nicele(s_v)
+    np.savez(hedef, kayit_id=k_id, kayit_v=k_v, kayit_olcek=k_olcek, satir_id=s_id, satir_v=s_v, satir_olcek=s_olcek)
     print(f"Kaydedildi: {hedef.stat().st_size / 1e6:.0f} MB, toplam {time.time() - t0:.0f} sn")
 
 

@@ -129,6 +129,19 @@ def _denetli():
         return {}
 
 
+_ADLAR = _ALISTIRMA.with_name("ad_yazilis.json")
+
+
+@lru_cache(maxsize=1)
+def _adlar():
+    """Kişi adlarının gelenekteki yazılışı (Mehmet → محمد). Üçüncü alan dayanağıdır: Vikisözlük'ün köken bilgisi, sözlükteki
+    başka kayıtlar ("derlem") ya da yalnız genel bilgi."""
+    try:
+        return {normal(a): o for a, o, _ in json.loads(_ADLAR.read_text(encoding="utf-8"))}
+    except (OSError, ValueError):
+        return {}
+
+
 _BIRLIK = str.maketrans({"ک": "ك", "گ": "ك", "ڭ": "ك", "ي": "ی", "ى": "ی"})
 
 
@@ -154,7 +167,12 @@ def yazilis(db, kelime, haric=None):
     oy = Counter()
     if n in _denetli() and haric is None:
         oy[_duzelt(_denetli()[n])] += 8
+    # Büyük harfle yazılan ya da başka anlamı olmayan ad: Ali علی (âlî عالی değil), Kadir قادر
     sapka = any(c in _UZUN for c in kucuk(kelime))
+    ad = _adlar().get(n) if haric is None and not sapka else None
+    if ad and (kelime[:1].isupper() or n == "ali" or not any(kucuk(r[0]) == kucuk(kelime) for r in db.execute(
+            "SELECT baslik FROM kayit WHERE norm=? AND tur!='özel ad' AND osmanli IS NOT NULL", (n,)))):
+        oy[ad] += 20
     for r in db.execute("SELECT osmanli, kaynak_id, dil, baslik, tur FROM kayit WHERE norm=? AND osmanli IS NOT NULL", (n,)):
         for o in re.split(r"\s*[,،;/]\s*", r[0]):
             o = _duzelt(o)

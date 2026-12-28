@@ -194,6 +194,7 @@ h1, h2, h3 { font-weight: 600; }
 .kucuk-ara { width: 100%; font: inherit; font-size: 15px; padding: 6px 12px; border: 1px solid var(--altin); border-radius: 16px; background: #fff8e8; color: var(--murekkep); margin-bottom: 6px; }
 .yazar-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
 .yazar-kart { display: flex; gap: 16px; text-decoration: none; color: inherit; padding: 18px; }
+#icerik section > .yazar-kart { margin-bottom: 14px; }
 .yazar-kart:hover { border-color: var(--altin); }
 .yazar-kart h3 { margin: 0; color: var(--bordo); }
 .yazar-kart p { margin: 6px 0; font-size: 16px; }

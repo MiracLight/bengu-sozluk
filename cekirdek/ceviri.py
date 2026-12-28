@@ -36,7 +36,8 @@ def _lemma_adaylari(db, q):
     yield q, None
     for (lem,) in db.execute("SELECT DISTINCT lemma FROM cekim WHERE norm=?", (q,)):
         yield normal(lem), "çekim"
-    if " " not in q:
+    # Sözlükte madde olan kelimenin baş kısmı onun kökü sayılmaz: bilgisayar "bilgi", televizyon "tel" diye çevrilmesin
+    if " " not in q and not db.execute("SELECT 1 FROM kayit WHERE norm=? AND tur!='özel ad' LIMIT 1", (q,)).fetchone():
         for n in range(len(q) - 1, 2, -1):
             if db.execute("SELECT 1 FROM karsilik WHERE tr_norm=? LIMIT 1", (q[:n],)).fetchone():
                 yield q[:n], "kök"

@@ -230,6 +230,7 @@
 
   // ---------- Sayfa ----------
   function sayfa(q, p) {
+    fetch("/api/isit").catch(() => {});  // anlamca arama için model arka planda yüklensin
     durum = oku(q, p);
     acik = {};
     B.icerik.innerHTML = `

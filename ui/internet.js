@@ -199,10 +199,12 @@
     kart.ekle(kaynaklar);
     const s = sonuc.sentez;
     const ozet = sentezHTML(s, sonuc, true).trim();
+    const ulasilan = sonuc.onbellekten || bolum.querySelector(".int-durum .int-var, .int-durum .int-yok");
     const sozlukVar = kaynaklar.some(k => k.tur === "sözlük");
     sentezKutu.innerHTML = (ozet || (sonuc.tahmin ? "" : `<p class="bos">${kaynaklar.length
         ? (sozlukVar ? "Bulunan sözlük kayıtları aşağıdadır." : "Kaynaklarda bu kelimenin açık bir tanımı bulunamadı; geçtiği yerler aşağıdadır.")
-        : "Bu kelime sorulan kaynakların hiçbirinde bulunamadı."}</p>`)) + (sonuc.tahmin ? tahminHTML(sonuc.tahmin) : "");
+        : ulasilan ? "Bu kelime, yanıt veren kaynakların hiçbirinde bulunamadı."
+        : "Kaynakların hiçbirine ulaşılamadı. Bağlantınız kesik olabilir ya da ağınız bu siteleri engelliyor olabilir."}</p>`)) + (sonuc.tahmin ? tahminHTML(sonuc.tahmin) : "");
     $(".int-ust").innerHTML = `${s ? `<span class="rozet donem" title="Özeti yazan yapay zekâ">${U.kacis(s.saglayici)}</span>` : ""}
       <span class="yontem-notu">${sonuc.onbellekten ? `${U.kacis(sonuc.tarih)} · bu bilgisayarda kayıtlı` : `${serit.sayi()} kaynağa soruldu, ${((performance.now() - basla) / 1000).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} sn`}</span>
       <button class="tus kucuk" type="button">Yeniden araştır</button>`;
@@ -236,10 +238,12 @@
     kutu.innerHTML = `<p class="int-serit"><b>İnternetten</b> <span class="bos">soruluyor…</span></p>`;
     const yaz = h => { if (kutu.isConnected) kutu.querySelector(".int-serit").innerHTML = `<b>İnternetten</b> <span>${h}</span>`; };
     const ONCELIK = ["Vikipedi", "Vikiveri", "Vikisöz"];
-    let sira = ONCELIK.length, soruldu = false;
+    const yanitsiz = new Set(), bos = [];  // ulaşılamayan kaynak "kayıt yok" sayılmaz
+    let sira = ONCELIK.length;
     try {
       await akis("akis", { q: kelime, mod: "hafif", oto: "1" }, kutu, o => {
-        if (o.t === "yerel") soruldu = o.bekleyen.length > 0;
+        if (o.t === "yerel") o.bekleyen.forEach(ad => yanitsiz.add(ad));
+        if (o.t === "kaynak" && !o.hata) { yanitsiz.delete(o.ad); if (!o.kaynaklar.length) bos.push(o.ad); }
         const k = o.t === "kaynak" && o.kaynaklar[0], n = ONCELIK.indexOf(o.ad);
         if (!k || n >= sira) return;
         sira = n;  // daha açıklayıcı kaynak gelince satır onunla değişir
@@ -248,7 +252,10 @@
       });
     } catch { /* aşağıda ele alınır */ }
     if (sira < ONCELIK.length || !kutu.isConnected) return;
-    if (soruldu) yaz(`<span class="bos">Vikipedi, Vikiveri ve Vikisöz'de “${U.kacis(kelime)}” için kayıt bulunamadı.</span>`);
+    const notlar = [];
+    if (bos.length) notlar.push(`“${U.kacis(kelime)}” için kayıt bulunamadı: ${bos.map(U.kacis).join(", ")}.`);
+    if (yanitsiz.size) notlar.push(`Ulaşılamadı: ${[...yanitsiz].map(U.kacis).join(", ")}.${bos.length ? "" : " Bağlantınız kesik olabilir ya da ağınız bu siteleri engelliyor olabilir."}`);
+    if (notlar.length) yaz(`<span class="bos">${notlar.join(" ")}</span>`);
     else kutu.innerHTML = "";
   }
 

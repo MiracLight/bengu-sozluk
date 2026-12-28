@@ -12,6 +12,7 @@ veriler = [
     (str(KOK / "veri" / "bengu.db"), "veri"),
     (str(KOK / "veri" / "redhouse"), "veri/redhouse"),
     (str(KOK / "veri" / "derleme" / "alistirma.json"), "veri/derleme"),  # başlangıç alıştırması
+    (str(KOK / "veri" / "derleme" / "ad_yazilis.json"), "veri/derleme"),  # kişi adlarının Osmanlıca yazılışı
 ]
 for ad in ("model_quantized.onnx", "tokenizer.json", "config.json", "LISANS.md"):
     if (KOK / "modeller" / MODEL / ad).exists():

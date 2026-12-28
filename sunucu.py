@@ -435,6 +435,21 @@ def guncelleme_denetle(p=None):
 ROTALAR["/api/guncelleme"] = guncelleme_denetle
 
 
+_isindi = [False]
+
+
+def isit():
+    """Anlam modelini arka planda yükler. Rehber ya da Beyit sayfası açılınca çağrılır; yalnız sözlük kullanan biri için
+    model (~600 MB) hiç yüklenmez."""
+    if not _isindi[0] and anlam.hazir():
+        _isindi[0] = True
+        threading.Thread(target=_isit, daemon=True).start()
+    return {"anlamsal": anlam.hazir()}
+
+
+ROTALAR["/api/isit"] = lambda p: isit()
+
+
 def _isit():
     try:
         anlam.kodla(["ısınma"])
@@ -465,9 +480,7 @@ def olustur(port=0):
     """Sunucuyu oluşturur (port=0: boş bir bağlantı noktası seçilir). serve_forever() çağıran tarafa kalır."""
     sunucu = Sunucu(("127.0.0.1", port), Isleyici)
     threading.Thread(target=_hazirla, daemon=True).start()
-    if anlam.hazir():  # modeli arka planda ısıt: ilk Rehber sorusu beklemesin
-        threading.Thread(target=_isit, daemon=True).start()
-    else:
+    if not anlam.hazir():
         gunluk.info("Anlamsal arama kapalı (model ya da vektör dizini yok); Rehber kural tabanlı çalışır.")
     return sunucu
 

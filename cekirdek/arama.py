@@ -17,7 +17,7 @@ import unicodedata
 from pathlib import Path
 
 from . import oneri as oneri_
-from .normal import normal, ascii_, arap_normal, arap_mi, metin_onar
+from .normal import normal, ascii_, arap_normal, arap_mi, metin_onar, zayif_anlam, ad_tanimi
 
 VERITABANI = Path(__file__).resolve().parent.parent / "veri" / "bengu.db"
 KAYNAK_SIRA = {"bengu": 0, "trwikt": 1, "enwikt-ota": 2, "enwikt-otk": 3}
@@ -148,7 +148,8 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     if tam_var:
         kok = None  # kelime yazıldığı biçimiyle sözlükte var; "sözlük biçimi …" notu yanıltır
     if not puan:
-        return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok, "eserler": _eserler(db, sorgu), "duzeltme": duzeltme}
+        return {"sorgu": sorgu, "toplam": 0, "sonuclar": [], "kok": kok, "eserler": _eserler(db, sorgu),
+                "yazarlar": yazar_bul(db, sorgu), "duzeltme": duzeltme}
 
     # Süzgeçler
     kosul, arg = [f"k.id IN ({','.join('?' * len(puan))})"], list(puan)
@@ -165,7 +166,7 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
         SELECT k.id, k.baslik, k.norm, k.dil, k.tur, k.koken, k.osmanli, k.eski_yazi, k.kaynak_id, k.aciklama_dili,
                {"k.sinif" if sinir else "NULL"} AS sinif,
                EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira<0) AS ana,  -- ana_anlam.json
-               (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam,
+               (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam,  -- gönderme tanımları aktarımda sona alınır
                (SELECT COALESCE(yazar,'') || '|' || COALESCE(eser,'') || '|' || COALESCE(yuzyil,'')
                   FROM ornek WHERE kayit_id=k.id AND yazar IS NOT NULL LIMIT 1) AS kunye
         FROM kayit k WHERE {' AND '.join(kosul)}""", arg).fetchall()
@@ -188,12 +189,14 @@ def ara(db, sorgu, donem="", koken="", tur="", dil="", kaynak="", sayfa=1, boyut
     sirali = sorted(gruplar.values(), key=lambda g: (-g["puan"], len(g["baslik"]), g["baslik"]))
     for g in sirali:
         # Türkçe tanımlı kayıt önce (Dersim: İngilizce kelime kaydı yerine Türkçe "Tunceli ilinin eski adı")
-        g["kayitlar"].sort(key=lambda k: (not (k["aciklama_dili"] == "tr" and k["anlam"]), *_oncelik(k, sorgu, kok and kok["madde"]),
-                                          not k["ana"], KAYNAK_SIRA.get(k["kaynak_id"], 9)))
+        # ve yalnız başka kelimeye gönderen kayıt gerçek tanımlı olandan sonra
+        g["kayitlar"].sort(key=lambda k: (not (k["aciklama_dili"] == "tr" and k["anlam"]), not k["ana"] and _zayif(k, [k["anlam"]]), *_oncelik(k, sorgu, kok and kok["madde"]),
+                                          KAYNAK_SIRA.get(k["kaynak_id"], 9)))
         g["baslik"] = g["kayitlar"][0]["baslik"]
     bas = (max(1, sayfa) - 1) * boyut
     return {"sorgu": sorgu, "toplam": len(sirali), "sonuclar": sirali[bas:bas + boyut], "kok": kok,
-            "sayfa": sayfa, "boyut": boyut, "eserler": _eserler(db, sorgu) if sayfa <= 1 else [], "duzeltme": duzeltme}
+            "sayfa": sayfa, "boyut": boyut, "eserler": _eserler(db, sorgu) if sayfa <= 1 else [],
+            "yazarlar": yazar_bul(db, sorgu) if sayfa <= 1 else [], "duzeltme": duzeltme}
 
 
 def tamlama_yazimlari(q):
@@ -238,7 +241,43 @@ def _oncelik(k, *bicimler):
     b = unicodedata.normalize("NFC", k["baslik"]).casefold()
     tam = any(b == unicodedata.normalize("NFC", x or "").strip().casefold() for x in bicimler)
     kisaltma = k["tur"] == "kısaltma" or k["baslik"].endswith(".")
-    return (k["tur"] == "özel ad", kisaltma, not tam)
+    # ana_anlam.json'da seçilen kayıt (yâr: sevgili) düzeltme işaretsiz aramada tam eş yazılıştan (yar: kıyı) da önce gelir
+    ana = k["ana"] and (tam or not re.search("[âîûê]", (bicimler[0] or "").casefold()))
+    return (not ana, k["tur"] == "özel ad", kisaltma, not tam)
+
+
+def _zayif(k, metinler):
+    """Kaydın bütün tanımları başka maddeye mi gönderiyor, yalnız ad mı bildiriyor?"""
+    return all(zayif_anlam(m, k["baslik"]) or (k["tur"] == "özel ad" and ad_tanimi(m)) for m in metinler)
+
+
+_YAZAR_DIZINI = {}  # veritabanı yolu -> [(aranabilir adlar, soyadı, kart)]
+
+
+def yazar_bul(db, sorgu, n=4):
+    """Aranan söz bir şairin ya da yazarın adıysa kişi kartı. Yalnız soyadı yazılmışsa (Tanpınar), o söz ayrıca bir
+    kelime değilse gösterilir (Kaya, Güneş)."""
+    q = ascii_(sorgu)
+    if len(q) < 3 or arap_mi(sorgu):
+        return []
+    yol = db.execute("PRAGMA database_list").fetchone()[2]
+    if not yol or yol not in _YAZAR_DIZINI:
+        dizin = []
+        for y in db.execute("SELECT id, ad, gorunen, yasam, biyografi FROM yazar"):
+            adlar = {ascii_(re.sub(r"\([^)]*\)", " ", a)) for a in (y[1], y[2]) if a}
+            soyadlar = {a.split()[-1] for a in adlar if " " in a}
+            adlar |= {ascii_(m) for a in (y[1], y[2]) for m in re.findall(r"\(([^)]*)\)", a or "")}  # mahlas: Muhibbî, Avnî
+            dizin.append((adlar, soyadlar,
+                          {"id": y[0], "ad": y[2] or y[1], "yasam": y[3], "biyografi": y[4]}))
+        if yol:
+            _YAZAR_DIZINI[yol] = dizin
+    else:
+        dizin = _YAZAR_DIZINI[yol]
+    bulunan = [k for adlar, _, k in dizin if q in adlar]
+    if not bulunan and " " not in q and \
+            not db.execute("SELECT 1 FROM kayit WHERE norm=? AND tur!='özel ad' LIMIT 1", (normal(sorgu),)).fetchone():
+        bulunan = [k for _, soyadlar, k in dizin if q in soyadlar]
+    return bulunan[:n]
 
 
 _PARCA = re.compile(r"\s*[;,]\s*")
@@ -428,18 +467,27 @@ def _cifti_at(kayitlar):
 
 def madde(db, baslik):
     n = normal(baslik)
-    kayitlar = db.execute("""SELECT k.*, s.ad AS kaynak_ad, s.kisa AS kaynak_kisa, s.lisans AS kaynak_lisans, s.url AS kaynak_url
+    kayitlar = db.execute("""SELECT k.*, s.ad AS kaynak_ad, s.kisa AS kaynak_kisa, s.lisans AS kaynak_lisans, s.url AS kaynak_url,
+                                    EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira<0) AS ana
                              FROM kayit k JOIN kaynak s ON s.id=k.kaynak_id WHERE k.norm=?
-                             ORDER BY k.tur='özel ad', NOT EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id AND sira<0),
-                                      s.sira, k.id""", (n,)).fetchall()
+                             ORDER BY k.tur='özel ad', ana DESC, s.sira, k.id""", (n,)).fetchall()
     kayitlar = sorted(kayitlar, key=lambda k: _oncelik(k, baslik))
     if not kayitlar:
         return None
     ayrinti = [_kayit_ayrinti(db, k) for k in kayitlar]
     # Aynı türde Türkçe açıklamalı kayıt İngilizce açıklamalıdan önce gelir (sıralama kararlı: diğer öncelikler korunur)
     # Tanımı yalnız kelimenin kendisi olan kayıt ("cevr: cevr") gerçek tanımların ardından gelir
-    ayrinti.sort(key=lambda k: (k["tur"] == "özel ad", not (k["aciklama_dili"] == "tr" and k["anlamlar"]),
-                                all(normal(a["metin"]) == n for a in k["anlamlar"])))
+    # Türkçe kelime kaydı yalnız başka maddeye gönderiyorsa ("Türk: Türk") tanımlı özel ad kaydı onun önüne geçer
+    def sira(k):
+        if k["ana"]:
+            return 0
+        turkce, ozel = k["aciklama_dili"] == "tr" and bool(k["anlamlar"]), k["tur"] == "özel ad"
+        zayif = _zayif(k, [a["metin"] for a in k["anlamlar"]])
+        return (1 if turkce and not zayif else 4) if ozel else (0 if turkce and not zayif else 2 if turkce else 3)
+    siralar = {k["id"]: sira(k) for k in ayrinti}
+    if 0 in siralar.values() or 2 not in siralar.values():
+        siralar = {i: 4 if s == 1 else s for i, s in siralar.items()}
+    ayrinti.sort(key=lambda k: siralar[k["id"]])
     sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": _lugat_birlestir(_cifti_at(ayrinti))}
     for k in sonuc["kayitlar"]:
         if k["aciklama_dili"] == "tr":
