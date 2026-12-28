@@ -135,7 +135,8 @@ _ADLAR = _ALISTIRMA.with_name("ad_yazilis.json")
 @lru_cache(maxsize=1)
 def _adlar():
     """Kişi adlarının gelenekteki yazılışı (Mehmet → محمد). Üçüncü alan dayanağıdır: Vikisözlük'ün köken bilgisi, sözlükteki
-    başka kayıtlar ("derlem") ya da yalnız genel bilgi."""
+    başka kayıtlar ("derlem"), Arapça ve Farsça Vikipedi'nin sayfa adları ("vikipedi"), yazılışı bilinen köküyle kurulan ad
+    ("köken": Sabriye, sabrî + ye) ya da yalnız genel bilgi ("genel")."""
     try:
         return {normal(a): o for a, o, _ in json.loads(_ADLAR.read_text(encoding="utf-8"))}
     except (OSError, ValueError):

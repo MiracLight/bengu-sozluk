@@ -306,12 +306,6 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "ahkarl",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "sıfat"
-},
-{
 "baslik": "abra",
 "tur": "kelime",
 "koken": "Ar",
@@ -390,7 +384,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "acfifet",
+"baslik": "acâfet",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -402,7 +396,7 @@
 "soz_turu": null
 },
 {
-"baslik": "acâib-i sab'a-i filem",
+"baslik": "acâib-i seb'a-i âlem",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -1386,8 +1380,8 @@
 "soz_turu": null
 },
 {
-"baslik": "âfeü-nümûn",
-"tur": "kelime",
+"baslik": "âfet-nümûn",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -1968,7 +1962,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ahbfirî",
+"baslik": "ahbârî",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -2400,7 +2394,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ahkâm-ı adâfet",
+"baslik": "ahkâm-ı adâlet",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -2610,7 +2604,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ahrmed",
+"baslik": "ahmed",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -2904,7 +2898,7 @@
 "soz_turu": null
 },
 {
-"baslik": "âhû-yi sifîd",
+"baslik": "âhû-yi sefîd",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -3330,12 +3324,6 @@
 "soz_turu": null
 },
 {
-"baslik": "akanı",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "isim"
-},
-{
 "baslik": "akbeh",
 "tur": "kelime",
 "koken": "Ar",
@@ -3360,7 +3348,7 @@
 "soz_turu": null
 },
 {
-"baslik": "akd-i hibâlo-i izdivaç",
+"baslik": "akd-i hibâle-i izdivâc",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -3612,7 +3600,7 @@
 "soz_turu": null
 },
 {
-"baslik": "akf-ı beşer",
+"baslik": "akl-ı beşer",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -3714,7 +3702,7 @@
 "soz_turu": null
 },
 {
-"baslik": "akns",
+"baslik": "aknâ",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -4152,8 +4140,8 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "ale",
-"tur": "kelime",
+"baslik": "ale-l-gafle",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "zarf"
 },
@@ -4236,8 +4224,8 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "alfi-merâtibihim",
-"tur": "kelime",
+"baslik": "alâ-merâtibihim",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "zarf"
 },
@@ -4860,7 +4848,7 @@
 "soz_turu": null
 },
 {
-"baslik": "âmed ü şûd",
+"baslik": "âmed ü şüd",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -5436,7 +5424,7 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "anöd",
+"baslik": "anûd",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -6438,7 +6426,7 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "arzânîo",
+"baslik": "arzânî",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "zarf"
@@ -7050,7 +7038,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "âsitân-ı memâlilc-sitân",
+"baslik": "âsitân-ı memâlik-sitân",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -7602,7 +7590,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "âşûb-i restehîz ü kıyamet",
+"baslik": "âşûb-i restâhîz ü kıyâmet",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -8022,7 +8010,7 @@
 "soz_turu": null
 },
 {
-"baslik": "atfâl",
+"baslik": "atlâl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -8130,7 +8118,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "atfih",
+"baslik": "atûh",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -8958,7 +8946,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "a'zü",
+"baslik": "a'zâ",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -9426,7 +9414,7 @@
 "soz_turu": null
 },
 {
-"baslik": "bâ-emrd âlî",
+"baslik": "bâ-emr-i âlî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -9462,13 +9450,13 @@
 "soz_turu": null
 },
 {
-"baslik": "azze ensâruh",
+"baslik": "azze ensâruhû",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "azze nasruh",
+"baslik": "azze nasruhû",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -10224,7 +10212,7 @@
 "soz_turu": null
 },
 {
-"baslik": "bahfirât",
+"baslik": "bahârât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -10381,12 +10369,6 @@
 },
 {
 "baslik": "bahr-i kulzum",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "barh-i lût",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -10866,7 +10848,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "bâiâterîn",
+"baslik": "bâlâterîn",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
@@ -11196,8 +11178,8 @@
 "soz_turu": null
 },
 {
-"baslik": "bâr-ğîr",
-"tur": "kelime",
+"baslik": "bâr-gîr",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -11346,7 +11328,7 @@
 "soz_turu": null
 },
 {
-"baslik": "başata",
+"baslik": "basala",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -12258,8 +12240,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "bedeviy-âne",
-"tur": "kelime",
+"baslik": "bedevî-yâne",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "zarf"
 },
@@ -12570,7 +12552,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "bebe",
+"baslik": "behc",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -13170,7 +13152,7 @@
 "soz_turu": null
 },
 {
-"baslik": "belli",
+"baslik": "belîl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -13200,7 +13182,7 @@
 "soz_turu": "edat"
 },
 {
-"baslik": "beli",
+"baslik": "bell",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -13272,7 +13254,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "benim",
+"baslik": "bem",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -13374,7 +13356,7 @@
 "soz_turu": null
 },
 {
-"baslik": "bende-i halka-begûş",
+"baslik": "bende-i halka-be-gûş",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -14124,7 +14106,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "berkıyyfe",
+"baslik": "berkıyye",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -14316,7 +14298,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ber-vech-i meşroh",
+"baslik": "ber-vech-i meşrûh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -14436,7 +14418,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "besgoy",
+"baslik": "besgûy",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "sıfat"
@@ -14448,7 +14430,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "besle",
+"baslik": "besîc",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -14467,12 +14449,6 @@
 },
 {
 "baslik": "beskele",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "isim"
-},
-{
-"baslik": "besinin",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -14580,13 +14556,13 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "besâat",
+"baslik": "beşâat",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
 },
 {
-"baslik": "beşim",
+"baslik": "beşâm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -14634,7 +14610,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "baş",
+"baslik": "beşm",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -15048,7 +15024,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "beyiek",
+"baslik": "beylek",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -15084,7 +15060,7 @@
 "soz_turu": null
 },
 {
-"baslik": "beyn-el-hafk",
+"baslik": "beyn-el-halk",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -15390,7 +15366,7 @@
 "soz_turu": null
 },
 {
-"baslik": "bezl-i nükod",
+"baslik": "bezl-i nukud",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -16344,7 +16320,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "bifâd",
+"baslik": "bilâd",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -16512,8 +16488,8 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "bikmüşâhede",
-"tur": "kelime",
+"baslik": "bil-müşâhede",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "zarf"
 },
@@ -17574,7 +17550,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "bostan",
+"baslik": "bostân",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -17610,7 +17586,7 @@
 "soz_turu": null
 },
 {
-"baslik": "bo'd-ı mizvs",
+"baslik": "bu'd-ı müzevvâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -18054,12 +18030,6 @@
 "soz_turu": null
 },
 {
-"baslik": "bûvahyâ",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "isim"
-},
-{
 "baslik": "bûyçe",
 "tur": "kelime",
 "koken": "Fa",
@@ -18348,7 +18318,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "bü-i-fudûlâne",
+"baslik": "bü-l-fudûl-âne",
 "tur": "tamlama",
 "koken": "Fa",
 "soz_turu": null
@@ -18570,7 +18540,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "bürhet-en min-ez-zemân",
+"baslik": "bürheten min-ez-zemân",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -18612,7 +18582,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "bürü",
+"baslik": "bürû'",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -18714,7 +18684,7 @@
 "soz_turu": null
 },
 {
-"baslik": "büt-i perîneş",
+"baslik": "büt-i perî-veş",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -18840,8 +18810,8 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "câ",
-"tur": "kelime",
+"baslik": "cân-fedâ",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "isim"
 },
@@ -18996,7 +18966,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "ça'fer",
+"baslik": "ca'fer",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -19182,7 +19152,7 @@
 "soz_turu": null
 },
 {
-"baslik": "câm-ı minâreng",
+"baslik": "câm-ı mînâ-reng",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -19818,7 +19788,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "cebi",
+"baslik": "cebl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -20100,7 +20070,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cehilet",
+"baslik": "cehâlet",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -20112,7 +20082,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "cebele",
+"baslik": "cehele",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -20160,7 +20130,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "çehl-i müretckeb",
+"baslik": "cehl-i mürekkeb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -20340,7 +20310,7 @@
 "soz_turu": null
 },
 {
-"baslik": "celi",
+"baslik": "cell",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -20904,7 +20874,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cereyân-ı messlih",
+"baslik": "cereyân-ı mesâlih",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -20928,7 +20898,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cerh fî-hükm-il-hats",
+"baslik": "cerh fî-hükm-il-hatâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -20940,7 +20910,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cerh-i mushin",
+"baslik": "cerh-i müshin",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -20982,7 +20952,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ceride-i havldis",
+"baslik": "cerîde-i havâdis",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -20992,18 +20962,6 @@
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
-},
-{
-"baslik": "cerîha-i iltiyâm-nâ-pezîz",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "çerim",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "sıfat"
 },
 {
 "baslik": "cerime",
@@ -21198,7 +21156,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cevâhir-i ufviyye",
+"baslik": "cevâhir-i ulviyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -21523,12 +21481,6 @@
 },
 {
 "baslik": "cezâ-yi sezâ",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "cezâ-yi sinimmfir",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -22140,7 +22092,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cinân-ül-cenfin",
+"baslik": "cinân-ül-cenân",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -22170,7 +22122,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cinfis-ı tamm",
+"baslik": "cinâs-ı tâmm",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -22290,7 +22242,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cısm-i hâil",
+"baslik": "cism-i hâil",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -22668,7 +22620,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cûdeyy",
+"baslik": "cüdeyy",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -22986,7 +22938,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "cünih",
+"baslik": "cünâh",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -23988,7 +23940,7 @@
 "soz_turu": null
 },
 {
-"baslik": "çengil-i şahin",
+"baslik": "çengel-i şâhîn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -24144,7 +24096,7 @@
 "soz_turu": null
 },
 {
-"baslik": "çeşm-i mahmür",
+"baslik": "çeşm-i mahmûr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -24192,7 +24144,7 @@
 "soz_turu": null
 },
 {
-"baslik": "çeşmân-ı dil-füroş",
+"baslik": "çeşmân-ı dil-fürûz",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -24858,7 +24810,7 @@
 "soz_turu": null
 },
 {
-"baslik": "dahi",
+"baslik": "dahl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -25230,7 +25182,7 @@
 "soz_turu": null
 },
 {
-"baslik": "dâne-i şirâre",
+"baslik": "dâne-i şerâre",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -25345,12 +25297,6 @@
 },
 {
 "baslik": "dâr-ı zimmet",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "dâr-ül-cihid",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -25590,7 +25536,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "dârû-yi bür'üs-saa",
+"baslik": "dârû-yi bür'-üs-sâa",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -26022,7 +25968,7 @@
 "soz_turu": null
 },
 {
-"baslik": "defîn-i hik-i ıtırnâk",
+"baslik": "defîn-i hâk-i ıtır-nâk",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -26322,7 +26268,7 @@
 "soz_turu": null
 },
 {
-"baslik": "deli",
+"baslik": "dell",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -26556,7 +26502,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "dertle",
+"baslik": "denîe",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -26652,7 +26598,7 @@
 "soz_turu": null
 },
 {
-"baslik": "dere",
+"baslik": "derc",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -26886,7 +26832,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "derhâr",
+"baslik": "derhor",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "sıfat"
@@ -26970,7 +26916,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "der-ırıiyân etmek",
+"baslik": "der-miyân etmek",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -27390,7 +27336,7 @@
 "soz_turu": null
 },
 {
-"baslik": "devâi'd-dehr",
+"baslik": "devâhi-d-dehr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -27444,7 +27390,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "devin",
+"baslik": "devân",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "sıfat"
@@ -27690,7 +27636,7 @@
 "soz_turu": null
 },
 {
-"baslik": "derv-i lâle",
+"baslik": "devr-i lâle",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -28566,8 +28512,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "dil-zınde",
-"tur": "kelime",
+"baslik": "dil-zinde",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -28578,7 +28524,7 @@
 "soz_turu": null
 },
 {
-"baslik": "dimiğ",
+"baslik": "dimâg",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -28986,13 +28932,13 @@
 "soz_turu": null
 },
 {
-"baslik": "ducrsi-ver",
-"tur": "kelime",
+"baslik": "ducret-ver",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "dûçâr-ı hayret ü ızsırâb",
+"baslik": "dûçâr-ı hayret ü ıztırâb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -29035,12 +28981,6 @@
 },
 {
 "baslik": "dûd-ül-medîne",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "dûd-i dil-i pür-steş",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -29460,12 +29400,6 @@
 "soz_turu": null
 },
 {
-"baslik": "dücı",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
 "baslik": "dücne",
 "tur": "kelime",
 "koken": "Ar",
@@ -29700,7 +29634,7 @@
 "soz_turu": null
 },
 {
-"baslik": "dürr-i nefîd",
+"baslik": "dürr-i nadîd",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -29754,7 +29688,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "dürü",
+"baslik": "dürû'",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -29838,7 +29772,7 @@
 "soz_turu": null
 },
 {
-"baslik": "düşür",
+"baslik": "düsür",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -30798,7 +30732,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "ecrıbe",
+"baslik": "ecribe",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -31950,7 +31884,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ehadivyet-ül-ayn",
+"baslik": "ehadiyyet-ül-ayn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -32646,7 +32580,7 @@
 "soz_turu": null
 },
 {
-"baslik": "eki",
+"baslik": "ekl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -34002,7 +33936,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "enherût",
+"baslik": "enberût",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -34116,7 +34050,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "encünı",
+"baslik": "encüm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -34548,7 +34482,7 @@
 "soz_turu": null
 },
 {
-"baslik": "enkaz-ı rentîme",
+"baslik": "enkaz-ı remîme",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -34572,7 +34506,7 @@
 "soz_turu": null
 },
 {
-"baslik": "enntâr",
+"baslik": "enmâr",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -34938,7 +34872,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "ere",
+"baslik": "erc",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -34956,14 +34890,14 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "ereeng",
+"baslik": "erceng",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
 },
 {
-"baslik": "ercımend-âne",
-"tur": "kelime",
+"baslik": "ercümend-âne",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "zarf"
 },
@@ -35358,7 +35292,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ersajı",
+"baslik": "ersah",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -35400,7 +35334,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ersem",
+"baslik": "erşem",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -35886,8 +35820,8 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "esb-engız",
-"tur": "kelime",
+"baslik": "esb-engîz",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -35952,7 +35886,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "eşele",
+"baslik": "esele",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -36306,7 +36240,7 @@
 "soz_turu": null
 },
 {
-"baslik": "eslaha-k'allah",
+"baslik": "eslehak-Allah",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -36330,7 +36264,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "eşlem",
+"baslik": "eslem",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -37074,7 +37008,7 @@
 "soz_turu": null
 },
 {
-"baslik": "etfâl-i mekâtip",
+"baslik": "etfâl-i mekâtib",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -38142,8 +38076,8 @@
 "soz_turu": "özel ad"
 },
 {
-"baslik": "ez",
-"tur": "kelime",
+"baslik": "ez-kadîm",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": null
 },
@@ -38376,7 +38310,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "ezntân",
+"baslik": "ezmân",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -38406,7 +38340,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ezmine-i mechûie",
+"baslik": "ezmine-i mechûle",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -38700,7 +38634,7 @@
 "soz_turu": null
 },
 {
-"baslik": "fâil-i mohtâr",
+"baslik": "fâil-i muhtâr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -38874,7 +38808,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "fârık-ı nîg ü bed",
+"baslik": "fârık-ı nîk ü bed",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -38910,7 +38844,7 @@
 "soz_turu": null
 },
 {
-"baslik": "fark-ı tamın",
+"baslik": "fark-ı tâmm",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -39246,7 +39180,7 @@
 "soz_turu": null
 },
 {
-"baslik": "fazâij-i ahlâk",
+"baslik": "fazâil-i ahlâk",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -39294,7 +39228,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "fazi",
+"baslik": "fazl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -41370,7 +41304,7 @@
 "soz_turu": null
 },
 {
-"baslik": "fuhûl-i muhoddisîn",
+"baslik": "fuhûl-i muhaddisîn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -41580,7 +41514,7 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "füc'eh",
+"baslik": "furkân",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "zarf"
@@ -41610,7 +41544,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "fülânibn-i fülân",
+"baslik": "fülân ibn-i fülân",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -41652,7 +41586,7 @@
 "soz_turu": null
 },
 {
-"baslik": "füls-i ahmere mühtac",
+"baslik": "füls-i ahmere muhtâc",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -41706,7 +41640,7 @@
 "soz_turu": null
 },
 {
-"baslik": "fürûg-ı asefî",
+"baslik": "fürûg-ı Âsafî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -42180,7 +42114,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "gahân",
+"baslik": "galtân",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "sıfat"
@@ -42318,7 +42252,7 @@
 "soz_turu": null
 },
 {
-"baslik": "gancm",
+"baslik": "ganem",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -42786,12 +42720,6 @@
 "soz_turu": null
 },
 {
-"baslik": "gayret-i isfâmiyye",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "gayret-i merdâne",
 "tur": "tamlama",
 "koken": null,
@@ -43038,7 +42966,7 @@
 "soz_turu": null
 },
 {
-"baslik": "gene",
+"baslik": "genc",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -43092,7 +43020,7 @@
 "soz_turu": null
 },
 {
-"baslik": "gerd-i siyefe",
+"baslik": "gerd-i siyeh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -43314,8 +43242,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "gıbla-keş",
-"tur": "kelime",
+"baslik": "gıbta-keş",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik sıfat"
 },
@@ -43704,7 +43632,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "girçe-zâr-i hicran",
+"baslik": "girye-zâr-ı hicrân",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -44070,7 +43998,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "günüde",
+"baslik": "gunûde",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "sıfat"
@@ -44088,7 +44016,7 @@
 "soz_turu": null
 },
 {
-"baslik": "gurâb-ı osved",
+"baslik": "gurâb-ı esved",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -45912,7 +45840,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hadd-i zâtinde",
+"baslik": "hadd-i zâtında",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -46422,13 +46350,13 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "hafiz-ahah",
-"tur": "kelime",
+"baslik": "hafaz-Allah",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "çoğul"
 },
 {
-"baslik": "hafi",
+"baslik": "hafl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -46560,7 +46488,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hâk-i cenâb-ı südde-i devletmeâb",
+"baslik": "hâk-i cenâb-ı südde-i devlet-meâb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -46686,7 +46614,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hâkinı-i mutlak",
+"baslik": "hâkim-i mutlak",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -47232,7 +47160,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "haihâl",
+"baslik": "halhâl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -47730,7 +47658,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hâme-i şaker-rîz",
+"baslik": "hâme-i şeker-rîz",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -47802,7 +47730,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hâmız-ı fahım",
+"baslik": "hâmız-ı fahm",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -47922,12 +47850,6 @@
 "soz_turu": null
 },
 {
-"baslik": "hamiş",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "sıfat"
-},
-{
 "baslik": "hamise",
 "tur": "kelime",
 "koken": "Ar",
@@ -47964,7 +47886,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "hami",
+"baslik": "haml",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -48337,12 +48259,6 @@
 },
 {
 "baslik": "hâne-i bâriyân",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "hâne-lferdâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -48828,7 +48744,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hafeket-i zâhiriyye",
+"baslik": "hareket-i zâhiriyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -49068,7 +48984,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hairîfî",
+"baslik": "harîfî",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -49380,12 +49296,6 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "hasbel-isti'dâd",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "zarf"
-},
-{
 "baslik": "hasb-el-kader",
 "tur": "kelime",
 "koken": "Ar",
@@ -49452,7 +49362,7 @@
 "soz_turu": null
 },
 {
-"baslik": "haşhaşa",
+"baslik": "hashasa",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -50010,7 +49920,7 @@
 "soz_turu": null
 },
 {
-"baslik": "haşîşet-ül-lfimâr",
+"baslik": "haşîşet-ül-himâr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -50514,7 +50424,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hatt-ı nısfın nehâr",
+"baslik": "hatt-ı nısf-ün-nehâr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -50814,7 +50724,7 @@
 "soz_turu": null
 },
 {
-"baslik": "havi",
+"baslik": "havl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -51366,7 +51276,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "hayö",
+"baslik": "hayû",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -51762,7 +51672,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hazîret-ümcuds",
+"baslik": "hazîret-ül-kuds",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -52320,8 +52230,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "hem-kiymet",
-"tur": "kelime",
+"baslik": "hem-kıymet",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -52644,13 +52554,13 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "here",
+"baslik": "herc",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
 },
 {
-"baslik": "here ü merc",
+"baslik": "herc ü merc",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -53010,7 +52920,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "heyolâl",
+"baslik": "heyûlâî",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -54132,8 +54042,8 @@
 "soz_turu": null
 },
 {
-"baslik": "hilâfes-nâma",
-"tur": "kelime",
+"baslik": "hilâfet-nâme",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -54258,7 +54168,7 @@
 "soz_turu": "isim (çoğul)"
 },
 {
-"baslik": "hîlkî",
+"baslik": "hilkî",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -54612,8 +54522,8 @@
 "soz_turu": null
 },
 {
-"baslik": "hisşe-çîn",
-"tur": "kelime",
+"baslik": "hisse-çîn",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -54798,7 +54708,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "hizb-ullajı-ür-rahmân",
+"baslik": "hizb-ullah-ir-rahmân",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -55074,7 +54984,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hubfâ",
+"baslik": "hublâ",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -55122,7 +55032,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "hufoz-i hınta",
+"baslik": "hubz-i hınta",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -55692,7 +55602,7 @@
 "soz_turu": null
 },
 {
-"baslik": "huırı-i mey",
+"baslik": "hum-i mey",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -55710,7 +55620,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "humeyye-i-ke's",
+"baslik": "humeyye-i ke's",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -55878,12 +55788,6 @@
 "soz_turu": null
 },
 {
-"baslik": "hürde",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "sıfat"
-},
-{
 "baslik": "hurde-i tarikat",
 "tur": "tamlama",
 "koken": null,
@@ -55902,8 +55806,8 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "hurden-gâh",
-"tur": "kelime",
+"baslik": "horden-gâh",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -56316,7 +56220,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hutût-i şuâiyya usûlü",
+"baslik": "hutût-i şuâiyye usûlü",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -56640,7 +56544,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "hükkim-ı adliyye",
+"baslik": "hükkâm-ı adliyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -57204,7 +57108,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hüsr-üd-dünyâ ve-hâhire",
+"baslik": "hüsr-üd-dünyâ ve-l-âhire",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -57744,7 +57648,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ısfahât",
+"baslik": "ıslâhât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -58170,8 +58074,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "iyir-dân",
-"tur": "kelime",
+"baslik": "iyâr-dân",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik sıfat"
 },
@@ -58182,7 +58086,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "ıztnâr-ı gayz",
+"baslik": "ızmâr-ı gayz",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -58554,7 +58458,7 @@
 "soz_turu": "isim (çoğul)"
 },
 {
-"baslik": "iblîın",
+"baslik": "iblîm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -58584,7 +58488,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ibn-i üsdûayn",
+"baslik": "ibn-i üsbûayn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -59148,7 +59052,7 @@
 "soz_turu": null
 },
 {
-"baslik": "icâre-i şahîha",
+"baslik": "icâre-i sahîha",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -59262,7 +59166,7 @@
 "soz_turu": null
 },
 {
-"baslik": "id",
+"baslik": "icl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -61164,7 +61068,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "iht'sâren",
+"baslik": "ihtisâren",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "zarf"
@@ -61314,8 +61218,8 @@
 "soz_turu": null
 },
 {
-"baslik": "ihyâ-kercfe",
-"tur": "kelime",
+"baslik": "ihyâ-kerde",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": null
 },
@@ -62532,12 +62436,6 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "im",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "isim"
-},
-{
 "baslik": "imlîsî",
 "tur": "kelime",
 "koken": "Ar",
@@ -63264,7 +63162,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "in'idâi",
+"baslik": "in'idâl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -63426,7 +63324,7 @@
 "soz_turu": null
 },
 {
-"baslik": "inşân",
+"baslik": "insân",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -64056,7 +63954,7 @@
 "soz_turu": null
 },
 {
-"baslik": "irfed",
+"baslik": "irfâd",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -65922,7 +65820,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "istidrâdiyyât",
+"baslik": "istitrâdiyyât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim (çoğul)"
@@ -66246,7 +66144,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "ıştivâ-yi lahm",
+"baslik": "iştivâ-yi lahm",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -66426,7 +66324,7 @@
 "soz_turu": null
 },
 {
-"baslik": "itfâ-yi düyon",
+"baslik": "itfâ-yi düyûn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -66541,12 +66439,6 @@
 },
 {
 "baslik": "i'tikâf",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "isim"
-},
-{
-"baslik": "i'tilcâl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -67146,7 +67038,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "izyyân-ı sefâin",
+"baslik": "izziyân-ı sefâin",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -67524,12 +67416,6 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "kabgi-gâh",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "birleşik isim"
-},
-{
 "baslik": "kabz ü bast",
 "tur": "tamlama",
 "koken": null,
@@ -67836,7 +67722,7 @@
 "soz_turu": null
 },
 {
-"baslik": "kafes-i feng-i sîne",
+"baslik": "kafes-i teng-i sîne",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -69408,7 +69294,7 @@
 "soz_turu": null
 },
 {
-"baslik": "katafât-ı semîne-i rahmet",
+"baslik": "katarât-ı semîne-i rahmet",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -69690,7 +69576,7 @@
 "soz_turu": null
 },
 {
-"baslik": "kavi",
+"baslik": "kavl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -70116,7 +70002,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "kefcbâd",
+"baslik": "kebbâd",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -72072,8 +71958,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "kınıâr-bâz",
-"tur": "kelime",
+"baslik": "kımâr-bâz",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -72420,7 +72306,7 @@
 "soz_turu": null
 },
 {
-"baslik": "kıyâs-ı mülhakk",
+"baslik": "kıyâs-ı mülhak",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -73548,7 +73434,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "küf",
+"baslik": "kûf",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -73914,7 +73800,7 @@
 "soz_turu": null
 },
 {
-"baslik": "küme",
+"baslik": "kurne",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -74820,7 +74706,7 @@
 "soz_turu": null
 },
 {
-"baslik": "küiâle",
+"baslik": "külâle",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -74868,7 +74754,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "külhâtıî-i lây-hâr",
+"baslik": "külhânî-i lây-hâr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -76320,7 +76206,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "lâ-yüs'el-ammâ yef'al",
+"baslik": "lâ-yüs'elü ammâ yef'al",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -76332,7 +76218,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "lâ-zâle âliyeri",
+"baslik": "lâ-zâle âliyen",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -76440,7 +76326,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "lebsbet",
+"baslik": "lebâbet",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -76776,7 +76662,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "lehm-i basar",
+"baslik": "lemh-i basar",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -76848,8 +76734,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "lerze-iriâk",
-"tur": "kelime",
+"baslik": "lerze-nâk",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -77148,7 +77034,7 @@
 "soz_turu": null
 },
 {
-"baslik": "leyli",
+"baslik": "leylâ",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -77700,7 +77586,7 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "loâb-ı sürür",
+"baslik": "luâb-ı sürûr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -78150,7 +78036,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "maâmi",
+"baslik": "maâmi'",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -78372,7 +78258,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mâdde-i vücod",
+"baslik": "mâdde-i vücûd",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -78480,7 +78366,7 @@
 "soz_turu": null
 },
 {
-"baslik": "madrubun fih",
+"baslik": "madrûbün-fîh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -78762,8 +78648,8 @@
 "soz_turu": null
 },
 {
-"baslik": "magrûr-âne",
-"tur": "kelime",
+"baslik": "mağrûr-âne",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "zarf"
 },
@@ -78810,7 +78696,7 @@
 "soz_turu": null
 },
 {
-"baslik": "magşiyyün aleyh",
+"baslik": "magşiyyün-aleyh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -78912,7 +78798,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mâh-in-nuhuş",
+"baslik": "mâhî-n-nukuş",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -79122,7 +79008,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mahâsin-i sefâd",
+"baslik": "mahâsin-i sefîd",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -79314,7 +79200,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mahfil-i şer'iyyâî",
+"baslik": "mahfil-i şer'iyyât",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -79524,13 +79410,13 @@
 "soz_turu": null
 },
 {
-"baslik": "mahlûl-i sîrf",
+"baslik": "mahlûl-i sırf",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "mahiûlât",
+"baslik": "mahlûlât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim (çoğul)"
@@ -79920,7 +79806,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mahv-i ubûddiyye",
+"baslik": "mahv-i ubûdiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -80148,7 +80034,7 @@
 "soz_turu": null
 },
 {
-"baslik": "makam-ı ewel-i sânî",
+"baslik": "makam-ı evvel-i sânî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -80202,7 +80088,7 @@
 "soz_turu": null
 },
 {
-"baslik": "makarf-ı sefil-i feryâd",
+"baslik": "makarr-ı sefîl-i feryâd",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -80232,7 +80118,7 @@
 "soz_turu": null
 },
 {
-"baslik": "makhaza",
+"baslik": "makbaza",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -81570,7 +81456,7 @@
 "soz_turu": null
 },
 {
-"baslik": "maşrif",
+"baslik": "masrif",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -81721,18 +81607,6 @@
 },
 {
 "baslik": "matâif",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
-"baslik": "mailim",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
-"baslik": "matlin",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -82338,7 +82212,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mazrûbun fih",
+"baslik": "mazrûbün-fîh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -82350,7 +82224,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mazrûbata tefrik",
+"baslik": "mazrûbâta tefrîk",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -82872,7 +82746,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "meceüât",
+"baslik": "mecellât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -82914,7 +82788,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mechûi-ün-neseb",
+"baslik": "mechûl-ün-neseb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -82974,7 +82848,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mecms-i âlî-i hazâin",
+"baslik": "meclis-i âlî-i hazâin",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -83892,7 +83766,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mehci",
+"baslik": "mehd",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -85956,7 +85830,7 @@
 "soz_turu": null
 },
 {
-"baslik": "menün",
+"baslik": "menûn",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -86112,12 +85986,6 @@
 "soz_turu": null
 },
 {
-"baslik": "meral",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
 "baslik": "merâk",
 "tur": "kelime",
 "koken": "Ar",
@@ -86172,7 +86040,7 @@
 "soz_turu": null
 },
 {
-"baslik": "merâgib-i sagî re",
+"baslik": "merâkib-i sagîre",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -86196,7 +86064,7 @@
 "soz_turu": null
 },
 {
-"baslik": "merâsim-i teşrîfâtiyya",
+"baslik": "merâsim-i teşrîfâtiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -87036,7 +86904,7 @@
 "soz_turu": null
 },
 {
-"baslik": "meşâkıb",
+"baslik": "mesâkıb",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -87210,7 +87078,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mes'ele-i müstehhire",
+"baslik": "mes'ele-i müste'hire",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -87342,7 +87210,7 @@
 "soz_turu": null
 },
 {
-"baslik": "meşkûk",
+"baslik": "meskûk",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -87354,7 +87222,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mekûkât-ı ecnebiyye",
+"baslik": "meskûkât-ı ecnebiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -87420,7 +87288,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "meslût-ümihye",
+"baslik": "meslût-ül-lihye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -88206,7 +88074,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mevicib-i leşker",
+"baslik": "mevâcib-i leşker",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -88254,7 +88122,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mevâdd-ı sahmiyye",
+"baslik": "mevâdd-ı şahmiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -88398,8 +88266,8 @@
 "soz_turu": null
 },
 {
-"baslik": "mevce-nümüd",
-"tur": "kelime",
+"baslik": "mevce-nümûd",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik sıfat"
 },
@@ -88890,7 +88758,7 @@
 "soz_turu": null
 },
 {
-"baslik": "meyl-i ibtuâm",
+"baslik": "meyl-i ibtisâm",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -89022,7 +88890,7 @@
 "soz_turu": null
 },
 {
-"baslik": "meyyit-i mütehârik",
+"baslik": "meyyit-i müteharrik",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -89820,7 +89688,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "midfa",
+"baslik": "midfa'",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -89850,7 +89718,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "miarâr",
+"baslik": "midrâr",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -90420,7 +90288,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mifei-i mütemeddine",
+"baslik": "milel-i mütemeddine",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -90672,7 +90540,7 @@
 "soz_turu": null
 },
 {
-"baslik": "min evvel ilâ âhirihi",
+"baslik": "min evvelihi ilâ âhirihi",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -91716,7 +91584,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mualfem",
+"baslik": "muallem",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -92484,7 +92352,7 @@
 "soz_turu": null
 },
 {
-"baslik": "muq",
+"baslik": "muğ",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": null
@@ -92556,8 +92424,8 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "mugaylân-stân",
-"tur": "kelime",
+"baslik": "mugaylân-sitân",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -92646,7 +92514,7 @@
 "soz_turu": null
 },
 {
-"baslik": "muğâşiyâne",
+"baslik": "muğşiyâne",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "zarf"
@@ -92790,7 +92658,7 @@
 "soz_turu": null
 },
 {
-"baslik": "muhiceret-i akvâm",
+"baslik": "muhâceret-i akvâm",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -93060,7 +92928,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "muhaflekün-leh",
+"baslik": "muhallilün-leh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -93072,7 +92940,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mualliyet-ül-hevâ",
+"baslik": "muhalliyet-ül-hevâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -93226,12 +93094,6 @@
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
-},
-{
-"baslik": "muharef",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "sıfat"
 },
 {
 "baslik": "muharremiyye",
@@ -94398,7 +94260,7 @@
 "soz_turu": null
 },
 {
-"baslik": "muide",
+"baslik": "mukle",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -95910,8 +95772,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "mu'terizün-fîh",
-"tur": "kelime",
+"baslik": "mu'terazün-fîh",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik sıfat"
 },
@@ -96306,7 +96168,7 @@
 "soz_turu": null
 },
 {
-"baslik": "muvâzenet-i müîehavvile",
+"baslik": "muvâzenet-i mütehavvile",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -96390,12 +96252,6 @@
 "soz_turu": null
 },
 {
-"baslik": "müzâdd-i klor",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "muzâdd-ı mürtecif",
 "tur": "tamlama",
 "koken": null,
@@ -96468,7 +96324,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "müze",
+"baslik": "mûze",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -96564,7 +96420,7 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "muzlarım",
+"baslik": "muztarım",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -97758,7 +97614,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müdevvir-i fahiz",
+"baslik": "müdevver-i fahz",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -98826,7 +98682,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mukâtebet-üs- sagîr",
+"baslik": "mukâtebet-üs-sagîr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -98844,7 +98700,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mukayese",
+"baslik": "mükâyese",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -99414,7 +99270,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müfteim",
+"baslik": "mülte'im",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -99462,7 +99318,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mültesık-ül-vüreyka-i tüveyciyye",
+"baslik": "mültesık-ül-vüreykat-it-tüveyciyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -99696,7 +99552,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mümtem-ül-hall",
+"baslik": "mümteni'-ül-hall",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -99960,7 +99816,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "müntezîr",
+"baslik": "müncezir",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -100146,7 +100002,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mühadar",
+"baslik": "münhadar",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -100488,7 +100344,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müntaksz",
+"baslik": "müntakız",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -101106,7 +100962,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "mürsal-ün-ileyh",
+"baslik": "mürselün-ileyh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -103536,7 +103392,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "mütebalhhirm-i ulemâ",
+"baslik": "mütebahhirîn-i ulemâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -103848,12 +103704,6 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "mü",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
 "baslik": "mütedâfi",
 "tur": "kelime",
 "koken": "Ar",
@@ -103878,7 +103728,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müîedârik",
+"baslik": "mütedârik",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -104412,7 +104262,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "müfehallif",
+"baslik": "mütehallif",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -104430,7 +104280,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mütehailis",
+"baslik": "mütehallis",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -104814,7 +104664,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "mütekailil",
+"baslik": "mütekallil",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -105192,7 +105042,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "mütemisil",
+"baslik": "mütemâsil",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -105282,7 +105132,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mutemedi",
+"baslik": "mütemellî",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -106002,7 +105852,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müteşirik",
+"baslik": "müteşârik",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -106506,7 +106356,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "müteyakkm",
+"baslik": "müteyakkın",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -106560,7 +106410,7 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "mütesâhir",
+"baslik": "mütezâhir",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -106596,7 +106446,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müîezâyif",
+"baslik": "mütezâyif",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -107028,7 +106878,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müzekkl",
+"baslik": "müzekkî",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -107244,7 +107094,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "nabız",
+"baslik": "nâbız",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -107754,8 +107604,8 @@
 "soz_turu": null
 },
 {
-"baslik": "nâgeh-zuhür",
-"tur": "kelime",
+"baslik": "nâgeh-zuhûr",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -107940,12 +107790,6 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "nahhis",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
 "baslik": "nahhâs",
 "tur": "kelime",
 "koken": "Ar",
@@ -108024,7 +107868,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "nâhiye-i ıbîiyye",
+"baslik": "nâhiye-i ıbtıyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -108072,7 +107916,7 @@
 "soz_turu": null
 },
 {
-"baslik": "nahl-i ergvân",
+"baslik": "nahl-i ergavân",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -108510,7 +108354,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "nâkıs-ül iyâr",
+"baslik": "nâkıs-ül-iyâr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -108744,7 +108588,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "nalcvet",
+"baslik": "nakvet",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -108972,7 +108816,7 @@
 "soz_turu": null
 },
 {
-"baslik": "nâme-i siyahlika",
+"baslik": "nâme-i siyâh-likâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -109230,8 +109074,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "nân-püz",
-"tur": "kelime",
+"baslik": "nân-pez",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -110352,7 +110196,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "nebi",
+"baslik": "nebl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -110520,7 +110364,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "neci",
+"baslik": "necl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -110880,7 +110724,7 @@
 "soz_turu": null
 },
 {
-"baslik": "nefs-i mü tekellim",
+"baslik": "nefs-i mütekellim",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -111180,13 +111024,13 @@
 "soz_turu": null
 },
 {
-"baslik": "nemaî",
+"baslik": "nemat",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
 },
 {
-"baslik": "nemâf-ı takrir",
+"baslik": "nemat-ı takrir",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -111306,7 +111150,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "nemi",
+"baslik": "neml",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -111702,7 +111546,7 @@
 "soz_turu": null
 },
 {
-"baslik": "nesine",
+"baslik": "nesme",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -111780,8 +111624,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "neşit-bahş",
-"tur": "kelime",
+"baslik": "neşât-bahş",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik sıfat"
 },
@@ -111834,7 +111678,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "neside",
+"baslik": "neşîde",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -112464,7 +112308,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "nevi",
+"baslik": "nevl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -112620,8 +112464,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "nev-şükülfte",
-"tur": "kelime",
+"baslik": "nev-şüküfte",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -114600,7 +114444,7 @@
 "soz_turu": "isim (çoğul)"
 },
 {
-"baslik": "noktateyn-i mütekabîleyn",
+"baslik": "noktateyn-i mütekabileteyn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -114798,8 +114642,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "nûr-feşfin",
-"tur": "kelime",
+"baslik": "nûr-feşân",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik sıfat"
 },
@@ -115158,8 +115002,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "nükte-dânîj",
-"tur": "kelime",
+"baslik": "nükte-dânî",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -115315,12 +115159,6 @@
 },
 {
 "baslik": "nüsk",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "isim"
-},
-{
-"baslik": "nüsü",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -115746,8 +115584,8 @@
 "soz_turu": null
 },
 {
-"baslik": "pfi-bürohna",
-"tur": "kelime",
+"baslik": "pâ-bürehne",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -115758,7 +115596,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "piçin",
+"baslik": "pâçân",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "sıfat"
@@ -115812,8 +115650,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "pâ-der-rikib",
-"tur": "kelime",
+"baslik": "pâ-der-rikâb",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -116520,7 +116358,7 @@
 "soz_turu": null
 },
 {
-"baslik": "paçal",
+"baslik": "peçel",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "sıfat"
@@ -116988,8 +116826,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "perde-foîrûn",
-"tur": "kelime",
+"baslik": "perde-bîrûn",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -117018,8 +116856,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "perde-püş",
-"tur": "kelime",
+"baslik": "perde-pûş",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -117408,8 +117246,8 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "pest-boht",
-"tur": "kelime",
+"baslik": "pest-baht",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -117522,13 +117360,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "peyim",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "isim"
-},
-{
-"baslik": "peydi",
+"baslik": "peyâm",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -117606,7 +117438,7 @@
 "soz_turu": null
 },
 {
-"baslik": "peykin",
+"baslik": "peykân",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -117678,8 +117510,8 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "pezîrây-hitâm",
-"tur": "kelime",
+"baslik": "pezîrâ-yi hitâm",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -118026,8 +117858,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "pış-bîn",
-"tur": "kelime",
+"baslik": "pîş-bîn",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -118182,7 +118014,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "piyfiz",
+"baslik": "piyâz",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -118344,8 +118176,8 @@
 "soz_turu": null
 },
 {
-"baslik": "pûşîde-ceşm",
-"tur": "kelime",
+"baslik": "pûşîde-çeşm",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -118434,7 +118266,7 @@
 "soz_turu": null
 },
 {
-"baslik": "pürsiş-i hatır",
+"baslik": "pürsiş-i hâtır",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -118446,8 +118278,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "püsen-der",
-"tur": "kelime",
+"baslik": "püs-ender",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": null
 },
@@ -118464,7 +118296,7 @@
 "soz_turu": null
 },
 {
-"baslik": "puşt",
+"baslik": "püşt",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -118536,7 +118368,7 @@
 "soz_turu": null
 },
 {
-"baslik": "rabfe-üs-selem",
+"baslik": "rabb-üs-selem",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -118572,7 +118404,7 @@
 "soz_turu": null
 },
 {
-"baslik": "rabıt",
+"baslik": "râbıt",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -118588,12 +118420,6 @@
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
-},
-{
-"baslik": "râbiat-ill-âdeviyye",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
 },
 {
 "baslik": "râbih",
@@ -118626,7 +118452,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "rabt-ı kaifo",
+"baslik": "rabt-ı kalb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -120600,13 +120426,13 @@
 "soz_turu": "birleşik sıfat ve isim"
 },
 {
-"baslik": "reh-feerî",
-"tur": "kelime",
+"baslik": "reh-berî",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "isim"
 },
 {
-"baslik": "refobet",
+"baslik": "rehbet",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -120619,12 +120445,6 @@
 },
 {
 "baslik": "rehe",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
-"baslik": "refıebse",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -120732,7 +120552,7 @@
 "soz_turu": null
 },
 {
-"baslik": "reîs-ül küstâb",
+"baslik": "reîs-ül-küttâb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -120774,7 +120594,7 @@
 "soz_turu": null
 },
 {
-"baslik": "reltb-i nevruz",
+"baslik": "rekb-i nevrûz",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -120852,12 +120672,6 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "remin",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "isim"
-},
-{
 "baslik": "reme",
 "tur": "kelime",
 "koken": "Ar",
@@ -120918,13 +120732,13 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "remi",
+"baslik": "reml",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
 },
 {
-"baslik": "renim",
+"baslik": "remm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -121338,8 +121152,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "rek-engîz",
-"tur": "kelime",
+"baslik": "reşk-engîz",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -121716,7 +121530,7 @@
 "soz_turu": null
 },
 {
-"baslik": "re'y-i ânım",
+"baslik": "re'y-i âmm",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -122988,7 +122802,7 @@
 "soz_turu": null
 },
 {
-"baslik": "rufefe",
+"baslik": "rubb",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -123054,7 +122868,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "ruhim",
+"baslik": "ruhâm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -125136,7 +124950,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sâhib-i hayrâf",
+"baslik": "sâhib-i hayrât",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -125268,8 +125082,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "sâhil-şerây",
-"tur": "kelime",
+"baslik": "sâhil-serây",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -125316,7 +125130,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sahi",
+"baslik": "sahl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -125340,7 +125154,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "sahn-i dûreng",
+"baslik": "sahn-i dü-reng",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -125850,7 +125664,7 @@
 "soz_turu": null
 },
 {
-"baslik": "saki",
+"baslik": "sakl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -125922,7 +125736,7 @@
 "soz_turu": null
 },
 {
-"baslik": "saîât",
+"baslik": "salât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -126042,7 +125856,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "salîbiyyûın",
+"baslik": "salîbiyyûn",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim (çoğul)"
@@ -126180,7 +125994,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "safvele",
+"baslik": "salvele",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -126408,26 +126222,20 @@
 "soz_turu": null
 },
 {
-"baslik": "sandûk-kâır",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "birleşik isim"
-},
-{
 "baslik": "sanem",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
 },
 {
-"baslik": "sanem-i mahlika",
+"baslik": "sanem-i mâh-likâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "sanetn-hâne",
-"tur": "kelime",
+"baslik": "sanem-hâne",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -126462,7 +126270,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sânr",
+"baslik": "sâni'",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -126502,12 +126310,6 @@
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "zarf"
-},
-{
-"baslik": "sar",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "isim"
 },
 {
 "baslik": "sâr",
@@ -127290,7 +127092,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sebeb-i terk-i câtı",
+"baslik": "sebeb-i terk-i cân",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -127416,7 +127218,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "şebtiyyûn",
+"baslik": "sebtiyyûn",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim (çoğul)"
@@ -127656,7 +127458,7 @@
 "soz_turu": null
 },
 {
-"baslik": "seci",
+"baslik": "secl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -128184,7 +127986,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sel",
+"baslik": "sellâl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -128424,8 +128226,8 @@
 "soz_turu": null
 },
 {
-"baslik": "selmek-hiçâz",
-"tur": "kelime",
+"baslik": "selmek-hicâz",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -129498,8 +129300,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "ser-geşteg",
-"tur": "kelime",
+"baslik": "ser-geştegî",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -129558,7 +129360,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "serhasîyya-i kebîre",
+"baslik": "serhasiyye-i kebîre",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -129672,8 +129474,8 @@
 "soz_turu": null
 },
 {
-"baslik": "serî-ül-hezee",
-"tur": "kelime",
+"baslik": "serî-ül-hezec",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -129858,8 +129660,8 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "ser-pöşene",
-"tur": "kelime",
+"baslik": "ser-pûşene",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -130392,7 +130194,7 @@
 "soz_turu": null
 },
 {
-"baslik": "seyl-i sirişg-i dîde",
+"baslik": "seyl-i sirişk-i dîde",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -130608,7 +130410,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "sidk-ı derûn",
+"baslik": "sıdk-ı derûn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -131070,7 +130872,7 @@
 "soz_turu": null
 },
 {
-"baslik": "si dret-ül-müntehâ",
+"baslik": "sidret-ül-müntehâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -131100,7 +130902,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "şifle",
+"baslik": "sifle",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -131322,7 +131124,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "silil",
+"baslik": "silâl",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -131412,7 +131214,7 @@
 "soz_turu": null
 },
 {
-"baslik": "simar-ı cerâbiyye",
+"baslik": "simâr-ı cerâbiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -131592,7 +131394,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sîne-i billür",
+"baslik": "sîne-i billûr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -131706,7 +131508,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sinn-i seyhûhet",
+"baslik": "sinn-i şeyhûhet",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -132966,7 +132768,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "süsen",
+"baslik": "sûsem",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -133092,7 +132894,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "süzen",
+"baslik": "sûzen",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -133614,7 +133416,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şülhafât",
+"baslik": "sülhafât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -133998,7 +133800,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sürod-i husrevânî",
+"baslik": "sürûd-i husrevânî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -134076,8 +133878,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "sütûde-şîm",
-"tur": "kelime",
+"baslik": "sütûde-şiyem",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -134088,8 +133890,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "sütür-dân",
-"tur": "kelime",
+"baslik": "sütûr-dân",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -134118,7 +133920,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "şüvâr",
+"baslik": "süvâr",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": null
@@ -134340,7 +134142,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "şahârret",
+"baslik": "şahâmet",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -134808,7 +134610,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sarkan",
+"baslik": "şarkan",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "zarf"
@@ -134946,7 +134748,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "şâyeste-i tevfîk-i genâb-ı müteâl",
+"baslik": "şâyeste-i tevfîk-i cenâb-ı müteâl",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -135294,7 +135096,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şecce-i muvazzafta",
+"baslik": "şecce-i muvazzıha",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -135324,7 +135126,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şecer-i ketira",
+"baslik": "şecer-i ketîrâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -135924,7 +135726,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "şefâcim",
+"baslik": "şelâcim",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -136212,7 +136014,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şerâyîn-i masarıkıyye",
+"baslik": "şerâyîn-i masârıkıyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -136260,7 +136062,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şeref-ül-mekân bi-limekân",
+"baslik": "şeref-ül-mekân bi-l-mekîn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -136470,7 +136272,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "şerom",
+"baslik": "şerûm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -136650,7 +136452,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şevk-i sûrîde",
+"baslik": "şevk-i şûrîde",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -136752,7 +136554,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şeyh-ülekber",
+"baslik": "şeyh-ül-ekber",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -136824,7 +136626,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şıizâ",
+"baslik": "şezâ",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -136938,7 +136740,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sicâc",
+"baslik": "şicâc",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -137184,7 +136986,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "sikâr-i sûrot",
+"baslik": "şikâr-ı sûret",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -137454,7 +137256,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "şirta",
+"baslik": "şirb",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -137526,7 +137328,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "şırket-i a'mâl",
+"baslik": "şirket-i a'mâl",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -137538,7 +137340,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şirket-i ihtiyâriyyfe",
+"baslik": "şirket-i ihtiyâriyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -137796,7 +137598,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şöhî",
+"baslik": "şûhî",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -138036,7 +137838,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şubbân-ı vatan",
+"baslik": "şübbân-ı vatan",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -138810,7 +138612,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "tab'a-i ölâ",
+"baslik": "tab'a-i ûlâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -139038,8 +138840,8 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "tah",
-"tur": "kelime",
+"baslik": "tab'-hâne",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -139182,7 +138984,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "tabiî",
+"baslik": "tablî",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -139770,12 +139572,6 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "tahaddüş-i ezhân",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "tahâdu",
 "tur": "kelime",
 "koken": "Ar",
@@ -140148,7 +139944,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "tahillet-ül-kasem",
+"baslik": "tehıllet-ül-kasem",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -140202,8 +139998,8 @@
 "soz_turu": null
 },
 {
-"baslik": "takkîm-nâme",
-"tur": "kelime",
+"baslik": "tahkîm-nâme",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -140352,7 +140148,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tahinim",
+"baslik": "tahmîm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -140604,12 +140400,6 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "tahtanı",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "sıfat"
-},
-{
 "baslik": "tahtâniyye",
 "tur": "kelime",
 "koken": "Ar",
@@ -140671,12 +140461,6 @@
 },
 {
 "baslik": "taht-ı medârî",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "taht-ı mütezât",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -141324,13 +141108,13 @@
 "soz_turu": null
 },
 {
-"baslik": "takrır-i nebî",
+"baslik": "takrîr-i nebî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "takrîr-i sükûn kimûms",
+"baslik": "takrîr-i sükûn kanûnu",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -141510,7 +141294,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "tai",
+"baslik": "tal'",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -141540,7 +141324,7 @@
 "soz_turu": null
 },
 {
-"baslik": "talâk-ı farr",
+"baslik": "talâk-ı fârr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -142794,8 +142578,8 @@
 "soz_turu": null
 },
 {
-"baslik": "tasmye-hân",
-"tur": "kelime",
+"baslik": "tasliye-hân",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik sıfat"
 },
@@ -142932,7 +142716,7 @@
 "soz_turu": null
 },
 {
-"baslik": "taşî",
+"baslik": "taşt",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -144624,7 +144408,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tecâvit-i kalb",
+"baslik": "tecâvîf-i kalb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -145224,7 +145008,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tedeflük",
+"baslik": "tedellük",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -145356,7 +145140,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "tedriç",
+"baslik": "tedrîc",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -145842,7 +145626,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tegallüf-i em'â",
+"baslik": "tagallüf-i em'â",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -146664,7 +146448,7 @@
 "soz_turu": null
 },
 {
-"baslik": "te'kîd-üz-zemm bimâ vüşbih-ül-medh",
+"baslik": "te'kîd-üz-zemm bimâ yüşbih-ül-medh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -146916,7 +146700,7 @@
 "soz_turu": null
 },
 {
-"baslik": "teliun",
+"baslik": "telâ'un",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -147120,7 +146904,7 @@
 "soz_turu": null
 },
 {
-"baslik": "teli",
+"baslik": "tell",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -148536,13 +148320,13 @@
 "soz_turu": null
 },
 {
-"baslik": "terafekus",
+"baslik": "terakkus",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
 },
 {
-"baslik": "terikus",
+"baslik": "terâkus",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -149208,7 +148992,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "tesâkui",
+"baslik": "tesâkul",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -149244,7 +149028,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "teşârîf",
+"baslik": "tesârîf",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -149694,7 +149478,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "tesrk-i feres",
+"baslik": "tesrîc-i feres",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -150084,12 +149868,6 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "teşkile",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
 "baslik": "teşkîk",
 "tur": "kelime",
 "koken": "Ar",
@@ -150366,7 +150144,7 @@
 "soz_turu": null
 },
 {
-"baslik": "telrîfe",
+"baslik": "tetrîbe",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -150654,7 +150432,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tev-emân",
+"baslik": "tev'emân",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim (çoğul)"
@@ -151140,7 +150918,7 @@
 "soz_turu": null
 },
 {
-"baslik": "teziyüdât",
+"baslik": "tezâyüdât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -151440,7 +151218,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tibâk-ı selb",
+"baslik": "tıbâk-ı selb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -151608,12 +151386,6 @@
 "soz_turu": null
 },
 {
-"baslik": "jb",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "birleşik sıfat"
-},
-{
 "baslik": "tîhû",
 "tur": "kelime",
 "koken": "Fa",
@@ -151662,7 +151434,7 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "tisnsâh",
+"baslik": "timsâh",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -153774,7 +153546,7 @@
 "soz_turu": null
 },
 {
-"baslik": "useybât-ı sâniyo",
+"baslik": "useybât-ı sâniye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -154632,7 +154404,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ümmehât-ı mu'minîn",
+"baslik": "ümmehât-ı mü'minîn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -154956,7 +154728,7 @@
 "soz_turu": null
 },
 {
-"baslik": "uss-i zafer",
+"baslik": "üss-i zafer",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -154968,7 +154740,7 @@
 "soz_turu": null
 },
 {
-"baslik": "üstâı",
+"baslik": "üstâ",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -155070,7 +154842,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "üşür",
+"baslik": "üsür",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -155994,7 +155766,7 @@
 "soz_turu": "sıfat ve isim"
 },
 {
-"baslik": "vâfihâne",
+"baslik": "vâlihâne",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "zarf"
@@ -156016,12 +155788,6 @@
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
-},
-{
-"baslik": "vâmî",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "sıfat"
 },
 {
 "baslik": "vâ-pes",
@@ -156084,7 +155850,7 @@
 "soz_turu": null
 },
 {
-"baslik": "varak-ı tüveycl",
+"baslik": "varak-ı tüveycî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -156408,7 +156174,7 @@
 "soz_turu": null
 },
 {
-"baslik": "vasin",
+"baslik": "vasm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -156648,7 +156414,7 @@
 "soz_turu": null
 },
 {
-"baslik": "vazimc",
+"baslik": "vazîme",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -157074,7 +156840,7 @@
 "soz_turu": null
 },
 {
-"baslik": "vehm-i havaşş",
+"baslik": "vehm-i havâss",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -157140,7 +156906,7 @@
 "soz_turu": null
 },
 {
-"baslik": "vekâlet-i muallaha",
+"baslik": "vekâlet-i muallaka",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -157440,7 +157206,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "velöd",
+"baslik": "velûd",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -157824,7 +157590,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "veserte",
+"baslik": "vesene",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -158190,13 +157956,13 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "vied",
+"baslik": "vicd",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
 },
 {
-"baslik": "vicdâtı",
+"baslik": "vicdân",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -158562,7 +158328,7 @@
 "soz_turu": null
 },
 {
-"baslik": "vüsât",
+"baslik": "vüşât",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -159138,7 +158904,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "yebânl",
+"baslik": "yebânî",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "sıfat"
@@ -159606,7 +159372,7 @@
 "soz_turu": null
 },
 {
-"baslik": "yemime",
+"baslik": "yemâme",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -159684,7 +159450,7 @@
 "soz_turu": null
 },
 {
-"baslik": "yem",
+"baslik": "yemm",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -159702,7 +159468,7 @@
 "soz_turu": null
 },
 {
-"baslik": "yeri",
+"baslik": "yerâ'",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -159936,7 +159702,7 @@
 "soz_turu": null
 },
 {
-"baslik": "yüce",
+"baslik": "yûce",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -159960,7 +159726,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "yebûsei-i hevâ",
+"baslik": "yebûset-i hevâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -160140,7 +159906,7 @@
 "soz_turu": null
 },
 {
-"baslik": "zâd-ajlah",
+"baslik": "zâd-Allah",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -160272,7 +160038,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "zâfıib",
+"baslik": "zâhib",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -160458,7 +160224,7 @@
 "soz_turu": null
 },
 {
-"baslik": "zahrdil-esed",
+"baslik": "zahr-ül-esed",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -160540,12 +160306,6 @@
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
-},
-{
-"baslik": "zâi",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "sıfat"
 },
 {
 "baslik": "zalâm",
@@ -160746,7 +160506,7 @@
 "soz_turu": null
 },
 {
-"baslik": "zapıme",
+"baslik": "zamme",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -160836,7 +160596,7 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "zanon",
+"baslik": "zanûn",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -161106,8 +160866,8 @@
 "soz_turu": "birleşik isim"
 },
 {
-"baslik": "zât-ür-rahmeyn",
-"tur": "kelime",
+"baslik": "zât-ür-rahimeyn",
+"tur": "tamlama",
 "koken": "Ar",
 "soz_turu": "birleşik isim"
 },
@@ -161790,7 +161550,7 @@
 "soz_turu": null
 },
 {
-"baslik": "zeîrât-ı eerşiyye",
+"baslik": "zefîrât-ı cerşiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -161830,12 +161590,6 @@
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
-},
-{
-"baslik": "zekâvee",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": "isim"
 },
 {
 "baslik": "zekâvet-ı dessâsâne",
@@ -162282,8 +162036,8 @@
 "soz_turu": null
 },
 {
-"baslik": "zengöle-selmek",
-"tur": "kelime",
+"baslik": "zengûle-selmek",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": null
 },
@@ -162432,8 +162186,8 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "zer-döst",
-"tur": "kelime",
+"baslik": "zer-dôst",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -162696,7 +162450,7 @@
 "soz_turu": null
 },
 {
-"baslik": "zevç",
+"baslik": "zevc",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -163018,12 +162772,6 @@
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
-},
-{
-"baslik": "zili",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
 },
 {
 "baslik": "zıll-ı evvel",
@@ -164328,7 +164076,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "zü-i-cenâheyn",
+"baslik": "zü-l-cenâheyn",
 "tur": "tamlama",
 "koken": "Ar",
 "soz_turu": null
@@ -165090,7 +164838,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ahz-ı istıfâ",
+"baslik": "ahz-ı istîfâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -165210,7 +164958,7 @@
 "soz_turu": null
 },
 {
-"baslik": "âkil ün-nemel",
+"baslik": "âkil-ün-neml",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -165420,7 +165168,7 @@
 "soz_turu": null
 },
 {
-"baslik": "alfâm-ül-guyûb",
+"baslik": "allâm-ül-guyûb",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -165510,7 +165258,7 @@
 "soz_turu": null
 },
 {
-"baslik": "arâzî-i gayç-ı mezrûra",
+"baslik": "arâzî-i gayr-i mezrûa",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -165690,7 +165438,7 @@
 "soz_turu": null
 },
 {
-"baslik": "asabiyy-üi cenah",
+"baslik": "asabiyy-ül-cenâh",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -166416,7 +166164,7 @@
 "soz_turu": null
 },
 {
-"baslik": "becce-i kûy",
+"baslik": "beççe-i kûy",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -166464,8 +166212,8 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "bed-şükûn",
-"tur": "kelime",
+"baslik": "bed-şugûn",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik sıfat"
 },
@@ -166500,7 +166248,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "berây-i fıâtır",
+"baslik": "berây-ı hâtır",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -166554,13 +166302,13 @@
 "soz_turu": null
 },
 {
-"baslik": "beşere-i muhât-ı üstünâvî",
+"baslik": "beşere-i muhât-ı üstüvânî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "beşere-i muhtâtiyye-i mi'de",
+"baslik": "beşere-i muhâtiyye-i mi'de",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -167022,7 +166770,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "burc-i deîfin",
+"baslik": "burc-i delfîn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -167544,7 +167292,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cihâz-ı müfriğ",
+"baslik": "cihâz-ı müfrig",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -167592,7 +167340,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cisırı-i muhâmî",
+"baslik": "cism-i muhâtî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -167676,7 +167424,7 @@
 "soz_turu": null
 },
 {
-"baslik": "çamânî",
+"baslik": "çemânî",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -167700,7 +167448,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "çerjig-ı sipihr",
+"baslik": "çerâg-ı sipihr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -167820,7 +167568,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "çihârâ-gazeyn",
+"baslik": "çihâr-âgâzeyn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -168210,7 +167958,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "dessâm-ı dekkak-ı âverî",
+"baslik": "dessâm-ı dekkak-ı a'verî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -168276,12 +168024,6 @@
 "soz_turu": null
 },
 {
-"baslik": "dew-hân",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "birleşik isim"
-},
-{
 "baslik": "devr-i âlem",
 "tur": "tamlama",
 "koken": null,
@@ -168324,7 +168066,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "dırahî",
+"baslik": "dıraht",
 "tur": "kelime",
 "koken": "Fa",
 "soz_turu": "isim"
@@ -168427,12 +168169,6 @@
 },
 {
 "baslik": "duhter-i hindû",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "durûh-ı emsâl-i osmâniyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -168810,7 +168546,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "engüşî-i büzürg",
+"baslik": "engüşt-i büzürg",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -168978,7 +168714,7 @@
 "soz_turu": null
 },
 {
-"baslik": "eş'âr-ı mümissa",
+"baslik": "eş'âr-ı mümassa",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -169290,7 +169026,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ferdiyy-ül-esâbi",
+"baslik": "ferdiyy-ül-esâbi'",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -169350,7 +169086,7 @@
 "soz_turu": null
 },
 {
-"baslik": "fıkdân-ı ma'rifet-i hissiyle",
+"baslik": "fıkdân-ı ma'rifet-i hissiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -170244,7 +169980,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hacer-i burkanı",
+"baslik": "hacer-i burkânî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -170346,7 +170082,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hâkimiyyet-i milliyyfe",
+"baslik": "hâkimiyyet-i milliyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -170418,7 +170154,7 @@
 "soz_turu": null
 },
 {
-"baslik": "haileme",
+"baslik": "haleme",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "isim"
@@ -170964,7 +170700,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hayyız-ı müselles",
+"baslik": "hayyiz-i müselles",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -171786,7 +171522,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hüzemât-ı kitabiyye-i haşebiyye",
+"baslik": "huzemât-ı kitâbiyye-i haşebiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -172158,7 +171894,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "ihtilif-ı kanun",
+"baslik": "hilâf-ı kanûn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -173046,7 +172782,7 @@
 "soz_turu": null
 },
 {
-"baslik": "kasr-ül afcl",
+"baslik": "kasr-ül-akl",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -173838,7 +173574,7 @@
 "soz_turu": "isim (çoğul)"
 },
 {
-"baslik": "küsûf-ı halkavl",
+"baslik": "küsûf-ı halkavî",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -174078,7 +173814,7 @@
 "soz_turu": "isim"
 },
 {
-"baslik": "lühayme-i detn'iyye",
+"baslik": "lühayme-i dem'iyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -174798,7 +174534,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mebhas-ül-müstehâsâî",
+"baslik": "mebhas-ül-müstehâsât",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -175062,7 +174798,7 @@
 "soz_turu": "zarf"
 },
 {
-"baslik": "memdüd sâit",
+"baslik": "memdûd sâit",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -175140,7 +174876,7 @@
 "soz_turu": "sıfat"
 },
 {
-"baslik": "mephiyye",
+"baslik": "menhiyye",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": "sıfat"
@@ -175194,7 +174930,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mer'iyy-ülicrâ",
+"baslik": "mer'iyy-ül-icrâ",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -175290,12 +175026,6 @@
 "soz_turu": null
 },
 {
-"baslik": "meşhutça",
-"tur": "kelime",
-"koken": "Ar",
-"soz_turu": null
-},
-{
 "baslik": "mesdûde",
 "tur": "kelime",
 "koken": "Ar",
@@ -175308,7 +175038,7 @@
 "soz_turu": "birleşik sıfat"
 },
 {
-"baslik": "mesköne",
+"baslik": "meskûne",
 "tur": "kelime",
 "koken": "Ar",
 "soz_turu": null
@@ -176190,7 +175920,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mukattata-i fevkaniyye",
+"baslik": "mukattara-i fevkâniyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -176646,7 +176376,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müdlrân-ı umûr",
+"baslik": "müdîrân-ı umûr",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -177540,7 +177270,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müvelîid-ül-levn",
+"baslik": "müvellid-ül-levn",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -178914,12 +178644,6 @@
 "soz_turu": null
 },
 {
-"baslik": "serse-i devriyye",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "sene-i inhirâfiyye",
 "tur": "tamlama",
 "koken": null,
@@ -179124,8 +178848,8 @@
 "soz_turu": null
 },
 {
-"baslik": "siper-misâi",
-"tur": "kelime",
+"baslik": "siper-misâl",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik zarf"
 },
@@ -179472,12 +179196,6 @@
 "soz_turu": null
 },
 {
-"baslik": "şehn-şâh",
-"tur": "kelime",
-"koken": "Fa",
-"soz_turu": "birleşik isim"
-},
-{
 "baslik": "şehnâz-ısfahan",
 "tur": "tamlama",
 "koken": null,
@@ -179676,8 +179394,8 @@
 "soz_turu": null
 },
 {
-"baslik": "sîşe-bâz",
-"tur": "kelime",
+"baslik": "şîşe-bâz",
+"tur": "tamlama",
 "koken": "Fa",
 "soz_turu": "birleşik isim"
 },
@@ -181452,7 +181170,7 @@
 "soz_turu": null
 },
 {
-"baslik": "zenbakıy-yüş-şekl",
+"baslik": "zenbakıyy-üş-şekl",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -181578,7 +181296,7 @@
 "soz_turu": null
 },
 {
-"baslik": "zühro-i ceresiyye",
+"baslik": "zühre-i ceresiyye",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -182394,12 +182112,6 @@
 "soz_turu": null
 },
 {
-"baslik": "ahşîşan",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "ahseb",
 "tur": "kelime",
 "koken": null,
@@ -182538,7 +182250,7 @@
 "soz_turu": null
 },
 {
-"baslik": "a'ka",
+"baslik": "a'kal",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -182706,8 +182418,8 @@
 "soz_turu": null
 },
 {
-"baslik": "alâ-kadr-il-imkin",
-"tur": "kelime",
+"baslik": "alâ-kadr-il-imkân",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -182880,13 +182592,13 @@
 "soz_turu": null
 },
 {
-"baslik": "amfin",
+"baslik": "amân",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "âmfir",
+"baslik": "âmâr",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -183072,7 +182784,7 @@
 "soz_turu": null
 },
 {
-"baslik": "anin",
+"baslik": "ânân",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -183156,12 +182868,6 @@
 "soz_turu": null
 },
 {
-"baslik": "arasındaki",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "arak-nuş",
 "tur": "kelime",
 "koken": null,
@@ -183210,7 +182916,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ârâzlş",
+"baslik": "ârâziş",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -183426,7 +183132,7 @@
 "soz_turu": null
 },
 {
-"baslik": "aşka",
+"baslik": "aska'",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -183582,7 +183288,7 @@
 "soz_turu": null
 },
 {
-"baslik": "âsîne",
+"baslik": "âşîne",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -183678,7 +183384,7 @@
 "soz_turu": null
 },
 {
-"baslik": "asy",
+"baslik": "aşy",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -184020,8 +183726,8 @@
 "soz_turu": null
 },
 {
-"baslik": "avâm-firîbwi",
-"tur": "kelime",
+"baslik": "avâm-firîbî",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -184584,8 +184290,8 @@
 "soz_turu": null
 },
 {
-"baslik": "bâd-vîz",
-"tur": "kelime",
+"baslik": "bâd-bîz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -184698,8 +184404,8 @@
 "soz_turu": null
 },
 {
-"baslik": "bahşiyiş-ger",
-"tur": "kelime",
+"baslik": "bahşâyiş-ger",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -185250,8 +184956,8 @@
 "soz_turu": null
 },
 {
-"baslik": "bed-siyret",
-"tur": "kelime",
+"baslik": "bed-sîret",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -185623,12 +185329,6 @@
 },
 {
 "baslik": "berf-âb",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "jj",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -186018,7 +185718,7 @@
 "soz_turu": null
 },
 {
-"baslik": "beyden",
+"baslik": "beyderî",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -186102,7 +185802,7 @@
 "soz_turu": null
 },
 {
-"baslik": "bezi",
+"baslik": "bezl",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -186492,8 +186192,8 @@
 "soz_turu": null
 },
 {
-"baslik": "bihaber",
-"tur": "kelime",
+"baslik": "binâ-ber",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -188202,12 +187902,6 @@
 "soz_turu": null
 },
 {
-"baslik": "ci",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "cizâret",
 "tur": "kelime",
 "koken": null,
@@ -188238,13 +187932,13 @@
 "soz_turu": null
 },
 {
-"baslik": "cumhûriyyet-perverji",
-"tur": "kelime",
+"baslik": "cumhûriyyet-perver",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "cûlsh",
+"baslik": "cûleh",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -188292,7 +187986,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cüf",
+"baslik": "cüfte",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -188436,7 +188130,7 @@
 "soz_turu": null
 },
 {
-"baslik": "cüsoym",
+"baslik": "cüseym",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -188712,8 +188406,8 @@
 "soz_turu": null
 },
 {
-"baslik": "çemen-soffa",
-"tur": "kelime",
+"baslik": "çemen-suffa",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -188994,8 +188688,8 @@
 "soz_turu": null
 },
 {
-"baslik": "dâiren-mâdâr",
-"tur": "kelime",
+"baslik": "dâiren-mâ-dâr",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -189258,7 +188952,7 @@
 "soz_turu": null
 },
 {
-"baslik": "dadılık",
+"baslik": "dâyin",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -189738,7 +189432,7 @@
 "soz_turu": null
 },
 {
-"baslik": "devi",
+"baslik": "devâ",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -190164,7 +189858,7 @@
 "soz_turu": null
 },
 {
-"baslik": "dûfâr",
+"baslik": "dûçâr",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -190692,7 +190386,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ec",
+"baslik": "eclâf",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -191298,8 +190992,8 @@
 "soz_turu": null
 },
 {
-"baslik": "elınâs-rîze",
-"tur": "kelime",
+"baslik": "elmâs-rîze",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -191586,7 +191280,7 @@
 "soz_turu": null
 },
 {
-"baslik": "engüşt hâîden",
+"baslik": "engüşt hâyîden",
 "tur": "tamlama",
 "koken": null,
 "soz_turu": null
@@ -192750,12 +192444,6 @@
 "soz_turu": null
 },
 {
-"baslik": "farî",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "fart",
 "tur": "kelime",
 "koken": null,
@@ -192798,7 +192486,7 @@
 "soz_turu": null
 },
 {
-"baslik": "fasi",
+"baslik": "fasl",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -193746,8 +193434,8 @@
 "soz_turu": null
 },
 {
-"baslik": "fitrie-âmîz",
-"tur": "kelime",
+"baslik": "fitne-âmîz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -194154,8 +193842,8 @@
 "soz_turu": null
 },
 {
-"baslik": "gamfm",
-"tur": "kelime",
+"baslik": "gam-efzâ",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -194316,8 +194004,8 @@
 "soz_turu": null
 },
 {
-"baslik": "garıb-nâme",
-"tur": "kelime",
+"baslik": "garîb-nâme",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -194682,7 +194370,7 @@
 "soz_turu": null
 },
 {
-"baslik": "gerdan",
+"baslik": "gerdân",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -195024,8 +194712,8 @@
 "soz_turu": null
 },
 {
-"baslik": "girân-siriştine",
-"tur": "kelime",
+"baslik": "girân-sirişt-âne",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -195252,12 +194940,6 @@
 "soz_turu": null
 },
 {
-"baslik": "gîtî-ârây",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "gitî-bân",
 "tur": "kelime",
 "koken": null,
@@ -195318,7 +195000,7 @@
 "soz_turu": null
 },
 {
-"baslik": "güdek",
+"baslik": "gûdek",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -195354,7 +195036,7 @@
 "soz_turu": null
 },
 {
-"baslik": "gulim",
+"baslik": "gulâm",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -195396,7 +195078,7 @@
 "soz_turu": null
 },
 {
-"baslik": "güre",
+"baslik": "gûre",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -196164,8 +195846,8 @@
 "soz_turu": null
 },
 {
-"baslik": "hâhis-kerân",
-"tur": "kelime",
+"baslik": "hâhiş-gerân",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -196380,7 +196062,7 @@
 "soz_turu": null
 },
 {
-"baslik": "halâfe",
+"baslik": "halâle",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -196447,12 +196129,6 @@
 },
 {
 "baslik": "hallât",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "hâili",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -196728,7 +196404,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hatsderis",
+"baslik": "handerîs",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -196938,7 +196614,7 @@
 "soz_turu": null
 },
 {
-"baslik": "harstın",
+"baslik": "harâtîn",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -197220,8 +196896,8 @@
 "soz_turu": null
 },
 {
-"baslik": "hasb-el-me'jr",
-"tur": "kelime",
+"baslik": "hasb-el-me'mûriyye",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -197269,12 +196945,6 @@
 },
 {
 "baslik": "hasiyy",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "hasi",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -197334,7 +197004,7 @@
 "soz_turu": null
 },
 {
-"baslik": "haşve",
+"baslik": "hasve",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -197784,8 +197454,8 @@
 "soz_turu": null
 },
 {
-"baslik": "hayr-endış",
-"tur": "kelime",
+"baslik": "hayr-endîş",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -198474,8 +198144,8 @@
 "soz_turu": null
 },
 {
-"baslik": "herçi-bâd-âbâd",
-"tur": "kelime",
+"baslik": "her-çi bâd âbâd",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -198738,7 +198408,7 @@
 "soz_turu": null
 },
 {
-"baslik": "hey",
+"baslik": "heym",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -198840,8 +198510,8 @@
 "soz_turu": null
 },
 {
-"baslik": "hırad-söz",
-"tur": "kelime",
+"baslik": "hıred-sûz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -200088,7 +199758,7 @@
 "soz_turu": null
 },
 {
-"baslik": "husye-teyn",
+"baslik": "husyeteyn",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -200178,7 +199848,7 @@
 "soz_turu": null
 },
 {
-"baslik": "huzeın",
+"baslik": "huzem",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -200418,8 +200088,8 @@
 "soz_turu": null
 },
 {
-"baslik": "hüsetynî-aşîrân",
-"tur": "kelime",
+"baslik": "hüseynî-aşîrân",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -200694,8 +200364,8 @@
 "soz_turu": null
 },
 {
-"baslik": "ıst",
-"tur": "kelime",
+"baslik": "ıstılâh-perdâz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -201006,7 +200676,7 @@
 "soz_turu": null
 },
 {
-"baslik": "ib",
+"baslik": "ibtirâd",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -201150,7 +200820,7 @@
 "soz_turu": null
 },
 {
-"baslik": "içtimâ",
+"baslik": "ictimâ",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -201600,8 +201270,8 @@
 "soz_turu": null
 },
 {
-"baslik": "ihsâri-dîde",
-"tur": "kelime",
+"baslik": "ihsân-dîde",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -202758,12 +202428,6 @@
 "soz_turu": null
 },
 {
-"baslik": "ingıtât -itkisi",
-"tur": "tamlama",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "ingıvâ",
 "tur": "kelime",
 "koken": null,
@@ -203406,12 +203070,6 @@
 "soz_turu": null
 },
 {
-"baslik": "irsâi",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "irsâlât",
 "tur": "kelime",
 "koken": null,
@@ -203724,8 +203382,8 @@
 "soz_turu": null
 },
 {
-"baslik": "ıspîd-kâr",
-"tur": "kelime",
+"baslik": "ispîd-kâr",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -203845,12 +203503,6 @@
 },
 {
 "baslik": "istîcvâb-nâme",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "isti'câb",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -205284,12 +204936,6 @@
 "soz_turu": null
 },
 {
-"baslik": "kadın",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "kabâle",
 "tur": "kelime",
 "koken": null,
@@ -205794,7 +205440,7 @@
 "soz_turu": null
 },
 {
-"baslik": "katilen",
+"baslik": "kalîlen",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -205861,12 +205507,6 @@
 },
 {
 "baslik": "kaml",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "kâm",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -206304,8 +205944,8 @@
 "soz_turu": null
 },
 {
-"baslik": "kasdîde-gûyî",
-"tur": "kelime",
+"baslik": "kasîde-gûyî",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -206406,7 +206046,7 @@
 "soz_turu": null
 },
 {
-"baslik": "katibe",
+"baslik": "kâtıbe",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -207012,8 +206652,8 @@
 "soz_turu": null
 },
 {
-"baslik": "kerem-güsterâhe",
-"tur": "kelime",
+"baslik": "kerem-güsterâne",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -207840,7 +207480,7 @@
 "soz_turu": null
 },
 {
-"baslik": "kutbı",
+"baslik": "kutbî",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -208008,8 +207648,8 @@
 "soz_turu": null
 },
 {
-"baslik": "künd-güş",
-"tur": "kelime",
+"baslik": "künd-gûş",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -208092,7 +207732,7 @@
 "soz_turu": null
 },
 {
-"baslik": "küsten",
+"baslik": "küştenî",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -208374,8 +208014,8 @@
 "soz_turu": null
 },
 {
-"baslik": "lâ",
-"tur": "kelime",
+"baslik": "lâ ve neam",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -209340,7 +208980,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mahail",
+"baslik": "mahall",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -209706,7 +209346,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mafezûz",
+"baslik": "mahzûz",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -210348,7 +209988,7 @@
 "soz_turu": null
 },
 {
-"baslik": "masög",
+"baslik": "masûg",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -210372,7 +210012,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mastiniyyet",
+"baslik": "masûniyyet",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -212214,7 +211854,7 @@
 "soz_turu": null
 },
 {
-"baslik": "menceın",
+"baslik": "mencem",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -212544,8 +212184,8 @@
 "soz_turu": null
 },
 {
-"baslik": "merh",
-"tur": "kelime",
+"baslik": "merhamet-perverî",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -212742,13 +212382,13 @@
 "soz_turu": null
 },
 {
-"baslik": "mesâmlr",
+"baslik": "mesâmîr",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "mesâinin",
+"baslik": "mesâmm",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -213294,7 +212934,7 @@
 "soz_turu": null
 },
 {
-"baslik": "meşvkif",
+"baslik": "mevkıf",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -213786,12 +213426,6 @@
 "soz_turu": null
 },
 {
-"baslik": "mıhheb",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "mihcem",
 "tur": "kelime",
 "koken": null,
@@ -213907,12 +213541,6 @@
 },
 {
 "baslik": "milâh",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "mifah",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -214656,7 +214284,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mugoderet",
+"baslik": "mugaderet",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -215904,12 +215532,6 @@
 "soz_turu": null
 },
 {
-"baslik": "mûmâ-ileyhün",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "mûmiyân",
 "tur": "kelime",
 "koken": null,
@@ -216102,7 +215724,7 @@
 "soz_turu": null
 },
 {
-"baslik": "musâh'b",
+"baslik": "musâhib",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -216144,8 +215766,8 @@
 "soz_turu": null
 },
 {
-"baslik": "musâleh-ün-aleyh",
-"tur": "kelime",
+"baslik": "musâlehün-aleyh",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -217302,7 +216924,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müçtehed",
+"baslik": "müctehed",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -217878,7 +217500,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mühelhei",
+"baslik": "mühelhel",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -217998,8 +217620,8 @@
 "soz_turu": null
 },
 {
-"baslik": "müjde-resânîj",
-"tur": "kelime",
+"baslik": "müjde-resânî",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -218562,7 +218184,7 @@
 "soz_turu": null
 },
 {
-"baslik": "münğfese",
+"baslik": "münâfese",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -218970,7 +218592,7 @@
 "soz_turu": null
 },
 {
-"baslik": "münteşib",
+"baslik": "müntesib",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -219870,7 +219492,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müştahkar",
+"baslik": "müstahkar",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -220050,7 +219672,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müştaktır",
+"baslik": "müstaktır",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -220434,7 +220056,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müştekin",
+"baslik": "müstekîn",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -221491,12 +221113,6 @@
 },
 {
 "baslik": "mütecellidîn",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "mütecemmi",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -222588,7 +222204,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müîemâyil",
+"baslik": "mütemâyil",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -222684,7 +222300,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mütemevilîn",
+"baslik": "mütemevvilîn",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -223560,7 +223176,7 @@
 "soz_turu": null
 },
 {
-"baslik": "mütavehhim",
+"baslik": "mütevehhim",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -223596,7 +223212,7 @@
 "soz_turu": null
 },
 {
-"baslik": "müteyessik",
+"baslik": "mütevessik",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -223608,8 +223224,8 @@
 "soz_turu": null
 },
 {
-"baslik": "müteyemmîm-âne",
-"tur": "kelime",
+"baslik": "müteyemmim-âne",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -224214,8 +223830,8 @@
 "soz_turu": null
 },
 {
-"baslik": "nâhun-hâreöji",
-"tur": "kelime",
+"baslik": "nâhun-hâre",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -224856,7 +224472,7 @@
 "soz_turu": null
 },
 {
-"baslik": "nasi",
+"baslik": "nasl",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -225666,7 +225282,7 @@
 "soz_turu": null
 },
 {
-"baslik": "neşem",
+"baslik": "nesem",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -225918,8 +225534,8 @@
 "soz_turu": null
 },
 {
-"baslik": "nev-atrüs",
-"tur": "kelime",
+"baslik": "nev-arûs",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -226008,12 +225624,6 @@
 "soz_turu": null
 },
 {
-"baslik": "nevceî",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "nev-devletân",
 "tur": "kelime",
 "koken": null,
@@ -226074,8 +225684,8 @@
 "soz_turu": null
 },
 {
-"baslik": "nev-hevesâp",
-"tur": "kelime",
+"baslik": "nev-hevesân",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -226380,8 +225990,8 @@
 "soz_turu": null
 },
 {
-"baslik": "nîm-çehreo",
-"tur": "kelime",
+"baslik": "nîm-çehre",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -226488,7 +226098,7 @@
 "soz_turu": null
 },
 {
-"baslik": "nişârıde",
+"baslik": "nişânde",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -226974,7 +226584,7 @@
 "soz_turu": null
 },
 {
-"baslik": "pâlt",
+"baslik": "pâlî",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -226987,12 +226597,6 @@
 },
 {
 "baslik": "palûş",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "pâr",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -227238,12 +226842,6 @@
 "soz_turu": null
 },
 {
-"baslik": "penc",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
 "baslik": "pend",
 "tur": "kelime",
 "koken": null,
@@ -227298,8 +226896,8 @@
 "soz_turu": null
 },
 {
-"baslik": "percle-ber-endâzâne",
-"tur": "kelime",
+"baslik": "perde-ber-endâz-âne",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -227544,7 +227142,7 @@
 "soz_turu": null
 },
 {
-"baslik": "perido",
+"baslik": "perîde",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -228018,7 +227616,7 @@
 "soz_turu": null
 },
 {
-"baslik": "pû",
+"baslik": "pûşîde",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -228618,7 +228216,7 @@
 "soz_turu": null
 },
 {
-"baslik": "rehâbın",
+"baslik": "rehâbîn",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -228720,7 +228318,7 @@
 "soz_turu": null
 },
 {
-"baslik": "rene",
+"baslik": "renc",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -229404,7 +229002,7 @@
 "soz_turu": null
 },
 {
-"baslik": "rüseâ",
+"baslik": "rüesâ",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -229440,7 +229038,7 @@
 "soz_turu": null
 },
 {
-"baslik": "rüşte",
+"baslik": "rüste",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -229770,8 +229368,8 @@
 "soz_turu": null
 },
 {
-"baslik": "sâhib-fırâş",
-"tur": "kelime",
+"baslik": "sâhib-firâş",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -229795,12 +229393,6 @@
 },
 {
 "baslik": "sâhil-hân",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "şahin",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -230088,7 +229680,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sarfı",
+"baslik": "sarfî",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -230808,7 +230400,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sele",
+"baslik": "selc",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -230838,7 +230430,7 @@
 "soz_turu": null
 },
 {
-"baslik": "seli",
+"baslik": "sell",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -231084,7 +230676,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sefây",
+"baslik": "serây",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -231150,8 +230742,8 @@
 "soz_turu": null
 },
 {
-"baslik": "see-efgende",
-"tur": "kelime",
+"baslik": "ser-efgende",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -231210,8 +230802,8 @@
 "soz_turu": null
 },
 {
-"baslik": "ser-girâıiî",
-"tur": "kelime",
+"baslik": "ser-girânî",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -232398,8 +231990,8 @@
 "soz_turu": null
 },
 {
-"baslik": "sühatı-rân",
-"tur": "kelime",
+"baslik": "sühan-rân",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -232566,7 +232158,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sütün",
+"baslik": "sütûn",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -232626,8 +232218,8 @@
 "soz_turu": null
 },
 {
-"baslik": "şâhid-zör",
-"tur": "kelime",
+"baslik": "şâhid-zûr",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -232728,7 +232320,7 @@
 "soz_turu": null
 },
 {
-"baslik": "sarık",
+"baslik": "şârık",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -232842,8 +232434,8 @@
 "soz_turu": null
 },
 {
-"baslik": "şeb-çirâg",
-"tur": "kelime",
+"baslik": "şeb-çerâg",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -233160,7 +232752,7 @@
 "soz_turu": null
 },
 {
-"baslik": "semle",
+"baslik": "şemle",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -233275,12 +232867,6 @@
 },
 {
 "baslik": "şevimih",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "şeviz",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -233466,8 +233052,8 @@
 "soz_turu": null
 },
 {
-"baslik": "şîr-der-şencîr",
-"tur": "kelime",
+"baslik": "şîr-der-zencîr",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -233658,7 +233244,7 @@
 "soz_turu": null
 },
 {
-"baslik": "şüzözen",
+"baslik": "şüzûzen",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -234588,7 +234174,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tafcrîren",
+"baslik": "takrîren",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -235854,7 +235440,7 @@
 "soz_turu": null
 },
 {
-"baslik": "teaccüc",
+"baslik": "teeccüc",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -236814,7 +236400,7 @@
 "soz_turu": null
 },
 {
-"baslik": "telâtiufât",
+"baslik": "telâttufât",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -236910,7 +236496,7 @@
 "soz_turu": null
 },
 {
-"baslik": "teihîb",
+"baslik": "telhîb",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -237690,8 +237276,8 @@
 "soz_turu": null
 },
 {
-"baslik": "terefeki-perverâne",
-"tur": "kelime",
+"baslik": "terakkî-perver-âne",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -238134,7 +237720,7 @@
 "soz_turu": null
 },
 {
-"baslik": "terviç",
+"baslik": "tervîc",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -238488,7 +238074,7 @@
 "soz_turu": null
 },
 {
-"baslik": "teşemmü",
+"baslik": "teşemmül",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -238668,7 +238254,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tetavvulc",
+"baslik": "tetavvuk",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -238836,7 +238422,7 @@
 "soz_turu": null
 },
 {
-"baslik": "tevehhüın",
+"baslik": "tevehhüm",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -239844,13 +239430,13 @@
 "soz_turu": null
 },
 {
-"baslik": "utska",
+"baslik": "utakâ",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
 },
 {
-"baslik": "ütme",
+"baslik": "utme",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -239869,12 +239455,6 @@
 },
 {
 "baslik": "uzm",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "üzme",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -240570,7 +240150,7 @@
 "soz_turu": null
 },
 {
-"baslik": "vecı",
+"baslik": "vecî'",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -240607,12 +240187,6 @@
 },
 {
 "baslik": "vedîd",
-"tur": "kelime",
-"koken": null,
-"soz_turu": null
-},
-{
-"baslik": "vefâ-faâr",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -240762,8 +240336,8 @@
 "soz_turu": null
 },
 {
-"baslik": "veliyy-diah",
-"tur": "kelime",
+"baslik": "veliyy-ullah",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -241098,8 +240672,8 @@
 "soz_turu": null
 },
 {
-"baslik": "yağma-ğer",
-"tur": "kelime",
+"baslik": "yağmâ-ger",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -241260,8 +240834,8 @@
 "soz_turu": null
 },
 {
-"baslik": "yek-âvîg",
-"tur": "kelime",
+"baslik": "yek-âvîz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -241302,8 +240876,8 @@
 "soz_turu": null
 },
 {
-"baslik": "yek-röz",
-"tur": "kelime",
+"baslik": "yek-rûz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -241548,8 +241122,8 @@
 "soz_turu": null
 },
 {
-"baslik": "zarâfet-erverân",
-"tur": "kelime",
+"baslik": "zarâfet-perverân",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -242874,8 +242448,8 @@
 "soz_turu": null
 },
 {
-"baslik": "zünbür-âne",
-"tur": "kelime",
+"baslik": "zünbûr-âne",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -243114,8 +242688,8 @@
 "soz_turu": null
 },
 {
-"baslik": "bâde-fersây",
-"tur": "kelime",
+"baslik": "bâde-fersâ",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -243480,8 +243054,8 @@
 "soz_turu": null
 },
 {
-"baslik": "dest-rsemâz",
-"tur": "kelime",
+"baslik": "dest-nemâz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -243570,7 +243144,7 @@
 "soz_turu": null
 },
 {
-"baslik": "enfoûbe",
+"baslik": "enbûbe",
 "tur": "kelime",
 "koken": null,
 "soz_turu": null
@@ -243948,8 +243522,8 @@
 "soz_turu": null
 },
 {
-"baslik": "hizâb-âlüd",
-"tur": "kelime",
+"baslik": "hizâb-âlûd",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -244392,8 +243966,8 @@
 "soz_turu": null
 },
 {
-"baslik": "işret-ssa",
-"tur": "kelime",
+"baslik": "işret-sâz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -244452,8 +244026,8 @@
 "soz_turu": null
 },
 {
-"baslik": "jeng-alöde",
-"tur": "kelime",
+"baslik": "jeng-âlûde",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -244920,8 +244494,8 @@
 "soz_turu": null
 },
 {
-"baslik": "mişver-geh",
-"tur": "kelime",
+"baslik": "mişvâr-geh",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },
@@ -245766,8 +245340,8 @@
 "soz_turu": null
 },
 {
-"baslik": "ricî-ül-vezz",
-"tur": "kelime",
+"baslik": "ricl-ül-vezz",
+"tur": "tamlama",
 "koken": null,
 "soz_turu": null
 },

@@ -488,7 +488,7 @@ def test_cozumleme_ve_veri_duzeltmeleri():
     ekle("ben", "Tende bulunan ufak leke.", osmanli="بن")
     ekle("el", "Arapça harf-i târif olup kelimelerin başında bulunur.", dil="ota")
     ekle("el", "kolun bilekten parmak uçlarına kadar olan bölümü")
-    ekle("kar", "buz kristallerinden oluşan yağış", osmanli="قعر")
+    ekle("kan", "damarlarda dolaşan kırmızı sıvı", osmanli="کان")
     ekle("bakar", "öküz")
     ekle("bakmak", "bakışı bir şeye çevirmek")
     ekle("art", "arka, geri")
@@ -498,7 +498,7 @@ def test_cozumleme_ve_veri_duzeltmeleri():
     with contextlib.redirect_stdout(io.StringIO()):  # küçük veritabanında olmayan kelimeler için uyarı basar
         aktar.yazilislari_duzelt(db)
         aktar.ana_anlamlari_sec(db)
-    assert db.execute("SELECT osmanli FROM kayit WHERE baslik='kar'").fetchone()[0] == "قار"
+    assert db.execute("SELECT osmanli FROM kayit WHERE baslik='kan'").fetchone()[0] == "قان"
 
     r = cozumleme.cozumle(db, "ben el ardından bakar")["kelimeler"]
     assert [k["bicim"] for k in r] == ["ben", "el", "art", "bakmak"], r

@@ -9,14 +9,17 @@ import re
 import unicodedata
 from urllib.parse import quote
 
-from . import arama, bellek
+from . import arama, bellek, guven
 from .normal import normal
 
 BENGU = "Bengü: Türkçenin Ebedî Sözlüğü"
 BICIMLER = [("isnad", "İSNAD 2"), ("apa", "APA 7"), ("mla", "MLA 9"), ("chicago", "Chicago 17"), ("bibtex", "BibTeX"), ("ris", "RIS")]
 AYLAR = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 SAYFA_UYARI = "Basılı eserin baskı yılı ve sayfa numarası Bengü'de kayıtlı değildir; akademik çalışmada basılı nüshadan doğrulayıp ekleyin."
-YAPAY_UYARI = "Bengü derlemesinin kısa açıklamalarının bir bölümü yapay zekâ yardımıyla yazıldı ve uzman denetimi bekliyor."
+YAPAY_UYARI = "Bengü derlemesinin kısa açıklamalarının bir bölümü yapay zekâ yardımıyla yazıldı, uzman denetiminden geçmedi."
+YAPAY = "Bu kısa açıklama yapay zekâ yardımıyla yazıldı, uzman denetiminden geçmedi. Akademik çalışmada tek başına kaynak göstermeyin."
+BASLIK_UYARI = "Başlık {} kaynağından, açıklaması Bengü'dendir. "
+KARMA = "Bu maddede “Bengü açıklaması” etiketli anlam yapay zekâ yardımıyla yazıldı ve bu kaynağa ait değildir."
 
 # Kaynak kimliği -> künyede kullanılacak bilgi. "sayfa": maddenin kendi adresi başlığından kurulur
 ESERLER = {
@@ -28,10 +31,10 @@ ESERLER = {
     "enwikt-otk": {"kap": "Wiktionary, the Free Dictionary", "url": "https://en.wiktionary.org"},
     "enwikt-ceviri": {"kap": "Wiktionary, the Free Dictionary", "url": "https://en.wiktionary.org"},
     "vikipedi": {"kap": "Vikipedi, Özgür Ansiklopedi", "url": "https://tr.wikipedia.org", "sayfa": True},
-    "vikisoz": {"kap": "Vikisöz", "url": "https://tr.wikiquote.org", "uyari": "Söz Vikisöz'den, açıklaması Bengü'dendir. " + YAPAY_UYARI},
+    "vikisoz": {"kap": "Vikisöz", "url": "https://tr.wikiquote.org", "uyari": "Söz Vikisöz'den, açıklaması Bengü'dendir. " + YAPAY},
     "kanar": {"kap": "Osmanlı Türkçesi Sözlüğü", "yazar": ("Kanar", "Mehmet"), "uyari": SAYFA_UYARI},
     "devellioglu-tanim": {"kap": "Osmanlıca-Türkçe Ansiklopedik Lûgat", "yazar": ("Devellioğlu", "Ferit"), "uyari": SAYFA_UYARI},
-    "devellioglu": {"kap": BENGU, "uyari": "Başlık Devellioğlu'nun kelime listesinden, açıklaması Bengü'dendir. " + YAPAY_UYARI},
+    "devellioglu": {"kap": BENGU, "uyari": "Başlık Devellioğlu'nun kelime listesinden, açıklaması Bengü'dendir. " + YAPAY},
     "redhouse1890": {"kap": "A Turkish and English Lexicon", "yazar": ("Redhouse", "James W."), "yil": "1890", "yer": "Constantinople",
                      "yayinci": "American Mission", "url": "https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890",
                      "uyari": "Madde taranmış sayfadan otomatik aktarıldı; sayfa numarasını ve metni taranmış nüshadan doğrulayın."},
@@ -139,7 +142,7 @@ def madde(db, baslik, surum="", tanik=None):
         return None
     ogeler, gorulen = [], set()
     # Aynı türdeki kayıtlarda birleştirilen ikinci lügat da kendi künyesiyle gösterilir
-    satirlar = db.execute("""SELECT k.kaynak_id, k.baslik, k.kaynak_sayfa, k.osmanli, s.kisa FROM kayit k JOIN kaynak s ON s.id=k.kaynak_id
+    satirlar = db.execute("""SELECT k.kaynak_id, k.baslik, k.kaynak_sayfa, k.osmanli, s.kisa, k.id FROM kayit k JOIN kaynak s ON s.id=k.kaynak_id
                              WHERE k.norm=? ORDER BY s.sira, k.id""", (normal(baslik),)).fetchall()
     sira = [k["kaynak_id"] for k in m["kayitlar"]]
     satirlar.sort(key=lambda r: sira.index(r[0]) if r[0] in sira else 99)
@@ -149,8 +152,19 @@ def madde(db, baslik, surum="", tanik=None):
         e = {"baslik": f"{eser} ({yuzyil})" if yuzyil else eser, "kap": BENGU, "madde": m["baslik"], "tur": "metin",
              "yazar": kisi(yazar, yasam[0] if yasam else "") if yazar else None}
         ogeler.append(_oge(e, "Örnek metin", surum, "Dizeler Bengü'nün örneğinden aktarılmıştır; akademik çalışmada eserin neşrinden doğrulayın."))
-    for kid, ad, sayfa, osmanli, kisa in satirlar:
+    for kid, ad, sayfa, osmanli, kisa, no in satirlar:
         k = ESERLER.get(kid)
+        yazan = guven.duzey(kid, [r[0] for r in db.execute("SELECT etiket FROM anlam WHERE kayit_id=?", (no,))])
+        if kid == "bengu" and yazan == "yapay":
+            k = {**k, "uyari": YAPAY}
+        elif k and yazan == "yapay" and kid not in ("vikisoz", "devellioglu"):
+            # başlık kaynaktan, açıklama Bengü'den: açıklama o kaynağa mal edilmez
+            k, kisa = {"kap": BENGU, "uyari": BASLIK_UYARI.format(kisa) + YAPAY}, f"Bengü açıklaması ({kisa})"
+        elif k and yazan == "karma":  # ikisi ayrı künye: hangi anlamdan yararlanıldıysa o seçilir
+            if (BENGU, None) not in gorulen:
+                gorulen.add((BENGU, None))
+                ogeler.append(_oge({"kap": BENGU, "baslik": ad, "tur": "madde"}, f"Bengü açıklaması ({kisa})", surum, BASLIK_UYARI.format(kisa) + YAPAY))
+            k = {**k, "uyari": " ".join(x for x in (KARMA, k.get("uyari")) if x)}
         anahtar = (k["kap"], sayfa) if k else None
         if not k or anahtar in gorulen:
             continue

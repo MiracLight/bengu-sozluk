@@ -107,7 +107,7 @@ kullanıcının kendi ayarı geçerlidir. Geliştirirken klasör `BENGU_OKUL` or
 
 ## Veri kaynakları ve lisans
 
-- **Bengü derlemesi** — elle hazırlanmış tanıklı maddeler ve yazar biyografileri (uzman denetimi bekliyor).
+- **Bengü derlemesi** — tanıklı maddeler ve yazar biyografileri; bir bölümü yapay zekâ yardımıyla hazırlandı, uzman denetiminden geçmedi.
 - **Türkçe Vikisözlük** — CC BY-SA 4.0, kaikki.org (wiktextract) çıkarımı: `https://kaikki.org/trwiktionary/`
 - **İngilizce Vikisözlük, Osmanlı Türkçesi ve Eski Türkçe** — CC BY-SA 4.0, kaikki.org çıkarımı.
 - **Ek aktarımlar** (`araclar/aktar_ek.py`, `aktar.py` tarafından çağrılır). Büyük dökümler bir kez ayrıştırılıp sonucu
@@ -118,12 +118,14 @@ kullanıcının kendi ayarı geçerlidir. Geliştirirken klasör `BENGU_OKUL` or
   | `vikipedi.py <trwiki döküm>` | `vikipedi.jsonl.gz` | Kavram, eser, kişi, kurum, yapı, yer, canlı adları, tanımda geçen eş adlar ve yazar sayfalarındaki eserler (~4 dk, `lbzip2` ile) |
   | `vikisozluk_ek.py <trwiktionary döküm>` | `vikisozluk_ek.json` | kaikki çıkarımında tanımı kaybolan maddeler ve “Doğru yazım” yönlendirmeleri |
   | `ingilizce_ceviri.py <kaikki dosyaları>` | `ingilizce_ceviri.json` | İngilizce maddelerin Türkçe ve tarihî Türkçe karşılıkları |
-  | (elle) | `bengu_aciklamalar.json` | Açık kaynakta tanımı olmayan başlıkların kısa açıklamaları, uzman denetimi bekliyor |
-  | (elle) | `turkce_aciklamalar.json` | Kaynağında yalnız İngilizce açıklaması ya da göndermesi olan başlıkların Türkçe açıklamaları, uzman denetimi bekliyor |
-  | (elle) | `deyim_terim.json` | Kaynaklarda maddesi bulunmayan deyim, atasözü, kalıp söz ve terimler (başlık, tür, açıklama); yapay zekâ yardımıyla yazıldı, uzman denetimi bekliyor |
+  | (elle) | `bengu_aciklamalar.json` | Açık kaynakta tanımı olmayan başlıkların kısa açıklamaları; yapay zekâ yardımıyla yazıldı, uzman denetiminden geçmedi |
+  | (elle) | `turkce_aciklamalar.json` | Kaynağında yalnız İngilizce açıklaması ya da göndermesi olan başlıkların Türkçe açıklamaları; yapay zekâ yardımıyla yazıldı, uzman denetiminden geçmedi |
+  | (elle) | `deyim_terim.json` | Kaynaklarda maddesi bulunmayan deyim, atasözü, kalıp söz ve terimler (başlık, tür, açıklama); yapay zekâ yardımıyla yazıldı, uzman denetiminden geçmedi |
   | (elle) | `lehce_aciklamalar.json` | Açıklaması İngilizce kalan Çağatayca maddelerin Türkçesi (başlık, söz türü, açıklama) |
   | (elle) | `okunus_ekle.json` | Türkçe Vikisözlük'te okunuşu yazılmamış Osmanlıca maddelerin okunuşu, gerekiyorsa doğru yazılışı ya da tanımı; okunuşu boş satır (ek almış biçim ya da kaynağın hatası) alınmaz. Kaynağa yeni eklenen okunuşsuz maddeler atlanır ve derlemede UYARI yazılır |
-  | (elle) | `ad_yazilis.json` | 492 kişi adının Osmanlıca yazılışı: ad, yazılış, dayanak. `vikisözlük` ve `derlem` satırları kaynaktan alındı; `genel` yazan 72 satır yaygın yazılıştır, uzman denetimi bekliyor |
+  | (elle) | `ad_yazilis.json` | 492 kişi adının Osmanlıca yazılışı: ad, yazılış, dayanak. `genel` dışındaki satırların yazılışı adı geçen kaynakta görüldü; `genel` yazan tek satır (Aysun) kaynaksızdır |
+  | (elle) | `yazilis_duzeltme.json` | Kaynaktaki yanlış Arap harfli yazılış ve doğrusu: başlık, yanlış, doğru (boşsa yazılış silinir), gerekirse maddeyi ayıran tanım parçası. Eşleşmeyen satır derlemede UYARI yazar |
+  | (elle) | `baslik_duzeltme.json` | Kaynaktaki yanlış başlık ve doğrusu |
 
   `kayit.sinif` (kavram, eser, kişi, kurum, yapı, yer, canlı, lehçe) ansiklopedik kayıtları ayırır; bu kayıtlar en sonda eklenir,
   ilk kimlikleri `bilgi.ansiklopedi_ilk_id` içindedir. `kayit.kaynak_sayfa` Vikipedi maddesinin adıdır. Türk lehçelerinden
@@ -133,7 +135,8 @@ kullanıcının kendi ayarı geçerlidir. Geliştirirken klasör `BENGU_OKUL` or
   `araclar/vikikaynak.py` yalnız beyaz listedeki yazarları (ölümünün üzerinden 70 yıl geçmiş) ve anonim klasikleri
   (Orhun Yazıtları, Dede Korkut) alır; yazarı belli olmayan türkü, mani, ağıt, fıkra, masal ve divan manzumelerini
   kategoriye göre (`ANONIM_KATEGORI`) ekler; siyasi konuşmalar, resmî belgeler ve çeviriler alınmaz. 220 karakterden
-  uzun düzyazı satırları cümle sınırından bölünür. Orhun tablosundan çeviri yazı,
+  uzun düzyazı satırları cümle sınırından bölünür. Eserin kendisi olmayan satırlar atılır: derleme künyesi, kaynakça, telif notu
+  (`METIN_DISI`), antolojilerde şiirin önündeki hayat bilgisi ve ardındaki sözlükçe (`satirlar(…, siir)`), türkü hikâyeleri. Orhun tablosundan çeviri yazı,
   Göktürk harfli asıl ve Türkiye Türkçesi çevirisi ayrı ayrı çıkarılır. Yeni yazar eklemek için `YAZARLAR` sözlüğüne
   ekleyip biyografisini `veri/derleme/yazarlar_ek.json` dosyasına yazın.
 - **Türkçe Vikisöz** — "Türkçe atasözleri/A…Z" listelerinden, başka kaynakta olmayan atasözü ve deyimler (açıklamaları `bengu_aciklamalar.json`'dan).
@@ -192,6 +195,17 @@ dağılmış söz de bulunur. Yalnız dizini yeniden kurmak için: `python aracl
 
 "Bugünkü Türkçeyle açıkla" düğmesi (`cekirdek/beyit_yorum.py`) isteğe bağlıdır: beyti ve sözlükteki kelime anlamlarını
 yapay zekâya gönderir; yanıt uyarısıyla gösterilir, yalnız o bilgisayardaki önbellekte kalır.
+
+## Verinin doğruluğu
+
+- **`araclar/dogruluk.py`** her derlemenin sonunda çalışır. Kuralların her biri daha önce görülmüş bir kusurdur (açıklamasız madde,
+  tarama artığı, Latin harfi karışmış yazılış, derleme karışmış kaynakça …) ve sayısı sıfır olmalıdır; değilse `aktar.py` hata
+  koduyla biter. Biçim ve tutarlılık denetimidir, tanımın anlamca doğru olduğunu göstermez.
+- **`araclar/guven.py`** `dayanak` tablosunu kurar: aynı başlığın tanımları Devellioğlu, Kanar, Vikisözlük ve Vikipedi arasında
+  karşılaştırılır, anlam taşıyan sözcüklerin yarısı ortaksa ikinci kaynak yazılır. Yapay zekâ açıklaması dayanak sayılmaz.
+- **`cekirdek/guven.py`** tanımı kimin yazdığını söyler (madde sayfası ve `kaynakca.py`). Yapay zekâ yardımıyla yazılan açıklama,
+  başlığı hangi kaynaktan gelirse gelsin o kaynağa mal edilmez.
+- **`normal.tanim_onar`** kaynaktaki yazım artıklarını (madde imi, eksik parantez, yinelenen sözcük) her derlemede giderir; sözcüklere dokunmaz.
 
 ## Rehber ve yapay zekâ (`cekirdek/rehber.py`, `cekirdek/anlam.py`)
 

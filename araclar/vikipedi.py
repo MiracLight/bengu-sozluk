@@ -532,11 +532,14 @@ def _tanim(c, t):
     """İlk cümle: söyleniş (IPA) parçaları ayıklanır, başlığı düşmüş cümle tamamlanır."""
     if c.startswith(","):
         c = _NITELIK.sub(r"\1", t) + c
+    elif re.match(r"\((?=\d|[dD]\.|[^()]*(?:Arapça|Japonca|İngilizce|tercümesi|[^\x00-\u024f]))[^()]*\)|(?:veya|ya da) ", c):
+        c = _NITELIK.sub(r"\1", t) + " " + c             # kalın yazılı ad şablonla birlikte düşmüş: "(1877 - 1966), Japon asker."
     if _IPA.search(c):
         c = re.sub(r"\(([^()]*)\)", lambda m: "(" + ";".join(p for p in m.group(1).split(";") if not _IPA.search(p)) + ")", c)
         c = _IPA.sub("", c)
     c = re.sub(r"([dt][ıiuü]r)\s*:$", r"\1.", c)  # listeye bağlanan tam cümle: "… kabul edilmektedir:"
-    return metin_onar(parantez_duzelt(c)) or ""
+    c = metin_onar(parantez_duzelt(c)) or ""
+    return c + "." if re.search(r"[\w)\"”»'’]$", c) else c
 
 
 def sayfalari_isle(blok):
@@ -561,6 +564,9 @@ def sayfalari_isle(blok):
         c = _tanim(ilk_cumle(parantez_duzelt(giris_paragrafi(duz_metin(giris)))), t)
         oz = {"t": t, "b": kutu, "k": kat, "c": c, "n": len(x)}
         sinif = siniflandir(oz) or siniflandir_ek(oz)
+        if not sinif and c.count("(") > c.count(")"):  # kaynakta kapanmamış parantez: ad parantez içinde sanılmasın
+            oz["c"] = re.sub(r"\s*\((?=[^()]*(?:\([^()]*\)[^()]*)*$)", ", ", c, count=c.count("(") - c.count(")"))
+            sinif = siniflandir(oz) or siniflandir_ek(oz)
         if not sinif:
             continue
         n = _NITELIK.match(t)

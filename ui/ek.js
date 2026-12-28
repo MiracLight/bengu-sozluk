@@ -621,7 +621,7 @@ window.BenguEk = (function () {
         <article class="kart k-6"><h3>Bengü hakkında</h3>
           <p>Sürüm ${e_(d.surum)} (${e_(d.tarih)}) · ${B.sayi(ist.baslik)} madde başı · ${B.sayi(ist.satir)} tanık satırı.</p>
           <p>Uygulama kodu MIT lisanslıdır. Sözlük verilerinin kaynakları ve lisansları her maddede ve <a href="#/kaynaklar">Kaynaklar</a> sayfasında yazılıdır.
-            Derleme maddeleri ve yazar biyografileri uzman denetimi bekliyor.</p>
+            Her maddede tanımı kimin yazdığı belirtilir. “Bengü açıklaması” etiketli açıklamalar yapay zekâ yardımıyla yazıldı; bunlar, derleme maddeleri ve yazar biyografileri uzman denetiminden geçmedi.</p>
           <p>Bir yanlış mı gördünüz? <a href="https://github.com/MiracLight/bengu-sozluk/issues" target="_blank" rel="noopener">Hata ve öneri bildirin ↗</a></p>
           <p class="yontem-notu">Bir sorun yaşarsanız Başlat menüsündeki “Bengü öz testi”ni çalıştırın; kayıtlar %LOCALAPPDATA%\\Bengu\\gunluk.txt dosyasındadır.</p></article>
       </div>`;

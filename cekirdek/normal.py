@@ -176,3 +176,41 @@ def metin_onar(s, tek_satir=True):
     s = _NOKTALAMA_ONCE.sub(r"\1", s)
     s = _NOKTA_ONCE.sub(".", s)
     return s.strip()
+
+# Kaynaktaki yazım artıkları: madde imi, viki bağlantı kalıntısı, eksik parantez, yinelenen sözcük
+_ADRES = re.compile(r"\s*\(?\s*(?:https?://|www\.)[^\s()]+\s*\)?")
+_BAG_KALINTISI = re.compile(r"\w+ ?\|(\w+)\]*")
+_CIFT = re.compile(
+    r"\b(yaprağında|elde(?= elde edil)|şahıs|deniz(?= deniz (?:taşıtı|sularının))|kabul|bestelenmiş|eserin|oluşan|yüzyıl|ve(?= ve\b)|en(?= en hızlı)|yapılan|durumu|eden|konulan|"
+    r"inandıkları|zorunda|ile|doğada|eğitim|sularının|dinlemek|cihaz|yaptığı|sanal|geçiren|cinsel|olan|yapımı|dönüşlü|gibi|nesilden(?= nesilden nesile)|"
+    r"verilen|tarafından|alan|bulunan|arasında|yılında|konuşulan|kullanılan|varlığını|süren|adlı|komedi|yazılan|oynadığı|kasabasında|"
+    r"yüzyıllarda|bulgularını|grupları|sistemleri|tarihli|kafatasının|osmanlı|bakanı) \1\b", re.I)
+
+
+def tanim_onar(m, ansiklopedi=False):
+    """Tanımın yazım artıklarını giderir; sözcüklere dokunmaz. Harf içermeyen tanım (".", "<") boş döner.
+
+    ansiklopedi: Vikipedi cümlesinde eksik parantezin yeri kestirilemez, olduğu gibi bırakılır."""
+    if not m:
+        return m
+    m = _ADRES.sub(" ", m)
+    m = re.sub(r"^(?!\.\.\.-)[#*:;,.)\]/\s]+", "", m) if re.search(r"[^\W_]", m) else ""
+    m = _BAG_KALINTISI.sub(r"\1", m)
+    m = re.sub(r"(?<![\w*])\*(?=[A-ZÇĞİÖŞÜ])|(?<=\w)\*$", "", m)      # Derleme Sözlüğü'nün ilçe imi: *Yalvaç
+    m = _CIFT.sub(r"\1", m)
+    m = re.sub(r"\(\s+", "(", re.sub(r"\s+\)", ")", m))
+    m = re.sub(r"\s+([,;])(?=\s|[^\W\d])\s*", r"\1 ", m)     # "maddesi ,simgesi" → "maddesi, simgesi"
+    m = re.sub(r",(?:\s*,)+", ",", m)
+    m = re.sub(r"\(([^()\[\]]*)\]", r"(\1)", m)               # (halk dili]
+    if not ansiklopedi:
+        ac, kapa = m.count("("), m.count(")")
+        if kapa == ac + 1 and ":)" not in m and re.match(r"[^()]*[^\W\d_][^()]\)|[^()]*\w{2}\)", m):
+            m = "(" + re.sub(r"\)(?=\w)", ") ", m, count=1)    # "Deve) Çöktürülerek" → "(Deve) Çöktürülerek"
+        elif ac == kapa + 1 and re.search(r"\([^()]{2,40}$", m) and not m.startswith("("):
+            m += ")"                                          # "kokulu bir bitki (Geranium"
+        elif ac == kapa + 1 and m.startswith("("):
+            m = m[1:].lstrip() if re.search(r"\w{2}\. ", m) else m + ")" if len(m) < 60 else m
+    m = re.sub(r"(?:\s*[,;:(]|\s+[-–])+$", "", m)
+    m = re.sub(r"(?<!\.)\.\.$|\.{4,}$|\.,$", ".", m)
+    m = re.sub(r"^(?=d[ea]n (?:dolayı|ve -d))", "-", m)
+    return re.sub(r"[ \t]{2,}", " ", m).strip()

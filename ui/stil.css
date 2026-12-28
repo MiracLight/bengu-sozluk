@@ -223,6 +223,8 @@ h1, h2, h3 { font-weight: 600; }
 .kayit-kaynak { text-transform: uppercase; letter-spacing: 1.2px; color: var(--bordo); font-weight: 600; font-size: 14px; }
 .kayit-kaynak::before { content: "❁ "; color: var(--altin); }
 .koken-ayr { font-size: 15px; color: var(--murekkep-soluk); font-style: italic; margin: 6px 0 0; }
+.dayanak { font-size: 14px; color: var(--murekkep-soluk); margin: 8px 0 0; }
+.dayanak.yapay, .dayanak.karma { border-left: 3px solid var(--altin); padding-left: 10px; }
 .anlam-etiket { font-style: italic; color: var(--murekkep-soluk); font-size: 15px; }
 .anlamlar .tanik .beyit { font-size: 18px; }
 .ilgili { font-size: 16px; margin: 6px 0; }

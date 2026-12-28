@@ -368,6 +368,7 @@
                 <button class="tus kucuk" data-atif="${i}" title="Bu örneği kaynak gösterin">Atıf</button></div>
             </div>`; }).join("")}
         </li>`).join("")}</ol>
+        ${k.guven && (k.guven.ek || !["topluluk", "derlem"].includes(k.guven.duzey)) ? `<p class="dayanak ${k.guven.duzey}" title="${k.guven.ek ? "Ortak anlam, tanımların sözcükleri karşılaştırılarak bilgisayarla bulundu; uzman denetimi değildir." : ""}">${kacis(k.guven.metin)}${k.guven.ek ? ` ${kacis(k.guven.ek)}` : ""}</p>` : ""}
         ${Object.entries(ilgiliGrup).map(([tip, l]) => `<div class="ilgili"><b>${kacis(tip[0].toLocaleUpperCase("tr") + tip.slice(1))}:</b> ${l.map(i => i.var ? `<a href="${bag(i.baslik)}">${kacis(i.baslik)}</a>` : `<span>${kacis(i.baslik)}</span>`).join(", ")}</div>`).join("")}
       </section>`;
     };
