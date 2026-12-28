@@ -39,7 +39,7 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 
 ## Özellikler
 
-- **500.000'i aşkın madde, 450.000'i aşkın ayrı başlık**, hepsi açıklamalı: kelimeler, 7.700'ü aşkın deyim ve atasözü, 61.000'i aşkın eser, kişi, yapı ve yer adları, Türk lehçelerinden 23.000'i aşkın kelime, Devellioğlu'nun lügatindeki 31.000'i aşkın Osmanlıca kelime ve tamlama başlığı; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
+- **540.000'i aşkın madde, 490.000'i aşkın ayrı başlık**, hepsi açıklamalı: kelimeler, 10.000'i aşkın deyim ve atasözü, 62.000'i aşkın eser, kişi, kurum, yapı ve yer adları, Türk lehçelerinden 23.000'i aşkın kelime, Devellioğlu'nun lügatindeki 31.000'i aşkın Osmanlıca kelime ve tamlama başlığı; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
 - **Her tanımın kaynağı ayrı gösterilir** — hangi bilginin hangi sözlükten geldiği, lisansıyla birlikte
 - **Osmanlıca ⇄ Türkçe karşılık bulucu** — "savaş" → harp حرب, cenk جنك, cidal جدال …; Latin ya da Arap harfiyle
 - **Edebî metinlerde tanık** — Orhun Yazıtları'ndan Tanzimat sonrasına 5.400'ü aşkın metin, 150.000'i aşkın satır; dönem ve yazara göre süzme
@@ -122,7 +122,7 @@ ayrı ayrı kapatılabilir.
 | Uygulama kodu | bu depo | [MIT](LICENSE) |
 | Türkçe ve Osmanlıca maddeler | [Türkçe Vikisözlük](https://tr.wiktionary.org) ([kaikki.org](https://kaikki.org) çıkarımı) | CC BY-SA 4.0 |
 | Osmanlıca yazılış, köken, Eski Türkçe | [İngilizce Vikisözlük](https://en.wiktionary.org) (kaikki.org çıkarımı) | CC BY-SA 4.0 |
-| Kavram, eser, kişi, yapı ve yer maddeleri | [Türkçe Vikipedi](https://tr.wikipedia.org) (ilk cümle ve eser adları) | CC BY-SA 4.0 |
+| Kavram, eser, kişi, kurum, yapı ve yer maddeleri | [Türkçe Vikipedi](https://tr.wikipedia.org) (ilk cümle ve eser adları) | CC BY-SA 4.0 |
 | Tanık metin derlemi | [Türkçe Vikikaynak](https://tr.wikisource.org) | Kamu malı / CC BY-SA 4.0 |
 | Ek atasözü ve deyimler | [Türkçe Vikisöz](https://tr.wikiquote.org) | CC BY-SA 4.0 |
 | Örnek maddeler, yazar biyografileri, edebî sanatlar | Bengü derlemesi (`veri/derleme/`) | CC BY-SA 4.0 |

@@ -23,6 +23,7 @@ import json
 import re
 import sys
 from collections import Counter
+from difflib import SequenceMatcher
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -155,10 +156,17 @@ KUTU_DISI = {"video oyunu bilgi kutusu", "doctor who bölüm bilgi kutusu", "aka
 KUTU_ESER = {"kitap bilgi kutusu", "tiyatro oyunu bilgi kutusu", "opera bilgi kutusu", "sanat eseri bilgi kutusu", "dergi bilgi kutusu", "gazete bilgi kutusu", "marş bilgi kutusu", "infobox book"}
 
 
+# Tanım yerine sayfayı anlatan liste maddeleri: "Bu sayfa …", "Adana florasında bulunan bitki taksonları listelenmiştir"
+LISTE = re.compile(r"(?:taksonları|(?:aşağıda|bu (?:sayfa|madde)(?:de|da))\b.*) listelen|^(?:Bu (?:madde|sayfa|liste)(?:de|da)?|Aşağıda|Aşağıdaki (?-i:[a-zçğıöşü]\w*))\b", re.I)
+CANLI_DISI = re.compile(r"köprü(?:sü|dür|südür)?\W*$|\b(?:gemi|bot|şehir)\w*\W*$|botanikçi", re.I)  # "köprü sınıfına giren", "AB-25 sınıfına ait gemi"
+
+
 def siniflandir(d):
     """(tür, önem) ya da None. d: t başlık, b bilgi kutusu, k kategoriler, c ilk cümle, n madde uzunluğu."""
     t, b, c, n = d["t"], d["b"], d["c"], d["n"]
     kat = " ; ".join(d["k"])
+    if LISTE.search(c):
+        return None
     if len(c) < 25 or len(c) > 700 or c.endswith(":") or "nlam ayrım" in kat or baslik_disi(t):
         return None
     if re.search(r"gelebilir|aşağıdaki|şunlar", c[-60:]) or re.search(r"\{|\}|\|", c):
@@ -178,7 +186,7 @@ def siniflandir(d):
     if SPOR.search(c) or SPOR.search(kat):
         return None
     # canlılar: yalnız Türkçe adı olanlar
-    if KUTU_CANLI.search(b) or TAKSON.search(c) or "taksonlar" in kat:
+    if KUTU_CANLI.search(b) or (TAKSON.search(c) or "taksonlar" in kat) and not CANLI_DISI.search(c):
         ad = t.split(" (")[0]
         if re.search(rf"\([^)]*\b{re.escape(ad)}\b", c) or (LATINCE.match(ad) and not re.search(r"^[^,(]*\([^)]*[A-Z][a-z]+", c)):
             return None  # başlığın kendisi Latince ad; Türkçe adı olan türler "Kızıl tilki (Vulpes vulpes)" biçimindedir
@@ -257,6 +265,171 @@ def siniflandir(d):
     if re.search(r"\btablet|akıllı saat|kamera modeli|bilgisayar modeli|sunucu|dosya biçimi|protokolü|programlama dili|ürün(?:ü|üdür|dür)?\W*$|yayımlanan|kurucusu|ABD (?:Ordusu|Donanması)", c, re.I):
         return None
     return "kavram"
+
+
+# ---- İkinci geçiş: okul ve akademik kullanım için genişletme ---------------------------------------------------
+# siniflandir() almadığı maddelerden, konusu ve cümlesi daha sıkı denetlenenler: bilim insanı ve akademisyenler, tarihî kişiler,
+# üniversite ve kurumlar, yabancı şehir ve coğrafya adları, biyolojide familya ve üstü birlikler, savaş ve antlaşmalar, kavramlar.
+_BILIM_KISI = re.compile(
+    r"bilim (?:insan|adam|kadın)|fizikçi|kimyager|kimyacı|matematikçi|istatistikçi|biyolo|botanik|zoolog|entomolog|ornitolog|genetik|biyokimya|mikrobiyolog|fizyolo[gj]|"
+    r"gökbilim|astronom|astrofizik|jeolog|jeofizik|coğrafyacı|kartograf|meteorolo|paleontolog|doğa ?bilim|tarihçi|arkeolog|antropolog|etnolog|etnograf|sosyolog|"
+    r"ruhbilim|psikolog|psikiyatr|nörolog|dil ?bilim|filolog|türkolog|sinolog|oryantalist|iktisatçı|ekonomist|hukukçu|siyaset bilim|filozof|felsefeci|mantıkçı|"
+    r"teolog|ilahiyatçı|hekim|cerrah|anatomi|patolog|eczacı|mühendis|mucit|bilgisayar bilim|akademisyen|profesör|öğretim üyesi|eğitimci|pedagog|kâşif|gezgin|seyyah|"
+    r"mimar|kütüphaneci|sanat tarihçi|çevirmen", re.I)
+_TARIHI_KISI = re.compile(
+    r"\bkral|kraliçe|imparator|hükümdar|\bdük|düşes|\bkont\b|kontes|prens|\bçar|sultan|\bhan\b|kağan|şogun|daimyo|firavun|\bpapa\b|patrik|kardinal|piskopos|\baziz|"
+    r"devlet adam|siyasetçi|politikacı|başbakan|cumhurbaşkan|devlet başkan|bakan[ıi]?\b|diplomat|general|mareşal|amiral|komutan|devrimci|kaşif|denizci|"
+    r"ressam|heykel|besteci|şair|yazar|romancı|gazeteci|yayıncı|fotoğrafçı|gravür|illüstratör|yönetmen|vali", re.I)
+_ONDER = re.compile(r"cumhurbaşkanı|başbakanı|devlet başkanı|\bkral[ıi]\b|kraliçesi|imparatoru|genel sekreteri", re.I)
+_KISI_DISI = re.compile(r"oyuncu|aktör|aktris|şarkıcı|rapçi|\bmodel|manken|sunucu|youtub|influencer|komedyen|dansçı|\bDJ\b|katil|suçlu|mafya|gangster|kurbanı|porno|"
+                        r"televizyon kişiliği|sosyetik|seslendirme|güzellik yarışma|iş (?:insanı|adamı|kadını)|müzik yapımcı|müzisyen|gitarist|davulcu|basçı|vokal", re.I)
+_DOGUM = re.compile(r"\(([^()]*)\)")
+_KURUM_SON = re.compile(
+    r"\b(?:üniversite|yüksekokul|akademi|enstitü|gözlemevi|müze|kütüphane|arşiv|siyasi parti|parti|bakanlı[kğ]|örgüt|kuruluş|kurum|mahkeme|parlamento|meclis|"
+    r"dernek|derneğ|vak[ıf]f|sendika|konfederasyon|araştırma merkez|okul|lise|merkez bankası|bankası|orkestra|tiyatro|opera|yayınevi|ajans|teşkilat|cemiyet|birli[kğ]|tarikat|mezhep|mezheb)"
+    r"(?:l[ae]r[ıi]ndan bir[ıi]|[ıiuü]|s[ıiuü])?(?:n?d[ıiuü]r|t[ıiuü]r|yd[ıiuü]|d[ıiuü]|t[ıiuü])?\W*$", re.I)
+_KUTU_KURUM = {"üniversite bilgi kutusu", "siyasi parti bilgi kutusu", "kuruluş bilgi kutusu", "hükûmet kurumu bilgi kutusu", "devlet kurumu bilgi kutusu",
+               "parlamento bilgi kutusu", "yasama organı bilgi kutusu", "merkez bankası bilgi kutusu", "gözlemevi bilgi kutusu", "okul bilgi kutusu", "fakülte bilgi kutusu",
+               "infobox organization", "orkestra bilgi kutusu", "tiyatro topluluğu bilgi kutusu", "yayınevi bilgi kutusu", "müze bilgi kutusu", "bm bilgi kutusu", "mahkeme bilgi kutusu"}
+_KUTU_OLAY = {"savaş bilgi kutusu", "çatışma bilgi kutusu", "sivil çatışma bilgi kutusu", "antlaşma bilgi kutusu", "deprem bilgi kutusu", "olay bilgi kutusu"}
+_KUTU_KAVRAM_EK = {"takımyıldız bilgi kutusu", "jeolojik zaman aralığı bilgi kutusu", "kemik bilgi kutusu", "toplardamar bilgi kutusu", "atardamar bilgi kutusu", "kas bilgi kutusu",
+                   "sinir bilgi kutusu", "düğüm bilgi kutusu", "üzüm bilgi kutusu", "programlama dili bilgi kutusu", "arkeolojik kültür bilgi kutusu", "hanedan bilgi kutusu",
+                   "nişan bilgi kutusu", "ödül bilgi kutusu", "zaman dilimi bilgi kutusu", "somut olmayan kültürel miras bilgi kutusu", "kanun bilgi kutusu", "gen bilgi kutusu",
+                   "müzik tarzı bilgi kutusu", "hastalık bilgi kutusu (yeni)", "infobox drug", "yinelenen olay bilgi kutusu", "buzul bilgi kutusu"}
+_TAKSON_UST = re.compile(r"\b(?:üstfamilya|üst familya|familya|alttakım|alt takım|üsttakım|üst takım|takım|altsınıf|alt sınıf|sınıf|altşube|alt şube|şube|âlem|alem)(?:[ıi]|s[ıi])?(?:d[ıi]r)?\W*$", re.I)
+_COGRAFYA_EK = re.compile(
+    r"\b(?:nehir|nehri|ırma[kğ]|akarsu|göl|gölü|deniz|körfez|boğaz|dağ|dağı|dağları|dağlar|zirve|zirvesi|tepe|tepesi|yanardağ|volkan|ada|adası|adaları|takımada|yarımada|çöl|çölü|"
+    r"şelale|vadi|vadisi|ova|ovası|plato|platosu|kanyon|kanyonu|mağara|mağarası|burun|burnu|buzul|buzulu|geçit|geçidi|kanal|kanalı|baraj|barajı|millî park|milli park|millî parkı|milli parkı|"
+    r"tabiat parkı|sıradağ|havza|havzası|lagün|fiyort|orman|ormanı)(?:[ıiuü]|s[ıiuü])?(?:d[ıiuü]r|t[ıiuü]r)?\W*$", re.I)
+_SEHIR = re.compile(r"\b(?:şehir|şehri|kent|kenti|başkent|başkenti|eyalet|eyaleti|vilayet|vilayeti|prefektörlü[kğ]\w?|oblastı?|bölgesi|liman kenti|büyükşehir\w*)(?:d[ıiuü]r|t[ıiuü]r)?\W*$", re.I)
+_KAVRAM_DISI = re.compile(
+    r"\bbahş|şehristan|ilçe|mahalle|kasaba|bölüm(?:ü|üdür)\W*$|kurgusal|karakter|\bfilm|dizi\b|dizisi|dizide|roman|şarkı|albüm|R&B|parça(?:sı|sıdır|dır)\W*$|\boyun(?:u|udur|dur)\W*$|marka|firma|"
+    r"şirket|fabrika|web|internet|site(?:si|sidir)|uygulama|yazılım|liste|örneklem|dizin|LGBT|eşcinsel|fetiş|cinsel|uçak|füze|\bgemi|denizaltı|tank|tüfek|tabanca|otomobil|model|"
+    r"JavaScript|sürüm|kütüphanesidir|\bdüzenlenen|ödül|yarışma|festival|kulüb|kulüp|takım|stadyum|havalimanı|istasyon|hat(?:tı|tıdır)\W*$|terör|saldırı|kaza(?:sı|sıdır)?\b|cinayet|katliam|"
+    r"televizyon|kanal(?:ı|ıdır)\W*$|gazeteci|adlı|düet|metal\b|\brock|\bpunk|\bpop\b|vokal|single|tavşan|çizgi|anime|manga|kilise|yayınlan|yayımlan|piyasaya|üretilen|tarafından (?:geliştir|üret|kurul|yarat)|yılında kurul", re.I)
+_KAVRAM_SON = re.compile(r"(?:[dt][ıiuü]r|denir|adı|adıdır|verilen ad|verilir|kullanılır|bilinir|adlandırılır|terim|terimi|yöntem|yöntemi|kavram|kavramı|bilimi|dalı|türü|biçimi|süreci?|hastalığı|teorisi|kuramı|yasası|ilkesi)\W*$", re.I)
+
+
+def _basliksiz(t, c):
+    """Cümle başlıktaki adı başta anmıyorsa tanım başka bir şeyi anlatıyor olabilir."""
+    ad = [k[:5] for k in re.findall(r"[a-z0-9]+", ascii_(t.split(" (")[0].split(",")[0])) if len(k) > 1]
+    bas = ascii_(c[:len(t) + 60])
+    return not ad or sum(k in bas for k in ad) < max(1, len(ad) * 0.6)
+
+
+def siniflandir_ek(d):
+    """siniflandir() None döndürdüğünde ikinci, daha sıkı denetimli geçiş: sınıf adı ya da None."""
+    t, b, c, n = d["t"], d["b"], d["c"], d["n"]
+    kat = " ; ".join(d["k"])
+    if LISTE.search(c) or not 40 <= len(c) <= 450 or not c.endswith(".") or c[0] in ",;:-" or re.search(r"[{}|\[\]]|&\w+;|https?:", c) or "nlam ayrım" in kat or c.count("(") != c.count(")"):
+        return None
+    if re.search(r"gelebilir|aşağıdaki|şunlar|\bbu (?:liste|madde|sayfa)", c, re.I) or re.search(r"(?:^|[\s,(])['’](?:n?[ıiuü]n|n?[ae]|[dt][ae]n?|y[ıiuü]|l[ae])\b|\(\s*\)", c):
+        return None
+    if MUSTEHCEN.search(t + " " + c + " " + kat) or SPOR.search(c) or SPOR.search(kat) or b in KUTU_FILM or b in KUTU_MUZIK or b == "televizyon bilgi kutusu" or b in KUTU_DISI:
+        return None
+    if _basliksiz(t, c):
+        return None
+    if b in _KUTU_OLAY and n > 1500 and re.sub(r"\b(?:1\d|20)\d\d\b", "", t).strip() and not baslik_disi(re.sub(r"\b(?:1\d|20)\d\d\b", "x", t)):
+        return None if re.search(r"terör|bombal|cinayet|saldırı", t + " " + c, re.I) and re.search(r"\b20[12]\d", c) else "kavram"
+    if baslik_disi(t):
+        return None
+    if KUTU_CANLI.search(b) or (TAKSON.search(c) or "taksonlar" in kat) and not CANLI_DISI.search(c):
+        ad = t.split(" (")[0]
+        if n < 2500 or not _TAKSON_UST.search(c) or " " in ad:
+            return None  # kısa maddeler botla üretilmiş, sınıflaması sık yanlış
+        if re.search(r"aceae$|ales$", ad) and re.search(r"hayvan|böcek|kuş|balık", c) or re.search(r"idae$|oidea$", ad) and re.search(r"bitki|mantar|bakteri", c):
+            return None  # bot hatası: bitki familyasına "hayvan" denmiş
+        return "canlı"
+    if GOK.search(c) or GOK.search(t):
+        return None
+    if b not in KUTU_YER and (KISI.search(c[:260]) or KISI_KAT.search(kat)):
+        if n < 1500 or _KISI_DISI.search(c):
+            return None
+        yillar = [int(y) for g in _DOGUM.findall(c[:300]) for y in re.findall(r"(?<!\d)(1?\d{3}|20\d\d)(?!\d)", g)]
+        if _BILIM_KISI.search(c) or _ONDER.search(c) or re.search(r"bilim insanı|infobox scientist|filozof|infobox academic", b):
+            return "kişi"
+        return "kişi" if _TARIHI_KISI.search(c) and yillar and min(yillar) < 1930 and (len(yillar) > 1 or min(yillar) < 1890) else None
+    if b in _KUTU_KURUM or _KURUM_SON.search(c):
+        if n < 1500 or not (b in _KUTU_KURUM or _KURUM_SON.search(c)) or re.search(r"kurgusal|terör|şirket|holding|marka|futbol|plak|televizyon|radyo|web|internet|yazılım|neonazi", c, re.I):
+            return None
+        return "kurum"
+    if b in _KUTU_KAVRAM_EK:
+        return "kavram" if n > 800 and not re.search(r"film|dizi|müzik ödül|şarkı|televizyon", c, re.I) else None
+    if b in KUTU_YER or "yerleşim" in b or YER.search(c) or _COGRAFYA_EK.search(c):
+        if KOY.search(c) or re.search(r"ilçe|kasaba|köy|sivil pariş|komün|mahalle|kontlu[kğ]|belediye|banliyö|bucak|kurgusal|televizyon|radyo|\bTV\b|sinema kanalı|yayın yapan", c, re.I) or ", " in t:
+            return None
+        if _COGRAFYA_EK.search(c):
+            return "yer" if n > 600 else None
+        return "yer" if _SEHIR.search(c) and n > 3000 else None
+    if b not in KUTU_KAVRAM or n < 700 or KOY.search(c):
+        return None
+    ad = t.split(" (")[0]
+    if re.search(r"['’\".:!?/&+\d]|\btarihi$|\bkültürü$|\bekonomisi$|\bcoğrafyası$|\blar[ıi]$", ad) or len(ad.split()) > 5:
+        return None
+    return "kavram?" if _KAVRAM_SON.search(c) and not _KAVRAM_DISI.search(c) and not KURUM.search(c) else "kavram??"
+
+
+# "kavram?" ve "kavram??": cins ad olduğu, Vikipedi'nin öteki maddelerinde küçük harfle bağlantılanmasından anlaşılır
+# ("[[otosomal dominant]]"); marka, grup, oyun ve karakter adları küçük harfle yazılmaz. Gereken bağlantı sayısı:
+ESIK = {"kavram?": 2, "kavram??": 6}
+_KUCUK_BAG = re.compile(r"\[\[([^\[\]|#:]{3,60})(?:\|([^\[\]|]{3,60}))?\]\]")
+
+
+def kucuk_baglar(x):
+    """Metindeki küçük harfli bağlantılar: hedef sayfa → sayı."""
+    say = Counter()
+    for m in _KUCUK_BAG.finditer(x):
+        hedef, ad = m.group(1).strip(), (m.group(2) or m.group(1)).strip()
+        if hedef and ad[:1].islower() and ascii_(ad)[:4].lower() == ascii_(hedef)[:4].lower():
+            say[hedef[0].replace("i", "İ").upper() + hedef[1:]] += 1
+    return say
+
+
+# ---- Eş adlar ----------------------------------------------------------------------------------------------------
+_DIL_ADI = re.compile(r"(İngilizce|Latince|Fransızca|Almanca|Arapça|Farsça|Osmanlıca|Osmanlı Türkçesi|Yunanca|İtalyanca|İspanyolca|Rusça|Japonca)[^():;,]{0,25}[:\s]\s*[\"“'‘]*$")
+_KALIN = re.compile(r"'''\s*(.+?)\s*'''")
+
+
+_COGUL = re.compile(r"l[ae]r(?:[ıi])?$")
+
+
+def es_adi_disi(ad, baslik):
+    """Eş ad sayılmayan yönlendirmeler: sınıflama kodları (P00-P96), yalnız eş adı çoğul olanlar (epitel hücreleri → epitel doku),
+    iki kavramı birlikte anlatan maddelerin yarısı (endonim → Endonim ve egzonim)."""
+    return bool(re.match(r"[A-Z]\d", ad) or _COGUL.search(ad) and not _COGUL.search(baslik) or " ve " in baslik and " ve " not in ad)
+
+
+def es_adlar(d, giris, yonler):
+    """Yönlendirme adlarından, maddenin kendi giriş metninin doğruladıkları: [[ad, ilişki]]. Bir harflik yazılış ayrılıkları,
+    çoğul biçimler, kişi ve eserlerin yabancı adları alınmaz; onlar yalnız aramada maddeye götürür (baska)."""
+    if d["sinif"] not in ("kavram", "canlı", "yer", "yapı", "kurum"):
+        return []
+    c, out, nb = d["tanim"], [], normal(d["baslik"])
+    kalin = {normal(re.sub(r"[\[\]\"“”]", "", k)) for k in _KALIN.findall(giris)}
+    for ad in yonler:
+        na = normal(ad)
+        if len(na) < 3 or len(ad) > 60 or len(ad.split()) > 6 or re.search(r"[^\w\s'’.\-]|\d{3,}|_", ad) or not re.fullmatch(r"[\x20-\u024f\u1e00-\u1eff‘’ʻʼ]+", ad):
+            continue
+        if na.startswith(nb) and len(na) - len(nb) < 6 or nb.startswith(na) and len(nb) - len(na) < 6 or SequenceMatcher(None, na, nb).ratio() > 0.86:
+            continue
+        if es_adi_disi(ad, d["baslik"]):
+            continue
+        yer = re.search(rf"(?<!\w){re.escape(ad)}(?!\w)", c, re.I)
+        if not yer and (na not in kalin or na not in normal(c)):
+            continue  # tanımda geçmeyen ad çoğu kez yakın bir kavramdır (boyun fıtığı → Omurga fıtığı)
+        dil = _DIL_ADI.search(c[:yer.start()]) if yer else None
+        if d["sinif"] == "canlı" and LATINCE.match(ad) and yer and c[max(0, yer.start() - 1)] == "(":
+            iliski = "bilimsel adı"
+        elif dil:
+            if d["sinif"] != "kavram" and not dil.group(1).startswith("Osmanlı"):
+                continue
+            iliski = f"{dil.group(1)} adı"
+        elif yer and re.search(r"kısa(?:ca|ltma)[^()]{0,25}$", c[:yer.start()], re.I) or re.fullmatch(r"[A-ZÇĞİÖŞÜ]{2,8}", ad):
+            iliski = "kısaltması"
+        else:
+            iliski = "başka adı"
+        out.append([ad, iliski])
+    return out
 
 
 # ---- Yazar sayfalarındaki eser listeleri --------------------------------------------------------------------------
@@ -367,7 +540,7 @@ def _tanim(c, t):
 
 
 def sayfalari_isle(blok):
-    out = []
+    out, baglar = [], Counter()
     for p in _SAYFA.findall(blok):
         if "<ns>0</ns>" not in p:
             continue
@@ -377,20 +550,25 @@ def sayfalari_isle(blok):
             out.append({"yon": t, "hedef": html.unescape(yon.group(1))})
             continue
         m = re.search(r"<text[^>]*>(.*?)</text>", p, re.S)
-        if not m or baslik_disi(t):
+        if not m:
             continue
         x = m.group(1)
+        baglar.update(kucuk_baglar(html.unescape(x)))
         kat = [html.unescape(k).strip() for k in re.findall(r"\[\[\s*(?:Kategori|Category|kategori)\s*:\s*([^\]|]+)", x)]
         i = x.find("\n==")
         giris = (x[:i] if i > 0 else x)[:90000]  # uzun bilgi kutuları girişi geriye iter
         kutu = next((a for a in (k.lower() for k in _KUTU.findall(html.unescape(giris))[:40]) if _KUTU_MU.search(a)), "-")
         c = _tanim(ilk_cumle(parantez_duzelt(giris_paragrafi(duz_metin(giris)))), t)
-        sinif = siniflandir({"t": t, "b": kutu, "k": kat, "c": c, "n": len(x)})
+        oz = {"t": t, "b": kutu, "k": kat, "c": c, "n": len(x)}
+        sinif = siniflandir(oz) or siniflandir_ek(oz)
         if not sinif:
             continue
         n = _NITELIK.match(t)
-        ad = _baslik_harfi(n.group(1) if n else t, duz_metin(html.unescape(x[:20000])), sinif)
+        ad = _baslik_harfi(n.group(1) if n else t, duz_metin(html.unescape(x[:20000])), sinif.rstrip("?"))
         d = {"baslik": ad, "sinif": sinif, "tanim": c, "sayfa": t}
+        if sinif.rstrip("?") in ("kavram", "canlı", "yer", "yapı", "kurum"):
+            g = html.unescape(giris)
+            d["giris"] = " ".join(m.group(0) for m in _KALIN.finditer(g[max(0, g.find("'''")):][:4000]))
         if n:
             d["nitelik"] = n.group(2)
         out.append(d)
@@ -398,6 +576,7 @@ def sayfalari_isle(blok):
             es = eserler(html.unescape(x))
             if es:
                 d["eserler"] = es
+    out.append({"bag": baglar})
     return out
 
 
@@ -415,17 +594,29 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    maddeler, yonler = [], []
+    maddeler, yonler, bag = [], [], Counter()
     akis = io.TextIOWrapper(dokum_ac(sys.argv[1]), encoding="utf-8")
     with Pool() as havuz:
         for sonuc in havuz.imap(sayfalari_isle, bloklar(akis)):
             for d in sonuc:
-                (yonler if "yon" in d else maddeler).append(d)
+                if "bag" in d:
+                    bag.update(d["bag"])
+                else:
+                    (yonler if "yon" in d else maddeler).append(d)
+    for y in yonler:
+        bag[y["hedef"]] += bag[y["yon"]]
+    maddeler = [d for d in maddeler if bag[d["sayfa"]] >= ESIK.get(d["sinif"], 0)]
+    for d in maddeler:
+        d["sinif"] = d["sinif"].rstrip("?")
     sayfa = {d["sayfa"]: d for d in maddeler}
     for y in yonler:  # yönlendirmeler: "Halide Edip" → "Halide Edib Adıvar"
         d = sayfa.get(y["hedef"])
         if d and "(" not in y["yon"] and len(y["yon"]) <= 60 and normal(y["yon"]) not in (normal(d["baslik"]), ""):
             d.setdefault("baska", []).append(y["yon"])
+    for d in maddeler:  # maddenin girişiyle doğrulanan eş adlar kendi başına madde olur
+        es = es_adlar(d, d.pop("giris", ""), d.get("baska", ()))
+        if es:
+            d["es"] = es
     maddeler.sort(key=lambda d: d["sayfa"])
     with open(HEDEF, "wb") as ham, gzip.GzipFile(fileobj=ham, mode="wb", mtime=0, filename="") as f:  # belirlenimci çıktı
         for d in maddeler:
@@ -433,7 +624,7 @@ def main():
                 del d["sayfa"]
             f.write((json.dumps(d, ensure_ascii=False) + "\n").encode("utf-8"))
     print(f"{len(maddeler)} madde: {dict(Counter(d['sinif'] for d in maddeler))}; yazar sayfalarından "
-          f"{sum(len(d.get('eserler', ())) for d in maddeler)} eser, {sum(len(d.get('baska', ())) for d in maddeler)} başka ad; "
+          f"{sum(len(d.get('eserler', ())) for d in maddeler)} eser, {sum(len(d.get('baska', ())) for d in maddeler)} başka ad, {sum(len(d.get('es', ())) for d in maddeler)} doğrulanmış eş ad; "
           f"{HEDEF.stat().st_size / 1e6:.1f} MB")
 
 

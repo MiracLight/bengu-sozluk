@@ -80,7 +80,7 @@
 
   const rozetKoken = k => k ? `<span class="rozet ${kacis(k)}">${kacis(KOKENLER[k] || k)}</span>` : "";
   const rozetTur = t => `<span class="rozet tur">${kacis(t)}</span>`;
-  // Ansiklopedik kayıtta "özel ad" yerine ne olduğu yazılır: kişi, eser, yapı, yer
+  // Ansiklopedik kayıtta "özel ad" yerine ne olduğu yazılır: kişi, eser, kurum, yapı, yer
   const turAdi = k => k.tur === "özel ad" && k.sinif ? k.sinif : k.tur;
   const rozetDil = d => d && d !== "tr" ? `<span class="rozet dil">${kacis(DILLER[d])}</span>` : "";
   const rozetDonem = ds => (ds || []).filter(d => DONEMLER[d]).map(d => `<span class="rozet donem">${DONEMLER[d].ad}</span>`).join("");
