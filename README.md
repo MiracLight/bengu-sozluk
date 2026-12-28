@@ -136,7 +136,11 @@ Ayrıntılar: [VERI_LISANSI.md](VERI_LISANSI.md). Tanık derlemine yalnız ölü
 eserleri alınmıştır.
 
 **Bilinen sınırlar:** Madde sayısının yaklaşık 80.000'i Vikisözlük'teki çekimli biçimlerdir (“… fiilinin … çekimi”).
-Yapay zekâ yardımıyla yazılan ve “Bengü açıklaması” etiketi taşıyan yaklaşık 13.500 kısa açıklama uzman denetimi beklemektedir. Vikisözlük kayıtlarındaki dönem bilgisi kelimenin kökenine göre otomatik atanır; bazı köken ve
+Yapay zekâ yardımıyla yazılan ve “Bengü açıklaması” etiketi taşıyan yaklaşık 13.500 kısa açıklama uzman denetiminden
+geçmemiştir; bunların yaklaşık 4.200'ü bir kez daha yapay zekâyla okunup bulunan yanlışlar düzeltilmiştir, bu bir uzman denetimi
+değildir. Madde sayfası her tanımı kimin yazdığını ve aynı anlamın başka hangi sözlükte de bulunduğunu söyler; ikincisi metin
+karşılaştırmasıyla bulunur. Devellioğlu ve Kanar tanımları taranmış metinden aktarılmıştır, tek tük okuma yanlışı kalmış olabilir;
+alıntı yapmadan önce basılı nüshaya bakın. Vikisözlük kayıtlarındaki dönem bilgisi kelimenin kökenine göre otomatik atanır; bazı köken ve
 Arap harfli yazılış eşleştirmeleri hatalı olabilir. Kāmûs-ı Türkî ve Redhouse sözlüklerinin mevcut makine okumaları
 akademik kullanıma yetecek doğrulukta olmadığından henüz eklenmemiştir.
 
@@ -146,6 +150,7 @@ akademik kullanıma yetecek doğrulukta olmadığından henüz eklenmemiştir.
 pip install -r gereksinimler.txt pyinstaller
 python araclar/indir.py          # ham kaynaklar ve model (~250 MB)
 python araclar/aktar.py          # veri/bengu.db (~3 dk)
+python araclar/dogruluk.py       # veri denetimi (aktar.py sonunda da çalışır)
 python araclar/vektor.py         # veri/vektor.npz (~3 dk)
 python testler/rehber_testi.py   # doğruluk testi
 python testler/beyit_testi.py    # beyit araması (veritabanı gerektirmez)

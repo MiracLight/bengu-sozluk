@@ -17,9 +17,11 @@ sys.path.insert(0, str(KOK))
 sys.path.insert(0, str(KOK / "araclar"))
 sys.stdout.reconfigure(encoding="utf-8")
 
-from cekirdek.normal import normal  # noqa: E402
+from cekirdek.normal import normal, tanim_onar  # noqa: E402
 import aktar  # noqa: E402
 import aktar_ek  # noqa: E402
+import dogruluk  # noqa: E402
+import guven  # noqa: E402
 from cekirdek import beyit_dizini, rehber  # noqa: E402
 import vikimetin  # noqa: E402
 import vikipedi  # noqa: E402
@@ -432,6 +434,95 @@ def test_vektor_nicelemesi():
     v /= np.linalg.norm(v, axis=1, keepdims=True)
     q, olcek = anlam.nicele(v)
     assert q.dtype == np.int8 and np.abs(q * np.asarray(olcek).reshape(-1, 1) - v).max() < 0.005
+
+
+def test_tanim_onar():
+    for ham, dogru in [
+            ("# Pide yapan veya satan kimse", "Pide yapan veya satan kimse"), ("Sona ermek, tamamlanmak:", "Sona ermek, tamamlanmak"),
+            ("Deve) Çöktürülerek oturtulmak.", "(Deve) Çöktürülerek oturtulmak."), ("/eskimiş)Kerpiç", "(eskimiş) Kerpiç"),
+            ("kokulu bir bitki (Geranium", "kokulu bir bitki (Geranium)"), ("sularının yükselme|yükselmesi, çekilme", "sularının yükselmesi, çekilme"),
+            ("atom numarası 59 ,simgesi Pr", "atom numarası 59, simgesi Pr"), ("3. tekil şahıs şahıs zamiri", "3. tekil şahıs zamiri"),
+            ("Bir moğol klanı http://en.wikipedia.org/wiki/Kiyad", "Bir moğol klanı"), ("(*Yalvaç)-(Isparta ağzı) ölmek", "(Yalvaç)-(Isparta ağzı) ölmek"),
+            (".", ""), ("<", ""), (": [:]", ""),
+            # dokunulmayacaklar: ikilemeler, bilimsel ad, maddeli tanım, üç nokta
+            ("azar azar, zaman zaman", "azar azar, zaman zaman"), ("bir kuş (Grus grus).", "bir kuş (Grus grus)."),
+            ("...-den, ...-e kadar", "...-den, ...-e kadar"), ("sessiz olun:)", "sessiz olun:)"), ("için için yanmak", "için için yanmak"),
+            ("(A*b) kümesi", "(A*b) kümesi"), ("W", "W")]:
+        assert tanim_onar(ham) == dogru, (ham, tanim_onar(ham))
+
+
+def test_ayrim_sayfasi_tanim_degildir():
+    for m in ("Bree, şu anlamlara geliyor olabilir;", "Nelson ile şu maddeler kastedilmiş olabilir", "Müftü Camii, şu yapıları niteleyebilir;"):
+        assert aktar_ek.AYRIM_SAYFASI.search(m), m
+    for m in ("Mizantropi, insanlardan nefret etmek anlamına gelir.", "Dioksin, çeşitli farklı maddeleri ifade edebilir."):
+        assert not aktar_ek.AYRIM_SAYFASI.search(m), m
+
+
+def _guven_db():
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript(aktar.SEMA)
+    db.executemany("INSERT INTO kaynak VALUES (?,?,?,?,?,?,?)", aktar.KAYNAKLAR)
+    y = aktar.Yazici(db)
+    for baslik, kaynak, anlam, etiket in [
+            ("denemekelime", "trwikt", "yürek parçalayan, acıklı", None), ("denemekelime", "devellioglu-tanim", "yürek paralayan, parçalayan", None),
+            ("denemekelime", "enwikt-ceviri", "acıklı, yürek parçalayan", aktar_ek.BENGU_ACIKLAMA), ("başkakelime", "trwikt", "bir tür kuş", None),
+            ("başkakelime", "vikipedi", "Fransa'da bir köprü", None)]:
+        y.kayit(baslik=baslik, dil="tr", tur="kelime", kaynak=kaynak, anlamlar=[(anlam, etiket)])
+    return db
+
+
+def test_guven():
+    """Aynı anlam başka kaynakta da varsa yazılır; yapay zekâ açıklaması kaynağına mal edilmez ve başkasına dayanak olmaz."""
+    db, eski = _guven_db(), guven.DERLEME
+    with tempfile.TemporaryDirectory() as k, contextlib.redirect_stdout(io.StringIO()):
+        (Path(k) / "lugat_devellioglu.json").write_text(json.dumps(
+            [{"baslik": "denemekelime", "anlamlar": ["yürek paralayan, parçalayan"]}]), encoding="utf-8")
+        guven.DERLEME = Path(k)
+        try:
+            guven.kur(db, aktar.anlam_kokleri)
+        finally:
+            guven.DERLEME = eski
+    dayanak = {(k, a) for k, a in db.execute("SELECT kayit_id, kaynak FROM dayanak")}
+    assert {(1, "Devellioğlu"), (2, "Vikisözlük"), (3, "Vikisözlük"), (3, "Devellioğlu")} == dayanak, dayanak
+    from cekirdek import guven as oku
+    assert [oku.duzey(k, e) for k, e in [("devellioglu", [oku.YAPAY]), ("enwikt-ota", [oku.YAPAY, "İngilizce açıklama"]), ("kanar", [None]),
+                                         ("bengu", [None]), ("vikikaynak", [None]), ("vikipedi", ["eser"])]] == \
+        ["yapay", "karma", "basili", "derleme", "derlem", "topluluk"]
+    k = oku.ekle(db, [{"id": 1, "kaynak_id": "trwikt", "anlamlar": [{"etiket": None}]}])[0]
+    assert k["guven"]["ek"] == "Aynı anlam Devellioğlu'nda da var." and "uzman" not in k["guven"]["metin"]
+    db.execute("DROP TABLE dayanak")  # tablosu olmayan eski veritabanı
+    assert oku.ekle(db, [{"id": 1, "kaynak_id": "trwikt", "anlamlar": [{"etiket": None}]}])[0]["guven"]["ek"] == ""
+
+
+def test_dogruluk_denetimi_kusuru_bulur():
+    db = _guven_db()
+    sayim = lambda: {ad: len(liste) for ad, liste in dogruluk.kurallar(db) if liste}  # noqa: E731
+    assert sayim() == {}, sayim()
+    db.execute("INSERT INTO kayit (id, baslik, norm, ascii, dil, tur, kaynak_id, osmanli) VALUES (90,'boş','boş','bos','tr','kelime','trwikt','اندازه cm')")
+    db.execute("INSERT INTO kayit (id, baslik, norm, ascii, dil, tur, kaynak_id) VALUES (91,'cefâ','cefa','cefa','ota','kelime','devellioglu-tanim')")
+    db.executemany("INSERT INTO anlam VALUES (?,?,?,?)", [(91, 0, "[[eziyet]] yap arak", None), (99, 0, "yetim", None)])
+    db.execute("INSERT INTO metin (id, sayfa) VALUES (1, 'x')")
+    db.execute("INSERT INTO satir (metin_id, sira, kita, metin) VALUES (1, 0, 0, 'Derleyen: Muzaffer Sarısözen')")
+    assert len(sayim()) == 6, sayim()
+
+
+def test_duzeltme_dosyalari():
+    """Elle düzeltme dosyalarının biçimi: bozuk satır derlemede sessizce atlanmasın."""
+    arap = re.compile(r"[\u0600-\u06ff]")
+    for eski, yeni, *sart in json.loads((DERLEME / "baslik_duzeltme.json").read_text(encoding="utf-8")):
+        assert eski and yeni and eski != yeni and len(sart) <= 1, eski
+    gorulen = set()
+    for baslik, eski, yeni, *parca in json.loads((DERLEME / "yazilis_duzeltme.json").read_text(encoding="utf-8")):
+        assert arap.search(eski) and (not yeni or arap.search(yeni)) and eski != yeni and len(parca) <= 1, baslik
+        assert (baslik, eski, *parca) not in gorulen, baslik
+        gorulen.add((baslik, eski, *parca))
+    adlar = json.loads((DERLEME / "ad_yazilis.json").read_text(encoding="utf-8"))
+    kaynaksiz = [x for x in (adlar if isinstance(adlar, list) else adlar.get("adlar", [])) if "genel" in x]
+    assert len(kaynaksiz) <= 1, kaynaksiz
+    for dosya in ("lugat_devellioglu.json", "kanar.json"):
+        for m in json.loads((DERLEME / dosya).read_text(encoding="utf-8")):
+            assert m["anlamlar"] and all(re.search(r"\w{2}", a) and not dogruluk.LUGAT.search(a) for a in m["anlamlar"]), (dosya, m["baslik"])
 
 
 def main():

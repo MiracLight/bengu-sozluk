@@ -189,6 +189,18 @@ def test_vikikaynak_okuyucusu():
     assert v.numara_at([(0, "1. madde"), (0, "Bu bir yazıdır")])[0][1] == "1. madde"
 
 
+def test_derlemde_edebi_metin_disi_satir_kalmaz():
+    v = vikikaynak
+    ham = "Derleyen: Muzaffer Sarısözen\nBuna er meydanı derler\nBunda söz olmaz ey canım\n\nGüneş, Mustafa (1994). Dîvânı. Malatya: İnönü Üniversitesi"
+    assert [s for _, s in v.satirlar(ham)] == ["Buna er meydanı derler", "Bunda söz olmaz ey canım"]
+    hayat = "XVI ncı asır Bektaşî şairlerindendir. " + "Hayatı hakkında tezkirelerde hiçbir bilgi yoktur. " * 4
+    siir = "\n\nYeri göğü ins ü cinni yarattın\nSen ey mimar başı eyvancı mısın\nAyı günü çarhı burcu var ettin"
+    assert len(v.satirlar(hayat + siir, True)) == 3 < len(v.satirlar(hayat + siir))
+    # düzyazı eserin uzun cümlesi kalır: sayfanın çoğu dize değil
+    assert len(v.satirlar("\n".join([hayat] * 5), True)) > 5
+    assert v.TURKU_HIKAYESI.search("Drama Köprüsü Bre Hasan'ın öyküsü") and not v.TURKU_HIKAYESI.search("Forsa hikâyesi")
+
+
 def test_yapay_zeka_yaniti_cozulur():
     assert beyit_yorum.coz('Tabii: {"gunumuz": "Halk  için", "aciklama": "x", "fazla": 1}') == {"gunumuz": "Halk için", "aciklama": "x"}
     for bozuk in (None, "", "yanıt yok", "{bozuk", '["liste"]', '{"aciklama": "gunumuz yok"}', '{"gunumuz": 5}'):

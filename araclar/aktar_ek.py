@@ -347,6 +347,11 @@ def _uyarlama(d):
     return bool(d["sinif"] == "eser" and re.search(r"\b(?:film|dizi|albüm|şarkı|bale|tekli)", f"{d.get('nitelik') or ''} {d['tanim'][-60:]}", re.I))
 
 
+# Tanım değil, aynı adlı maddelerin listesine giriş: "Bree, şu anlamlara geliyor olabilir;"
+AYRIM_SAYFASI = re.compile(r"(?i)\b(?:şu (?:madde|kişi|anlam|yapı|yer|devlet)\w*|anlamlara) (?:\w+ ){0,2}"
+                           r"(?:olabilir|edebilir|niteleyebilir|içerebilir|kullanılabilir|gel\w+)\s*[;:.]?$")
+
+
 def aktar_vikipedi(y, db, baska):
     """Kavram ve canlı adları (sözlükte Türkçe anlamı yoksa), kişi, eser, yapı ve yer maddeleri, yazar sayfalarındaki eserler.
     Tanım, maddenin ilk cümlesidir. Kayıtlar en sonda eklenir: id'leri sözlük kayıtlarından büyüktür (bilgi: ansiklopedi_ilk_id).
@@ -365,7 +370,7 @@ def aktar_vikipedi(y, db, baska):
     for d in sorted(_vikipedi(), key=_uyarlama):
         b, sinif, nitelik = d["baslik"], d["sinif"], d.get("nitelik")
         sayfa, nb = d.get("sayfa") or b, normal(b)
-        if not nb:
+        if not nb or AYRIM_SAYFASI.search(d.get("tanim") or ""):
             continue
         if sinif == "köy":
             koyler.setdefault(normal(b.split(",")[0]), []).append((b.split(",")[0], d["tanim"]))

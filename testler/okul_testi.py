@@ -27,7 +27,7 @@ GECICI = atolye_testi.GECICI
 # Okul kipinin gizleyeceği, yazım denetiminin kullanacağı kayıtlar: (başlık, [(anlam, etiket)])
 EK_KAYIT = [("orospu", [("Para karşılığı ilişkiye giren kadın.", "kaba konuşma")]), ("boks", [("Yumrukla yapılan spor.", "spor")]),
             ("kaltak", [("Eyerin ağaç bölümü.", ""), ("İffetsiz kadın.", "hakaret")]), ("hasretmek", [("Bütünüyle bir işe vermek.", "")]), ("yalnız", [("Yanında başkası bulunmayan.", "")]),
-            ("sürpriz", [("Beklenmedik olay.", "")]), ("sıpriz", [("misspelling of sürpriz (“surprise”)", "")])]
+            ("sürpriz", [("Beklenmedik olay.", "")]), ("kısaaçıklama", [("Deneme için yazılmış anlam.", "Bengü açıklaması")]), ("sıpriz", [("misspelling of sürpriz (“surprise”)", "")])]
 
 
 def ek_kayitlar():
@@ -56,6 +56,14 @@ def test_kaynakca(db):
     assert t["ogeler"][0]["etiket"] == "Örnek metin" and "Divan" in t["ogeler"][0]["bicimler"]["isnad"]
     assert kaynakca.al(db, "madde", b="yokböyle") is None and kaynakca.al(db, "metin", kimlik=9999) is None
     assert kaynakca.al(db, "metin", kimlik=1)["ogeler"] and kaynakca.al(db, "derlem", b="gül")["ogeler"] and kaynakca.al(db, "", surum="1")["ogeler"]
+
+
+def test_yapay_zeka_aciklamasi_kaynaga_mal_edilmez(db):
+    r = kaynakca.al(db, "madde", b="kısaaçıklama")
+    o = r["ogeler"][0]
+    assert "Vikisözlük" not in o["bicimler"]["isnad"] and "Bengü" in o["bicimler"]["isnad"] and "yapay zekâ" in o["uyari"], o
+    k = arama.madde(db, "kısaaçıklama")["kayitlar"][0]
+    assert k["guven"]["duzey"] == "yapay" and "uzman denetiminden geçmedi" in k["guven"]["metin"]
 
 
 # ---------- Derlem taraması ----------

@@ -16,7 +16,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
-from . import okul
+from . import guven, okul
 from . import oneri as oneri_
 from .normal import normal, ascii_, arap_normal, arap_mi, metin_onar, zayif_anlam, ad_tanimi
 
@@ -233,7 +233,7 @@ def _eserler(db, sorgu):
 
 def _kayit_ayrinti(db, k):
     d = dict(k)
-    d["donem"] = [r[0] for r in db.execute("SELECT donem FROM kayit_donem WHERE kayit_id=?", (k["id"],))]
+    d["donem"] = [r[0] for r in db.execute("SELECT DISTINCT donem FROM kayit_donem WHERE kayit_id=?", (k["id"],))]
     d["anlamlar"] = [dict(r) for r in db.execute("SELECT sira, metin, etiket FROM anlam WHERE kayit_id=? ORDER BY sira", (k["id"],))]
     for a in d["anlamlar"]:
         if a["etiket"]:  # kaynakta yinelenen etiket: "organlar, organlar"
@@ -498,7 +498,7 @@ def madde(db, baslik):
     if 0 in siralar.values() or 2 not in siralar.values():
         siralar = {i: 4 if s == 1 else s for i, s in siralar.items()}
     ayrinti.sort(key=lambda k: siralar[k["id"]])
-    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": _lugat_birlestir(_cifti_at(ayrinti))}
+    sonuc = {"baslik": kayitlar[0]["baslik"], "kayitlar": guven.ekle(db, _lugat_birlestir(_cifti_at(ayrinti)))}
     for k in sonuc["kayitlar"]:
         if k["aciklama_dili"] == "tr":
             gonderme_coz(db, k)

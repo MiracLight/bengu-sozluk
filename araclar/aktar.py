@@ -24,7 +24,9 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 sys.path.insert(0, str(KOK / "araclar"))
 import aktar_ek  # noqa: E402
-from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar, zayif_anlam, karsilik_mi  # noqa: E402
+import dogruluk  # noqa: E402
+import guven  # noqa: E402
+from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar, tanim_onar, zayif_anlam, karsilik_mi  # noqa: E402
 import beyit_dizini  # noqa: E402 — araclar/beyit_dizini.py
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -95,10 +97,10 @@ CREATE INDEX i_metin_yazar ON metin(yazar_id);
 """
 
 KAYNAKLAR = [
-    ("bengu", "Bengü Derlemesi", "Bengü", "Bengü", "", "Elle hazırlanmış, tanıklı maddeler (uzman denetimi bekliyor).", 0),
+    ("bengu", "Bengü Derlemesi", "Bengü", "Bengü", "", "Bengü'nün hazırladığı, tanıklı maddeler; uzman denetiminden geçmedi.", 0),
     ("bengu-tanik", "Bengü tanık taraması", "Bengü (tanık)", "Kamu malı / CC BY-SA 4.0 (tanık metni)", "https://tr.wikisource.org",
      "Tanık derleminde geçip sözlükte bulunmayan, elle onaylanmış kelimeler: madde başı ve tanık satırı. "
-     "Kısa açıklamalarını Bengü yazmıştır (uzman denetimi bekliyor).", 7),
+     "Kısa açıklamalarını Bengü, yapay zekâ yardımıyla yazmıştır; uzman denetiminden geçmedi.", 7),
     ("trwikt", "Türkçe Vikisözlük", "Vikisözlük", "CC BY-SA 4.0", "https://tr.wiktionary.org",
      "Türkçe ve Osmanlıca maddeler; kaikki.org (wiktextract) çıkarımı.", 1),
     ("enwikt-ota", "İngilizce Vikisözlük — Osmanlı Türkçesi", "Wiktionary (ota)", "CC BY-SA 4.0", "https://en.wiktionary.org",
@@ -113,12 +115,12 @@ KAYNAKLAR = [
      "Yalnız ölümünün üzerinden 70 yıl geçmiş yazarlar alınmıştır.", 4),
     ("vikisoz", "Türkçe Vikisöz", "Vikisöz", "CC BY-SA 4.0", "https://tr.wikiquote.org",
      "“Türkçe atasözleri” listelerinden, başka kaynakta bulunmayan atasözü ve deyimler. "
-     "Listelerde açıklama yoktur; açıklamaları Bengü yazmıştır (uzman denetimi bekliyor).", 5),
+     "Listelerde açıklama yoktur; açıklamaları Bengü, yapay zekâ yardımıyla yazmıştır; uzman denetiminden geçmedi.", 5),
     ("devellioglu", "Ferit Devellioğlu, Osmanlıca-Türkçe Ansiklopedik Lûgat — kelime listesi", "Devellioğlu (liste)",
      "Yalnız madde başı", "",
      "Bengü'de başka kaynakta bulunmayan kelime ve tamlamaların BAŞLIKLARI, köken ve sözcük türü etiketleriyle. "
-     "Kısa açıklamalar Lûgat'tan alınmamış, Bengü tarafından yazılmıştır. Başlıklar taranmış metinden "
-     "otomatik çıkarıldığından yazım hataları olabilir (uzman denetimi bekliyor).", 8),
+     "Kısa açıklamalar Lûgat'tan alınmamış, Bengü tarafından yapay zekâ yardımıyla yazılmıştır; uzman denetiminden geçmedi. Başlıklar taranmış metinden "
+     "otomatik çıkarıldığından yazım hataları olabilir.", 8),
     ("kanar", "Mehmet Kanar, Osmanlı Türkçesi Sözlüğü", "Kanar", "Telif hakkı eser sahibine aittir", "",
      "Osmanlıca kelime ve deyimlerin anlamları, Arap harfli yazılışları ve kökenleri: anlamı başka kaynakta olmayan "
      "maddeler ve diğer tanımlara yeni bir şey ekleyenler. "
@@ -214,7 +216,8 @@ class Yazici:
         self.sayac = 0
         # veri/derleme/baslik_duzeltme.json: [kaynaktaki başlık, doğrusu, (gerekliyse) kaydın taşıması gereken yazılış]
         self.basliklar = {}
-        for eski, yeni, *sart in json.loads((DERLEME / "baslik_duzeltme.json").read_text(encoding="utf-8")):
+        yol = DERLEME / "baslik_duzeltme.json"
+        for eski, yeni, *sart in json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else ():
             self.basliklar[eski] = (yeni, sart[0] if sart else None)
 
     def kayit(self, *, baslik, dil, tur, kaynak, soz_turu=None, koken=None, koken_ayrinti=None, osmanli=None,
@@ -229,7 +232,7 @@ class Yazici:
             if ceviri == baslik:
                 ceviri = dogru
             baslik = dogru
-        anlamlar = [(m2, e) for m2, e in ((metin_onar(m), e) for m, e in anlamlar) if m2]
+        anlamlar = [(m2, e) for m2, e in ((tanim_onar(metin_onar(m), kaynak == "vikipedi"), e) for m, e in anlamlar) if m2]
         ornekler = [(o[0], metin_onar(o[1]), metin_onar(o[2]), o[3], metin_onar(o[4]), metin_onar(o[5]), *o[6:])
                     for o in ornekler if metin_onar(o[1])]
         koken_ayrinti, ceviri = metin_onar(koken_ayrinti), metin_onar(ceviri)
@@ -741,6 +744,11 @@ def yazilislari_duzelt(db):
                 kullanilan.add(tuple(anahtar))
                 n += 1
                 break
+    # "اندازه cm", "but see حبش", "قيشله, قيشلا": yalnız Arap harfli ilk yazılış kalır
+    for kid, osmanli in db.execute("SELECT id, osmanli FROM kayit WHERE osmanli GLOB '*[A-Za-z,/;]*'").fetchall():
+        yalin = re.split(r"\s*[,/;]\s*", re.sub(r"(?<!\S)[A-Za-z]+(?!\S)", " ", osmanli).strip())[0].strip()
+        db.execute("UPDATE kayit SET osmanli=? WHERE id=?", (yalin or None, kid))
+        n += 1
     print(f"  Yazılış düzeltmesi: {n} kayıt")
     for baslik, yanlis in sorted(set(aranan) - kullanilan):
         print(f"  UYARI: yazilis_duzeltme.json'daki '{baslik}' ({yanlis}) kaynaklarda bulunamadı")
@@ -1062,6 +1070,9 @@ def main():
     adim("türkçe açıklamalar", aktar_ek.aktar_turkce_aciklamalar, db)
     adim("gönderme tanımları", gondermeleri_sona_al, db)
     adim("ana anlamlar", ana_anlamlari_sec, db)
+    adim("ortak anlamlar", guven.kur, db, anlam_kokleri)
+    print("→ doğruluk denetimi")
+    kusur = dogruluk.denetle(db)
     print("  Dizinler tamamlanıyor…")
     db.execute("INSERT INTO kayit_fts(kayit_fts) VALUES ('optimize')")
     db.execute("INSERT INTO bilgi VALUES ('olusturma', ?)", (time.strftime("%Y-%m-%d %H:%M"),))
@@ -1071,6 +1082,8 @@ def main():
     HEDEF.unlink(missing_ok=True)
     gecici.rename(HEDEF)
     print(f"Bitti: {y.sayac} kayıt, {HEDEF.stat().st_size / 1e6:.0f} MB, {time.time() - t0:.0f} sn")
+    if kusur:
+        sys.exit(f"Doğruluk denetiminde {kusur} kural tutmadı (yukarıdaki ✗ satırları). Veritabanı yazıldı ama yayımlanmamalı.")
 
 
 if __name__ == "__main__":
