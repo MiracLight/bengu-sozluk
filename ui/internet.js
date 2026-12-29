@@ -112,7 +112,7 @@
 
   const tahminHTML = t => `<div class="yapay-tahmin"><h4>Yapay zekâ tahmini <span class="rozet donem">${U.kacis(t.saglayici)}</span></h4>
       <div class="yapay-metin">${U.kacis(t.metin).replace(/\n/g, "<br>")}</div>
-      <p class="uyari-notu">⚠ ${U.kacis(t.uyari)}</p></div>`;
+      <p class="uyari-notu yapay-uyari">⚠ ${U.kacis(t.uyari)}</p></div>`;
 
   const ulasilamadi = e => e?.baglanti ? e.message : "bağlantı kesildi";
 
@@ -211,7 +211,7 @@
       <button class="tus kucuk" type="button">Yeniden araştır</button>`;
     $(".int-ust button").onclick = () => arastir(kutu, kelime, { yenile: true });
     const eksik = (sonuc.hatalar || []).map(h => h.split(":")[0]);
-    alt.innerHTML = `${s ? `<p class="uyari-notu">⚠ ${U.kacis(sonuc.uyari)}</p>` : ""}
+    alt.innerHTML = `${s ? `<p class="uyari-notu yapay-uyari">⚠ ${U.kacis(sonuc.uyari)}</p>` : ""}
       ${kaynaklar.some(k => k.tur === "web") ? `<p class="uyari-notu">⚠ Web sayfaları sözlük değildir; yalnız onlara dayanan bilgiler işaretlidir, güvenilirliği düşüktür.</p>` : ""}
       ${!s && sonuc.yapay_hata && kaynaklar.length ? `<p class="yontem-notu">${U.kacis(sonuc.yapay_hata)} ${yardimNotu}</p>` : ""}
       ${eksik.length ? `<p class="yontem-notu">Şu kaynaklara ulaşılamadı: ${eksik.map(U.kacis).join(", ")}.</p>` : ""}

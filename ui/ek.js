@@ -572,6 +572,7 @@ window.BenguEk = (function () {
     B.yukleniyor();
     const [d, ist] = await Promise.all([B.api("durum"), B.api("istatistik")]);
     const ozellik = (bag, ad, metin) => `<li><a href="${bag}"><b>${ad}</b></a>: ${metin}</li>`;
+    const telefon = !!document.documentElement.dataset.android;
     const tus = (t, ad) => `<tr><td>${t.map(x => `<kbd>${x}</kbd>`).join(" + ")}</td><td>${ad}</td></tr>`;
     B.icerik.innerHTML = `
       <h2 class="bolum-baslik">Yardım ve Hakkında</h2>
@@ -594,7 +595,13 @@ window.BenguEk = (function () {
           ${ozellik("#/sanatlar", "Edebî Sanatlar", "Sanatlar, nazım biçimleri ve terimler.")}
           ${ozellik("#/yazarlar", "Yazarlar", "Biyografiler, eserler, derlemdeki metinler ve şairin söz varlığı.")}
         </ul></article>
-        <article class="kart suslu k-6"><h3>Klavye kısayolları</h3><table class="kisayol"><tbody>
+        ${telefon ? `<article class="kart suslu k-6"><h3>Telefonda Bengü</h3><ul class="liste-noktali">
+          <li><b>Seçtiğiniz kelimeyi arayın:</b> başka bir uygulamada kelimeyi seçin, açılan menüden “Bengü'de ara”ya dokunun. Uzun metin seçerseniz Rehber kelime kelime çözümler.</li>
+          <li><b>Paylaşarak gönderin:</b> metni Paylaş menüsünden Bengü'ye gönderebilirsiniz.</li>
+          <li><b>Ana ekran aracı:</b> ana ekranda boş yere uzun basın, Araçlar'dan Bengü'yü seçin; günün kelimesi her gün yenilenir.</li>
+          <li><b>Kısayollar:</b> Bengü simgesine uzun basınca Ara, Rehber, Beyit ve Defterim açılır.</li>
+          <li><b>Sesle arama:</b> arama kutusundaki mikrofona dokunun. Sesi telefonunuzun konuşma tanıma uygulaması yazıya çevirir; bu, ses kaydını kendi sunucusuna gönderebilir.</li></ul></article>` : ""}
+        <article class="kart suslu k-6" ${telefon ? "hidden" : ""}><h3>Klavye kısayolları</h3><table class="kisayol"><tbody>
           ${tus(["/"], "Arama kutusuna git")}
           ${tus(["Ctrl", "K"], "Arama kutusuna git (yazarken de)")}
           ${tus(["↑", "↓"], "Arama önerileri arasında gez, Enter ile aç")}
@@ -613,7 +620,7 @@ window.BenguEk = (function () {
           <p>Sözlük, çeviri, tanıklar, alıştırma ve Defterim <b>bilgisayarınızda</b> çalışır. Bengü hesap istemez, kullanım verisi toplamaz.</p>
           <p>İnternet varken ve ilgili ayar açıkken dışarıya şunlar gidebilir:</p>
           <ul class="liste-noktali">
-            <li>Yeni sürüm denetimi: GitHub'dan yalnız son sürüm numarası sorulur.</li>
+            ${telefon ? "" : "<li>Yeni sürüm denetimi: GitHub'dan yalnız son sürüm numarası sorulur.</li>"}
             <li>İnternetteki kaynaklar: aradığınız ya da açtığınız kelime Vikipedi, Vikiveri ve Vikisöz'e; sözlükte anlamı yoksa Vikisözlük, Vikikaynak ve genel web aramasına da (Tavily, Firecrawl) kendiliğinden gönderilir. Çözümlemede sözlükte olmayan kelimeler ve derlemde bulunmayan dizeler de aranır.</li>
             <li>Yapay zekâ: kelime, sözlükteki ipuçları ve bulunan kaynak parçaları; Rehber sorunuzu anlayamazsa sorunun metni. Beyit sayfasında “Bugünkü Türkçeyle açıkla” düğmesine basarsanız o beyit ve kelime anlamları. Ücretsiz servisler gönderilenleri kayda alabilir.</li>
           </ul>
@@ -623,7 +630,7 @@ window.BenguEk = (function () {
           <p>Uygulama kodu MIT lisanslıdır. Sözlük verilerinin kaynakları ve lisansları her maddede ve <a href="#/kaynaklar">Kaynaklar</a> sayfasında yazılıdır.
             Her maddede tanımı kimin yazdığı belirtilir. “Bengü açıklaması” etiketli açıklamalar yapay zekâ yardımıyla yazıldı; bunlar, derleme maddeleri ve yazar biyografileri uzman denetiminden geçmedi.</p>
           <p>Bir yanlış mı gördünüz? <a href="https://github.com/MiracLight/bengu-sozluk/issues" target="_blank" rel="noopener">Hata ve öneri bildirin ↗</a></p>
-          <p class="yontem-notu">Bir sorun yaşarsanız Başlat menüsündeki “Bengü öz testi”ni çalıştırın; kayıtlar %LOCALAPPDATA%\\Bengu\\gunluk.txt dosyasındadır.</p></article>
+          ${telefon ? "" : `<p class="yontem-notu">Bir sorun yaşarsanız Başlat menüsündeki “Bengü öz testi”ni çalıştırın; kayıtlar %LOCALAPPDATA%\\Bengu\\gunluk.txt dosyasındadır.</p>`}</article>
       </div>`;
   }
 

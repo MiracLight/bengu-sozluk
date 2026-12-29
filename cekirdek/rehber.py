@@ -1253,6 +1253,20 @@ def birlesik(db, soru, c):
 _yazar_vektor = {}
 
 
+def _yazar_metni(y):
+    return " ".join([y["ad"], ", ".join(y["tur"]), y["biyografi"] or ""] +
+                    [f"{e['ad']} ({e['tur'] or ''}): {e['notu'] or ''}" for e in y["eserler"]])
+
+
+def yazar_vektorleri(db):
+    """Bütün yazarların (kimlikleri, anlam vektörleri); ilk istekte bir kez hesaplanır, süzgeçler bunun içinden seçer."""
+    ys = arama.yazarlar(db)
+    anahtar = (anlam.MODEL_ADI, len(ys))
+    if anahtar not in _yazar_vektor:
+        _yazar_vektor[anahtar] = ([y["id"] for y in ys], anlam.kodla([_yazar_metni(y)[:600] for y in ys], "passage", parti=32))
+    return _yazar_vektor[anahtar]
+
+
 def yazar_bul(db, konu, sz, n=12):
     """Konusu verilen yazarları hayatları, eserleri ve eser notlarıyla karşılaştırarak bulur
     ("gurbeti anlatan halk ozanı", "Batılılaşmayı eleştiren romancı")."""
@@ -1260,19 +1274,16 @@ def yazar_bul(db, konu, sz, n=12):
           and (not sz.get("donem") or y["donem"] == sz["donem"])]
     if not ys:
         return []
-    metin = {y["id"]: " ".join([y["ad"], ", ".join(y["tur"]), y["biyografi"] or ""] +
-                               [f"{e['ad']} ({e['tur'] or ''}): {e['notu'] or ''}" for e in y["eserler"]]) for y in ys}
+    metin = {y["id"]: _yazar_metni(y) for y in ys}
     gen = genislet(db, konu)
     konu_k, gen_k = _kokler(konu), _kokler(gen)
     benzer = {}
     if anlam.hazir():
         try:
             import numpy as np
-            anahtar = (anlam.MODEL_ADI, len(metin))
-            if anahtar not in _yazar_vektor or set(_yazar_vektor[anahtar][0]) != set(metin):
-                kimlik = list(metin)
-                _yazar_vektor[anahtar] = (kimlik, anlam.kodla([metin[i][:600] for i in kimlik], "passage", parti=32))
-            kimlik, mat = _yazar_vektor[anahtar]
+            kimlik, mat = yazar_vektorleri(db)
+            yer = [i for i, k in enumerate(kimlik) if k in metin]
+            kimlik, mat = [kimlik[i] for i in yer], mat[yer]
             puanlar = mat @ anlam.kodla([gen], "query")[0]
             benzer = {kimlik[i]: float(puanlar[i]) for i in np.argsort(-puanlar)[:40]}
         except Exception:

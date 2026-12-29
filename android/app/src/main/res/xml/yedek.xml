@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yalnız Defterim ve notlar yedeklenir / yeni telefona taşınır; API anahtarının durduğu ayarlar.json buluta gitmez -->
+<data-extraction-rules>
+    <cloud-backup><include domain="file" path="Bengu/kullanici.json" /></cloud-backup>
+    <device-transfer><include domain="file" path="Bengu/kullanici.json" /><include domain="file" path="Bengu/ayarlar.json" /></device-transfer>
+</data-extraction-rules>

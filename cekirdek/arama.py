@@ -517,22 +517,22 @@ def madde(db, baslik):
     return sonuc
 
 
-def _gun():
-    return (datetime.date.today() - datetime.date(2024, 1, 1)).days
+def _gun(tarih=None):
+    return ((tarih or datetime.date.today()) - datetime.date(2024, 1, 1)).days
 
 
-def _sec(db, sql, tuz=0):
+def _sec(db, sql, tuz=0, tarih=None):
     n = db.execute(f"SELECT count(*) FROM ({sql})").fetchone()[0]
     if not n:
         return None
-    return db.execute(f"{sql} LIMIT 1 OFFSET ?", (((_gun() * 7919) + tuz * 104729) % n,)).fetchone()
+    return db.execute(f"{sql} LIMIT 1 OFFSET ?", (((_gun(tarih) * 7919) + tuz * 104729) % n,)).fetchone()
 
 
-def _yokla(db, tablo, kosul, tuz, deneme=6000):
+def _yokla(db, tablo, kosul, tuz, deneme=6000, tarih=None):
     """Koşula uyan rastgele bir satırın kimliği (gün boyunca aynı). Bütün tabloyu sayıp sıralamak yerine kimlikleri yoklar;
     tablo büyüse de süresi değişmez. Bulamazsa None."""
     ust = db.execute(f"SELECT max(id) FROM {tablo}").fetchone()[0]
-    zar = random.Random(_gun() * 7919 + tuz)
+    zar = random.Random(_gun(tarih) * 7919 + tuz)
     sorgu = f"SELECT s.id FROM {tablo} s WHERE s.id=? AND {kosul}"
     for _ in range(deneme if ust else 0):
         r = db.execute(sorgu, (zar.randint(1, ust),)).fetchone()
@@ -541,15 +541,19 @@ def _yokla(db, tablo, kosul, tuz, deneme=6000):
     return None
 
 
-def gunun_seckisi(db):
+def gunun_kelimesi(db, tarih=None):
     # Günün kelimesi: tanıklı derleme maddeleri ile örnekli, kökeni belli eski/Arapça/Farsça kökenli kelimeler dönüşümlü
-    if _gun() % 3 == 0:
-        k = _sec(db, "SELECT k.norm FROM kayit k WHERE k.kaynak_id='bengu' AND k.tur='kelime' AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=k.id)", 1)
+    if _gun(tarih) % 3 == 0:
+        k = _sec(db, "SELECT k.norm FROM kayit k WHERE k.kaynak_id='bengu' AND k.tur='kelime' AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=k.id)", 1, tarih)
     else:
         kid = _yokla(db, "kayit", """s.kaynak_id='trwikt' AND s.dil='tr' AND s.tur='kelime' AND s.osmanli IS NOT NULL AND length(s.norm) > 3
                         AND (s.koken IN ('Ar','Fa') OR EXISTS(SELECT 1 FROM kayit_donem WHERE kayit_id=s.id AND donem='islam-oncesi'))
-                        AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=s.id)""", 2)
+                        AND EXISTS(SELECT 1 FROM ornek WHERE kayit_id=s.id)""", 2, tarih=tarih)
         k = db.execute("SELECT norm FROM kayit WHERE id=?", (kid,)).fetchone()
+    return madde(db, k[0]) if k else None
+
+
+def gunun_seckisi(db):
     deyim = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='deyim' AND dil='tr' AND kaynak_id NOT LIKE 'enwikt%' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 3)
     atasozu = _sec(db, "SELECT baslik, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='atasözü' AND kaynak_id NOT LIKE 'enwikt%' AND aciklama_dili='tr' AND EXISTS(SELECT 1 FROM anlam WHERE kayit_id=k.id) ORDER BY id", 4)
     beyit = None
@@ -569,7 +573,7 @@ def gunun_seckisi(db):
         b = _sec(db, "SELECT o.metin, o.aciklama, o.yazar, o.eser, o.yuzyil, y.id AS yazar_id FROM ornek o LEFT JOIN yazar y ON y.ad=o.yazar WHERE o.metin LIKE '% / %' AND o.yazar IS NOT NULL ORDER BY o.rowid", 5)  # yazarsız biçim örnekleri "günün beyti" olmasın
         beyit = dict(b) if b else None
     sanat = _sec(db, "SELECT baslik, osmanli, (SELECT metin FROM anlam WHERE kayit_id=k.id ORDER BY sira LIMIT 1) AS anlam FROM kayit k WHERE tur='sanat' ORDER BY id", 6)
-    return {"kelime": madde(db, k[0]) if k else None,
+    return {"kelime": gunun_kelimesi(db),
             "deyim": dict(deyim) if deyim else None, "atasozu": dict(atasozu) if atasozu else None,
             "beyit": beyit, "sanat": dict(sanat) if sanat else None}
 

@@ -140,7 +140,7 @@
         <a class="tus kucuk" href="#/ayarlar">Ayarlar</a>`
       : `<div class="by-yorum-kart"><h4>Bugünkü Türkçeyle</h4><p class="by-gunumuz">${e_(y.gunumuz)}</p>
           ${y.aciklama ? `<p>${e_(y.aciklama)}</p>` : ""}${y.sanat ? `<p><b>Söz sanatı:</b> ${e_(y.sanat)}</p>` : ""}${y.emin ? `<p><b>Emin olunmayan yer:</b> ${e_(y.emin)}</p>` : ""}
-          <p class="uyari-notu">⚠ ${e_(y.uyari)}</p>
+          <p class="uyari-notu yapay-uyari">⚠ ${e_(y.uyari)}</p>
           <p class="by-soluk">${e_(y.saglayici)}${y.model ? " · " + e_(y.model) : ""}${y.onbellekten ? " · bu bilgisayarda kayıtlı" : ""} <button type="button" class="tus kucuk" data-is="yorum-yenile">Yeniden açıkla</button></p></div>`;
   }
 

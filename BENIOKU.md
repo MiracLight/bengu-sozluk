@@ -45,6 +45,10 @@ kaldırma işlemi bunlara dokunmaz. `kullanici.json` önce yeni dosyaya yazılı
 **GitHub notu:** `veri/bengu.db` (~400 MB) GitHub'ın 100 MB dosya sınırını aşar; `.gitignore` onu ve diğer üretilen
 dosyaları dışarıda bırakır. Depoya kaynak kod ve derleme betikleri girer; kurulum dosyası "Releases" sayfasına eklenir.
 
+## Android
+
+Telefon uygulaması `android/` klasöründedir: [android/BENIOKU.md](android/BENIOKU.md).
+
 ## Çalışma araçları (`cekirdek/calisma.py`, `ui/ek.js`)
 
 `ui/ek.js` Alıştırma, Defterim, Edebî Sanatlar ve Yardım sayfalarını, geri / ileri ve gece görünümü düğmelerini,

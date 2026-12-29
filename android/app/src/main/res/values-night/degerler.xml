@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zemin">#1C1610</color>
+    <color name="cubuk">#2C2317</color>
+    <color name="alt_cubuk">#241C12</color>
+    <color name="kart">#272016</color>
+    <color name="yazi">#EADCBE</color>
+    <color name="soluk">#BFAA84</color>
+    <color name="bordo">#E59484</color>
+    <color name="lacivert">#AFC1EA</color>
+    <color name="altin">#C59D4E</color>
+
+    <style name="Bengu" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/zemin</item>
+        <item name="android:colorAccent">@color/bordo</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

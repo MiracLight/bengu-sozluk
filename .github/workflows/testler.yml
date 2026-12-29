@@ -34,6 +34,9 @@ jobs:
             python "testler/${t}_testi.py"
           done
 
+      - name: Android paket araçları
+        run: python android/testler/paket_testi.py --hizli
+
       - name: Veri aktarımı testleri
         run: python testler/veri_testi.py
 

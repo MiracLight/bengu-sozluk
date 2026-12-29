@@ -247,7 +247,7 @@
     d.innerHTML = `<div class="kart-ust"><h3>Paylaşım kartı</h3><button type="button" class="yuvarlak" data-kapat aria-label="Kapat">×</button></div>
       <canvas aria-label="Kartın önizlemesi"></canvas>
       <div class="kart-ayar">${secim("tema", TEMA)}${secim("boyut", BOYUT)}</div>
-      <div class="calisma-tuslar"><button type="button" class="tus dolu" data-indir>PNG olarak indir</button><button type="button" class="tus" data-kopya>Panoya kopyala</button></div>`;
+      <div class="calisma-tuslar"><button type="button" class="tus dolu" data-indir>PNG olarak indir</button>${window.BenguTelefon ? `<button type="button" class="tus" data-paylas>Paylaş</button>` : ""}<button type="button" class="tus" data-kopya>Panoya kopyala</button></div>`;
     document.body.append(d);
     const tuval = $("canvas", d), ciz = () => kartCiz(tuval, v).catch(e => B.bildir("Kart çizilemedi: " + e.message));
     const blob = () => new Promise(c => tuval.toBlob(c, "image/png"));
@@ -260,6 +260,7 @@
         ciz();
       }
       if (t.closest("[data-indir]")) blob().then(b => B.indir(`bengu-${B.sade(v.ad || "kart").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "kart"}.png`, b, "image/png"));
+      if (t.closest("[data-paylas]")) blob().then(window.BenguAndroid.resimPaylas);
       if (t.closest("[data-kopya]")) navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })])
         .then(() => B.bildir("Kart panoya kopyalandı."), () => B.bildir("Panoya kopyalanamadı; indirmeyi deneyin."));
     });

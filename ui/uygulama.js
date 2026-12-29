@@ -1112,7 +1112,7 @@
         ${k.url ? `<a href="${kacis(k.url)}" target="_blank" rel="noopener">${kacis(k.ad)} ↗</a>` : kacis(k.ad)}
         ${k.tur === "web" ? `<span class="rozet web-rozet">web</span>` : `<span class="rozet donem">${kacis(k.lisans || "")}</span>`}</li>`).join("")}</ol>` : "";
     return `<section class="kayit arastirma">${ust}${kimlik}${dizeH}${notlar}${kaynak}
-      ${s ? `<p class="uyari-notu">⚠ ${kacis(r.uyari)}</p>` : ""}
+      ${s ? `<p class="uyari-notu yapay-uyari">⚠ ${kacis(r.uyari)}</p>` : ""}
       ${!r.cevrimici ? `<p class="yontem-notu">${okul() ? "Okul kipi açık" : "Çevrimiçi arama ayarlardan kapalı"}; yalnız yerel derlem tarandı. <a href="#/ayarlar">Ayarlar</a></p>`
         : !r.agda && !r.onbellekten ? `<p class="yontem-notu">${navigator.onLine ? "Kendiliğinden araştırma kapalı; internette aramak için “Yeniden araştır” düğmesine basın." : "İnternet bağlantısı yok; yalnız yerel derlem tarandı."}</p>` : ""}
       ${r.agda && !r.web_ayarli && !dizeler.length ? `<p class="yontem-notu">Yeni (telifli) şiirler çoğunlukla açık kaynaklarda yer almaz. <a href="#/ayarlar">Ayarlar</a>'dan genel web aramasını açarsanız Rehber webde de arar.</p>` : ""}
