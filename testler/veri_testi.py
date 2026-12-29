@@ -601,6 +601,8 @@ def test_ozgun_havuz_dosyasi():
     assert len(set(normlar)) == len(normlar)
     assert not (b := ozgun_havuz.benzerlik(havuz)), b
     assert ozgun_havuz.madde_denetle({"baslik": "x", "durum": "tamam", "guven": "yüksek", "anlamlar": ["(bkz. y) bkz. z"], "dayanak": []})
+    dusuk = {"baslik": "x", "guven": "düşük", "anlamlar": ["uzaklık"], "dayanak": ["turetme"]}
+    assert ozgun_havuz.madde_denetle({**dusuk, "durum": "tamam"}) and not ozgun_havuz.madde_denetle({**dusuk, "durum": "incele"})
 
 
 def test_ozgun_tanim_lugatin_yerini_alir():

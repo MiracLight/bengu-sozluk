@@ -22,6 +22,8 @@ Havuzun amacı, telif koruması altındaki Devellioğlu ve Kanar tanımlarının
 
 ## Güven
 - `yüksek`: anlam açık, dayanak uyuşuyor. `orta`: anlam büyük olasılıkla doğru, dayanak zayıf ya da dolaylı.
+- `düşük`: dayanak uymuyor, anlam yalnız kökten türetmeye, dişil/çoğul biçime ya da yazım farkına dayanıyor (dayanak: `turetme`).
+  Denetlenip güveni yükseltilene kadar `incele` durumunda kalır, yayımlanmaz.
 - `yok`: emin değilim; `anlamlar` boş bırakılır. Uydurma tanım, boş tanımdan kötüdür.
 
 ## Bir partinin yolu

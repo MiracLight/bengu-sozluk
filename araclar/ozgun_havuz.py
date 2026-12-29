@@ -33,14 +33,14 @@ ACIK = KOK / "veri" / "ham" / "acik"
 DIZIN = ACIK / "dizin.db"
 DB = KOK / "veri" / "bengu.db"
 TELIFLI = (("lugat_devellioglu.json", "devellioglu-tanim"), ("kanar.json", "kanar"))
-GUVEN = {"yüksek", "orta", "yok"}
+GUVEN = {"yüksek", "orta", "düşük", "yok"}  # düşük: yalnız kökten türetildi; denetlenip güveni yükseltilmeden yayımlanmaz
 DURUMLAR = {"tamam", "eksik", "incele"}  # tamam: yayımlanır · eksik: kelimenin başka anlamı da var · incele: yayımlanmaz
 
 # Dayanak kaynakları: kısa ad → maddede görünen ad (cekirdek/guven.py ek alırken bu adları kullanır)
 DAYANAK = {
     "redhouse1880": "Redhouse 1880", "redhouse1890": "Redhouse 1890", "steingass": "Steingass", "youssouf": "Youssouf",
     "wikt-ar": "Wiktionary", "wikt-fa": "Wiktionary", "wikt-ota": "Wiktionary", "vikisozluk": "Vikisözlük",
-    "enwikt-tr": "Wiktionary", "enwikt-otk": "Wiktionary", "metin": "edebî metinlerdeki kullanım",
+    "enwikt-tr": "Wiktionary", "enwikt-otk": "Wiktionary", "metin": "edebî metinlerdeki kullanım", "turetme": "kökünden türetme",
 }
 ARSIV = [  # (dosya, archive.org kimliği, dayanak)
     ("redhouse1880-a.txt", "redhousesturkish00redh", "redhouse1880"),
@@ -350,6 +350,8 @@ def madde_denetle(m):
         kusur.append("durum")
     if m.get("guven") not in GUVEN:
         kusur.append("güven")
+    if m.get("guven") == "düşük" and m.get("durum") != "incele":
+        kusur.append("düşük güvenli tanım denetlenmeden yayımlanamaz")
     if m.get("durum") != "incele" and not m.get("anlamlar"):
         kusur.append("anlamsız")
     if not set(m.get("dayanak", ())) <= set(DAYANAK) or (m.get("durum") != "incele" and not m.get("dayanak")):
