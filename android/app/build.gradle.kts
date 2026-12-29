@@ -41,7 +41,7 @@ android {
     // Uygulama Türkçe; kitaplıkların öteki dillerdeki yazıları pakete girmesin
     androidResources { localeFilters += listOf("tr", "en") }
     bundle { language { enableSplit = false } }
-    lint { abortOnError = true; checkReleaseBuilds = true }
+    lint { abortOnError = true; checkReleaseBuilds = true; textReport = true }
 }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }

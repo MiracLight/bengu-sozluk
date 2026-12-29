@@ -20,6 +20,28 @@ env:
   PYTHONUTF8: "1"
 
 jobs:
+  kod:  # sözlük kurulmadan, birkaç dakikada: kod derleniyor mu, lint ne diyor
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Derle ve denetle
+        working-directory: android
+        run: |
+          mkdir -p app/src/main/assets/bengu && echo '{}' > app/src/main/assets/bengu/bilgi.json
+          ./gradlew --no-daemon --stacktrace --continue :app:assembleRelease :app:lintDebug
+      - name: Lint raporu
+        if: always()
+        run: cat android/app/build/reports/lint-results-debug.txt || true
+
   derle:
     runs-on: ubuntu-latest
     timeout-minutes: 150
