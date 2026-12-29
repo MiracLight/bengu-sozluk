@@ -137,24 +137,3 @@ jobs:
           name: sanal-telefon
           path: deneme
           retention-days: 14
-
-  taslak:  # imzasız paketleri ve deneme görüntülerini taslak sürüme koyar: yalnız depo sahibi görür, yayımlanmaz; imzalayan oradan indirir
-    needs: derle
-    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      AD: android-imzasiz
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: p  # bengu-android-imzasiz/ ve sanal-telefon/
-      - run: |
-          gh api "repos/$GH_REPO/releases?per_page=50" --jq ".[] | select(.draft and .tag_name == \"$AD\") | .id" \
-            | while read -r no; do gh api -X DELETE "repos/$GH_REPO/releases/$no"; done
-          (cd p/sanal-telefon && zip -qr ../sanal-telefon.zip .) || true
-          gh release create "$AD" --draft --title "Android paketleri (imzasız, yayımlanmaz)" \
-            --notes "Derleme: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID" $(find p -name '*.apk' -o -name '*.aab' -o -name 'sanal-telefon.zip')
