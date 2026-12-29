@@ -37,6 +37,12 @@ Türkiye Türkçesi, Osmanlı Türkçesi ve Eski Türkçe için bilgisayarınız
 > Virüsten koruma programınız dosyayı engellerse programı kapatmayın. Dosyanın SHA-256 özetini sürüm sayfasındakiyle
 > karşılaştırın; aynıysa yanlış algılama olarak üreticiye bildirin (Kaspersky: [opentip.kaspersky.com](https://opentip.kaspersky.com)).
 
+### Android
+
+Bengü'nün Android uygulaması aynı sözlüğü telefonda, internet olmadan açar (Android 7 ve sonrası, 64 bit ARM; yaklaşık 850 MB boş yer).
+Telefona özgü olarak alt menü, sesle arama, başka uygulamada seçilen kelimeyi **Bengü'de ara**, paylaşma, sistemin gece görünümü,
+yazdırma ve **günün kelimesi** ana ekran aracı vardır. Derleme, imza ve deneme: [android/BENIOKU.md](android/BENIOKU.md).
+
 ## Özellikler
 
 - **540.000'i aşkın madde, 490.000'i aşkın ayrı başlık**, hepsi açıklamalı: kelimeler, 10.000'i aşkın deyim ve atasözü, 62.000'i aşkın eser, kişi, kurum, yapı ve yer adları, Türk lehçelerinden 23.000'i aşkın kelime, Devellioğlu'nun lügatindeki 31.000'i aşkın Osmanlıca kelime ve tamlama başlığı; Arap harfli (Osmanlıca) yazılışlar, Göktürk harfli Eski Türkçe kayıtlar
@@ -107,6 +113,8 @@ Ayarlar'dan kendi API anahtarını (Claude ya da OpenAI uyumlu bir servis) gireb
 Yanıt “yapay zekâ ile oluşturuldu, gerçeği yansıtmayabilir” uyarısıyla gösterilir ve sözlüğe kaydedilmez.
 
 ### Gizlilik
+
+Tam metin: [GIZLILIK.md](GIZLILIK.md).
 
 Sözlük, çeviri, tanıklar, alıştırma ve Defterim bilgisayarınızda çalışır; hesap istenmez, kullanım verisi toplanmaz.
 İnternet varken ve ilgili ayar açıkken dışarıya şunlar gidebilir: yeni sürüm denetimi; Rehber'in çevrimiçi araştırmasında

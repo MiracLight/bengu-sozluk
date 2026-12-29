@@ -169,6 +169,41 @@
     yaz();
   }).observe(document, { childList: true, subtree: true });
 
+  // ---------- Yapay zekânın yazdığı metni bildirme (Google Play koşulu) ----------
+  // Metin seçilir seçilmez ekrandan kalkar; geliştiriciye ulaşması için hazır doldurulmuş bildirim sayfası önerilir.
+  function bildir(uyari) {
+    const metin = uyari.closest(".yapay-tahmin")?.querySelector(".yapay-metin") || uyari.closest(".int-alt")?.parentElement.querySelector(".int-sentez") || uyari.closest(".arastirma, .by-yorum-kart");
+    const d = document.createElement("dialog");
+    d.className = "an-bildir";
+    d.innerHTML = `<h3>Bu metni bildir</h3><p>Yapay zekânın yazdığı metinde ne var?</p>
+      ${["Yanlış ya da uydurma bilgi", "Kırıcı ya da uygunsuz içerik", "Başka bir sorun"].map(n => `<button type="button" class="tus" data-neden="${n}">${n}</button>`).join("")}
+      <button type="button" class="tus" data-kapat>Vazgeç</button>`;
+    d.onclick = e => {
+      const neden = e.target.dataset.neden;
+      if (neden) {
+        const g = new URLSearchParams({ title: "Yapay zekâ metni bildirimi: " + neden,
+          body: `Sayfa: ${decodeURIComponent(location.hash).slice(0, 300)}\n\nMetin:\n${(metin?.innerText || "").slice(0, 1500)}\n\nAçıklama:\n` });
+        if (metin) metin.innerHTML = `<p class="bos">Bildirdiğiniz metin kaldırıldı.</p>`;
+        uyari.remove();
+        d.innerHTML = `<h3>Metin kaldırıldı</h3><p>Bengü'yü geliştirenlerin de görmesi için bildirimi gönderebilirsiniz. Bildirim herkese açık bir sayfada yayımlanır.</p>
+          <a class="tus" target="_blank" rel="noopener" href="https://github.com/MiracLight/bengu-sozluk/issues/new?${g}">Bildirimi gönder</a>
+          <button type="button" class="tus" data-kapat>Kapat</button>`;
+      } else if (e.target.closest("[data-kapat], a")) d.close();
+    };
+    d.onclose = () => d.remove();
+    document.body.append(d);
+    d.showModal();
+  }
+  new MutationObserver(() => document.querySelectorAll(".yapay-uyari:not([data-an])").forEach(u => {
+    u.dataset.an = "1";
+    const t = document.createElement("button");
+    t.type = "button";
+    t.className = "tus kucuk";
+    t.textContent = "Bildir";
+    t.onclick = () => bildir(u);
+    u.append(" ", t);
+  })).observe(document, { childList: true, subtree: true });
+
   // ---------- Uygulamanın çağırdıkları ----------
   window.BenguAndroid = {
     // Geri tuşu: önce açık pencere ya da liste kapanır. true: iş görüldü, sayfa değişmesin
