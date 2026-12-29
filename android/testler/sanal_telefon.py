@@ -5,6 +5,7 @@ Ekran görüntüleri ve rapor.txt çıktı klasörüne yazılır. Sayfa, WebView
 """
 import json
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -82,7 +83,7 @@ def bekle(ifade, sure=60):
 
 
 def baslat(*a):
-    adb("shell", "am", "start", "-W", "-n", f"{PAKET}/{SINIF}", *a)
+    adb("shell", "am start -W -n " + shlex.join([f"{PAKET}/{SINIF}", *a]))
 
 
 def git(h):
@@ -124,7 +125,7 @@ dene("öz test", lambda: "BAŞARILI" in oz)
 baslat("-a", "android.intent.action.PROCESS_TEXT", "-t", "text/plain", "--es", "android.intent.extra.PROCESS_TEXT", "gönül")
 dene("başka uygulamada seçilen kelime aranıyor", lambda: bekle(f"{yol} === '#/ara/gönül' && !!document.querySelector('.sonuc')"))
 ekran("03-arama")
-adb("shell", "am start -W -n " + f"{PAKET}/{SINIF}" + " -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Beni candan usandırdı cefâdan yâr usanmaz mı'")
+baslat("-a", "android.intent.action.SEND", "-t", "text/plain", "--es", "android.intent.extra.TEXT", "Beni candan usandırdı cefâdan yâr usanmaz mı")
 dene("paylaşılan dize Rehber'de çözümleniyor", lambda: bekle(f"{yol}.startsWith('#/rehber/çözümle: Beni candan') && !!document.querySelector('.rehber-bolum')"))
 ekran("04-cozumleme")
 baslat("-a", "io.github.miraclight.bengu.GIT", "--es", "sayfa", "#/beyit")
@@ -155,11 +156,15 @@ bekle("!!document.querySelector('#anPaylas')")
 js("window.print()")
 ekran("10-yazdir", 8)
 dene("yazdırma ekranı açılıyor", lambda: "print" in adb("shell", "dumpsys activity activities | grep -i ResumedActivity").lower())
-adb("shell", "input", "keyevent", "BACK")
+for _ in range(10):  # yazdırma ekranı yavaş kapanır
+    adb("shell", "input", "keyevent", "BACK")
+    time.sleep(2)
+    if PAKET in adb("shell", "dumpsys activity activities | grep -i ResumedActivity"):
+        break
 time.sleep(2)
 
-js("BenguAndroid.odakla()")
-time.sleep(2)
+baslat("-a", "io.github.miraclight.bengu.GIT", "--es", "sayfa", "ara")
+dene("Ara kısayolu klavyeyi açıyor", lambda: any("mInputShown=true" in adb("shell", "dumpsys", "input_method") or time.sleep(1) for _ in range(8)))
 adb("shell", "input", "text", "muhabet")
 dene("yazarken öneriler, klavye açık", lambda: bekle("document.querySelector('#oneriKutu').innerText.includes('muhabbet')", 15))
 ekran("11-klavye")
@@ -171,6 +176,7 @@ dene("Rehber anlam modeliyle yanıtlıyor", lambda: bekle("!!document.querySelec
 ekran("12-rehber")
 adb("shell", "cmd", "uimode", "night", "yes")
 dene("gece görünümü sistemle değişiyor, sayfa korunuyor", lambda: bekle(f"document.documentElement.classList.contains('gece') && {yol}.startsWith('#/rehber/sabır') && !!document.querySelector('.rehber-bolum')", 60))
+dene("görünüm değişince arama kutusu kendiliğinden açılmıyor", lambda: time.sleep(2) or js("document.activeElement.tagName !== 'INPUT'"))
 ekran("13-gece")
 baslat("-a", "io.github.miraclight.bengu.GIT.ARAC")
 ekran("14-arac", 3)
@@ -187,6 +193,7 @@ ekran("15-internetsiz")
 adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
 adb("shell", "settings", "put", "system", "user_rotation", "1")
 ekran("16-yatay", 4)
+js("scrollTo(0, 0)")
 dene("ekran dönünce sayfa korunuyor", lambda: bekle(f"{yol} === '#/ceviri/tr-ota/savaş' && innerWidth > innerHeight", 10))
 adb("shell", "settings", "put", "system", "user_rotation", "0")
 time.sleep(2)

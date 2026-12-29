@@ -40,6 +40,8 @@ class Kopru(private val e: AnaEtkinlik) {
 
     @JavascriptInterface fun tema(gece: Boolean) = e.runOnUiThread { e.cubukRengi(gece) }
 
+    @JavascriptInterface fun klavye(ac: Boolean) = e.runOnUiThread { e.klavye(ac) }
+
     // ---------- Seslendirme ve sesli arama ----------
     @JavascriptInterface fun sesVar() = sesHazir
     @JavascriptInterface fun seslendir(metin: String) { ses.speak(metin, TextToSpeech.QUEUE_FLUSH, null, "bengu") }

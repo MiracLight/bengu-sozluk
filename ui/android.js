@@ -151,7 +151,14 @@
   window.addEventListener("hashchange", () => { sonGezinti = performance.now(); }, true);
   const asilOdak = HTMLElement.prototype.focus;
   HTMLElement.prototype.focus = function (s) { if (izinli || !yaziMi(this) || performance.now() - sonGezinti > 1500) asilOdak.call(this, s); };
-  document.addEventListener("focusin", e => kok.classList.toggle("an-yaziyor", !!yaziMi(e.target)));
+  // Ekran döndürülünce ya da görünüm değişince WebView de ilk kutuya kendiliğinden odaklanabilir: dokunulmadıysa geri alınır
+  let sonDokunus = -1e6;
+  addEventListener("pointerdown", () => { sonDokunus = performance.now(); }, true);
+  document.addEventListener("focusin", e => {
+    const t = performance.now();
+    if (yaziMi(e.target) && !izinli && t - sonGezinti < 1500 && t - sonDokunus > 1500) return e.target.blur();
+    kok.classList.toggle("an-yaziyor", !!yaziMi(e.target));
+  });
   document.addEventListener("focusout", () => kok.classList.remove("an-yaziyor"));
 
   // Arama sonuçlarındaki süzgeç: her çizimde önüne aç / kapa düğmesi konur; seçim yapılınca açık kalır
@@ -224,7 +231,11 @@
     },
     resimPaylas: b => new Promise(c => { const o = new FileReader(); o.onload = () => c(T.resimPaylas(o.result.slice(o.result.indexOf(",") + 1))); o.readAsDataURL(b); }),
     git(h) { location.hash = h; },
-    odakla() { location.hash = "#/"; setTimeout(() => { izinli = true; $("#aramaKutusu")?.focus(); izinli = false; }, 350); },
+    odakla() {
+      location.hash = "#/";
+      T?.klavye(false);
+      setTimeout(() => { izinli = true; const k = $("#aramaKutusu"); k?.focus(); k?.select(); izinli = false; T?.klavye(true); }, 350);
+    },
     kaydedildi(ad, adres, tur) {
       $(".an-dosya")?.remove();
       const k = document.createElement("div");

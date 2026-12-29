@@ -138,6 +138,13 @@ class AnaEtkinlik : ComponentActivity() {
         }
     }
 
+    /** Sayfanın kendi odaklaması klavyeyi açmaz (dokunma gerekir); "Ara" kısayolunda uygulama açar. */
+    fun klavye(ac: Boolean) {
+        val w = web ?: return
+        w.requestFocus()
+        if (ac) WindowCompat.getInsetsController(window, w).show(WindowInsetsCompat.Type.ime())
+    }
+
     fun yereKaydet(ad: String, tur: String, bayt: ByteArray) {
         kaydedilecek = Triple(ad, tur, bayt)
         yerSec.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(tur).putExtra(Intent.EXTRA_TITLE, ad))
