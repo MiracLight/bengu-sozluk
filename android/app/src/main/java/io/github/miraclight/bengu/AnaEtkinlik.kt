@@ -63,8 +63,8 @@ class AnaEtkinlik : ComponentActivity() {
 
     private val dinleyici: (Durum) -> Unit = ::durumGoster
 
-    override fun onCreate(durum: Bundle?) {
-        super.onCreate(durum)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         kopru = Kopru(this)
         kok = FrameLayout(this)
@@ -79,20 +79,20 @@ class AnaEtkinlik : ComponentActivity() {
         }
         cubukRengi(resources.getColor(R.color.zemin, theme) != 0xFFF3E8CF.toInt())
         onBackPressedDispatcher.addCallback(this) { geri() }
-        sonSayfa = durum?.getString("sayfa").orEmpty()
-        if (durum == null) isle(intent)
+        sonSayfa = savedInstanceState?.getString("sayfa").orEmpty()
+        if (savedInstanceState == null) isle(intent)
         Motor.dinle(this, dinleyici)
     }
 
-    override fun onNewIntent(yeni: Intent) {
-        super.onNewIntent(yeni)
-        intent = yeni
-        isle(yeni)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        this.intent = intent
+        isle(intent)
     }
 
-    override fun onSaveInstanceState(d: Bundle) {
-        super.onSaveInstanceState(d)
-        d.putString("sayfa", web?.url?.substringAfter('#', "")?.let { if (it.isEmpty()) "" else "#$it" } ?: sonSayfa)
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("sayfa", web?.url?.substringAfter('#', "")?.let { if (it.isEmpty()) "" else "#$it" } ?: sonSayfa)
     }
 
     override fun onDestroy() {

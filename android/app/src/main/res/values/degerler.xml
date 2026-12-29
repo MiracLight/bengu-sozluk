@@ -20,7 +20,6 @@
     <string name="hata">Bengü başlatılamadı.\n%1$s</string>
     <string name="yeniden_dene">Yeniden dene</string>
     <string name="uygulama_yok">Bunu açabilecek bir uygulama bulunamadı.</string>
-    <string name="kopyalandi">Kopyalandı</string>
     <string name="kaydedilemedi">Dosya kaydedilemedi</string>
     <string name="ses_istemi">Aradığınız kelimeyi söyleyin</string>
     <string name="webview_eski">Bengü için “Android System WebView” güncel olmalı. Play Store\'dan güncelleyip yeniden deneyin.</string>
