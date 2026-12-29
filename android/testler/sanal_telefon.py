@@ -98,7 +98,17 @@ adb("logcat", "-c")
 
 baslat("-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER")
 ekran("01-kurulum", 3)
-dene("ilk açılış: sözlük kuruldu, ana sayfa geldi", lambda: bekle("!!document.querySelector('.gunun-kelimesi')", 420))
+if not dene("ilk açılış: sözlük kuruldu, ana sayfa geldi", lambda: bekle("!!document.querySelector('.gunun-kelimesi')", 240)):
+    # Açılmadıysa gerisi denenmez; nedeni günlükten okunur
+    pid = adb("shell", "pidof", PAKET).strip()
+    gunluk = adb("logcat", "-d")
+    (CIKTI / "logcat.txt").write_text(gunluk, encoding="utf-8")
+    yaz("Süreç: " + (pid or "kapanmış"))
+    yaz("\n".join([s for s in gunluk.splitlines() if (pid and f" {pid} " in s) or "AndroidRuntime" in s or PAKET in s][-250:]))
+    yaz(adb("shell", "cat /proc/net/unix | grep devtools; dumpsys activity activities | grep -i ResumedActivity"))
+    yaz(adb("shell", "run-as", PAKET, "ls", "-laR", "no_backup/bengu", "files/Bengu")[:3000])
+    (CIKTI / "rapor.txt").write_text("\n".join(rapor), encoding="utf-8")
+    sys.exit(1)
 ekran("02-ana")
 adb("shell", "am", "force-stop", PAKET)
 baslat("-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER")
