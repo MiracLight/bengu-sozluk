@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="ara" android:icon="@drawable/k_ara" android:shortcutShortLabel="@string/k_ara" android:shortcutLongLabel="@string/k_ara_uzun">
+        <intent android:action="io.github.miraclight.bengu.GIT" android:targetPackage="io.github.miraclight.bengu" android:targetClass="io.github.miraclight.bengu.AnaEtkinlik">
+            <extra android:name="sayfa" android:value="ara" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="rehber" android:icon="@drawable/k_rehber" android:shortcutShortLabel="@string/k_rehber" android:shortcutLongLabel="@string/k_rehber_uzun">
+        <intent android:action="io.github.miraclight.bengu.GIT" android:targetPackage="io.github.miraclight.bengu" android:targetClass="io.github.miraclight.bengu.AnaEtkinlik">
+            <extra android:name="sayfa" android:value="#/rehber" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="beyit" android:icon="@drawable/k_beyit" android:shortcutShortLabel="@string/k_beyit" android:shortcutLongLabel="@string/k_beyit_uzun">
+        <intent android:action="io.github.miraclight.bengu.GIT" android:targetPackage="io.github.miraclight.bengu" android:targetClass="io.github.miraclight.bengu.AnaEtkinlik">
+            <extra android:name="sayfa" android:value="#/beyit" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="defterim" android:icon="@drawable/k_defterim" android:shortcutShortLabel="@string/k_defterim" android:shortcutLongLabel="@string/k_defterim">
+        <intent android:action="io.github.miraclight.bengu.GIT" android:targetPackage="io.github.miraclight.bengu" android:targetClass="io.github.miraclight.bengu.AnaEtkinlik">
+            <extra android:name="sayfa" android:value="#/defterim" />
+        </intent>
+    </shortcut>
+</shortcuts>

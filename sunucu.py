@@ -34,6 +34,10 @@ _son_nabiz = [time.time()]  # arayüzün son "buradayım" sinyali (pencere kapan
 _pencereler = {}
 _son_kapanis = [0.0]
 _pencere_kilit = threading.Lock()
+# Android uygulaması (android/): arayüze dokunmatik düzen eklenir. Telefonda 127.0.0.1'e öteki uygulamalar da ulaşabildiği
+# için her istekte, yalnız Bengü'nün kendi penceresine verilen anahtar çerezi aranır.
+ANDROID = os.environ.get("BENGU_PLATFORM") == "android"
+ERISIM = os.environ.get("BENGU_ERISIM", "")
 CIK_ANAHTARI = secrets.token_hex(16)  # "Bengu.exe --kapat" bunu kilit dosyasından okur; başka site ya da program kapatamaz
 cik_istendi = threading.Event()
 gunluk = logging.getLogger("bengu")
@@ -331,6 +335,9 @@ class Isleyici(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         izin = {f"127.0.0.1:{port}", f"localhost:{port}"}
         kaynak = self.headers.get("Origin")
+        if ERISIM and not any(secrets.compare_digest(c.strip().encode(), f"bengu={ERISIM}".encode())
+                              for c in (self.headers.get("Cookie") or "").split(";")):
+            return False
         return self.headers.get("Host") in izin and (not kaynak or kaynak.removeprefix("http://") in izin)
 
     def _baska_siteden(self):
@@ -421,6 +428,9 @@ class Isleyici(BaseHTTPRequestHandler):
         govde = yol.read_bytes()
         if yol.name == "index.html" and okul.acik():  # arayüz ilk çizimden önce bilsin
             govde = govde.replace(b"<html ", b'<html data-okul="1" ', 1)
+        if yol.name == "index.html" and ANDROID:
+            govde = govde.replace(b"<html ", b'<html data-android="1" ', 1).replace(b"width=device-width", b"viewport-fit=cover, width=device-width", 1)
+            govde = govde.replace(b"</head>", b'<link rel="stylesheet" href="android.css">\n<script src="android.js"></script>\n</head>', 1)
         self._gonder(200, govde, tur, '"' + hashlib.blake2b(govde, digest_size=12).hexdigest() + '"')
 
     def handle_one_request(self):
@@ -479,7 +489,7 @@ def _surum_demeti(s):
 def guncelleme_denetle(p=None):
     """GitHub'daki en son sürümü sorar (6 saatte bir; internet yoksa sessizce 'bilinmiyor' döner).
     Yalnız sürüm bilgisi istenir; GitHub'a kullanıcıya dair hiçbir veri gönderilmez."""
-    if not surum.GITHUB_DEPO or okul.acik():
+    if not surum.GITHUB_DEPO or okul.acik() or ANDROID:  # telefonda güncellemeyi mağaza yapar
         return {"durum": "kapali"}
     if _guncelleme["sonuc"] and time.time() - _guncelleme["zaman"] < 6 * 3600:
         return _guncelleme["sonuc"]

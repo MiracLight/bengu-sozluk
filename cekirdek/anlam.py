@@ -40,11 +40,22 @@ def _vektor_yolu(ad):
 
 _model = None
 _vektor = None
+_dis = None  # Android: (model yükleyici, vektör yükleyici); dosyalar uygulama paketinin içinden okunur
+
+
+def disaridan(ad, model, vektor):
+    """Modeli ve dizini `modeller/` ve `veri/` yerine verilen işlevler yükler (android/…/bengu_android.py).
+    model(): (bölücü, oturum, girdi adları); vektor(): _yukle_vektor'ün sözlüğü."""
+    global _dis, MODEL_ADI, _model, _vektor
+    with _kilit:
+        _dis, MODEL_ADI, _model, _vektor = (model, vektor), ad, None, None
 
 
 def _yukle_model():
     global _model
     with _kilit:
+     if _model is None and _dis:
+        _model = _dis[0]()
      if _model is None:
         import numpy as np  # noqa: F401
         import onnxruntime as ort
@@ -121,6 +132,8 @@ def devre_disi():
 def hazir():
     if _kapali[0]:
         return False
+    if _dis:
+        return True
     try:
         import numpy  # noqa: F401
         import onnxruntime  # noqa: F401
@@ -161,6 +174,8 @@ def _esle(yol, ad):
 def _yukle_vektor():
     global _vektor
     with _kilit:
+     if _vektor is None and _dis:
+        _vektor = _dis[1]()
      if _vektor is None:
         import numpy as np
         d = np.load(VEKTOR_DOSYASI)

@@ -20,3 +20,12 @@ okul.json
 # araclar/kurulum_metni.py üretir
 paket/kurulum_bilgi.txt
 paket/surum_bilgisi.txt
+# Android: büyük dosyaları android/araclar/hazirla.py üretir
+android/app/src/main/assets/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/
+*.jks
+*.keystore

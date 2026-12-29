@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/arac_zemin"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout android:id="@+id/a_kelime" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/arac_ad" android:textColor="@color/soluk" android:textSize="12sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/a_baslik" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:fontFamily="serif" android:maxLines="1" android:text="@string/ad" android:textColor="@color/bordo" android:textSize="24sp" android:textStyle="bold" />
+            <TextView android:id="@+id/a_osmanli" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:maxLines="1" android:textColor="@color/lacivert" android:textSize="24sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/a_anlam" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:fontFamily="serif" android:maxLines="3" android:text="@string/arac_bos" android:textColor="@color/yazi" android:textSize="15sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/a_ara" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="6dp" android:background="@drawable/arac_kutu" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp" android:text="@string/arac_ara" android:textColor="@color/soluk" android:textSize="14sp" />
+</LinearLayout>

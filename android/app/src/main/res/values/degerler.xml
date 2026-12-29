@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad">Bengü</string>
+    <string name="alt_ad">Türkçenin Ebedî Sözlüğü</string>
+    <string name="secilen_ara">Bengü\'de ara</string>
+    <string name="arac_ad">Günün kelimesi</string>
+    <string name="arac_aciklama">Her gün yeni bir kelime: yazılışı ve anlamı</string>
+    <string name="arac_bos">Bengü\'yü bir kez açın; günün kelimesi burada görünür.</string>
+    <string name="arac_ara">Sözlükte ara…</string>
+    <string name="k_ara">Ara</string>
+    <string name="k_ara_uzun">Sözlükte ara</string>
+    <string name="k_rehber">Rehber</string>
+    <string name="k_rehber_uzun">Rehber\'e sor</string>
+    <string name="k_beyit">Beyit</string>
+    <string name="k_beyit_uzun">Beyit ara</string>
+    <string name="k_defterim">Defterim</string>
+    <string name="aciliyor">Açılıyor…</string>
+    <string name="kuruluyor">Sözlük ilk kullanım için hazırlanıyor. Bu yalnız bir kez yapılır; internet gerekmez.</string>
+    <string name="yer_yok">Telefonda yeterli boş yer yok. Sözlüğün açılması için %1$s MB daha yer açın.</string>
+    <string name="hata">Bengü başlatılamadı.\n%1$s</string>
+    <string name="yeniden_dene">Yeniden dene</string>
+    <string name="uygulama_yok">Bunu açabilecek bir uygulama bulunamadı.</string>
+    <string name="kopyalandi">Kopyalandı</string>
+    <string name="kaydedilemedi">Dosya kaydedilemedi</string>
+    <string name="ses_istemi">Aradığınız kelimeyi söyleyin</string>
+    <string name="webview_eski">Bengü için “Android System WebView” güncel olmalı. Play Store\'dan güncelleyip yeniden deneyin.</string>
+
+    <color name="zemin">#F3E8CF</color>
+    <color name="cubuk">#EFE0BD</color>
+    <color name="alt_cubuk">#E7D3A8</color>
+    <color name="kart">#FBF4E2</color>
+    <color name="yazi">#3A2716</color>
+    <color name="soluk">#6E5638</color>
+    <color name="bordo">#7A2E2A</color>
+    <color name="lacivert">#24365C</color>
+    <color name="altin">#B08A3E</color>
+    <color name="simge_zemin">#24365C</color>
+
+    <style name="Bengu" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/zemin</item>
+        <item name="android:colorAccent">@color/bordo</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
