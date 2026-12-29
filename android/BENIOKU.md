@@ -22,7 +22,8 @@ Bilgisayar sürümüyle aynı Python çekirdeği (`sunucu.py`, `cekirdek/`) ve a
 - Model ve anlam dizini paketin içinden okunur, kopyalanmaz. Yalnız veritabanı ilk açılışta açılır (~400 MB).
 - Sunucuya her açılışta değişen bir anahtar çerezi olmadan ulaşılamaz; telefondaki öteki uygulamalar sözlüğü ve Defterim'i okuyamaz.
 - Defterim bulut yedeğine girer, `ayarlar.json` (API anahtarı) girmez.
-- Yayımlanan pakette yalnız arm64-v8a vardır. Sınama derlemesinde sanal telefon için x86_64 de bulunur.
+- Yayımlanan pakette yalnız arm64-v8a vardır. Sanal telefon için `-Pabi=x86_64` ile derlenir.
+- ONNX Runtime 1.28'dir. Sonraki Android sürümleri Microsoft'a kullanım verisi gönderen bir parça içerir; Bengü veri göndermez, yükseltmeyin.
 
 ## Derleme
 

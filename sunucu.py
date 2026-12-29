@@ -21,6 +21,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")  # ONNX Runtime'ın yeni sürümleri Microsoft'a kullanım verisi gönderir; Bengü göndermez
+
 from cekirdek import (anlam, arama, arastirma, bellek, beyit_yorum, calisma, ceviri, derlem, ders, dizin, ebced, havuz,
                       kaynakca, kesif, okul, oneri, osmanlica, rehber, siir, yapay)
 import surum

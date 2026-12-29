@@ -97,7 +97,7 @@ jobs:
       - name: Derle
         working-directory: android
         run: |
-          ./gradlew --no-daemon --stacktrace :app:assembleDebug
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug -Pabi=x86_64
           ./gradlew --no-daemon --stacktrace :app:assembleRelease :app:bundleRelease
           ls -lh app/build/outputs/apk/*/*.apk app/build/outputs/bundle/release/*.aab
 

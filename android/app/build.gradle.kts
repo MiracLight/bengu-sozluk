@@ -20,16 +20,13 @@ android {
         targetSdk = 36
         versionCode = (surum[0] * 10000 + surum[1] * 100 + surum[2]) * 100 + kodEki
         versionName = surum.joinToString(".")
-        ndk { abiFilters += "arm64-v8a" }
+        // Yayımlanan pakette yalnız gerçek telefonların mimarisi bulunur; sanal telefon için: -Pabi=x86_64
+        ndk { abiFilters += (findProperty("abi") as String? ?: "arm64-v8a").split(",") }
     }
 
     buildTypes {
         release { isMinifyEnabled = false }
-        debug {
-            applicationIdSuffix = ".deneme"
-            // Sanal telefonlar (GitHub Actions) x86_64'tür; yayımlanan pakette yalnız gerçek telefonların mimarisi bulunur
-            ndk { abiFilters += "x86_64" }
-        }
+        debug { applicationIdSuffix = ".deneme" }
     }
     buildFeatures { buildConfig = true }
     compileOptions {
@@ -56,7 +53,8 @@ chaquopy {
 dependencies {
     implementation("androidx.activity:activity-ktx:1.11.0")
     implementation("androidx.core:core-ktx:1.17.0")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    // 1.29 ve sonrası Microsoft'a kullanım verisi gönderir (TelemetryInitializer); içermeyen son sürüm budur, yükseltmeyin
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
 }
 
 // Büyük dosyalar depoda tutulmaz; unutulursa eksik paket çıkmasın
