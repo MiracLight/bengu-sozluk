@@ -357,7 +357,7 @@ def madde_denetle(m):
     if not set(m.get("dayanak", ())) <= set(DAYANAK) or (m.get("durum") != "incele" and not m.get("dayanak")):
         kusur.append("dayanak")
     for a in m.get("anlamlar", ()):
-        if len(a) < 2 or len(a) > 240 or not re.match(r"[-a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ(“]", a) or re.search(r"\bbkz|[{}<>]|\s$", a):
+        if len(a) < 2 or len(a) > 240 or not re.match(r"[-0-9a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ(“]", a) or re.search(r"\bbkz|[{}<>]|\s$", a):
             kusur.append(f"anlam: {a[:40]}")
     return kusur
 
