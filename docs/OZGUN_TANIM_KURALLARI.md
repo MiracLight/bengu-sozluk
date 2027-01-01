@@ -34,7 +34,7 @@ Havuzun amacı, telif koruması altındaki Devellioğlu ve Kanar tanımlarının
    - `tamam`: doğru ve başlıca anlamları var. Lügat maddesi artık veritabanına alınmaz.
    - `eksik`: doğru, ama yaygın bir anlamı yok. Özgün tanım başa geçer, lügatin fazladan söylediği de kalır.
    - `incele`: boş, yanlış ya da kuşkulu; yayımlanmaz, lügat maddesi olduğu gibi kalır.
-   Büyük partilerde (2–121) her anlamındaki içerik sözcüklerinin en az yarısı lügatte de geçen tanım betikle geçirildi (örneklemde
+   Büyük partilerde (2–121 ve 161–216) her anlamındaki içerik sözcüklerinin en az yarısı lügatte de geçen tanım betikle geçirildi (örneklemde
    127'de 3'ü yanlıştı), kalanı tek tek okundu. Lügatin ayrı bir anlamı tanımda hiç yoksa madde `eksik` sayıldı. Doğru bulunan
    `düşük` güvenli tanımın güveni `orta` yapıldı.
 4. `ekle yazilan.json <parti no>` ve `benzerlik` (telifli metinle art arda beş ortak sözcük olmamalı), sonra `aktar.py`.

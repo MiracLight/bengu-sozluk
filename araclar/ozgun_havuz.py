@@ -364,9 +364,10 @@ def madde_denetle(m):
 
 def ekle(dosya, parti):
     """dosya: [{baslik, anlamlar, dayanak, guven, durum, (yazilislar), (osmanli), (koken)}, …]. Arap harfli yazılış ve köken
-    verilmemişse lügatteki madde başından alınır; bunlar olgudur, tanım metni değildir."""
+    verilmemişse lügatteki madde başından alınır; bunlar olgudur, tanım metni değildir.
+    Havuzda "incele" durumunda bekleyen başlığın yeni tanımı denetimden geçmişse eskisinin yerini alır."""
     havuz, lugat = havuz_oku(), telifli_basliklar()
-    var = {normal(m["baslik"]) for m in havuz}
+    var = {normal(m["baslik"]): i for i, m in enumerate(havuz)}
     n = Counter()
     for g in json.loads(Path(dosya).read_text(encoding="utf-8")):
         bas = lugat.get(normal(g["baslik"]), {})
@@ -377,11 +378,17 @@ def ekle(dosya, parti):
         kusur = madde_denetle(m)
         if kusur:
             sys.exit(f"{m['baslik']}: {kusur}")
-        if normal(m["baslik"]) in var:
-            n["zaten havuzda"] += 1
-            continue
-        var.add(normal(m["baslik"]))
-        havuz.append(m)
+        nb = normal(m["baslik"])
+        if nb in var:
+            eski = havuz[var[nb]]
+            if eski["baslik"] != m["baslik"] or eski["durum"] != "incele" or m["durum"] == "incele":
+                n["zaten havuzda"] += 1
+                continue
+            havuz[var[nb]] = m
+            n["yenilenen"] += 1
+        else:
+            var[nb] = len(havuz)
+            havuz.append(m)
         n[m["durum"]] += 1
     HAVUZ.write_text("[\n" + ",\n".join(json.dumps(m, ensure_ascii=False) for m in havuz) + "\n]\n", encoding="utf-8")
     print(f"Havuz: {len(havuz)} başlık; bu partide {dict(n)}")
