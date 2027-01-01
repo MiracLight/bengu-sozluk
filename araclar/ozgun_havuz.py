@@ -41,6 +41,7 @@ DAYANAK = {
     "redhouse1880": "Redhouse 1880", "redhouse1890": "Redhouse 1890", "steingass": "Steingass", "youssouf": "Youssouf",
     "wikt-ar": "Wiktionary", "wikt-fa": "Wiktionary", "wikt-ota": "Wiktionary", "vikisozluk": "Vikisözlük",
     "enwikt-tr": "Wiktionary", "enwikt-otk": "Wiktionary", "metin": "edebî metinlerdeki kullanım", "turetme": "kökünden türetme",
+    "belirsiz": "kaynağı belirtilmemiş",  # web taramasıyla yazılmış, yazanın kaynak adı vermediği kısa tanımlar (122. partiden sonra)
 }
 ARSIV = [  # (dosya, archive.org kimliği, dayanak)
     ("redhouse1880-a.txt", "redhousesturkish00redh", "redhouse1880"),

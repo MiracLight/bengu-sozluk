@@ -63,7 +63,10 @@ denetiminden geçmemiştir. Başlığın sözlükte Türkçe açıklaması varsa
 telifi dolmuş sözlükler (Redhouse 1880 ve 1890, Steingass 1892), Youssouf'un 1890 baskılı *Dictionnaire portatif turc-français*'si, Vikisözlük,
 Wiktionary ve edebî metinlerdeki kullanımdır ve her maddede yazılıdır. Yazıldıktan sonra yapay zekâyla basılı sözlüklere karşı yalnız doğruluk bakımından
 denetlenmiş, o metinden bir şey aktarılmamıştır. 2–110. partilerde (21.740 başlık) sözcükleri basılı sözlükle örtüşen yaklaşık 10.250 tanım
-betikle, kalanı tek tek okunarak denetlenmiş; yanlış ya da kuşkulu bulunanlar yayımlanmamıştır. 111–121. partiler (2.200 başlık) ile 161–216. partilerin kaynağı belli 1.247 başlığı aynı yolla denetlenmiştir. “Bengü açıklaması” etiketini taşır, uzman denetiminden geçmemiştir.
+betikle, kalanı tek tek okunarak denetlenmiş; yanlış ya da kuşkulu bulunanlar yayımlanmamıştır. 111–216. partiler aynı yolla denetlenmiştir. 122. partiden sonraki yaklaşık
+14.400 tanımda yazan, kaynağın adını vermemiştir (dayanak: `belirsiz`); bunların yaklaşık 12.800'ü yalnız betikle karşılaştırılmış, tek tek
+okunmamıştır. Bir iki sözcüklük karşılıklar basılı sözlüklerdekiyle aynı olabilir; en az üç sözcüğü aynı ya da çok yakın olan 1.064 tanım
+havuza alınmamıştır. “Bengü açıklaması” etiketini taşır, uzman denetiminden geçmemiştir.
 
 `veri/derleme/okunus_ekle.json`, Türkçe Vikisözlük'te Latin harfli okunuşu yazılmamış yaklaşık 400 Osmanlıca yazılışın okunuşunu verir.
 Okunuşlar yapay zekâ yardımıyla yazılmıştır, uzman denetiminden geçmemiştir; tanımlar kaynağındır (CC BY-SA 4.0), yalnız açıkça yanlış

@@ -565,7 +565,7 @@ def ozgun_dayanaklari(db):
     havuz = ozgun_havuz.yayimlanan()
     db.executemany("INSERT OR IGNORE INTO dayanak VALUES (?,?)", [
         (kid, ozgun_havuz.DAYANAK[d]) for kid, norm in db.execute("SELECT id, norm FROM kayit WHERE kaynak_id='bengu-ozgun'").fetchall()
-        for d in havuz[norm]["dayanak"] if d not in ("metin", "turetme")])
+        for d in havuz[norm]["dayanak"] if d not in ("metin", "turetme", "belirsiz")])
 
 
 def aktar_lugat(y: Yazici, db):
