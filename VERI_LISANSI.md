@@ -58,6 +58,22 @@ tanıma dayanır (CC BY-SA 4.0); kaynağın İngilizce karşılığı maddede ay
 açıklamasını içerir. Açıklamalar yapay zekâ yardımıyla yazılmıştır; hiçbir sözlükten alınmamıştır, aynı etiketi taşır, uzman
 denetiminden geçmemiştir. Başlığın sözlükte Türkçe açıklaması varsa satır atlanır.
 
+`veri/derleme/ozgun_tanimlar.json`, Kanar ve Devellioğlu tanımlarının yerini alacak özgün tanımların havuzudur (`araclar/ozgun_havuz.py`,
+[yazım kuralları](docs/OZGUN_TANIM_KURALLARI.md)). Tanımlar yapay zekâ yardımıyla, 228. parti dışında bu iki eserin metni gösterilmeden yazılmıştır; dayanakları
+telifi dolmuş sözlükler (Redhouse 1880 ve 1890, Steingass 1892), Youssouf'un 1890 baskılı *Dictionnaire portatif turc-français*'si, Vikisözlük,
+Wiktionary ve edebî metinlerdeki kullanımdır ve her maddede yazılıdır. Yazıldıktan sonra yapay zekâyla basılı sözlüklere karşı yalnız doğruluk bakımından
+denetlenmiş, o metinden bir şey aktarılmamıştır. 2–110. partilerde (21.740 başlık) sözcükleri basılı sözlükle örtüşen yaklaşık 10.250 tanım
+betikle, kalanı tek tek okunarak denetlenmiş; yanlış ya da kuşkulu bulunanlar yayımlanmamıştır. 111–216. partiler aynı yolla denetlenmiştir. 122. partiden sonraki yaklaşık
+14.400 tanımda yazan, kaynağın adını vermemiştir (dayanak: `belirsiz`); bunların yaklaşık 11.600'ü yalnız betikle karşılaştırılmış, tek tek
+okunmamıştır. Bir iki sözcüklük karşılıklar basılı sözlüklerdekiyle aynı olabilir; en az üç sözcüğü aynı ya da çok yakın olan 1.064 tanım
+yeniden yazdırılmıştır. 217–227. partiler bu tanımlarla yanlış bulunan 863 tanımın yeni yazımıdır; 1.927 tanımın 678'i havuza alınmıştır.
+228. partiyi (yaklaşık 400 yeni madde ve 170 kadar maddeye eklenen anlamlar) basılı sözlükle karşılaştırmayı da yapan yapay zekâ yazmıştır:
+bu tanımlarda yazan, iki eserin metnini görmüştür; cümleler Redhouse 1880, Steingass ve Wiktionary'den kurulmuştur. “Bengü açıklaması” etiketini taşır, uzman denetiminden geçmemiştir.
+
+`veri/derleme/acik_tanimli.json`, Kanar ve Devellioğlu'ndaki anlamları açık kaynaklarda (çoğu Türkçe Vikisözlük) ya da havuzda zaten bulunan
+11.060 başlığın listesidir; bu başlıkların lügat maddeleri pakete alınmaz. Dosyada tanım yoktur. Karşılaştırma yapay zekâ ve betikle yapılmıştır,
+uzman denetiminden geçmemiştir.
+
 `veri/derleme/okunus_ekle.json`, Türkçe Vikisözlük'te Latin harfli okunuşu yazılmamış yaklaşık 400 Osmanlıca yazılışın okunuşunu verir.
 Okunuşlar yapay zekâ yardımıyla yazılmıştır, uzman denetiminden geçmemiştir; tanımlar kaynağındır (CC BY-SA 4.0), yalnız açıkça yanlış
 olan birkaçı düzeltilmiştir.
@@ -82,6 +98,9 @@ int8 ONNX dönüşümü: [Xenova/multilingual-e5-base](https://huggingface.co/Xe
     olarak eklenir. Bu tanımlar CC BY-SA lisansı kapsamında **değildir**; uygulamada her madde eserin adıyla ve “Telif hakkı eser sahibine aittir” notuyla gösterilir.
     Veritabanını yeniden dağıtacak kişi bu iki kaynağı (`aktar_lugat`) çıkararak tamamen açık lisanslı bir sürüm üretebilir:
     iki JSON dosyası silinirse aktarım onları atlar.
+  - **Özgün tanımlara geçiş:** özgün tanımı tamamlanmış başlıkların Kanar ve Devellioğlu maddeleri veritabanına alınmaz. İki
+    JSON dosyası değiştirilmez; hak sahipleri izin verirse `araclar/aktar.py` içindeki `TELIF_IZNI = True` ile bu anlamlar aynı
+    maddeye ek anlam olarak geri gelir.
   - Tanımlar taranmış ya da PDF'ten çıkarılmış metinden otomatik ayrıştırıldı; tarama (OCR) hataları
     sonradan düzeltildi ve “olmıyan”, “me'mur” gibi eski yazımlar bugünkü yazıma çevrildi; tek tük yazım hatası kalmış olabilir.
 

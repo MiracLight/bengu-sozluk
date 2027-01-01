@@ -34,7 +34,7 @@ def _zorluk(db, basliklar):
     out = set()
     for b in basliklar:
         n = normal(b)
-        r = db.execute("""SELECT max(k.kaynak_id IN ('kanar','devellioglu-tanim')), max(k.dil='tr'), max(k.dil IN ('ota','otk')), max(k.koken='T'), max(k.koken IN ('Ar','Fa')),
+        r = db.execute("""SELECT max(k.kaynak_id IN ('kanar','devellioglu-tanim','bengu-ozgun')), max(k.dil='tr'), max(k.dil IN ('ota','otk')), max(k.koken='T'), max(k.koken IN ('Ar','Fa')),
                                  max(EXISTS(SELECT 1 FROM anlam a WHERE a.kayit_id=k.id AND a.etiket LIKE '%eskimiş%'))
                           FROM kayit k WHERE k.norm=? AND k.tur!='özel ad'""", (n,)).fetchone()
         lugat, bugun, eski, turkce, alinti, eskimis = (bool(x) for x in r)

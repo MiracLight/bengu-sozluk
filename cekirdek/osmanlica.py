@@ -115,7 +115,7 @@ def _ek_dizileri(ek, durum, onceki, kalin):
 
 
 # ---------- Kök yazılışları ----------
-_AGIRLIK = {("bengu", "tr"): 6, ("bengu", "ota"): 6, ("kanar", "ota"): 3, ("trwikt", "tr"): 3, ("trwikt", "ota"): 2.5, ("enwikt-ota", "ota"): 2.5,
+_AGIRLIK = {("bengu", "tr"): 6, ("bengu", "ota"): 6, ("kanar", "ota"): 3, ("bengu-ozgun", "ota"): 3, ("trwikt", "tr"): 3, ("trwikt", "ota"): 2.5, ("enwikt-ota", "ota"): 2.5,
             ("enwikt-tr", "tr"): 1.5}
 _ALISTIRMA = Path(__file__).resolve().parent.parent / "veri" / "derleme" / "alistirma.json"
 

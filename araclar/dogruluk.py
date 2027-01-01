@@ -39,11 +39,11 @@ def kurallar(db):
     yield "Lügat açıklamasında tarama artığı", [f"{i} | {b} | {LUGAT.search(m).group()} | {m[:80]}" for i, b, k, m, _ in anlamlar
                                                 if k in ("devellioglu-tanim", "kanar") and LUGAT.search(m or "")]
     yazilan = set()
-    for dosya in ("bengu_aciklamalar.json", "turkce_aciklamalar.json", "deyim_terim.json"):
+    for dosya in ("bengu_aciklamalar.json", "turkce_aciklamalar.json", "deyim_terim.json", "ozgun_tanimlar.json"):
         if (DERLEME / dosya).exists():
             yazilan |= _metinler(json.loads((DERLEME / dosya).read_text(encoding="utf-8")))
     yield "Yapay zekâ yardımıyla yazıldığı belirtilmeyen açıklama", [
-        f"{i} | {b} | {k} | {m[:80]}" for i, b, k, m, e in anlamlar if k in ("devellioglu", "vikisoz", "bengu-tanik", "bengu") and YAPAY not in (e or "") and m in yazilan]
+        f"{i} | {b} | {k} | {m[:80]}" for i, b, k, m, e in anlamlar if k in ("devellioglu", "vikisoz", "bengu-tanik", "bengu", "bengu-ozgun") and YAPAY not in (e or "") and m in yazilan]
     yield "Arap harfli yazılışta Latin harfi", [
         f"{i} | {b} | {o}" for i, b, o in db.execute("SELECT id, baslik, osmanli FROM kayit WHERE osmanli IS NOT NULL") if LATIN.search(o)]
     yield "Edebî metinde künye, kaynakça ya da internet adresi", [

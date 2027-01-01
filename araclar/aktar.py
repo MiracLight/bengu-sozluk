@@ -26,7 +26,8 @@ sys.path.insert(0, str(KOK / "araclar"))
 import aktar_ek  # noqa: E402
 import dogruluk  # noqa: E402
 import guven  # noqa: E402
-from cekirdek.normal import normal, ascii_, arap_normal, tanim_parcalari, metin_onar, tanim_onar, zayif_anlam, karsilik_mi  # noqa: E402
+import ozgun_havuz  # noqa: E402
+from cekirdek.normal import kucuk, normal, ascii_, arap_normal, tanim_parcalari, metin_onar, tanim_onar, zayif_anlam, karsilik_mi  # noqa: E402
 import beyit_dizini  # noqa: E402 — araclar/beyit_dizini.py
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -98,6 +99,9 @@ CREATE INDEX i_metin_yazar ON metin(yazar_id);
 
 KAYNAKLAR = [
     ("bengu", "Bengü Derlemesi", "Bengü", "Bengü", "", "Bengü'nün hazırladığı, tanıklı maddeler; uzman denetiminden geçmedi.", 0),
+    ("bengu-ozgun", "Bengü özgün tanımları", "Bengü (özgün)", "CC BY-SA 4.0", "",
+     "Telifli lügatlerin yerini alacak, Bengü'nün kendi tanımları: telifi dolmuş sözlüklere (Redhouse 1880, Steingass 1892, Youssouf 1890), "
+     "açık sözlüklere ve edebî metinlerdeki kullanıma dayanarak yapay zekâ yardımıyla yazıldı; uzman denetiminden geçmedi.", 1),
     ("bengu-tanik", "Bengü tanık taraması", "Bengü (tanık)", "Kamu malı / CC BY-SA 4.0 (tanık metni)", "https://tr.wikisource.org",
      "Tanık derleminde geçip sözlükte bulunmayan, elle onaylanmış kelimeler: madde başı ve tanık satırı. "
      "Kısa açıklamalarını Bengü, yapay zekâ yardımıyla yazmıştır; uzman denetiminden geçmedi.", 7),
@@ -538,13 +542,42 @@ def anlam_kokleri(metin):
     return {s[:4] for s in re.findall(r"[a-z]+", ascii_(metin)) if len(s) > 2 and s not in _DURAK}
 
 
+# Hak sahipleri izin verirse True yapılır: özgün tanımı olan başlıkların Kanar ve Devellioğlu anlamları da, özgün tanımda bulunmayan
+# bir şey söylüyorsa, aynı maddeye ek anlam olarak geri gelir (iki lügatin JSON dosyaları değişmez).
+TELIF_IZNI = False
+
+
+def aktar_ozgun(y: Yazici, db):
+    """Özgün tanım havuzu (veri/derleme/ozgun_tanimlar.json, araclar/ozgun_havuz.py). Lügatlerden önce çağrılır: başlığın ilk tanımı
+    Bengü'nünki olur. Kuralları: docs/OZGUN_TANIM_KURALLARI.md"""
+    islami = {n for n, in db.execute("SELECT k.norm FROM kayit_donem d JOIN kayit k ON k.id=d.kayit_id WHERE d.donem='islami'")}
+    n = 0
+    for nb, m in ozgun_havuz.yayimlanan().items():
+        y.kayit(baslik=m["baslik"], dil="ota", tur="tamlama" if IZAFET.search(m["baslik"]) else "kelime", kaynak="bengu-ozgun",
+                koken=m.get("koken"), osmanli=m.get("osmanli"), ceviri=m["baslik"],
+                anlamlar=[(a, aktar_ek.BENGU_ACIKLAMA) for a in m["anlamlar"]], donem=[] if nb in islami else ["islami"])
+        n += 1
+    print(f"  Özgün tanım: {n} madde")
+
+
+def ozgun_dayanaklari(db):
+    """Özgün tanımın hangi açık kaynaklara dayandığı, maddede "aynı anlam … da var" satırında görünür (guven.kur'dan sonra)."""
+    havuz = ozgun_havuz.yayimlanan()
+    db.executemany("INSERT OR IGNORE INTO dayanak VALUES (?,?)", [
+        (kid, ozgun_havuz.DAYANAK[d]) for kid, norm in db.execute("SELECT id, norm FROM kayit WHERE kaynak_id='bengu-ozgun'").fetchall()
+        for d in havuz[norm]["dayanak"] if d not in ("metin", "turetme", "belirsiz")])
+
+
 def aktar_lugat(y: Yazici, db):
     """Kullanıcının sağladığı Osmanlıca lügatlerden (veri/derleme/kanar.json, lugat_devellioglu.json) maddeler.
     Önce Kanar (Arap harfli yazılış ve köken bilgisiyle), sonra Devellioğlu.
 
     Sözlükte Türkçe anlamı bulunmayan başlığın bütün maddeleri eklenir. Türkçe anlamı zaten olan başlığa lügat maddesi,
     yalnız eldeki tanımlarda bulunmayan bir şey söylüyorsa ikinci kaynak olarak eklenir ("dilhırâş: yürek parçalayan"
-    tekrarı atlanır; "hâmî: … sahip çıkan, gözeten" eklenir)."""
+    tekrarı atlanır; "hâmî: … sahip çıkan, gözeten" eklenir). Tamamlanmış özgün tanımı olan başlığın lügat maddesi, izin
+    alınana kadar (TELIF_IZNI) hiç alınmaz."""
+    yerine = set() if TELIF_IZNI else ozgun_havuz.yerini_alan()
+    cikan = 0
     # Bu aşamada anlam(kayit_id) dizini henüz yok: ilişkili EXISTS alt sorgusu her kayıt için tabloyu tarar
     # (Windows'taki SQLite'ta yarım saatte bitmedi). Tanımlar bir kez okunur.
     norm_of = {kid: norm for kid, norm in db.execute("SELECT id, norm FROM kayit WHERE aciklama_dili='tr'")}
@@ -565,6 +598,9 @@ def aktar_lugat(y: Yazici, db):
             nb = normal(m["baslik"])
             if not nb:
                 continue
+            if kucuk(m["baslik"]) in yerine:
+                cikan += 1
+                continue
             kokler = [anlam_kokleri(a) for a in m["anlamlar"]]
             ikinci = nb in anlamli and nb not in eklenen  # başka kaynakta Türkçe anlamı var
             if ikinci and not any(k and not k <= mevcut[nb] for k in kokler):
@@ -583,6 +619,8 @@ def aktar_lugat(y: Yazici, db):
             islami.add(nb)
         anlamli |= eklenen
         print(f"  {dosya}: {n} madde anlamsız başlıklar için, {ek} madde mevcut tanımlara ek olarak")
+    if cikan:
+        print(f"  Yerini özgün tanım alan lügat maddesi: {cikan}")
 
 
 def aktar_devellioglu(y: Yazici, db):
@@ -592,6 +630,8 @@ def aktar_devellioglu(y: Yazici, db):
     if not yol.exists():
         return
     var = {re.sub(r"[^a-z]", "", r[0]) for r in db.execute("SELECT ascii FROM kayit")}
+    # Lügat maddesi çıkarılan ad (Hotan, Nihavend…) Vikipedi'den tanımıyla gelecek; o daha sonra okunur, burada boş madde açılmasın.
+    var |= {re.sub(r"[^a-z]", "", ascii_(b)) for b in ozgun_havuz.acik_tanimli()}
     n = 0
     for m in json.loads(yol.read_text(encoding="utf-8")):
         anahtar = re.sub(r"[^a-z]", "", ascii_(m["baslik"]))
@@ -1050,6 +1090,7 @@ def main():
     adim("redhouse", aktar_redhouse, y, db)
     adim("karşılık kayıtları", aktar_karsilik_kayit, y, db)
     adim("vikisöz", aktar_vikisoz, y, db)
+    adim("özgün tanımlar", aktar_ozgun, y, db)
     adim("lügatler", aktar_lugat, y, db)
     adim("osmanlıca karşılıklar", aktar_ek.aktar_osmanli_ceviri, y, db, anlam_kokleri)
     adim("devellioğlu başlıkları", aktar_devellioglu, y, db)
@@ -1072,6 +1113,7 @@ def main():
     adim("gönderme tanımları", gondermeleri_sona_al, db)
     adim("ana anlamlar", ana_anlamlari_sec, db)
     adim("ortak anlamlar", guven.kur, db, anlam_kokleri)
+    adim("özgün tanımların dayanakları", ozgun_dayanaklari, db)
     print("→ doğruluk denetimi")
     kusur = dogruluk.denetle(db)
     print("  Dizinler tamamlanıyor…")
