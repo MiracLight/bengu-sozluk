@@ -64,10 +64,19 @@ def yayimlanan(havuz=None):
     return {normal(m["baslik"]): m for m in (havuz_oku() if havuz is None else havuz) if m["durum"] in ("tamam", "eksik") and m["anlamlar"]}
 
 
+def acik_tanimli():
+    """Lügatteki her anlamı başka kaynaklardaki (Vikisözlük, havuz…) tanımlarda zaten bulunan başlıklar: bunlara yeniden tanım
+    yazılmaz, lügat maddesi yalnız çıkarılır. Dosyada başlıktan başka bir şey yoktur."""
+    yol = HAVUZ.with_name("acik_tanimli.json")
+    return json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else []
+
+
 def yerini_alan(havuz=None):
-    """Tanımı tamamlanmış havuz maddelerinin yazılışları: lügatte bu yazılışla duran maddeye artık gerek yok. Kesme ve düzeltme
-    işareti ayırt edilir (nây ile na'y ayrı kelimedir); aynı kelimenin öbür yazılışları maddenin "yazilislar" alanındadır."""
-    return {kucuk(b) for m in yayimlanan(havuz).values() if m["durum"] == "tamam" for b in (m["baslik"], *m.get("yazilislar", ()))}
+    """Lügatte bu yazılışla duran maddeye artık gerek yok: tanımı tamamlanmış havuz maddelerinin yazılışları ile acik_tanimli().
+    Kesme ve düzeltme işareti ayırt edilir (nây ile na'y ayrı kelimedir); aynı kelimenin öbür yazılışları maddenin "yazilislar"
+    alanındadır."""
+    tamam = {kucuk(b) for m in yayimlanan(havuz).values() if m["durum"] == "tamam" for b in (m["baslik"], *m.get("yazilislar", ()))}
+    return tamam | {kucuk(b) for b in acik_tanimli()}
 
 
 # ---------- Dayanakların indirilmesi ve dizini ----------

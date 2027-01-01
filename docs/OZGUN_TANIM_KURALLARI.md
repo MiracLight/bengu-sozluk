@@ -38,8 +38,21 @@ Havuzun amacı, telif koruması altındaki Devellioğlu ve Kanar tanımlarının
    127'de 3'ü yanlıştı), kalanı tek tek okundu. Lügatin ayrı bir anlamı tanımda hiç yoksa madde `eksik` sayıldı. Doğru bulunan
    `düşük` güvenli tanımın güveni `orta` yapıldı.
    Kısa karşılık (bir iki sözcük) lügattekiyle aynı olabilir, bu kusur sayılmaz. 122. partiden sonra, lügatle en az üç sözcüğü aynı ya da
-   çok yakın olan tanım havuza alınmadı, baştan yazılacak. Kaynak adı verilmemiş tanımın dayanağı `belirsiz`dir; maddede kaynak gösterilmez.
+   çok yakın olan tanım havuza alınmadı, baştan yazıldı (217–222. partiler). Kaynak adı verilmemiş tanımın dayanağı `belirsiz`dir; maddede kaynak gösterilmez.
+   217–227. partiler, şüpheli ya da yanlış bulunan 1.927 tanımın yeniden yazımıdır: 678'i geçti, 1.249'u geçmedi (havuza alınmadı ya da
+   `incele`de kaldı).
 4. `ekle yazilan.json <parti no>` ve `benzerlik` (telifli metinle art arda beş ortak sözcük olmamalı), sonra `aktar.py`.
 
+## Yeniden yazılmayan başlıklar
+`veri/derleme/acik_tanimli.json` yalnız başlık listesidir: lügatteki anlamları Vikisözlük gibi açık kaynaklarda ya da havuzda zaten
+bulunan 11.060 yazılış. Bunlara tanım yazılmaz, lügat maddesi veritabanına alınmaz. Liste lügat anlamları eldeki tanımlarla karşılaştırılarak
+çıkarıldı: yaklaşık 7.250 başlık yalnız betikle, kalanı okunarak. Betikle geçenlerden okunan 260 anlamda 3 eksik karşılık bulundu; yani
+listede karşılığı tam olmayan başlıklar kalmış olabilir.
+
+228. parti bu iş sırasında Redhouse 1880, Steingass ve Wiktionary'ye dayanılarak yazıldı. Burada yukarıdaki kaynak ayrımı tam
+uygulanamadı: karşılaştırmayı yapan yapay zekâ ile tanımı yazan aynıydı, yani basılı sözlüğün metnini görmüştü. Cümleler açık kaynaktan
+kuruldu, benzerlik denetiminden geçti.
+
+## Dayanakların sınırı
 Dayanaklar taranmış metinden ses benzerliğiyle bulunur, bu yüzden aralarında ilgisiz kelimeler vardır; `sec` çıktısındaki eşleşme kanıt sayılmaz,
 okunup elenir. Metinlerde aynı yazılan çekimli biçimler (âlemi: âlem + -i) sayımı şişirir; böyle başlıklar sıranın sonuna bırakılır.

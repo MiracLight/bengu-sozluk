@@ -630,6 +630,8 @@ def aktar_devellioglu(y: Yazici, db):
     if not yol.exists():
         return
     var = {re.sub(r"[^a-z]", "", r[0]) for r in db.execute("SELECT ascii FROM kayit")}
+    # Lügat maddesi çıkarılan ad (Hotan, Nihavend…) Vikipedi'den tanımıyla gelecek; o daha sonra okunur, burada boş madde açılmasın.
+    var |= {re.sub(r"[^a-z]", "", ascii_(b)) for b in ozgun_havuz.acik_tanimli()}
     n = 0
     for m in json.loads(yol.read_text(encoding="utf-8")):
         anahtar = re.sub(r"[^a-z]", "", ascii_(m["baslik"]))

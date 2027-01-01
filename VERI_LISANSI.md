@@ -59,14 +59,20 @@ açıklamasını içerir. Açıklamalar yapay zekâ yardımıyla yazılmıştır
 denetiminden geçmemiştir. Başlığın sözlükte Türkçe açıklaması varsa satır atlanır.
 
 `veri/derleme/ozgun_tanimlar.json`, Kanar ve Devellioğlu tanımlarının yerini alacak özgün tanımların havuzudur (`araclar/ozgun_havuz.py`,
-[yazım kuralları](docs/OZGUN_TANIM_KURALLARI.md)). Tanımlar yapay zekâ yardımıyla, bu iki eserin metni gösterilmeden yazılmıştır; dayanakları
+[yazım kuralları](docs/OZGUN_TANIM_KURALLARI.md)). Tanımlar yapay zekâ yardımıyla, 228. parti dışında bu iki eserin metni gösterilmeden yazılmıştır; dayanakları
 telifi dolmuş sözlükler (Redhouse 1880 ve 1890, Steingass 1892), Youssouf'un 1890 baskılı *Dictionnaire portatif turc-français*'si, Vikisözlük,
 Wiktionary ve edebî metinlerdeki kullanımdır ve her maddede yazılıdır. Yazıldıktan sonra yapay zekâyla basılı sözlüklere karşı yalnız doğruluk bakımından
 denetlenmiş, o metinden bir şey aktarılmamıştır. 2–110. partilerde (21.740 başlık) sözcükleri basılı sözlükle örtüşen yaklaşık 10.250 tanım
 betikle, kalanı tek tek okunarak denetlenmiş; yanlış ya da kuşkulu bulunanlar yayımlanmamıştır. 111–216. partiler aynı yolla denetlenmiştir. 122. partiden sonraki yaklaşık
 14.400 tanımda yazan, kaynağın adını vermemiştir (dayanak: `belirsiz`); bunların yaklaşık 11.600'ü yalnız betikle karşılaştırılmış, tek tek
 okunmamıştır. Bir iki sözcüklük karşılıklar basılı sözlüklerdekiyle aynı olabilir; en az üç sözcüğü aynı ya da çok yakın olan 1.064 tanım
-havuza alınmamıştır. “Bengü açıklaması” etiketini taşır, uzman denetiminden geçmemiştir.
+yeniden yazdırılmıştır. 217–227. partiler bu tanımlarla yanlış bulunan 863 tanımın yeni yazımıdır; 1.927 tanımın 678'i havuza alınmıştır.
+228. partiyi (yaklaşık 400 yeni madde ve 170 kadar maddeye eklenen anlamlar) basılı sözlükle karşılaştırmayı da yapan yapay zekâ yazmıştır:
+bu tanımlarda yazan, iki eserin metnini görmüştür; cümleler Redhouse 1880, Steingass ve Wiktionary'den kurulmuştur. “Bengü açıklaması” etiketini taşır, uzman denetiminden geçmemiştir.
+
+`veri/derleme/acik_tanimli.json`, Kanar ve Devellioğlu'ndaki anlamları açık kaynaklarda (çoğu Türkçe Vikisözlük) ya da havuzda zaten bulunan
+11.060 başlığın listesidir; bu başlıkların lügat maddeleri pakete alınmaz. Dosyada tanım yoktur. Karşılaştırma yapay zekâ ve betikle yapılmıştır,
+uzman denetiminden geçmemiştir.
 
 `veri/derleme/okunus_ekle.json`, Türkçe Vikisözlük'te Latin harfli okunuşu yazılmamış yaklaşık 400 Osmanlıca yazılışın okunuşunu verir.
 Okunuşlar yapay zekâ yardımıyla yazılmıştır, uzman denetiminden geçmemiştir; tanımlar kaynağındır (CC BY-SA 4.0), yalnız açıkça yanlış

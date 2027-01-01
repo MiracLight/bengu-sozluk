@@ -600,22 +600,26 @@ def test_ozgun_havuz_dosyasi():
     normlar = [normal(m["baslik"]) for m in havuz]
     assert len(set(normlar)) == len(normlar)
     assert not (b := ozgun_havuz.benzerlik(havuz)), b
+    acik, lugat = ozgun_havuz.acik_tanimli(), {b for k in ozgun_havuz.telifli_basliklar().values() for b in k["yazilislar"]}
+    assert acik == sorted(set(acik)) and set(acik) <= lugat, sorted(set(acik) - lugat)[:20]
     assert ozgun_havuz.madde_denetle({"baslik": "x", "durum": "tamam", "guven": "yüksek", "anlamlar": ["(bkz. y) bkz. z"], "dayanak": []})
     dusuk = {"baslik": "x", "guven": "düşük", "anlamlar": ["uzaklık"], "dayanak": ["turetme"]}
     assert ozgun_havuz.madde_denetle({**dusuk, "durum": "tamam"}) and not ozgun_havuz.madde_denetle({**dusuk, "durum": "incele"})
 
 
 def test_ozgun_tanim_lugatin_yerini_alir():
-    """tamam: lügat maddesi alınmaz · eksik: yalnız yeni anlamı eklenir · incele: lügat kalır · izin çıkınca hepsi geri gelir."""
+    """tamam: lügat maddesi alınmaz · eksik: yalnız yeni anlamı eklenir · incele: lügat kalır ·
+    açık tanımlı listesindeki başlığın lügat maddesi alınmaz · izin çıkınca hepsi geri gelir."""
     havuz = [{"baslik": "nây", "durum": "tamam", "guven": "yüksek", "anlamlar": ["kamıştan üflemeli çalgı"], "dayanak": ["steingass", "metin"], "osmanli": "نای"},
              {"baslik": "illâ", "durum": "eksik", "guven": "yüksek", "anlamlar": ["dışında"], "dayanak": ["wikt-ota"]},
              {"baslik": "herr", "durum": "incele", "guven": "yok", "anlamlar": [], "dayanak": []}]
-    lugat = [{"baslik": b, "anlamlar": [a]} for b, a in (("nây", "boru, düdük"), ("na'y", "uzaklık"), ("illâ", "mutlaka"), ("herr", "kedi"))]
+    lugat = [{"baslik": b, "anlamlar": [a]} for b, a in (("nây", "boru, düdük"), ("na'y", "uzaklık"), ("illâ", "mutlaka"), ("herr", "kedi"), ("âb", "su"))]
     eski, sonuc = (aktar.DERLEME, ozgun_havuz.HAVUZ, aktar.TELIF_IZNI), {}
     with tempfile.TemporaryDirectory() as k, contextlib.redirect_stdout(io.StringIO()):
         aktar.DERLEME, ozgun_havuz.HAVUZ = Path(k), Path(k) / "havuz.json"
         (Path(k) / "lugat_devellioglu.json").write_text(json.dumps(lugat), encoding="utf-8")
         ozgun_havuz.HAVUZ.write_text(json.dumps(havuz), encoding="utf-8")
+        (Path(k) / "acik_tanimli.json").write_text(json.dumps(["âb"]), encoding="utf-8")
         try:
             for izin in (False, True):
                 aktar.TELIF_IZNI, db = izin, bos_db()
@@ -629,8 +633,8 @@ def test_ozgun_tanim_lugatin_yerini_alir():
         finally:
             aktar.DERLEME, ozgun_havuz.HAVUZ, aktar.TELIF_IZNI = eski
     ozgun = [("nây", "bengu-ozgun"), ("illâ", "bengu-ozgun")]
-    lug = [(b, "devellioglu-tanim") for b in ("nây", "na'y", "illâ", "herr")]
-    assert sonuc[False] == ozgun + lug[1:], sonuc[False]
+    lug = [(b, "devellioglu-tanim") for b in ("nây", "na'y", "illâ", "herr", "âb")]
+    assert sonuc[False] == ozgun + lug[1:-1], sonuc[False]
     assert sonuc[True] == ozgun + lug, sonuc[True]
 
 
