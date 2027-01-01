@@ -64,7 +64,7 @@ telifi dolmuş sözlükler (Redhouse 1880 ve 1890, Steingass 1892), Youssouf'un 
 Wiktionary ve edebî metinlerdeki kullanımdır ve her maddede yazılıdır. Yazıldıktan sonra yapay zekâyla basılı sözlüklere karşı yalnız doğruluk bakımından
 denetlenmiş, o metinden bir şey aktarılmamıştır. 2–110. partilerde (21.740 başlık) sözcükleri basılı sözlükle örtüşen yaklaşık 10.250 tanım
 betikle, kalanı tek tek okunarak denetlenmiş; yanlış ya da kuşkulu bulunanlar yayımlanmamıştır. 111–216. partiler aynı yolla denetlenmiştir. 122. partiden sonraki yaklaşık
-14.400 tanımda yazan, kaynağın adını vermemiştir (dayanak: `belirsiz`); bunların yaklaşık 12.800'ü yalnız betikle karşılaştırılmış, tek tek
+14.400 tanımda yazan, kaynağın adını vermemiştir (dayanak: `belirsiz`); bunların yaklaşık 11.600'ü yalnız betikle karşılaştırılmış, tek tek
 okunmamıştır. Bir iki sözcüklük karşılıklar basılı sözlüklerdekiyle aynı olabilir; en az üç sözcüğü aynı ya da çok yakın olan 1.064 tanım
 havuza alınmamıştır. “Bengü açıklaması” etiketini taşır, uzman denetiminden geçmemiştir.
 
